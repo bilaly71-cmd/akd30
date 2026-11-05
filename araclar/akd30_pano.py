@@ -1,0 +1,133 @@
+﻿"""BIST30 AKD panosu veri üretici: son N işlem günü, hisse başına günlük ilk 5 alıcı/satıcı (TL).
+
+Kaynak: data/raw/akd/<KOD>_akd_*.json (akşam çekimi; aynı gün için en çok satırlı dosya alınır),
+eksik günler C:/dev/akd-backtest/veri/akd_tum.csv'den (14 hisse, 2024-10 → 2026-10-28) doldurulur.
+Net TL = net lot × kurumun o günkü ortalama işlem fiyatı (işlem TL / işlem lot); işlem yoksa maliyet.
+Fiyat: araclar/akd30_fiyat.json (Fintables MCP günlük kapanış; Claude oturumu yazar).
+Çıktı: data/raw/akd30_pano/*.json (pano veri setleri).
+
+Kullanım: .venv\\Scripts\\python.exe araclar\\akd30_pano.py [GUN_SAYISI=10]
+"""
+from __future__ import annotations
+
+import csv
+import glob
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+AKD = Path(__file__).resolve().parents[1]   # bu depo (kod)
+KOK = Path(__import__("os").environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))   # veri + takas_radar paketi
+sys.path.insert(0, str(KOK))
+from takas_radar.kurum_adi import kisa_ad, kisa_ad30  # noqa: E402
+
+BIST30 = ("AEFES AKBNK ASELS ASTOR BIMAS EKGYO ENKAI EREGL FROTO GARAN GUBRF ISCTR KCHOL KRDMD MGROS "
+          "PETKM PGSUS SAHOL SASA SISE TAVHL TCELL THYAO TOASO TRALT TRMET TTKOM TUPRS VAKBN YKBNK").split()
+AKD_TUM = Path("C:/dev/akd-backtest/veri/akd_tum.csv")
+CIKTI = KOK / "data/raw/akd30_pano"
+ANA = ["MLB", "GRM", "YKR", "IYM", "ZRY", "AKM"]   # backtestte sınanan kurumlar
+
+
+def ad(kod: str) -> str:
+    return kisa_ad30(kod)
+
+
+def yukle() -> dict[str, dict[str, list]]:
+    """hisse -> gün -> satırlar [kurum, net_lot, maliyet, islem_lot, islem_tl]."""
+    veri: dict[str, dict[str, list]] = defaultdict(dict)
+    for k in BIST30:
+        for f in sorted(glob.glob(str(KOK / f"data/raw/akd/{k}_akd_*.json"))):
+            for gun, satir in json.load(open(f, encoding="utf-8"))["gunler"].items():
+                if len(satir) > len(veri[k].get(gun, [])):
+                    veri[k][gun] = satir
+    tum: dict[tuple, list] = defaultdict(list)
+    with open(AKD_TUM, encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["hisse"] in BIST30 and r["tarih"] >= "2026-09-01":
+                tum[(r["hisse"], r["tarih"])].append(
+                    [r["kurum"], float(r["net_lot"]), float(r["maliyet"] or 0) or None, float(r["islem_lot"]), float(r["islem_tl"])])
+    for (k, gun), satir in tum.items():
+        if gun not in veri[k]:
+            veri[k][gun] = satir
+    return veri
+
+
+def net_tl(s) -> float:
+    kurum, net, mal, ilot, itl = s
+    fiyat = itl / ilot if ilot else (mal or 0)
+    return net * fiyat
+
+
+def main(n_gun: int = 10) -> None:
+    veri = yukle()
+    fiyat = json.load(open(KOK / "araclar/akd30_fiyat.json", encoding="utf-8"))
+    tum_gunler = sorted({g for k in BIST30 for g in veri[k]} & set(fiyat["XU030"]))
+    gunler = tum_gunler[-n_gun:]
+    onceki = {g: tum_gunler[tum_gunler.index(g) - 1] for g in gunler}
+
+    akd, ozet, donem, sinyal = [], [], [], []
+    kurum_top: dict[str, float] = defaultdict(float)
+    kurum_gun: dict[tuple, float] = defaultdict(float)
+    for k in BIST30:
+        dsum: dict[str, float] = defaultdict(float)
+        for g in gunler:
+            f0, f1 = fiyat[k].get(onceki[g]), fiyat[k].get(g)
+            deg = round((f1 / f0 - 1) * 100, 2) if f0 and f1 else None
+            satir = veri[k].get(g)
+            if not satir:
+                ozet.append({"hisse": k, "gun": g, "kapanis": f1, "degisim": deg, "hacim_tl": None, "veri": "yok"})
+                continue
+            tl = [(s[0], net_tl(s), s) for s in satir]
+            hacim = sum(s[4] for s in satir) / 2
+            ozet.append({"hisse": k, "gun": g, "kapanis": f1, "degisim": deg, "hacim_tl": round(hacim), "veri": "var"})
+            for kod, v, _ in tl:
+                dsum[kod] += v
+                kurum_top[kod] += v
+                kurum_gun[(kod, g)] += v
+            alici = sorted([t for t in tl if t[1] > 0], key=lambda t: -t[1])[:5]
+            satici = sorted([t for t in tl if t[1] < 0], key=lambda t: t[1])[:5]
+            for taraf, liste in (("alici", alici), ("satici", satici)):
+                for i, (kod, v, s) in enumerate(liste, 1):
+                    akd.append({"hisse": k, "gun": g, "taraf": taraf, "sira": i, "kurum": kod, "kurum_adi": ad(kod),
+                                "net_tl": round(v), "net_lot": round(s[1]), "pay": round(abs(v) / hacim * 100, 1) if hacim else None})
+            # Backtest desenleri (tanımlar akd-backtest RAPOR/RAPOR_TUR2; burada yaklaşık, canlı işaret)
+            net = {kod: v for kod, v, _ in tl}
+            sat_sira = [t[0] for t in satici]
+            al_sira = [t[0] for t in alici]
+            if "MLB" in al_sira[:3] and "GRM" in sat_sira[:3]:
+                sinyal.append({"hisse": k, "gun": g, "sinyal": "BofA ilk 3 alıcıda + Garanti ilk 3 satıcıda", "duzey": "B",
+                               "aciklama": "Tur 2'nin tek EVET'i olan rol skorunun (BF-01L) yönü; skorun kendisi 60 günlük z ile hesaplanır, bu işaret onun kaba hali."})
+            if sat_sira[:2].count("GRM") and abs(net["GRM"]) / hacim >= 0.05:
+                sinyal.append({"hisse": k, "gun": g, "sinyal": "Garanti olağandışı büyük satıcı", "duzey": "B",
+                               "aciklama": "Tur 1 adayı (GRM satıcı D5): ertesi seans önce +%1 olasılığı 0,61 / baz 0,50. Satış sonrası toparlanma yönü, kanıt değil."})
+            if al_sira[:2].count("GRM") and abs(net["GRM"]) / hacim >= 0.05:
+                sinyal.append({"hisse": k, "gun": g, "sinyal": "Garanti olağandışı büyük alıcı", "duzey": "C",
+                               "aciklama": "Tur 1 aynası (GRM alıcı D5): keşifte ertesi seans aşağı eğilim, kilitte sınanmadı. Ters gösterge fikri kısa vadede tutarlı ama güçsüz."})
+            if net.get("MLB", 0) > 0 and al_sira[:1] == ["MLB"] and deg is not None and deg > 0:
+                sinyal.append({"hisse": k, "gun": g, "sinyal": "Yükselen günde BofA en büyük alıcı", "duzey": "bilgi",
+                               "aciklama": "Tur 3 R3: ertesi açılış ortalama +0,43 puan ama AKD kapanıştan sonra yayınlandığı için işlem yapılamaz; ertesi gün avantajı yok."})
+        for taraf, srt in (("alici", lambda t: -t[1]), ("satici", lambda t: t[1])):
+            liste = sorted([t for t in dsum.items() if (t[1] > 0) == (taraf == "alici") and t[1] != 0], key=srt)[:5]
+            for i, (kod, v) in enumerate(liste, 1):
+                donem.append({"hisse": k, "taraf": taraf, "sira": i, "kurum": kod, "kurum_adi": ad(kod), "net_tl": round(v)})
+
+    kurum_rows = []
+    for kod, v in sorted(kurum_top.items(), key=lambda t: t[1]):
+        kurum_rows.append({"kurum": kod, "kurum_adi": ad(kod), "net_tl": round(v)})
+    kurum_rows = kurum_rows[:8] + kurum_rows[-8:]
+    ana_gun = [{"kurum": kod, "kurum_adi": ad(kod), "gun": g, "net_tl": round(kurum_gun[(kod, g)])} for kod in ANA for g in gunler]
+    xu = [{"gun": g, "kapanis": fiyat["XU030"][g], "degisim": round((fiyat["XU030"][g] / fiyat["XU030"][onceki[g]] - 1) * 100, 2)} for g in gunler]
+
+    CIKTI.mkdir(parents=True, exist_ok=True)
+    for ad_, rows in (("akd", akd), ("gun_ozet", ozet), ("donem", donem), ("kurum_bist30", kurum_rows),
+                      ("ana_kurum_gun", ana_gun), ("sinyal", sinyal), ("xu030", xu)):
+        (CIKTI / f"{ad_}.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print(ad_, len(rows))
+    eksik = [(r["hisse"], r["gun"]) for r in ozet if r["veri"] == "yok"]
+    print("gunler", gunler[0], "->", gunler[-1], "| eksik hisse-gun", len(eksik), eksik)
+    print("sinyal ozet", [(s["hisse"], s["gun"], s["sinyal"]) for s in sinyal if s["gun"] == gunler[-1]])
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 10)

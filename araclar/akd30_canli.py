@@ -1,0 +1,473 @@
+"""BIST30 gün içi AKD, hızlı ve döngülü: 30 hisse ~1 sn (eski yol `takas_radar anlik` hisse hisse ~4,5 dk).
+
+Nasıl: Chrome bir kez açılır (data/_tarayici_profili, Fintables girişi), işlem ekranı bir kez yüklenir; sayfanın kendi
+AKD isteğinin başlığı SAYFA İÇİNDE yakalanır (anahtar tarayıcıdan çıkmaz, diske yazılmaz) ve aynı uç
+(markets.fintables.com/barbar/server/akd) 30 hisse için paralel çağrılır. 02.11.2026 teyit: sayfadan okunanla birebir.
+
+Çıktı (her turda):
+  data/raw/anlik/<GUN>/hisse_<KOD>.json   `takas_radar anlik` ile aynı biçim (akd30_anlik.py / anlik komutu aynen okur)
+  data/raw/anlik/<GUN>/seri/<HHMM>.json    o anın tüm hisse×kurum net lot/TL'si (aralık farkı için)
+  data/raw/akd30_pano/anlik.json, anlik_ozet.json   (akd30_anlik.py, gün başından)
+  data/raw/akd30_pano/anlik_aralik.json    son turdan bu yana (5/15 dk) hisse başına ilk 5 net alıcı / satıcı
+  data/raw/anlik/<GUN>/fiyat_1dk.json    gün içi 1 dk kapanış {hisse: {"HH:MM": fiyat}} (anahtar = mumun BİTİŞ dakikası; seri/<HHMM>
+                                           anındaki fiyat = f[HHMM]). Kaynak Fintables markets/barbar/udf/history (aynı başlık,
+                                           realtime_price=true). BIST30 her tur, diğer 70 kurum turunda (5 dk). Yahoo yok.
+  portal /akd30: anlik + anlik_ozet -> POST /api/akd30/anlik (akd30_portal.py, KV; .env AKD30_YAZ_ANAHTAR)
+Kullanım:
+  .venv\\Scripts\\python.exe araclar\\akd30_canli.py                 # tek tur
+  .venv\\Scripts\\python.exe araclar\\akd30_canli.py --aralik 5      # 5 dk'da bir, seans sonuna (18:15) kadar
+  .venv\\Scripts\\python.exe araclar\\akd30_canli.py ASELS THYAO --aralik 15 --bitis 17:00
+  .venv\\Scripts\\python.exe araclar\\akd30_canli.py --aralik 1      # görevdeki kurulum (Bilal 02.11.2026: 1 dk)
+Chrome penceresi görünür açılır (headless Cloudflare'da takılıyor). Sıra (takas_radar/profil_sira.py): başka bir iş
+(anlik, takas, akşam, giriş…) profili isterse döngü Chrome'u kapatır; o iş bitip profil 2 dk boş kalınca geri döner.
+Aradaki boşluk anlik_aralik.json'da tek aralık (bas-bit) olarak görünür.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+import threading
+import time
+from pathlib import Path
+
+AKD = Path(__file__).resolve().parents[1]   # bu depo (kod)
+KOK = Path(__import__("os").environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))   # veri + takas_radar paketi
+sys.path.insert(0, str(KOK))
+sys.path.insert(0, str(AKD / "araclar"))
+from takas_radar import profil_sira  # noqa: E402
+from takas_radar.anlik import HISSE_YOL, KURUM_YOL, PIYASA_YOL, GirisYok, Oturum, _git, _gun_dir, _yaz, hisse_sade  # noqa: E402
+import akd30_alarm  # noqa: E402
+import akd30_anlik  # noqa: E402
+import akd30_portal  # noqa: E402
+
+CIKTI = KOK / "data/raw/akd30_pano"
+SEANS_BAS, SEANS_BIT = dt.time(9, 55), dt.time(18, 15)
+BOS_SN = 120   # başka iş bittikten sonra profil bu kadar boş kalınca döngü geri döner (art arda komutlarda gidip gelmesin)
+
+_YAKALA = r"""() => {
+  if (window.__akdYakala) return; window.__akdYakala = true;
+  // __akdH: hisse AKD ucu (markets); __kurH: kurum AKD ucu (api.fintables.com/mobile/brokerages/akd, ayrı anahtar)
+  const hedef = u => String(u).includes('/barbar/server/akd') ? '__akdH' : (String(u).includes('/brokerages/akd') ? '__kurH' : null);
+  const of = window.fetch;
+  window.fetch = function (u, o) {
+    try { const url = (u && u.url) || u, a = hedef(url); if (a) { const h = (o && o.headers) || (u && u.headers) || {};
+      window[a] = h instanceof Headers ? Object.fromEntries(h.entries()) : {...h}; } } catch (e) {}
+    return of.apply(this, arguments);
+  };
+  const oo = XMLHttpRequest.prototype.open, os = XMLHttpRequest.prototype.setRequestHeader;
+  XMLHttpRequest.prototype.open = function (m, u) { this.__akd = hedef(u); if (this.__akd) window[this.__akd] = {}; return oo.apply(this, arguments); };
+  XMLHttpRequest.prototype.setRequestHeader = function (k, v) { if (this.__akd) window[this.__akd][k] = v; return os.apply(this, arguments); };
+}"""
+
+# Kurum ucu: kurum başına tüm piyasada hisse hisse net (02.11.2026 keşif). Yalnız istenen kodlar döner (aktarım küçük).
+_KUR_CEK = r"""async ([kurumlar, kodlar, gun]) => {
+  const h = window.__kurH; if (!h) return {hata: 'baslik yok'};
+  const ist = new Set(kodlar), out = {};
+  for (let i = 0; i < kurumlar.length; i += 12) {
+    await Promise.all(kurumlar.slice(i, i + 12).map(async k => {
+      const url = `https://api.fintables.com/mobile/brokerages/akd/?brokerage=${k}&start=${gun}&end=${gun}`;
+      try { const r = await fetch(url, {headers: h, signal: AbortSignal.timeout(15000)});
+            if (!r.ok) { out[k] = r.status; return; }
+            const d = await r.json();
+            out[k] = (d.results || []).filter(x => ist.has(x.code)).map(x => [x.code, (x.net || {}).size || 0,
+                       (x.net || {}).cost || 0, (x.total || {}).volume || 0]); }
+      catch (e) { out[k] = String(e).slice(0, 60); }
+    }));
+  }
+  return out;
+}"""
+_KUR_LISTE = r"""async () => { const h = window.__kurH; if (!h) return null;
+  try { const r = await fetch('https://api.fintables.com/brokerages/', {headers: h}); return r.ok ? (await r.json()).map(x => x.code) : null; }
+  catch (e) { return null; } }"""
+KUR_ARALIK, KUR_KIS = 5, 10   # dk: diğer 70 hisse 5 dk'da bir; hata/429 olursa 10 dk kısılır (BIST30 etkilenmez)
+_kur = {"son": None, "kisik": None, "kurumlar": None, "sira": 0}
+
+_CEK = r"""async ([kodlar, gun]) => {
+  const h = window.__akdH; if (!h) return {hata: 'baslik yok'};
+  const sonuc = await Promise.all(kodlar.map(async k => {
+    const url = `https://markets.fintables.com/barbar/server/akd?code=${k}&start=${gun}&end=${gun}`;
+    try { const r = await fetch(url, {headers: h, signal: AbortSignal.timeout(15000)});
+          return [k, r.ok ? await r.json() : {hata: r.status}]; }
+    catch (e) { return [k, {hata: String(e)}]; }
+  }));
+  return Object.fromEntries(sonuc);
+}"""
+
+
+# Fiyat (G1, 02.11.2026): Fintables grafik ucu, 1 dk mum; AKD ucuyla aynı Authorization başlığı. Başlıksız istek 15 dk gecikmeli
+# (realtime_price=false) döner: o durumda yazılmaz (gecikmeli fiyat dakikalık etkiyi bozar).
+_FIYAT = r"""async ([kodlar, bas, bit, res]) => {
+  const h = window.__akdH; if (!h) return {hata: 'baslik yok'};
+  const out = {};
+  for (let i = 0; i < kodlar.length; i += 25) {
+    await Promise.all(kodlar.slice(i, i + 25).map(async k => {
+      const url = `https://markets.fintables.com/barbar/udf/history?symbol=${k}&resolution=${res || 1}&from=${bas}&to=${bit}`;
+      try { const r = await fetch(url, {headers: h, signal: AbortSignal.timeout(15000)});
+            if (!r.ok) { out[k] = r.status; return; }
+            const d = await r.json();
+            out[k] = d.s === 'ok' ? {rt: !!d.realtime_price, t: d.t || [], c: d.c || []} : (d.s || 'bos'); }
+      catch (e) { out[k] = String(e).slice(0, 60); }
+    }));
+  }
+  return out;
+}"""
+_fiyat = {"tam": set()}   # bugün tam gün çekilmiş kodlar (sonra son 12 dk)
+KIYAS = "XU030"           # G4: karne kıyası (endeks, aynı uç); BIST30 turunda fiyat listesine eklenir
+
+
+def onceki_kapanis(o: Oturum, kodlar: list[str], kayit: dict, simdi: dt.datetime) -> str:
+    """G4: önceki işlem gününün kapanışı (günlük mum, aynı udf ucu) -> kayit["onceki"]; gün başına kod başına bir kez.
+    Gün değişimi = son fiyat / önceki kapanış (açılış mumu değil). Yoksa çağıranlar eski yola (ilk 1 dk mum) düşer."""
+    gun = simdi.date().isoformat()
+    if kayit.get("onceki_gun") != gun:
+        kayit["onceki"], kayit["onceki_tarih"], kayit["onceki_gun"] = {}, {}, gun
+    eksik = [k for k in kodlar if k not in kayit["onceki"]]
+    if not eksik:
+        return ""
+    d = o.page.evaluate(_FIYAT, [eksik, int(simdi.timestamp()) - 15 * 86400, int(simdi.timestamp()) + 60, "1D"])
+    if not isinstance(d, dict) or "hata" in d:
+        return " | önceki kapanış yok"
+    n = 0
+    for k, v in d.items():
+        if not isinstance(v, dict):
+            continue
+        onceki = [(t, c) for t, c in zip(v["t"], v["c"]) if c is not None
+                  and dt.datetime.fromtimestamp(t).date().isoformat() < gun]
+        if onceki:
+            t, c = onceki[-1]
+            kayit["onceki"][k] = c
+            kayit["onceki_tarih"][k] = dt.datetime.fromtimestamp(t).date().isoformat()
+            n += 1
+    return f" | önceki kapanış {n}/{len(eksik)}"
+
+
+def anlik_fiyat_yaz(kayit: dict, simdi: dt.datetime) -> None:
+    """G4: kart yedek fiyatı (anlik_fiyat.json; TV ulaşılamazsa) fiyat_1dk'dan: son kapanış + önceki kapanışa göre %."""
+    out = {}
+    for k, f in kayit["f"].items():
+        if not f or k == KIYAS:
+            continue
+        son, ok = float(f[max(f)]), kayit.get("onceki", {}).get(k)
+        out[k] = {"son_fiyat": son, "degisim": round((son / ok - 1) * 100, 2) if ok else None}
+    (CIKTI / "anlik_fiyat.json").write_text(json.dumps({"zaman": simdi.isoformat(timespec="seconds"), "kaynak": "fintables udf 1dk",
+                                                        "fiyat": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def fiyat_tur(o: Oturum, kodlar: list[str]) -> str:
+    """1 dk kapanışları fiyat_1dk.json'a ekler. Hata döngüyü durdurmaz. Döner: kısa durum."""
+    try:
+        yol = _gun_dir() / "fiyat_1dk.json"
+        kayit = akd30_alarm.fiyat_dosya(yol.parent.name) if yol.exists() else {}   # G3: bellek önbelleği (mtime ile)
+        if not kayit:
+            kayit = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {"kaynak": "fintables udf 1dk", "f": {}}
+        simdi = dt.datetime.now()
+        bas_gun = int(dt.datetime.combine(simdi.date(), dt.time(9, 50)).timestamp())
+        tam = [k for k in kodlar if k not in _fiyat["tam"] or k not in kayit["f"]]
+        sonuc = {}
+        for liste, bas in ((tam, bas_gun), ([k for k in kodlar if k not in tam], int(simdi.timestamp()) - 12 * 60)):
+            if liste:
+                sonuc.update(o.page.evaluate(_FIYAT, [liste, bas, int(simdi.timestamp()) + 60]))
+        if "hata" in sonuc:
+            return "fiyat başlık yok"
+        gecikmeli, yazilan = [], 0
+        for k, d in sonuc.items():
+            if not isinstance(d, dict):
+                continue
+            if not d["rt"]:
+                gecikmeli.append(k); continue
+            f = kayit["f"].setdefault(k, {})
+            for t, c in zip(d["t"], d["c"]):
+                if c is not None:
+                    f[dt.datetime.fromtimestamp(t + 60).strftime("%H:%M")] = c   # mum bitişi: o dakikanın sonundaki fiyat
+                    yazilan += 1
+            if k in tam:
+                _fiyat["tam"].add(k)
+        try:
+            ek = onceki_kapanis(o, kodlar, kayit, simdi)
+        except Exception as e:  # noqa: BLE001
+            ek = f" | önceki kapanış {type(e).__name__}"
+        kayit["z"] = simdi.isoformat(timespec="seconds")
+        yol.write_text(json.dumps(kayit, separators=(",", ":")), encoding="utf-8")
+        akd30_alarm.fiyat_onbellek_koy(yol, kayit)
+        try:
+            anlik_fiyat_yaz(kayit, simdi)
+        except Exception:  # noqa: BLE001
+            pass
+        hatali = [k for k, d in sonuc.items() if not isinstance(d, dict)]
+        return (f"fiyat {len(sonuc) - len(hatali) - len(gecikmeli)}/{len(kodlar)}"
+                + (f" gecikmeli {len(gecikmeli)} (yazılmadı)" if gecikmeli else "") + (f" hata {len(hatali)}" if hatali else "") + ek)
+    except Exception as e:  # noqa: BLE001
+        return f"fiyat {type(e).__name__}: {str(e)[:80]}"
+
+
+def baslik_yakala(o: Oturum, tam_yukle: bool = False) -> None:
+    p = o.page
+    if tam_yukle:
+        p.goto("https://fintables.com" + PIYASA_YOL, wait_until="domcontentloaded")
+        p.wait_for_function("() => window.next && window.next.router", timeout=30000)
+    p.evaluate("() => { window.__akdH = null; }")
+    p.evaluate(_YAKALA)
+    if "islem-ekrani" in p.url:
+        _git(p, PIYASA_YOL); p.wait_for_timeout(800)
+    _git(p, HISSE_YOL.format(kod="AKBNK"))
+    p.wait_for_function("() => window.__akdH && Object.keys(window.__akdH).length", timeout=30000)
+
+
+def kurum_yakala(o: Oturum) -> bool:
+    """Kurum sayfasını açıp kurum ucunun başlığını yakalar (hata döngüyü durdurmaz)."""
+    p = o.page
+    try:
+        p.evaluate("() => { window.__kurH = null; }")
+        p.evaluate(_YAKALA)
+        _sira = _kur["sira"] = _kur["sira"] + 1
+        _git(p, KURUM_YOL.format(kod=("MLB", "GRM")[_sira % 2]))   # farklı kurum: sayfa sorguyu yeniden atsın
+        p.wait_for_function("() => window.__kurH && Object.keys(window.__kurH).length", timeout=20000)
+        if not _kur["kurumlar"]:
+            _kur["kurumlar"] = p.evaluate(_KUR_LISTE)
+        return True
+    except Exception as e:  # noqa: BLE001
+        _log(f"kurum başlığı yakalanamadı: {type(e).__name__}")
+        return False
+
+
+def kurum_tur(o: Oturum, an: str, gun: str, seri30: dict) -> bool:
+    """Vakti geldiyse BIST100'ün diğer 70 hissesini kurum ucundan çeker -> seri100/<HHMM>.json. Döner: yazıldı mı."""
+    simdi = dt.datetime.now()
+    if _kur["kisik"] and simdi < _kur["kisik"]:
+        return False
+    if _kur["son"] and (simdi - _kur["son"]).total_seconds() < KUR_ARALIK * 60 - 20:
+        return False
+    try:
+        diger = akd30_alarm.diger70()
+        if not o.page.evaluate("() => !!window.__kurH") and not kurum_yakala(o):
+            raise RuntimeError("başlık yok")
+        kurumlar = _kur["kurumlar"] or sorted({r[0] for sat in seri30.values() for r in sat})
+        veri = o.page.evaluate(_KUR_CEK, [kurumlar, diger, gun])
+        if isinstance(veri, dict) and (veri.get("hata") or any(v in (401, 403) for v in veri.values())):
+            kurum_yakala(o)
+            veri = o.page.evaluate(_KUR_CEK, [kurumlar, diger, gun])
+        hatali = [k for k, v in veri.items() if not isinstance(v, list)]
+        if 429 in veri.values() or len(hatali) > 0.25 * len(kurumlar):
+            _kur["kisik"] = simdi + dt.timedelta(minutes=KUR_KIS)
+            _log(f"kurum ucu: {len(hatali)}/{len(kurumlar)} hata ({', '.join(str(veri[k]) for k in hatali[:3])}); {KUR_KIS} dk kısıldı")
+            return False
+        seri, hacim = {}, {}
+        for k, sat in veri.items():
+            if not isinstance(sat, list):
+                continue
+            for kod, boyut, mal, vol in sat:
+                seri.setdefault(kod, []).append([k, round(boyut), round(boyut * mal)])   # hisse_sade ile aynı: size × net.cost
+                hacim[kod] = hacim.get(kod, 0) + vol / 2
+        sd = _gun_dir() / "seri100"; sd.mkdir(exist_ok=True)
+        (sd / f"{an.replace(':', '')}.json").write_text(json.dumps({"seri": seri, "hacim": {k: round(v) for k, v in hacim.items()},
+                                                                   "kurum_sayisi": len(kurumlar), "hata": len(hatali)},
+                                                                  separators=(",", ":")), encoding="utf-8")
+        _kur["son"] = simdi
+        return True
+    except Exception as e:  # noqa: BLE001  (BIST100 kısmı BIST30'u durdurmaz)
+        _kur["kisik"] = simdi + dt.timedelta(minutes=KUR_KIS)
+        _log(f"kurum ucu hata: {type(e).__name__}: {str(e)[:120]}; {KUR_KIS} dk kısıldı")
+        return False
+
+
+def cek(o: Oturum, kodlar: list[str], gun: str) -> dict:
+    veri = o.page.evaluate(_CEK, [kodlar, gun])
+    if veri.get("hata") or any(isinstance(d, dict) and d.get("hata") in (401, 403) for d in veri.values()):
+        baslik_yakala(o, tam_yukle=True)   # anahtar süresi dolmuş: sayfa yeni anahtarı alır, biz yeniden yakalarız
+        veri = o.page.evaluate(_CEK, [kodlar, gun])
+    return veri
+
+
+def aralik_ozet(once: dict, simdi: dict, bas: str, bit: str) -> list[dict]:
+    """İki seri anı arasındaki fark: hisse başına ilk 5 net alıcı / satıcı (net TL farkı, net lot farkı)."""
+    rows = []
+    for k, sat in simdi.items():
+        o = {x[0]: x for x in once.get(k, [])}
+        fark = []
+        for kurum, nl, nt in sat:
+            eski = o.get(kurum, (kurum, 0, 0))
+            fark.append((kurum, nl - eski[1], nt - eski[2]))
+        for kurum, onl, ont in o.values():   # artık listede olmayan kurum (pozisyonu sıfırladı)
+            if not any(f[0] == kurum for f in fark):
+                fark.append((kurum, -onl, -ont))
+        alici = sorted([f for f in fark if f[2] > 0], key=lambda f: -f[2])[:5]
+        satici = sorted([f for f in fark if f[2] < 0], key=lambda f: f[2])[:5]
+        for taraf, liste in (("alici", alici), ("satici", satici)):
+            for i, (kurum, nl, nt) in enumerate(liste, 1):
+                rows.append({"hisse": k, "bas": bas, "bit": bit, "taraf": taraf, "sira": i, "kurum": kurum,
+                             "kurum_adi": akd30_anlik.ad(kurum), "net_tl": round(nt), "net_lot": int(nl)})
+    return rows
+
+
+def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[str, dict]:
+    t = time.time()
+    gun = dt.date.today().isoformat()
+    veri = cek(o, kodlar, gun)
+    seri, hata, hacim = {}, [], {}
+    for k in kodlar:
+        d = veri.get(k)
+        if not isinstance(d, dict) or d.get("hata") or not d.get("results"):
+            hata.append(f"{k}:{(d or {}).get('hata', 'boş') if isinstance(d, dict) else 'boş'}")
+            continue
+        sat = hisse_sade({"veri": d})
+        _yaz(f"hisse_{k}", sat, str(d.get("end") or gun)[:10])   # uç "2026-11-02 00:00:00" döndürüyor
+        seri[k] = [[s["kurum"], s["net_lot"], round(s["net_tl"])] for s in sat]
+        hacim[k] = round(sum(s["hacim"] for s in sat) / 2)   # akd30_anlik ile aynı tanım
+    an = dt.datetime.now().strftime("%H:%M")
+    sd = _gun_dir() / "seri"; sd.mkdir(exist_ok=True)
+    (sd / f"{an.replace(':', '')}.json").write_text(json.dumps(seri, separators=(",", ":")), encoding="utf-8")
+    hd = _gun_dir() / "seri_hacim"; hd.mkdir(exist_ok=True)
+    (hd / f"{an.replace(':', '')}.json").write_text(json.dumps(hacim, separators=(",", ":")), encoding="utf-8")
+    akd30_anlik.main(kodlar, gun)
+    if onceki and onceki[0] < an:
+        rows = aralik_ozet(onceki[1], seri, onceki[0], an)
+        (CIKTI / "anlik_aralik.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    am = " | " + fiyat_tur(o, kodlar + ([KIYAS] if KIYAS not in kodlar else []))
+    try:   # BIST100 (kurum ucu, 5 dk) + piyasa özeti + alarmlar; hata BIST30 akışını durdurmaz
+        yeni100 = kurum_tur(o, an, gun, seri) if set(kodlar) >= set(akd30_anlik.BIST30) else False
+        if yeni100:
+            am += " | 70 " + fiyat_tur(o, akd30_alarm.diger70())
+        am += " | " + akd30_alarm.tur(an, gun, yeni100) + (" | 100✓" if yeni100 else "")
+    except Exception as e:  # noqa: BLE001
+        am = f" | alarm {type(e).__name__}: {str(e)[:100]}"
+    try:   # strateji defteri (17:55 liste, sonuç doldurma); gün sonundan önce. Hata döngüyü durdurmaz.
+        import akd30_strateji
+        am += " | " + akd30_strateji.tur(an)
+    except Exception as e:  # noqa: BLE001
+        am += f" | strateji {type(e).__name__}"
+    try:   # yakın izleme (04.11): dakika dakika kurum akışı + pencere + ivme + alarm → portal "yakin"; hata döngüyü durdurmaz
+        import akd30_yakin
+        am += " | " + akd30_yakin.tur(an)
+    except Exception as e:  # noqa: BLE001
+        am += f" | yakın {type(e).__name__}"
+    am += karne_tur(an) + profil_tur()
+    try:   # portal /akd30 (KV); hata döngüyü durdurmaz
+        ok, pm = akd30_portal.gonder()
+    except Exception as e:  # noqa: BLE001
+        ok, pm = False, f"portal {type(e).__name__}"
+    print(f"[{an}] {len(seri)}/{len(kodlar)} hisse, {time.time() - t:.1f} sn" + (f" | sorun: {' '.join(hata)}" if hata else "")
+          + ("" if ok else f" | {pm}") + am, flush=True)
+    return an, seri
+
+
+_karne = {"ilk": True, "kapanis": False}
+_profil = {"is": None, "sonuc": None}
+
+
+def profil_tur() -> str:
+    """Dünya 03.11: kurum profili (vurguncu, yüzdelik, sınıf; akd30_kurum) ilk turda arka planda tazelenir (akd.csv
+    akşam 20:30'da değişir; yeniden üretim 5-25 sn, döngüyü bekletmesin). Sonuç bir sonraki turun logunda bir kez."""
+    if _profil["is"] is None:
+        def _calis():
+            try:
+                import akd30_kurum
+                _profil["sonuc"] = akd30_kurum.guncelle()
+            except Exception as e:  # noqa: BLE001
+                _profil["sonuc"] = f"kurum_profil {type(e).__name__}"
+        _profil["is"] = threading.Thread(target=_calis, daemon=True)
+        _profil["is"].start()
+        return ""
+    if _profil["sonuc"]:
+        m, _profil["sonuc"] = " | " + _profil["sonuc"], ""
+        return m
+    return ""
+
+
+def karne_tur(an: str) -> str:
+    """G4: alarm karnesi 5 dk'da bir (+ ilk tur) ve seans sonunda (18:10 sonrası ilk tur) bir kez. Hata döngüyü durdurmaz."""
+    kapanis = an >= "18:10" and not _karne["kapanis"]
+    if not (_karne["ilk"] or kapanis or int(an[3:5]) % 5 == 0):
+        return ""
+    _karne["ilk"] = False
+    _karne["kapanis"] = _karne["kapanis"] or kapanis
+    try:
+        import akd30_karne
+        m = " | " + akd30_karne.guncelle()
+    except Exception as e:  # noqa: BLE001
+        m = f" | karne {type(e).__name__}: {str(e)[:80]}"
+    if kapanis:   # G5: gün sonu özeti (karneden sonra, bir kez; Telegram günde 1, bayrak dosyası). Hata durdurmaz.
+        try:
+            import akd30_gunsonu
+            m += " | " + akd30_gunsonu.tur()
+        except Exception as e:  # noqa: BLE001
+            m += f" | gün sonu {type(e).__name__}"
+    return m
+
+
+class Birak(Exception):
+    """Başka bir iş profili istedi: Chrome kapatılır, döngü bekler."""
+
+
+def _log(m: str) -> None:
+    print(f"[{dt.datetime.now():%H:%M:%S}] {m}", flush=True)
+
+
+def _sonraki(aralik: float) -> dt.datetime:
+    simdi = dt.datetime.now()
+    s = simdi + dt.timedelta(minutes=aralik)
+    s = s.replace(second=5, microsecond=0) - dt.timedelta(minutes=s.minute % aralik if aralik == int(aralik) else 0)
+    return max(s, dt.datetime.combine(simdi.date(), SEANS_BAS))
+
+
+def _bos_bekle(bitis: dt.time, bos_sn: float = BOS_SN) -> bool:
+    """Profil başka işteyken bekle; iş bitip profil bos_sn boyunca boş kalınca True. Seans biterse False."""
+    bos_bas = None
+    while dt.datetime.now().time() < bitis:
+        if profil_sira.istek_var() or profil_sira.profil_kilitli():
+            bos_bas = None
+        elif bos_bas is None:
+            bos_bas = time.time()
+        elif time.time() - bos_bas >= bos_sn:
+            return True
+        time.sleep(5)
+    return False
+
+
+def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
+    onceki = None
+    while dt.datetime.now().time() < bitis:
+        if profil_sira.istek_var() or profil_sira.profil_kilitli():
+            _log("profil başka işte; o iş bitince devam")
+            if not _bos_bekle(bitis):
+                break
+            _log("profil boş, devam")
+        try:
+            with Oturum(True, sira=False) as o:
+                profil_sira.tutuyorum(True)
+                try:
+                    baslik_yakala(o)
+                    while True:
+                        onceki = tur(o, kodlar, onceki)
+                        if aralik <= 0:
+                            return
+                        hedef = _sonraki(aralik)
+                        if hedef.time() > bitis or hedef.date() != dt.date.today():
+                            _log("seans bitti, çıkılıyor"); return
+                        while dt.datetime.now() < hedef:
+                            if profil_sira.istek_var():
+                                raise Birak
+                            o.page.wait_for_timeout(1000)
+                finally:
+                    profil_sira.tutuyorum(False)
+        except Birak:
+            _log("başka iş profili istedi: Chrome kapatıldı, bekleniyor")
+        except GirisYok:
+            raise
+        except Exception as e:  # noqa: BLE001  (ağ/sayfa hatası tüm günü durdurmasın)
+            _log(f"hata: {type(e).__name__}: {str(e)[:200]} | 60 sn sonra yeniden")
+            time.sleep(60)
+    _log("seans bitti, çıkılıyor")
+
+
+if __name__ == "__main__":
+    arg = sys.argv[1:]
+    aralik, bitis = 0.0, SEANS_BIT
+    if "--aralik" in arg:
+        i = arg.index("--aralik"); aralik = float(arg[i + 1]); del arg[i:i + 2]
+    if "--bitis" in arg:
+        i = arg.index("--bitis"); bitis = dt.time.fromisoformat(arg[i + 1]); del arg[i:i + 2]
+    try:
+        main([a.upper() for a in arg] or akd30_anlik.BIST30, aralik, bitis)
+    except GirisYok as e:
+        sys.exit(f"{e}")
