@@ -9,7 +9,8 @@ def _veri():
     go = [{"hisse": "AKBNK", "gun": "2026-11-03", "degisim": 2.0, "veri": "var"},
           {"hisse": "AKBNK", "gun": "2026-11-04", "degisim": 5.0, "veri": "var"},
           {"hisse": "THYAO", "gun": "2026-11-03", "degisim": -1.0, "veri": "yok"},
-          {"hisse": "THYAO", "gun": "2026-11-04", "degisim": -2.0, "veri": "var"}]
+          {"hisse": "THYAO", "gun": "2026-11-04", "degisim": -2.0, "veri": "var"},
+          {"hisse": "XU030", "gun": "2026-11-04", "degisim": 4.0, "veri": "endeks"}]
     donem = [{"hisse": "AKBNK", "kurum": "MLB", "net_tl": 2.5e9}, {"hisse": "THYAO", "kurum": "MLB", "net_tl": -4e8}]
     kb = [{"kurum": "MLB", "kurum_adi": "BofA", "net_tl": 2.1e9}, {"kurum": "FNY", "kurum_adi": "QNB", "net_tl": -1e9}]
     sinyal = [{"hisse": "AKBNK", "gun": "2026-11-04", "sinyal": y.ROL}]

@@ -138,6 +138,8 @@ def main(n_gun: int = 10) -> None:
     kurum_rows = kurum_rows[:8] + kurum_rows[-8:]
     ana_gun = [{"kurum": kod, "kurum_adi": ad(kod), "gun": g, "net_tl": round(kurum_gun[(kod, g)])} for kod in ANA for g in gunler]
     xu = [{"gun": g, "kapanis": fiyat["XU030"][g], "degisim": round((fiyat["XU030"][g] / fiyat["XU030"][onceki[g]] - 1) * 100, 2)} for g in gunler]
+    # tur6: sayfa gün başlığındaki "XU030 %" bunu gun_ozet'teki XU030 satırlarından okur (akd30.js xuGun); önce elle ekleniyordu
+    ozet += [{"hisse": "XU030", "gun": r["gun"], "kapanis": r["kapanis"], "degisim": r["degisim"], "hacim_tl": None, "veri": "endeks"} for r in xu]
 
     CIKTI.mkdir(parents=True, exist_ok=True)
     for ad_, rows in (("akd", akd), ("gun_ozet", ozet), ("donem", donem), ("kurum_bist30", kurum_rows),

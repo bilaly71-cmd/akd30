@@ -54,6 +54,7 @@ def yuzde(x: float) -> str:
 
 
 def uret(go: list, donem: list, kb: list, sinyal: list, xu: list, eski: list) -> list:
+    go = [r for r in go if r.get("veri") != "endeks"]   # XU030 satırları (sayfa gün başlığı için) hisse sayılmaz
     gunler = sorted({r["gun"] for r in go})
     ilk, son = gunler[0], gunler[-1]
     da = donem_ad(ilk, son)
