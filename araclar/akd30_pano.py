@@ -79,6 +79,58 @@ def net_tl(s) -> float:
     return net * fiyat
 
 
+def _yuvarla(m: float) -> float:
+    return round(m, 2) if abs(m) >= 10 else round(m, 3)
+
+
+def maliyet_hesap(gunluk: dict[str, list], gunler: list[str], fiyat_k: dict, n: int = 3, kapi: float = 0.2) -> list[dict]:
+    """tur6 (05.11) kurum maliyet çizgisi: pencerede kümülatif net TL / net lot = kurumun ortalama alış (net alıcı) ya da satış (net satıcı).
+
+    gunluk: gün -> ham AKD satırları [kurum, net_lot, maliyet, islem_lot, islem_tl]. 10 günlük net TL'ye göre ilk n alıcı + ilk n satıcı.
+    Kapı: |Σ net lot| < kapi × Σ |günlük net lot| (alıp satmış, yön tutarsız) ya da maliyet pencerenin kapanış bandı dışında
+    (0,95 × en düşük … 1,05 × en yüksek; kârlı alım-satım netleşince "maliyet" anlamsızlaşır, örn. 05.11 PGSUS BofA 108 < dip 115) → maliyet null + karisik.
+    seri yalnız her tarafın 1. kurumuna (sayfa grafiği onu çizer; dosya boyutu): [[gun, o güne kadarki kümülatif maliyet | null], ...].
+    """
+    lot: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    tlg: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for g in gunler:
+        for s in gunluk.get(g) or []:
+            lot[s[0]][g] += float(s[1])
+            tlg[s[0]][g] += net_tl(s)
+    kap = [float(fiyat_k[g]) for g in gunler if fiyat_k.get(g)]
+    son_kap = next((float(fiyat_k[g]) for g in reversed(gunler) if fiyat_k.get(g)), None)
+    lo, hi = (min(kap) * 0.95, max(kap) * 1.05) if kap else (0.0, float("inf"))
+
+    def gecerli(L: float, T: float, A: float, yon: float) -> float | None:
+        if not L or (L > 0) != (yon > 0) or abs(L) < kapi * A:
+            return None
+        m = T / L
+        return m if lo <= m <= hi else None
+
+    top = {k: sum(v.values()) for k, v in tlg.items()}
+    alici = sorted([k for k, v in top.items() if v > 0], key=lambda k: -top[k])[:n]
+    satici = sorted([k for k, v in top.items() if v < 0], key=lambda k: top[k])[:n]
+    out = []
+    for taraf, liste in (("alici", alici), ("satici", satici)):
+        for i, k in enumerate(liste, 1):
+            L, T, A = sum(lot[k].values()), top[k], sum(abs(v) for v in lot[k].values())
+            m = gecerli(L, T, A, L)
+            r = {"taraf": taraf, "sira": i, "kurum": k, "net_lot": round(L), "net_tl": round(T),
+                 "maliyet": _yuvarla(m) if m is not None else None, "son_kapanis": son_kap,
+                 "uzaklik_pct": round((son_kap / m - 1) * 100, 2) if m and son_kap else None}
+            if m is None:
+                r["karisik"] = True
+            elif i == 1:
+                seri, cl, ct, ca = [], 0.0, 0.0, 0.0
+                for g in gunler:
+                    cl += lot[k].get(g, 0.0); ct += tlg[k].get(g, 0.0); ca += abs(lot[k].get(g, 0.0))
+                    mg = gecerli(cl, ct, ca, L)
+                    seri.append([g, _yuvarla(mg) if mg is not None else None])
+                r["seri"] = seri
+            out.append(r)
+    return out
+
+
 def main(n_gun: int = 10) -> None:
     veri = yukle()
     fiyat = json.load(open(AKD / "araclar/akd30_fiyat.json", encoding="utf-8"))
@@ -141,9 +193,13 @@ def main(n_gun: int = 10) -> None:
     # tur6: sayfa gün başlığındaki "XU030 %" bunu gun_ozet'teki XU030 satırlarından okur (akd30.js xuGun); önce elle ekleniyordu
     ozet += [{"hisse": "XU030", "gun": r["gun"], "kapanis": r["kapanis"], "degisim": r["degisim"], "hacim_tl": None, "veri": "endeks"} for r in xu]
 
+    # tur6: kurum maliyet çizgisi. taraf/sira dosyaya yazılmaz (boyut ≤ 40 KB): sıra dizideki sıra, taraf net_lot işareti
+    maliyet = [{"hisse": k, "kurum_adi": ad(r["kurum"]), **{a: b for a, b in r.items() if a not in ("taraf", "sira") and not (a == "uzaklik_pct" and b is None)}}
+               for k in BIST30 for r in maliyet_hesap(veri[k], gunler, fiyat.get(k, {}))]
+
     CIKTI.mkdir(parents=True, exist_ok=True)
     for ad_, rows in (("akd", akd), ("gun_ozet", ozet), ("donem", donem), ("kurum_bist30", kurum_rows),
-                      ("ana_kurum_gun", ana_gun), ("sinyal", sinyal), ("xu030", xu)):
+                      ("ana_kurum_gun", ana_gun), ("sinyal", sinyal), ("xu030", xu), ("maliyet", maliyet)):
         (CIKTI / f"{ad_}.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(ad_, len(rows))
     eksik = [(r["hisse"], r["gun"]) for r in ozet if r["veri"] == "yok"]
