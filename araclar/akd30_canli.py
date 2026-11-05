@@ -347,6 +347,11 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         am += (" | " + vm) if vm else ""
     except Exception as e:  # noqa: BLE001
         am += f" | viop {type(e).__name__}"
+    try:   # F_XU030 endeks nabzı (05.11): BofA spot akışı ↔ XU030, gün sonu ayrışma; viop.json'dan sonra; hata döngüyü durdurmaz
+        import akd30_endeks
+        am += " | " + akd30_endeks.tur(an)
+    except Exception as e:  # noqa: BLE001
+        am += f" | endeks {type(e).__name__}"
     am += karne_tur(an) + profil_tur()
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz
         ok, pm = akd30_portal.gonder()
