@@ -3,7 +3,7 @@
 Site her dakika yeniden yayınlanmaz; worker (C:/dev/PORTAL/src/akd30.js) tek KV anahtarına yazar, sayfa 60 sn'de bir okur.
 Sır: .env AKD30_YAZ_ANAHTAR (worker'daki secret AKD30_YAZ ile aynı; koda/log'a yazılmaz). Adres: .env AKD30_PORTAL_URL
 (varsayılan https://portal.bilaly71.workers.dev). Hata döngüyü DURDURMAZ: False döner, çağıran tek satır loglar.
-Elle: .venv\\Scripts\\python.exe araclar\\akd30_portal.py
+Elle: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_portal.py
 """
 from __future__ import annotations
 

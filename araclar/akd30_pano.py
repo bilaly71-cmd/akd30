@@ -3,10 +3,10 @@
 Kaynak: data/raw/akd/<KOD>_akd_*.json (akşam çekimi; aynı gün için en çok satırlı dosya alınır),
 eksik günler C:/dev/akd-backtest/veri/akd_tum.csv'den (14 hisse, 2024-10 → 2026-10-28) doldurulur.
 Net TL = net lot × kurumun o günkü ortalama işlem fiyatı (işlem TL / işlem lot); işlem yoksa maliyet.
-Fiyat: araclar/akd30_fiyat.json (Fintables MCP günlük kapanış; Claude oturumu yazar).
+Fiyat: C:/dev/akd30/araclar/akd30_fiyat.json (Fintables MCP günlük kapanış; Claude oturumu yazar).
 Çıktı: data/raw/akd30_pano/*.json (pano veri setleri).
 
-Kullanım: .venv\\Scripts\\python.exe araclar\\akd30_pano.py [GUN_SAYISI=10]
+Kullanım: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_pano.py [GUN_SAYISI=10]
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def net_tl(s) -> float:
 
 def main(n_gun: int = 10) -> None:
     veri = yukle()
-    fiyat = json.load(open(KOK / "araclar/akd30_fiyat.json", encoding="utf-8"))
+    fiyat = json.load(open(AKD / "araclar/akd30_fiyat.json", encoding="utf-8"))
     tum_gunler = sorted({g for k in BIST30 for g in veri[k]} & set(fiyat["XU030"]))
     gunler = tum_gunler[-n_gun:]
     onceki = {g: tum_gunler[tum_gunler.index(g) - 1] for g in gunler}

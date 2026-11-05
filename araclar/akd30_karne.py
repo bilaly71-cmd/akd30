@@ -32,7 +32,7 @@ Kurallar:
       yalnız yeniden üretildi). Özet `genel` tümü, `genel_canli` / `tip_canli` yalnız canlı.
   - ayrisma (B): beklenen yön alarmın `beklenen` alanı ("yukari"/"asagi"); yoksa None.
 
-Elle:  .venv\\Scripts\\python.exe araclar\\akd30_karne.py [GUN] [--replay]
+Elle:  C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_karne.py [GUN] [--replay]
 Döngü: import akd30_karne; akd30_karne.guncelle()   -> kısa durum satırı döner, hata fırlatmaz.
 """
 from __future__ import annotations

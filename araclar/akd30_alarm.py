@@ -14,7 +14,7 @@ Girdi (data/raw/anlik/<GUN>/):
 Yeniden başlatma: motor bugünün seri dosyalarını sessizce yeniden oynatır (geçmiş/tepe kurulur); alarm_durum.json'daki
 ve yeniden oynatmada çıkan alarmlar tekrar BİLDİRİLMEZ.
 
-Elle:  .venv\\Scripts\\python.exe araclar\\akd30_alarm.py --replay 2026-11-02 [--yaz]
+Elle:  C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_alarm.py --replay 2026-11-02 [--yaz]
 """
 from __future__ import annotations
 

@@ -14,10 +14,10 @@ AKD isteğinin başlığı SAYFA İÇİNDE yakalanır (anahtar tarayıcıdan ç�
                                            realtime_price=true). BIST30 her tur, diğer 70 kurum turunda (5 dk). Yahoo yok.
   portal /akd30: anlik + anlik_ozet -> POST /api/akd30/anlik (akd30_portal.py, KV; .env AKD30_YAZ_ANAHTAR)
 Kullanım:
-  .venv\\Scripts\\python.exe araclar\\akd30_canli.py                 # tek tur
-  .venv\\Scripts\\python.exe araclar\\akd30_canli.py --aralik 5      # 5 dk'da bir, seans sonuna (18:15) kadar
-  .venv\\Scripts\\python.exe araclar\\akd30_canli.py ASELS THYAO --aralik 15 --bitis 17:00
-  .venv\\Scripts\\python.exe araclar\\akd30_canli.py --aralik 1      # görevdeki kurulum (Bilal 02.11.2026: 1 dk)
+  C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_canli.py                 # tek tur
+  C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_canli.py --aralik 5      # 5 dk'da bir, seans sonuna (18:15) kadar
+  C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_canli.py ASELS THYAO --aralik 15 --bitis 17:00
+  C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_canli.py --aralik 1      # görevdeki kurulum (Bilal 02.11.2026: 1 dk)
 Chrome penceresi görünür açılır (headless Cloudflare'da takılıyor). Sıra (takas_radar/profil_sira.py): başka bir iş
 (anlik, takas, akşam, giriş…) profili isterse döngü Chrome'u kapatır; o iş bitip profil 2 dk boş kalınca geri döner.
 Aradaki boşluk anlik_aralik.json'da tek aralık (bas-bit) olarak görünür.

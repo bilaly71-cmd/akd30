@@ -7,7 +7,7 @@ Fiyat (opsiyonel): data/raw/akd30_pano/anlik_fiyat.json {"zaman": "...", "fiyat"
 (Fintables MCP hisse_senetleri.son_fiyat / gunici_getiri; Claude oturumu yazar). Yoksa null.
 
 Çıktı: data/raw/akd30_pano/anlik.json, anlik_ozet.json
-Kullanım: .venv\\Scripts\\python.exe araclar\\akd30_anlik.py [KOD ...] [--gun YYYY-MM-DD]
+Kullanım: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_anlik.py [KOD ...] [--gun YYYY-MM-DD]
 """
 from __future__ import annotations
 

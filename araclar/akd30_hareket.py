@@ -7,7 +7,7 @@ Tarih kapısı: AKD sorgusunun bitiş günü (anahtar.end) sirketler.json'daki s
 Çıktı: C:/dev/PORTAL/public/arsiv/akd30/hareket.json (/arsiv/akd30/* yalnız yöneticiye açık; yayinla.mjs 30 dk'lık döngüde commit eder)
        + ham kayıt data/raw/akd30_hareket/<GUN>.json.
 Tetik: araclar/aksam.cmd (hafta içi 20:30 görev "takas-aksam"), takas_radar aksam'dan sonra.
-Elle: .venv\\Scripts\\python.exe araclar\\akd30_hareket.py [--n 6] [--portal C:/dev/PORTAL]
+Elle: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_hareket.py [--n 6] [--portal C:/dev/PORTAL]
 Çıkış kodu: 0 tamam, 2 Fintables girişi düşmüş (python -m takas_radar takas-giris), 3 profil kilitli, 4 tarih uyuşmadı (yazılmadı).
 """
 from __future__ import annotations

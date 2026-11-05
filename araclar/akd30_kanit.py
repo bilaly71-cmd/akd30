@@ -18,7 +18,7 @@
 Kıyas XU100 (fiyatlar/xu100.csv). |günlük getiri| > %25 olan hisse-günü (sermaye işlemi olasılığı) ileri
 penceresine düşen olay dışlanır. Sonuçlar ipucudur; "kesin" dil yok.
 
-Kullanım: .venv\\Scripts\\python.exe araclar\\akd30_kanit.py [karne|fon|ucgen|hepsi]
+Kullanım: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_kanit.py [karne|fon|ucgen|hepsi]
 """
 from __future__ import annotations
 

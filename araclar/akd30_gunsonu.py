@@ -6,7 +6,7 @@ anlik_ozet.json (son fiyat, gün %), alarm_karne.json (+30 dk sonuçları); fiya
 (akd30_portal.gonder); sayfa kartı 18:10'dan ertesi gün 10:30'a kadar gösterir.
 Tetik: akd30_canli.karne_tur kapanış dalı (18:10 sonrası bir kez, karneden sonra). Telegram: günde 1 (bayrak dosyası <GUN>.tg),
 .env AKD30_TELEGRAM=0 ile kapanır; Telegram ayarı yoksa sessizce atlar.
-Elle: .venv\\Scripts\\python.exe araclar\\akd30_gunsonu.py [--gun 2026-11-02] [--yaz] [--telegram]
+Elle: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_gunsonu.py [--gun 2026-11-02] [--yaz] [--telegram]
 Isabet tanımı (G5): nötr (getiri 0) hariç, a/b. Piyasa yönü: alarm anındaki XU030 gün değişimi (önceki kapanışa göre).
 """
 from __future__ import annotations

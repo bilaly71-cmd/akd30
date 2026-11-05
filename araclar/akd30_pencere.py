@@ -35,7 +35,7 @@ B (03.11.2026, yalnız ekleme; skor/faz değişmedi; ölçü = seri net TL, skor
     "skt": {"g"|"5"|"20"|"60": {hisse: skor%}} vurguncu kurumlar çıkarılarak Top-5 skor (yalnız skordan farklıysa).
     "yp": {hisse: {kurum: 0-100}} BIST30 gün ilk 2 alıcı + ilk 2 satıcının gün netinin kendi geçmiş gün netlerine göre yüzdeliği
         (geçmiş = tam gün; gün içi değer kısmi gündür, gün ilerledikçe kıyas anlamlanır).
-Elle: .venv\\Scripts\\python.exe araclar\\akd30_pencere.py [GUN] [HH:MM]   (günü yeniden oynatıp yazar, kontrol için)
+Elle: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_pencere.py [GUN] [HH:MM]   (günü yeniden oynatıp yazar, kontrol için)
 """
 from __future__ import annotations
 
