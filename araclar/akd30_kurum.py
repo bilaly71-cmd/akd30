@@ -1,7 +1,7 @@
 """AKD30 kurum profili (A1, 03.11.2026): günlük AKD geçmişinden kurum×hisse davranış etiketleri. LLM yok, kurallı.
 
 Girdi : data/store/akd.csv (tarih,hisse,kurum,net_lot,maliyet,islem_lot,islem_tl), data/store/evren_ohlcv.csv (getiri ölçümü).
-Çıktı : data/raw/akd30_pano/kurum_profil.json (yalnız yerel; POST'a girmez). Şema: _notlar/takas-analiz/akd30_dunya/SOZLESME.md.
+Çıktı : data/raw/akd30_pano/kurum_profil.json (yalnız yerel; POST'a girmez). Şema: _notlar/akd30/akd30_dunya/SOZLESME.md.
 
 Ölçüler (hisse-gün):
   hacim_tl = Σ islem_tl / 2 (her işlemin alıcısı ve satıcısı ayrı satır; ohlcv hacim_tl ile oran medyanı 2,00).
