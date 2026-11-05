@@ -50,7 +50,27 @@ def yukle() -> dict[str, dict[str, list]]:
     for (k, gun), satir in tum.items():
         if gun not in veri[k]:
             veri[k][gun] = satir
+    for k in BIST30:   # tur6 (05.11): akşam çekimi eksikse canlı döngünün gün sonu kaydı (04.11'de 3 hissede birebir aynı)
+        for gun, satir in canli_gun_sonu(k).items():
+            if gun not in veri[k]:
+                veri[k][gun] = satir
     return veri
+
+
+def canli_gun_sonu(k: str, kok: Path | None = None) -> dict[str, list]:
+    """anlik/<gun>/hisse_<k>.json (akd30_canli, 18:10 sonrası okuma) -> {gun: [kurum, net_lot, maliyet, islem_lot, islem_tl]}."""
+    out: dict[str, list] = {}
+    for f in sorted(glob.glob(str((kok or KOK) / f"data/raw/anlik/*/hisse_{k}.json"))):
+        try:
+            d = json.load(open(f, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        gun, okuma = d.get("veri_gunu"), str(d.get("okuma") or "")
+        if not gun or okuma[:10] != gun or okuma[11:16] < "18:10" or not d.get("satirlar"):
+            continue
+        out[gun] = [[r["kurum"], r["net_lot"], r.get("net_mal"), (r["hacim"] / r["mal"]) if r.get("mal") else 0, r.get("hacim") or 0]
+                    for r in d["satirlar"]]
+    return out
 
 
 def net_tl(s) -> float:

@@ -18,7 +18,7 @@ def _oz(h, dg, mlb, fy=10.0):
     return {"hisse": h, "gun": "2026-11-02", "son_fiyat": fy, "degisim": dg, "hacim_tl": 1000, "mlb_net_tl": mlb}
 
 
-YUZ = {"AAA": 0.95, "BBB": 0.85, "CCC": 0.92, "DDD": 0.99, "EEE": None}
+YUZ = {"AAA": 95.0, "BBB": 85.0, "CCC": 92.0, "DDD": 99.0, "EEE": None, "FFF": 52.9}   # tur6: gerçek ölçek 0-100 (akd30_kurum.yuzdelik_hesap)
 
 
 def yuz_fn(h, k, net):
@@ -29,7 +29,7 @@ def yuz_fn(h, k, net):
 class S8(unittest.TestCase):
     def setUp(self):
         self.oz = [_oz("AAA", 2.0, 500),      # tetik
-                   _oz("BBB", 3.0, 500),      # yüzdelik 0,85 < 0,90
+                   _oz("BBB", 3.0, 500),      # yüzdelik 85 < 90
                    _oz("CCC", 0.5, 500),      # gün < +%1
                    _oz("DDD", 9.8, 500),      # tavan yakını → elenir
                    _oz("EEE", 2.0, 500),      # yüzdelik yok
@@ -38,10 +38,10 @@ class S8(unittest.TestCase):
     def test_tetik_ve_tavan_elemesi(self):
         t, el, d = S.kontra_tetik([], self.oz, vurg=None, yuz=yuz_fn)
         self.assertEqual([x["h"] for x in t["S8"]], ["AAA"])
-        self.assertEqual(t["S8"][0]["p"], 0.95)
+        self.assertEqual(t["S8"][0]["p"], 95.0)
         self.assertEqual([(x["h"], x["k"]) for x in el if x["k"] == "S8"], [("DDD", "S8")])
         self.assertNotIn("S8", d)
-        self.assertEqual(S.liste_k(t)["S8"], [{"h": "AAA", "p": 0.95}])
+        self.assertEqual(S.liste_k(t)["S8"], [{"h": "AAA", "p": 95.0}])
 
     def test_veri_yok(self):
         t, el, d = S.kontra_tetik([], self.oz, vurg=None, yuz=None)
@@ -63,7 +63,7 @@ class S8(unittest.TestCase):
 
     def test_en_cok_3_ve_kural(self):
         oz = [_oz(h, 2.0, 100) for h in "ABCDE"]
-        t, _, _ = S.kontra_tetik([], oz, vurg=None, yuz=lambda h, k, n: 0.9 + "ABCDE".index(h) / 100)
+        t, _, _ = S.kontra_tetik([], oz, vurg=None, yuz=lambda h, k, n: 90.0 + "ABCDE".index(h))
         self.assertEqual(len(t["S8"]), 5)
         self.assertEqual([x["h"] for x in S.liste_k(t)["S8"]], ["E", "D", "C"])
         self.assertEqual(S.KURAL["S8"], ("BIL-M1 MLB alıp yükseltiyor", "hipotez"))

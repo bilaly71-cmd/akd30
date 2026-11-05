@@ -54,7 +54,7 @@ KURAL = {"S1": ("Kapanış devri", "aday"), "S2": ("Rol skoru (kaba)", "B"), "S3
          "S6": ("Kısa tutuş tersi", "hipotez"), "S7": ("Ters Top-5", "kontrol"),
          "S8": ("BIL-M1 MLB alıp yükseltiyor", "hipotez")}
 S6_ESIK, S7_ESIK = 5.0, -5.0
-S8_YUZ, S8_ESIK, S8_GUN = 0.90, 1.0, 3
+S8_YUZ, S8_ESIK, S8_GUN = 90.0, 1.0, 3   # tur6 05.11: yüzdelik 0-100 ölçeğinde (önce 0.90 yazılıydı → süzgeç fiilen kapalıydı)
 _YOK = object()           # kontra_tetik(yuz=_YOK): S8 hesaplanmaz (eski çağrılar)
 SONUC_KURAL = ("S1", "S2", "S3", "S6", "S7", "S8")
 NOT = "Eğitim amaçlıdır, yatırım tavsiyesi değildir."
