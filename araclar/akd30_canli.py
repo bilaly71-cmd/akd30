@@ -341,6 +341,12 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         am += " | " + akd30_yakin.tur(an)
     except Exception as e:  # noqa: BLE001
         am += f" | yakın {type(e).__name__}"
+    try:   # VİOP farkları (05.11): spot ↔ yakın ↔ t+1, 5 dk'da bir, aynı oturum + aynı uç → portal /viop; hata döngüyü durdurmaz
+        import akd30_viop
+        vm = akd30_viop.tur(o, an, _FIYAT)
+        am += (" | " + vm) if vm else ""
+    except Exception as e:  # noqa: BLE001
+        am += f" | viop {type(e).__name__}"
     am += karne_tur(an) + profil_tur()
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz
         ok, pm = akd30_portal.gonder()

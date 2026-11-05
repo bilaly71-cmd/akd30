@@ -1,0 +1,19 @@
+{
+  "uretim": "2026-11-05",
+  "kaynak": "Fintables hisse_senedi_temettuler: VİOP'ta vadelisi olan 47 payın 2023-11 sonrası Kasım-Şubat ödemeleri. KAP'ta açıklanmış (temettu.json) olanlar sayfada 'kesin/öneri' olarak ayrıca gelir; burası yalnız 'geçmiş düzen'.",
+  "desen": {
+    "MGROS": {"aylar": [11], "gecmis": ["2024-11-13", "2025-11-12"], "verim": 0.73, "not": "Son 2 yıl Kasım ortası ödedi"},
+    "ENKAI": {"aylar": [1], "gecmis": ["2024-01-03", "2026-01-14"], "verim": 1.03, "not": "Ocak başında ödeme düzeni (yakın vadelerden sonra)"},
+    "TKFEN": {"aylar": [12], "gecmis": ["2025-12-31"], "verim": 0.47, "not": "Geçen yıl Aralık sonunda ödedi"},
+    "FROTO": {"aylar": [11, 12], "gecmis": ["2024-11-22", "2025-12-03"], "verim": 1.4, "not": "Her yıl Kasım-Aralık"},
+    "TCELL": {"aylar": [12], "gecmis": ["2023-12-20", "2024-12-05", "2025-12-26"], "verim": 1.84, "not": "Her yıl Aralık"},
+    "BIMAS": {"aylar": [12], "gecmis": ["2023-12-20", "2024-12-18", "2025-12-17"], "verim": 0.88, "not": "Her yıl Aralık taksiti"},
+    "ASELS": {"aylar": [11], "gecmis": ["2023-11-22", "2024-11-25", "2025-11-25"], "verim": 0.13, "not": "Her yıl Kasım sonu"}
+  },
+  "sermaye_kaynak": "Fintables hisse_senedi_sermaye_artirimlari, dağıtılmamış + onaylanmamış kayıtlar (05.11.2026). VİOP'ta sermaye artırımında sözleşme düzeltilir: farkı bozmaz, ama düzeltme günü fiyat/çarpan değişir.",
+  "sermaye": {
+    "GUBRF": "%300 bedelsiz bekleniyor (onay süreci); sözleşme düzeltilecek",
+    "SASA": "Sermaye artırımı süreci (onay bekliyor); sözleşme düzeltilecek",
+    "HALKB": "Sermaye artırımı süreci (onay bekliyor); sözleşme düzeltilecek"
+  }
+}
