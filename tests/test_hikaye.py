@@ -42,3 +42,13 @@ def test_hisse_analiz_evre_ve_karsi_taraf():
     assert a["evreler"][0]["karsi"][0]["k"] == "B"
     assert a["evreler"][1]["karsi"][0]["k"] == "C"
     assert a["fark"] and a["fark"][0]["sira"] == "önce sat, sonra geri al"
+
+
+def test_karne_hukum_gun_kapisi():
+    import akd30_evre_karne as k
+    assert k.hukum(150, 200, 5) == "erken"          # çok evre ama 5 gün: hüküm yok
+    assert k.hukum(150, 200, 25) == "işaret var"
+    assert k.hukum(50, 200, 25) == "ters işaret"
+    assert k.hukum(100, 200, 25) == "belirsiz"
+    lo, hi = k.wilson(60, 100)
+    assert 0.5 < lo < 0.6 < hi < 0.7

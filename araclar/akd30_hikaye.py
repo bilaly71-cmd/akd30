@@ -513,6 +513,14 @@ def hikaye(gun: str, hisseler: list[dict], p: dict, dikkat: list[dict]) -> list[
     return par
 
 
+def gecmis_karne() -> dict:
+    p = KOK / "data/raw/akd30_pano/kurum_karne.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("kurum_hisse", {})
+    except Exception:
+        return {}
+
+
 def uret(gun: str) -> dict | None:
     fiyat, onceki, seri, hacim = yukle(gun)
     if not seri:
@@ -523,9 +531,13 @@ def uret(gun: str) -> dict | None:
         return None
     p = piyasa_analiz(hisseler, fiyat, onceki, seri)
     dk_ = dikkat_listesi(hisseler, p)
-    detay = []
+    gecmis = gecmis_karne()
     for x in sorted(hisseler, key=lambda x: -x["hacim"]):
         x["anlati"] = [aktor_ozet(a, x) for a in x["aktorler"] if a["evreler"]]
+        for a in x["aktorler"]:  # 2 yıllık kurum×hisse karnesi (akd30_kanit.py), yalnız n ≥ 30
+            g = gecmis.get(f"{x['kod']}|{a['k']}")
+            if g and (g.get("n") or 0) >= 30:
+                a["gecmis"] = {k: g.get(k) for k in ("n", "isabet_1g", "ort_1g", "q_1g", "isabet_5g", "ort_5g", "q_fdr", "stil")}
     return {"gun": gun, "tarih": tarih_metni(gun), "uretim": dt.datetime.now().isoformat(timespec="minutes"),
             "son_an": max(x["son_an"] for x in hisseler), "piyasa": p, "dikkat": dk_,
             "hikaye": hikaye(gun, hisseler, p, dk_), "hisseler": sorted(hisseler, key=lambda x: -x["hacim"])}
@@ -575,5 +587,10 @@ if __name__ == "__main__":
         arg = g[-1:] if g else []
     for gun in arg:
         yaz(gun)
+    try:  # karne (akd30_evre_karne.py): tüm günlerden yeniden; hata raporu bozmaz
+        import akd30_evre_karne
+        akd30_evre_karne.yaz()
+    except Exception as e:
+        print("akd30_hikaye: karne yazılamadı:", e)
     if arg and "--son-yok" not in sys.argv and (CIKTI / f"{arg[-1]}.json").exists():
         son_akisa_yaz(arg[-1])
