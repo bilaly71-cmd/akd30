@@ -43,7 +43,7 @@ def gun_isle(gun: str) -> dict:
     bosluk = [[a, b] for a, b in zip(saatler, saatler[1:]) if dk(b) - dk(a) > 1]
     return {"gun": gun, "kurumlar": KURUM, "alanlar": ["an", "kum_lot", "kum_tl", "dk_lot", "dk_tl", "fiyat"],
             "kayit_sayisi": len(saatler), "ilk": saatler[0], "son": saatler[-1], "kayit_bosluklari": bosluk,
-            "hisse_sayisi": len(hisseler), "veri": out}
+            "hisse_sayisi": len(hisseler), "onceki": json.loads((kok / "fiyat_1dk.json").read_text(encoding="utf-8")).get("onceki", {}), "veri": out}
 
 
 def ozet_md(r: dict, alarmlar: list) -> str:
@@ -95,7 +95,7 @@ def main(argv=None) -> int:
         ts = sorted({a[0] for s in r["veri"]["MLB"].values() for a in s})
         site = {"gun": g, "t": ts, "kurumlar": KURUM, "bosluk": r["kayit_bosluklari"], "h": {}}
         for h in sorted(r["veri"]["MLB"]):
-            e = {"p": [a[5] for a in r["veri"]["MLB"][h]]}
+            e = {"p": [a[5] for a in r["veri"]["MLB"][h]], "o": r["onceki"].get(h)}  # o = onceki kapanis (% hesabi icin)
             for k in KURUM:
                 s = r["veri"][k][h]
                 e[k] = {"l": [a[1] for a in s], "t": [round(a[2] / 1000) for a in s]}
