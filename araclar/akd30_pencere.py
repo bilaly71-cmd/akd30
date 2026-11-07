@@ -25,6 +25,7 @@ G3: "mg": {"bas", "adim": 5, "h": {hisse: {"k": [a1, a2, s1, s2], "n": [[kümül
     f = o dakikadaki 1 dk kapanış (FIYAT_TOL dk tolerans, yoksa bir önceki nokta).
     "isi": {"h": [30 kod], "s": [[kurum, [30 gün neti mn TL, 0 = yok]]...], "ilk5": [kurum...]} ana 6 kurum + izlenen dışı
     BIST30 toplam |net| ilk 5; net = net lot × mal (kartın Gün değeriyle aynı tanım, akd30_anlik).
+    07.11: p[w]["isi"] aynı biçimde o pencerenin neti (kart farkıyla aynı tanım: lot farkı × mal; ilk 5 = o pencerenin).
 B (03.11.2026, yalnız ekleme; skor/faz değişmedi; ölçü = seri net TL, skor() ile aynı):
     "em": {"g"|"5"|"20"|"60": {hisse: [kurum, pay%, "a"|"s"]}} emilim: faz sessiz/düşüşte toplama (ts/td) ya da sessiz/tepede
         dağıtım (ds/dy) iken o pencerede baskın taraftaki 1. kurum ve payı (kurumun neti / o tarafın toplam neti).
@@ -134,6 +135,7 @@ def hesapla(m: A.Motor, an: str, gun: str) -> dict:
             continue
         once = oku30(taban)
         kart = {}
+        net_w: dict[str, dict[str, float]] = {}   # 07.11: pencere ısı haritası (kurum -> hisse -> TL, tüm kurumlar)
         for h, sat in seri.items():
             simdi_d, once_d = _kart_degerleri(sat, mal.get(h, {})), _kart_degerleri(once.get(h, []), mal.get(h, {}))
             fark = []
@@ -142,6 +144,7 @@ def hesapla(m: A.Motor, an: str, gun: str) -> dict:
                 tl_ = lot * mal[h][k] if mal.get(h, {}).get(k) else simdi_d.get(k, (0, 0))[1] - once_d.get(k, (0, 0))[1]
                 if round(tl_):
                     fark.append([k, round(tl_), int(lot)])
+                    net_w.setdefault(k, {})[h] = tl_
             al = sorted([f for f in fark if f[1] > 0], key=lambda f: -f[1])[:5]
             sa = sorted([f for f in fark if f[1] < 0], key=lambda f: f[1])[:5]
             kart[h] = [al, sa]
@@ -160,7 +163,8 @@ def hesapla(m: A.Motor, an: str, gun: str) -> dict:
             for x in (P or {}).get("alici", []) + (P or {}).get("satici", []):
                 for y in x["hisseler"]:
                     ciftler.add((y["hisse"], x["kurum"]))
-        p[str(w)] = {"bas": _an(taban), "bit": an, "kart": kart, "piyasa30": p30, "piyasa100": p100}
+        p[str(w)] = {"bas": _an(taban), "bit": an, "kart": kart, "piyasa30": p30, "piyasa100": p100,
+                     "isi": _isi_net(net_w, [h for h in akd30_anlik.BIST30 if h in seri], adlar)}
 
     # ---- 10 dk önce
     on10 = None
@@ -442,6 +446,13 @@ def _isi(seri: dict, mal: dict, adlar: dict) -> dict | None:
     for h in hisseler:
         for k, (_lot, tl_) in _kart_degerleri(seri[h], mal.get(h, {})).items():
             net.setdefault(k, {})[h] = tl_
+    return _isi_net(net, hisseler, adlar)
+
+
+def _isi_net(net: dict[str, dict[str, float]], hisseler: list[str], adlar: dict) -> dict | None:
+    """Ortak çekirdek (gün ve pencere): net = {kurum: {hisse: TL}} -> ana 6 + izlenen dışı |net| ilk 5 × hisseler, mn TL."""
+    if not hisseler:
+        return None
     top = sorted((k for k in net if k not in ANA6), key=lambda k: -sum(abs(v) for v in net[k].values()))[:5]
     satirlar = []
     for k in list(ANA6) + top:
