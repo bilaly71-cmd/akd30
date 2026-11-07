@@ -1,6 +1,6 @@
 """Oyun backtest veri seti (07.11.2026, Bilal): KCHOL, YKBNK, EKGYO icin dakikalik fiyat + yuzde + 4 kurum (BofA, Yapi Kredi, Garanti, Is Yatirim).
 Kaynak: TAKAS_KOK/data/raw/anlik/<GUN>/{seri,seri_hacim}/<HHMM>.json + fiyat_1dk.json. Cikti: _notlar/akd30/dakika/oyun_backtest/veri/<HISSE>.csv + KAPSAM.md
-Kullanim: python oyun_veri.py [HISSE ...]   (tek gecis, ~1-2 dk)
+Kullanim: python oyun_veri.py [--kurum MLB,YKR,GRM,IYM,AKM,...] [HISSE ...]   (tek gecis, ~1-2 dk; --kurum verilmezse 4 kurum, sutun adi = takma ad ya da kucuk harf kod)
 Not: seri = kurumun gun basindan KUMULATIF NET (alis - satis) lot ve TL; dakikalik ayri alis/satis yok (yalniz gun sonu toplami tam.json'da).
 Gunun ilk kaydinda dk_* bos (onceki kayit yok; kayit gun ortasinda basladiysa kum_* o ana kadarki birikimdir)."""
 import csv
@@ -20,7 +20,12 @@ def dk(t):
 
 
 def main(argv=None):
-    hisseler = (argv or sys.argv[1:]) or HISSELER
+    global KURUM
+    arg = list(argv or sys.argv[1:])
+    if "--kurum" in arg:
+        i = arg.index("--kurum"); kod = arg[i + 1].split(","); del arg[i:i + 2]
+        KURUM = {k: KURUM.get(k, k.lower()) for k in kod}
+    hisseler = arg or HISSELER
     CIKTI.mkdir(parents=True, exist_ok=True)
     gunler = sorted(p.name for p in KOK.iterdir() if (p / "seri").is_dir() and p.name >= "2026-11-02")
     kol = ["gun", "an", "bosluk_dk", "fiyat", "pct_onceki_kapanis", "hacim_kum_tl", "hacim_dk_tl"]
