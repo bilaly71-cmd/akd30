@@ -89,6 +89,18 @@ def main(argv=None) -> int:
     for g in gunler:
         r = gun_isle(g)
         (CIKTI / f"{g}.json").write_text(json.dumps(r, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        # site dosyasi (kolonsal, kucuk): akd30_pano/gunluk/kurum/<GUN>.json -> akd30-kopyala -> /arsiv/akd30/gunluk/kurum/ -> /akd30-gun
+        SITE = KOK / "data/raw/akd30_pano/gunluk/kurum"
+        SITE.mkdir(parents=True, exist_ok=True)
+        ts = sorted({a[0] for s in r["veri"]["MLB"].values() for a in s})
+        site = {"gun": g, "t": ts, "kurumlar": KURUM, "bosluk": r["kayit_bosluklari"], "h": {}}
+        for h in sorted(r["veri"]["MLB"]):
+            e = {"p": [a[5] for a in r["veri"]["MLB"][h]]}
+            for k in KURUM:
+                s = r["veri"][k][h]
+                e[k] = {"l": [a[1] for a in s], "t": [round(a[2] / 1000) for a in s]}
+            site["h"][h] = e
+        (SITE / f"{g}.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         alarmlar = []
         ap = KOK / "data/raw/akd30_pano/alarmlar.json"
         if ap.exists():
