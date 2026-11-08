@@ -18,6 +18,19 @@ from pathlib import Path
 KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
 CIKTI = Path("C:/dev/_notlar/akd30/dakika/kurum_dakika")
 KURUM = {"MLB": "BofA", "YKR": "Yapı Kredi", "GRM": "Garanti", "IYM": "İş Yatırım"}
+KUYRUK_N = 15   # canlı parça: son 15 dk (sayfa 60 sn'de bir bakar; sekme 15 dk'dan uzun gizli kaldıysa tam dosyayı çeker)
+
+
+_BELLEK: dict = {}   # 08.11: canlı döngü tek süreç, seri dakika dosyaları yazıldıktan sonra değişmez → (yol, mtime) ile bir kez oku
+
+
+def _oku(f: Path) -> dict:
+    a = (str(f), f.stat().st_mtime_ns)
+    if a not in _BELLEK:
+        if len(_BELLEK) > 2000:
+            _BELLEK.clear()
+        _BELLEK[a] = json.loads(f.read_text(encoding="utf-8"))
+    return _BELLEK[a]
 
 
 def gun_isle(gun: str) -> dict:
@@ -33,7 +46,7 @@ def gun_isle(gun: str) -> dict:
         hhmm = f.stem
         t = f"{hhmm[:2]}:{hhmm[2:]}"
         saatler.append(t)
-        d = json.loads(f.read_text(encoding="utf-8"))
+        d = _oku(f)
         for h, satirlar in d.items():
             hisseler.add(h)
             m = {r[0]: (r[1], r[2]) for r in satirlar}
@@ -110,7 +123,7 @@ def site_dosyasi(r: dict, lot: bool = True, ek: int = 3, alarmlar: list | None =
     site["adlar"] = adlar
     if alarmlar is not None:
         site["alarm"] = [[a.get("an"), a.get("hisse"), a.get("kurum_adi") or a.get("kurum") or "", a.get("tip"), a.get("onem"),
-                          (a.get("mesaj") or "")[:220]] for a in alarmlar if a.get("hisse")][-400:]
+                          (a.get("mesaj") or "")[:220]] for a in sorted(alarmlar, key=lambda a: a.get("an") or "") if a.get("hisse")][-400:]
     return site
 
 
@@ -122,6 +135,30 @@ def _alarmlar(gun: str) -> list:
         return []
 
 
+def imza(site: dict) -> str:
+    """Dosyanın iskeleti (hisseler + her hissenin ek oyuncuları + kurumlar); değişirse sayfa parçayı değil tam dosyayı çeker."""
+    isk = [sorted(site["kurumlar"]), [[h, sorted(e.get("x", {}))] for h, e in sorted(site["h"].items())]]
+    return hashlib.sha1(json.dumps(isk, separators=(",", ":")).encode()).hexdigest()[:12]
+
+
+def kuyruk(site: dict, n: int = KUYRUK_N) -> dict:
+    """08.11 tur 2: son n dakikanın kümülatif değerleri (fark kodsuz, ~10 KB). Sayfa açılışta tam dosyayı alır, sonra dakikada bir
+    yalnız bunu çeker: i0 = parçanın tam eksendeki başlangıcı, onc = ondan önceki dakika (eşleşmezse sayfa tam dosyaya döner)."""
+    ts = site["t"]
+    i0 = max(0, len(ts) - n)
+    h = {}
+    for k, e in site["h"].items():
+        y = {"p": e["p"][i0:]}
+        for q in site["kurumlar"]:
+            y[q] = {"t": e[q]["t"][i0:]}
+        if e.get("x"):
+            y["x"] = {q: v[i0:] for q, v in e["x"].items()}
+        h[k] = y
+    return {"gun": site["gun"], "saat": site.get("saat"), "imza": site.get("imza"), "i0": i0, "onc": ts[i0 - 1] if i0 else None,
+            "t": ts[i0:], "h": h, "bosluk": site.get("bosluk", []), "adlar": site.get("adlar", {}),
+            "alarm": [a for a in site.get("alarm", []) if ts[i0:] and (a[0] or "") >= ts[i0]]}
+
+
 def canli_tur(gun: str, gonder: bool = True, zaman_asimi: float = 20) -> str:
     """08.11 (Bilal: "seans içinde de dakika dakika görmek istiyorum"): bugünün kurum dakika dosyası → POST /api/akd30/kurum
     (worker tek KV anahtarı akd30:kurum; /akd30-gun "Bugün · canlı"). İçerik değişmediyse yollamaz (KV yazma tasarrufu).
@@ -131,6 +168,8 @@ def canli_tur(gun: str, gonder: bool = True, zaman_asimi: float = 20) -> str:
     r = gun_isle(gun)
     site = site_dosyasi(r, lot=False, alarmlar=_alarmlar(gun))
     site["saat"] = r["son"]
+    site["imza"] = imza(site)
+    son = kuyruk(site)
     # fark kodlama: kümülatif diziler yerine dakikalık fark (çoğu 0/küçük) → ham boyut ~yarı; sayfa "fark":1 görünce toplar
     fk = lambda a: [a[0]] + [y - x for x, y in zip(a, a[1:])] if a else a  # noqa: E731
     for e in site["h"].values():
@@ -159,8 +198,11 @@ def canli_tur(gun: str, gonder: bool = True, zaman_asimi: float = 20) -> str:
         "authorization": "Bearer " + sir, "content-type": "application/json", "user-agent": "takas-analiz-akd30/1"})
     try:
         with urllib.request.urlopen(istek, timeout=zaman_asimi):
+            pass
+        sg = json.dumps(son, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        with urllib.request.urlopen(urllib.request.Request(url + "?p=son", data=sg, method="POST", headers=istek.headers), timeout=zaman_asimi):
             izf.write_text(iz, encoding="utf-8")
-            return f"kurum {r['son']} ({len(govde) // 1024} KB)"
+            return f"kurum {r['son']} ({len(govde) // 1024} KB + son {len(sg) // 1024} KB)"
     except urllib.error.HTTPError as e:
         return f"kurum HTTP {e.code}"
     except Exception as e:  # noqa: BLE001  (ağ hatası döngüyü durdurmaz)

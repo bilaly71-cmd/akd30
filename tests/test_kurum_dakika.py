@@ -58,5 +58,19 @@ class T(unittest.TestCase):
         self.assertIn("aynı", K.canli_tur("2026-01-02", gonder=False))
 
 
+    def test_kuyruk_ve_imza(self):
+        r = K.gun_isle("2026-01-02")
+        s = K.site_dosyasi(r, lot=False, alarmlar=[{"an": "10:03", "hisse": "AAA", "tip": "x"}, {"an": "10:00", "hisse": "BBB", "tip": "y"}])
+        s["imza"] = K.imza(s)
+        self.assertEqual([a[0] for a in s["alarm"]], ["10:00", "10:03"])   # saat sırası (sayfa birleştirmesi buna dayanır)
+        q = K.kuyruk(s, n=2)
+        self.assertEqual((q["i0"], q["onc"], q["t"]), (1, "10:00", ["10:01", "10:03"]))
+        self.assertEqual(q["h"]["AAA"]["MLB"]["t"], [1000, 3000])          # kümülatif, fark kodsuz
+        self.assertEqual(q["h"]["AAA"]["x"]["ZZZ"], [2000, -4000])
+        self.assertEqual([a[0] for a in q["alarm"]], ["10:03"])
+        s2 = dict(s, h={k: dict(v, x={}) for k, v in s["h"].items()})
+        self.assertNotEqual(K.imza(s2), s["imza"])                         # ek oyuncu değişirse tam dosya
+
+
 if __name__ == "__main__":
     unittest.main()
