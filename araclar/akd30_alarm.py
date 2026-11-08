@@ -142,6 +142,29 @@ def tls(x: float) -> str:   # işaretli
     return ("+" if x >= 0 else "−") + tl(x)
 
 
+def donus_mesaj(ad: str, kapsam: str, yon: str, uc: float, net: float, geri: float, s15: float, kad: int, toplam: bool = False) -> str:
+    """Dönüş alarmı cümlesi (08.11: Bilal "−225 mn'den 0 üstüne mi çıktı, satmayı mı bıraktı? net ve düzgün cümle").
+    yon: 'al' = gün içinde net alıcıydı, şimdi geri satıyor; 'sat' = net satıcıydı, şimdi geri alıyor. uc = o yöndeki en uç net (pozitif),
+    net = şimdiki işaretli net, geri = geri verilen pay (0-1), kad = 3 ise net işaret değiştirdi, s15 = son 15 dk net değişim.
+    Karne yönü "net alıcıydı"/"net satıcıydı" ifadesinden okur (akd30_karne.py); "başından (HH:MM)" etki_metin'de kalır."""
+    ne = "toplamda " if toplam else ""
+    if yon == "al":
+        bas = f"{ad} · {kapsam}: {ne}gün içinde en çok {tl(uc)} TL net alıcıydı"
+        if kad == 3:
+            orta = f"şimdi net satıcıya geçti ({tls(net)} TL): aldığının hepsini satıp üstüne satış yaptı"
+        else:
+            orta = f"şimdi net alımı {tl(net)} TL'ye indi: aldığının %{geri * 100:.0f}'ini ({tl(uc - net)} TL) geri sattı, hâlâ net alıcı"
+        son = f"Son 15 dk'da {tl(s15)} TL net sattı."
+    else:
+        bas = f"{ad} · {kapsam}: {ne}gün içinde en çok {tl(uc)} TL net satıcıydı"
+        if kad == 3:
+            orta = f"şimdi net alıcıya geçti ({tls(net)} TL): sattığının hepsini geri alıp üstüne alım yaptı"
+        else:
+            orta = f"şimdi net satışı {tl(net)} TL'ye indi: sattığının %{geri * 100:.0f}'ini ({tl(uc + net)} TL) geri aldı, hâlâ net satıcı"
+        son = f"Son 15 dk'da {tl(s15)} TL net aldı."
+    return f"{bas}; {orta}. {son}"
+
+
 def dk(an: str) -> int:
     return int(an[:2]) * 60 + int(an[3:5])
 
@@ -272,9 +295,10 @@ class Motor:
     def etki_metin(e: dict | None) -> str:
         if not e:
             return ""
-        m = f"{'alım' if e['yon'] == 'al' else 'satış'} başından ({e['bas']}) hisse {yzd(e['pb'])}"
+        al = e["yon"] == "al"
+        m = f"{'alım' if al else 'satış'} başından ({e['bas']}) bu yana hisse {yzd(e['pb'])}"   # "başından (HH:MM)" karne regex'i, değişmesin
         if e["tepe_an"] != e["bas"].lstrip("≤"):
-            m += f", tepeden ({e['tepe_an']}) beri {yzd(e['pt'])}"
+            m += f", en büyük {'alım' if al else 'satış'} noktasından ({e['tepe_an']}) bu yana {yzd(e['pt'])}"
         return m
 
     # -- yardımcılar
@@ -386,19 +410,10 @@ class Motor:
                         continue
                     d["k_" + yon], d["t_" + yon] = kad, uc
                     ad = akd30_anlik.ad(k)
-                    if yon == "al":
-                        tip = "alis_satisa"
-                        govde = (f"net satıcıya döndü (şimdi −{tl(net)})" if kad == 3
-                                 else f"şimdi {tl(net)} (geri verme %{geri * 100:.0f})")
-                        mesaj = f"{ad} · {h}: {tl(uc)} TL'ye kadar aldı, {govde}, son 15 dk {tls(s15)}"
-                        et = self.etki(grup, h, k, an, "al")
-                    else:
-                        tip = "satis_alisa"
-                        govde = (f"net alıcıya döndü (şimdi +{tl(net)})" if kad == 3
-                                 else f"şimdi −{tl(net)} (geri alma %{geri * 100:.0f})")
-                        mesaj = f"{ad} · {h}: {tl(uc)} TL'ye kadar sattı, {govde}, son 15 dk {tls(s15)}"
-                        et = self.etki(grup, h, k, an, "sat")
-                    mesaj += "; " + (self.etki_metin(et) or "fiyat yok")
+                    tip = "alis_satisa" if yon == "al" else "satis_alisa"
+                    mesaj = donus_mesaj(ad, h, yon, uc, net, geri, s15, kad)
+                    et = self.etki(grup, h, k, an, yon)
+                    mesaj += " Fiyat: " + (self.etki_metin(et) or "veri yok") + "."
                     yeni.append(self._alarm(an, tip, h, k, uc, uc if yon == "al" else -uc, net, geri, s15,
                                             uc / hv if hv else None, mesaj, f"{tip}-{h}-{k}-{kad}-{round(uc / MN)}"))
                     yeni[-1]["etki"] = et
@@ -503,10 +518,7 @@ class Motor:
                 if simdi < SESSIZ or kad <= d.get("k_" + yon, -1) or (yon == "al" and s15 >= 0) or (yon == "sat" and s15 <= 0):
                     continue
                 d["k_" + yon], d["t_" + yon] = kad, uc
-                fiil, karsi = ("aldı", "satıcıya") if yon == "al" else ("sattı", "alıcıya")
-                govde = (f"net {karsi} döndü (şimdi {tls(net)})" if kad == 3
-                         else f"şimdi {tls(net)} (geri {'verme' if yon == 'al' else 'alma'} %{geri * 100:.0f})")
-                mesaj = f"{akd30_anlik.ad(k)} · PİYASA ({evren}): toplam {tl(uc)} TL'ye kadar {fiil}, {govde}, son 15 dk {tls(s15)}"
+                mesaj = donus_mesaj(akd30_anlik.ad(k), f"PİYASA ({evren})", yon, uc, net, geri, s15, kad, toplam=True)
                 yeni.append(self._alarm(an, "piyasa_donusu", "PİYASA", k, uc, uc if yon == "al" else -uc, net, geri, s15,
                                         uc / hv_top if hv_top else None, mesaj, f"piyasa-{k}-{yon}-{kad}-{round(uc / MN)}"))
         self.pgecmis.append((simdi, toplam))

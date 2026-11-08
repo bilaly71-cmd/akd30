@@ -172,7 +172,7 @@ def alarmlari_oku(gun: str, replay: bool = False) -> tuple[list[dict], list[str]
                 a["id"] = f"{gun}-faz-{hisse}-{y}-{an}" if y else a["id"]   # beklenen_yon id'den okur
             if not yakin:
                 if tip == "piyasa_donusu":   # yön mesajdan: "kadar aldı" -> alıcıydı
-                    a["tepe_tl"] = 1 if "kadar aldı" in mesaj else -1 if "kadar sattı" in mesaj else None
+                    a["tepe_tl"] = 1 if ("net alıcıydı" in mesaj or "kadar aldı" in mesaj) else -1 if ("net satıcıydı" in mesaj or "kadar sattı" in mesaj) else None   # 08.11 yeni cümle + eski
                 kay[_anahtar(a)] = a
                 n += 1
         if n:
