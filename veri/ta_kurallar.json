@@ -1,0 +1,148 @@
+[
+ {
+  "ad": "K1",
+  "aciklama": "Talep bölgesindeyken BofA alıma döndü (son 15 dk net alım, önceki 15 dk satış/sıfır)",
+  "fiyat": "bolgeye_giris",
+  "bolge_tur": [
+   "talep"
+  ],
+  "tf": [],
+  "akis": "kurum_alim",
+  "kurumlar": [
+   "MLB"
+  ],
+  "donus": true,
+  "pencere_dk": 15,
+  "telegram": false,
+  "bekleme_dk": 60,
+  "aktif": true
+ },
+ {
+  "ad": "K2",
+  "aciklama": "Arz bölgesindeyken BofA satışa döndü",
+  "fiyat": "bolgeye_giris",
+  "bolge_tur": [
+   "arz"
+  ],
+  "tf": [],
+  "akis": "kurum_satis",
+  "kurumlar": [
+   "MLB"
+  ],
+  "donus": true,
+  "pencere_dk": 15,
+  "telegram": false,
+  "bekleme_dk": 60,
+  "aktif": true
+ },
+ {
+  "ad": "K3",
+  "aciklama": "Direnç/arz/range üstü 15m kapanışla kırıldı ve 15 dk içinde bölgeye dönmedi; kurumlar ters satmıyorsa geçer (akış yalnız veto, kova etikette)",
+  "fiyat": "kirilim",
+  "bolge_tur": [
+   "direnc",
+   "arz",
+   "range_ust"
+  ],
+  "tf": [],
+  "yon": "long",
+  "tutma_dk": 15,
+  "akis": "veto",
+  "kurumlar": [
+   "ilk5"
+  ],
+  "pencere_dk": 15,
+  "telegram": false,
+  "bekleme_dk": 120,
+  "gun_max": 6,
+  "aktif": true
+ },
+ {
+  "ad": "K4",
+  "aciklama": "Sahte kırılım: dip/tepe likiditesi fitille alındı, 15 dk içinde 5m kapanışla geri alındı ve BofA süpürmenin tersine döndü (öncelikli birleşik kural)",
+  "fiyat": "supurme_geri_alim",
+  "bolge_tur": [
+   "likidite_alt",
+   "likidite_ust",
+   "range_alt",
+   "range_ust"
+  ],
+  "tf": [],
+  "akis": "ayni_yon",
+  "kurumlar": [
+   "MLB"
+  ],
+  "donus": true,
+  "pencere_dk": 15,
+  "telegram": false,
+  "bekleme_dk": 60,
+  "aktif": true
+ },
+ {
+  "ad": "K5",
+  "aciklama": "Alttaki likidite süpürülüp geri alındı ve BofA alımda (dönüş şartı yok; K4'ün gevşek eşi, karne kıyası için)",
+  "fiyat": "supurme_geri_alim",
+  "bolge_tur": [
+   "likidite_alt",
+   "range_alt"
+  ],
+  "tf": [],
+  "yon": "long",
+  "akis": "kurum_alim",
+  "kurumlar": [
+   "MLB"
+  ],
+  "pencere_dk": 15,
+  "telegram": false,
+  "bekleme_dk": 60,
+  "aktif": true
+ },
+ {
+  "ad": "K6",
+  "aciklama": "Setup giriş bölgesine fiyat geldi (akış şartı yok, akış durumu etikette)",
+  "fiyat": "bolgeye_giris",
+  "bolge_tur": [
+   "setup_giris"
+  ],
+  "tf": [],
+  "akis": "yok",
+  "pencere_dk": 15,
+  "telegram": true,
+  "bekleme_dk": 60,
+  "aktif": true
+ },
+ {
+  "ad": "K7",
+  "aciklama": "Long kurgunun hedefine varıldı ve ilk 5 kurum dağıtıyor (kâr al uyarısı)",
+  "fiyat": "hedefe_vardi",
+  "bolge_tur": [],
+  "tf": [],
+  "yon": "long",
+  "akis": "dagitim",
+  "pencere_dk": 15,
+  "esleme_dk": 15,
+  "telegram": false,
+  "bekleme_dk": 120,
+  "aktif": true
+ },
+ {
+  "ad": "K8",
+  "aciklama": "Emilim: arz/dirençte BofA son 5 dk alıyor ama fiyat ilerlemiyor (short izleme); talep/destekte tersi (long izleme)",
+  "fiyat": "bolgeye_giris",
+  "bolge_tur": [
+   "arz",
+   "direnc",
+   "talep",
+   "destek"
+  ],
+  "tf": [],
+  "akis": "emilim",
+  "kurumlar": [
+   "MLB"
+  ],
+  "pencere_dk": 5,
+  "telegram": false,
+  "bekleme_dk": 60,
+  "aktif": true
+ }
+]

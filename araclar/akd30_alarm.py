@@ -637,7 +637,8 @@ def bildir(alarmlar: list[dict]) -> None:
 TG_ARALIK = 5
 TG_EN_COK = 8
 TG_ANLAM = {"satis_alisa": "satan geri alıyor", "alis_satisa": "alan geri satıyor", "ani_alis": "ani alım", "ani_satis": "ani satış",
-            "piyasa_donusu": "piyasa dönüşü", "faz_degisimi": "faz", "ayrisma": "akış-fiyat ayrışması"}
+            "piyasa_donusu": "piyasa dönüşü", "faz_degisimi": "faz", "ayrisma": "akış-fiyat ayrışması",
+            "ta_akd": "teknik × akış", "ta": "teknik"}
 
 
 def telegram_kuyruk(gun: str, an: str, yeni: list[dict]) -> str:
@@ -716,6 +717,13 @@ def tur(an: str, gun: str | None = None, kurum_yeni: bool = False) -> str:
     if s100:
         yeni += _M.adim(an, "100", s100.get("seri", {}), s100.get("hacim", {}))
     yeni += _M.piyasa_adim(an)
+    try:   # 08.11 TA × akış (akd30_ta_olay; bölge ta_bolge.json); hata döngüyü durdurmaz
+        import akd30_ta_olay
+        ta_yeni, _ta_d = akd30_ta_olay.tur(an, gun)
+        _M.alarmlar = [a for a in _M.alarmlar if a.get("tip") not in ("ta", "ta_akd")] + akd30_ta_olay.gun_alarmlari()
+        yeni += ta_yeni
+    except Exception as e:  # noqa: BLE001
+        _logla([f"{gun} {an} ta hata {type(e).__name__}: {str(e)[:150]}"])
     # piyasa özetleri
     CIKTI.mkdir(parents=True, exist_ok=True)
     (CIKTI / "piyasa.json").write_text(json.dumps(piyasa_ozet([seri], "BIST30", an), ensure_ascii=False,

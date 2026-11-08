@@ -30,6 +30,32 @@ def _env(ad: str, vars_: str = "") -> str:
     return vars_
 
 
+def ta_bolge_yuk(gun: str | None, n: int = 4) -> dict | None:
+    """08.11: ta_bolge.json → {hisse: [{tur,yon,tf,lo,hi,guc,durum}]} fiyata en yakın n bölge. Fiyat: bugünün son 1 dk kapanışı,
+    yoksa bölge dosyasındaki fiyat. durum: fiyat bölgeyi yönünün tersine geçtiyse "kırıldı". Hata/yok → None (sayfa çizmez)."""
+    try:
+        b = json.loads((CIKTI / "ta_bolge.json").read_text(encoding="utf-8"))
+        if gun and b.get("gun") != gun:
+            return None
+        try:
+            f1 = json.loads((KOK / "data/raw/anlik" / b["gun"] / "fiyat_1dk.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            f1 = {}
+        out = {}
+        for h, v in (b.get("hisseler") or {}).items():
+            seri = f1.get(h) or {}
+            p = seri[max(seri)] if seri else v.get("fiyat")
+            if not p:
+                continue
+            bl = sorted(v.get("bolgeler") or [], key=lambda z: 0 if z["lo"] <= p <= z["hi"] else min(abs(p - z["lo"]), abs(p - z["hi"])))
+            out[h] = [{"tur": z.get("tur"), "yon": z.get("yon"), "tf": z.get("tf"), "lo": z["lo"], "hi": z["hi"], "guc": z.get("guc"),
+                       "durum": "kırıldı" if (z.get("yon") == "long" and p < z["lo"]) or (z.get("yon") == "short" and p > z["hi"]) else "taze"}
+                      for z in bl[:n]]
+        return out or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
     sir = _env("AKD30_YAZ_ANAHTAR")
     if not sir:
@@ -53,6 +79,7 @@ def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
             ek[ad] = json.loads((CIKTI / dosya).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             ek[ad] = [] if ad == "alarmlar" else None
+    ek["ta_bolge"] = ta_bolge_yuk(gun)   # 08.11: hisse başına fiyata en yakın ≤4 teknik bölge (sayfa şeridi)
     try:   # G4: alarm karnesi (akd30_karne.py, 5 dk'da bir); son 30 alarm (yük sınırı), özetler tam
         k = json.loads((CIKTI / "alarm_karne.json").read_text(encoding="utf-8"))
         if k.get("gun") != gun:

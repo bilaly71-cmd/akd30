@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import subprocess
 import sys
 import threading
 import time
@@ -352,7 +353,7 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         am += " | " + akd30_endeks.tur(an)
     except Exception as e:  # noqa: BLE001
         am += f" | endeks {type(e).__name__}"
-    am += karne_tur(an) + profil_tur()
+    am += karne_tur(an) + profil_tur() + ta_bolge_tur(an)
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz
         ok, pm = akd30_portal.gonder()
     except Exception as e:  # noqa: BLE001
@@ -360,6 +361,39 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     print(f"[{an}] {len(seri)}/{len(kodlar)} hisse, {time.time() - t:.1f} sn" + (f" | sorun: {' '.join(hata)}" if hata else "")
           + ("" if ok else f" | {pm}") + am, flush=True)
     return an, seri
+
+
+TA_PY = "C:/dev/teknik analiz/.venv/Scripts/python.exe"   # numpy + tamotor (TV) burada
+_ta = {"is": None, "tam": False, "dilim": None}
+
+
+def ta_bolge_tur(an: str) -> str:
+    """08.11: teknik bölgeler (akd30_ta_bolge.py, klon olguları) arka planda: günün ilk turunda --tam (~4-5 dk, 1D/1H/15m/5m +
+    günün setup'ları), sonra 18:10'a dek her 15m mum kapanışından 1 dk sonra --hizli (15m/5m, ~2 dk). Önceki koşu sürüyorsa
+    atlanır; döngüyü asla bekletmez. Olay motoru (akd30_ta_olay) dosyayı mtime ile okur."""
+    try:
+        p = _ta["is"]
+        if p is not None and p.poll() is None:
+            return ""
+        dur = "" if p is None else f" | ta_bolge {'✓' if p.returncode == 0 else 'hata ' + str(p.returncode)}"
+        _ta["is"] = None
+        kip = None
+        if not _ta["tam"]:
+            kip, _ta["tam"] = "--tam", True
+        else:
+            h, m = map(int, an.split(":"))
+            dilim = h * 4 + m // 15
+            if m % 15 >= 1 and dilim != _ta["dilim"] and an <= "18:10":
+                kip = "--hizli"
+        if kip:
+            _ta["dilim"] = int(an[:2]) * 4 + int(an[3:]) // 15
+            log = open(AKD / "logs" / "akd30_ta_bolge.log", "a", encoding="utf-8")
+            _ta["is"] = subprocess.Popen([TA_PY, str(AKD / "araclar" / "akd30_ta_bolge.py"), kip], stdout=log, stderr=log,
+                                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            dur += f" | ta_bolge {kip} başladı"
+        return dur
+    except Exception as e:  # noqa: BLE001
+        return f" | ta_bolge {type(e).__name__}"
 
 
 _karne = {"ilk": True, "kapanis": False}

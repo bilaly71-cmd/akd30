@@ -1,0 +1,1007 @@
+{
+ "hisse": "KCHOL",
+ "gunler": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06"
+ ],
+ "olay_n": 2404,
+ "tablo": [
+  {
+   "W": 5,
+   "pay>=": 0.1,
+   "taraf": "ALICI",
+   "esz": {
+    "n": 682,
+    "ort": 0.014,
+    "isabet": 54.0,
+    "gun_pozitif": "4/5"
+   },
+   "5": {
+    "n": 670,
+    "ort": 0.004,
+    "isabet": 48.2,
+    "gun_pozitif": "2/5"
+   },
+   "15": {
+    "n": 657,
+    "ort": 0.015,
+    "isabet": 47.5,
+    "gun_pozitif": "3/5"
+   },
+   "30": {
+    "n": 629,
+    "ort": 0.03,
+    "isabet": 54.4,
+    "gun_pozitif": "4/5"
+   },
+   "60": {
+    "n": 579,
+    "ort": 0.073,
+    "isabet": 60.6,
+    "gun_pozitif": "4/5"
+   },
+   "kapanis": {
+    "n": 678,
+    "ort": 0.399,
+    "isabet": 70.6,
+    "gun_pozitif": "5/5"
+   }
+  },
+  {
+   "W": 5,
+   "pay>=": 0.1,
+   "taraf": "SATICI",
+   "esz": {
+    "n": 679,
+    "ort": 0.005,
+    "isabet": 52.3,
+    "gun_pozitif": "4/5"
+   },
+   "5": {
+    "n": 668,
+    "ort": -0.009,
+    "isabet": 47.6,
+    "gun_pozitif": "0/5"
+   },
+   "15": {
+    "n": 656,
+    "ort": -0.02,
+    "isabet": 50.2,
+    "gun_pozitif": "1/5"
+   },
+   "30": {
+    "n": 634,
+    "ort": -0.045,
+    "isabet": 44.5,
+    "gun_pozitif": "1/5"
+   },
+   "60": {
+    "n": 587,
+    "ort": -0.097,
+    "isabet": 36.6,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 675,
+    "ort": -0.422,
+    "isabet": 26.8,
+    "gun_pozitif": "0/5"
+   }
+  },
+  {
+   "W": 5,
+   "pay>=": 0.25,
+   "taraf": "ALICI",
+   "esz": {
+    "n": 550,
+    "ort": 0.019,
+    "isabet": 55.1,
+    "gun_pozitif": "4/5"
+   },
+   "5": {
+    "n": 537,
+    "ort": 0.008,
+    "isabet": 49.7,
+    "gun_pozitif": "5/5"
+   },
+   "15": {
+    "n": 526,
+    "ort": 0.013,
+    "isabet": 48.1,
+    "gun_pozitif": "3/5"
+   },
+   "30": {
+    "n": 504,
+    "ort": 0.027,
+    "isabet": 54.2,
+    "gun_pozitif": "4/5"
+   },
+   "60": {
+    "n": 469,
+    "ort": 0.074,
+    "isabet": 61.2,
+    "gun_pozitif": "4/5"
+   },
+   "kapanis": {
+    "n": 545,
+    "ort": 0.396,
+    "isabet": 69.7,
+    "gun_pozitif": "5/5"
+   }
+  },
+  {
+   "W": 5,
+   "pay>=": 0.25,
+   "taraf": "SATICI",
+   "esz": {
+    "n": 582,
+    "ort": 0.01,
+    "isabet": 53.8,
+    "gun_pozitif": "5/5"
+   },
+   "5": {
+    "n": 570,
+    "ort": -0.004,
+    "isabet": 48.2,
+    "gun_pozitif": "3/5"
+   },
+   "15": {
+    "n": 560,
+    "ort": -0.013,
+    "isabet": 51.2,
+    "gun_pozitif": "1/5"
+   },
+   "30": {
+    "n": 540,
+    "ort": -0.048,
+    "isabet": 43.9,
+    "gun_pozitif": "1/5"
+   },
+   "60": {
+    "n": 504,
+    "ort": -0.102,
+    "isabet": 36.3,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 577,
+    "ort": -0.423,
+    "isabet": 26.3,
+    "gun_pozitif": "0/5"
+   }
+  },
+  {
+   "W": 15,
+   "pay>=": 0.1,
+   "taraf": "ALICI",
+   "esz": {
+    "n": 285,
+    "ort": 0.052,
+    "isabet": 56.5,
+    "gun_pozitif": "5/5"
+   },
+   "5": {
+    "n": 281,
+    "ort": 0.012,
+    "isabet": 50.9,
+    "gun_pozitif": "4/5"
+   },
+   "15": {
+    "n": 275,
+    "ort": 0.018,
+    "isabet": 48.7,
+    "gun_pozitif": "5/5"
+   },
+   "30": {
+    "n": 264,
+    "ort": 0.031,
+    "isabet": 55.7,
+    "gun_pozitif": "5/5"
+   },
+   "60": {
+    "n": 247,
+    "ort": 0.08,
+    "isabet": 59.9,
+    "gun_pozitif": "5/5"
+   },
+   "kapanis": {
+    "n": 286,
+    "ort": 0.419,
+    "isabet": 72.4,
+    "gun_pozitif": "5/5"
+   }
+  },
+  {
+   "W": 15,
+   "pay>=": 0.1,
+   "taraf": "SATICI",
+   "esz": {
+    "n": 279,
+    "ort": -0.007,
+    "isabet": 48.0,
+    "gun_pozitif": "1/5"
+   },
+   "5": {
+    "n": 272,
+    "ort": -0.014,
+    "isabet": 50.4,
+    "gun_pozitif": "2/5"
+   },
+   "15": {
+    "n": 266,
+    "ort": -0.034,
+    "isabet": 46.2,
+    "gun_pozitif": "1/5"
+   },
+   "30": {
+    "n": 254,
+    "ort": -0.053,
+    "isabet": 40.9,
+    "gun_pozitif": "1/5"
+   },
+   "60": {
+    "n": 239,
+    "ort": -0.114,
+    "isabet": 33.1,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 278,
+    "ort": -0.451,
+    "isabet": 25.2,
+    "gun_pozitif": "0/5"
+   }
+  },
+  {
+   "W": 15,
+   "pay>=": 0.25,
+   "taraf": "ALICI",
+   "esz": {
+    "n": 178,
+    "ort": 0.038,
+    "isabet": 54.5,
+    "gun_pozitif": "4/5"
+   },
+   "5": {
+    "n": 176,
+    "ort": 0.008,
+    "isabet": 48.3,
+    "gun_pozitif": "4/5"
+   },
+   "15": {
+    "n": 173,
+    "ort": 0.016,
+    "isabet": 50.9,
+    "gun_pozitif": "4/5"
+   },
+   "30": {
+    "n": 166,
+    "ort": 0.032,
+    "isabet": 56.6,
+    "gun_pozitif": "5/5"
+   },
+   "60": {
+    "n": 153,
+    "ort": 0.095,
+    "isabet": 60.1,
+    "gun_pozitif": "5/5"
+   },
+   "kapanis": {
+    "n": 179,
+    "ort": 0.392,
+    "isabet": 71.5,
+    "gun_pozitif": "5/5"
+   }
+  },
+  {
+   "W": 15,
+   "pay>=": 0.25,
+   "taraf": "SATICI",
+   "esz": {
+    "n": 193,
+    "ort": 0.008,
+    "isabet": 52.3,
+    "gun_pozitif": "4/5"
+   },
+   "5": {
+    "n": 190,
+    "ort": -0.015,
+    "isabet": 50.0,
+    "gun_pozitif": "2/5"
+   },
+   "15": {
+    "n": 186,
+    "ort": -0.041,
+    "isabet": 44.6,
+    "gun_pozitif": "1/5"
+   },
+   "30": {
+    "n": 178,
+    "ort": -0.08,
+    "isabet": 39.3,
+    "gun_pozitif": "1/5"
+   },
+   "60": {
+    "n": 166,
+    "ort": -0.167,
+    "isabet": 28.9,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 193,
+    "ort": -0.438,
+    "isabet": 25.9,
+    "gun_pozitif": "0/5"
+   }
+  },
+  {
+   "W": 30,
+   "pay>=": 0.1,
+   "taraf": "ALICI",
+   "esz": {
+    "n": 158,
+    "ort": 0.061,
+    "isabet": 58.2,
+    "gun_pozitif": "5/5"
+   },
+   "5": {
+    "n": 155,
+    "ort": 0.031,
+    "isabet": 59.4,
+    "gun_pozitif": "5/5"
+   },
+   "15": {
+    "n": 152,
+    "ort": 0.033,
+    "isabet": 50.7,
+    "gun_pozitif": "4/5"
+   },
+   "30": {
+    "n": 148,
+    "ort": 0.011,
+    "isabet": 50.0,
+    "gun_pozitif": "2/5"
+   },
+   "60": {
+    "n": 138,
+    "ort": 0.045,
+    "isabet": 55.1,
+    "gun_pozitif": "4/5"
+   },
+   "kapanis": {
+    "n": 157,
+    "ort": 0.404,
+    "isabet": 69.4,
+    "gun_pozitif": "5/5"
+   }
+  },
+  {
+   "W": 30,
+   "pay>=": 0.1,
+   "taraf": "SATICI",
+   "esz": {
+    "n": 141,
+    "ort": -0.029,
+    "isabet": 44.0,
+    "gun_pozitif": "1/5"
+   },
+   "5": {
+    "n": 142,
+    "ort": -0.001,
+    "isabet": 52.8,
+    "gun_pozitif": "1/5"
+   },
+   "15": {
+    "n": 136,
+    "ort": -0.042,
+    "isabet": 44.1,
+    "gun_pozitif": "0/5"
+   },
+   "30": {
+    "n": 132,
+    "ort": -0.047,
+    "isabet": 40.9,
+    "gun_pozitif": "0/5"
+   },
+   "60": {
+    "n": 124,
+    "ort": -0.087,
+    "isabet": 38.7,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 142,
+    "ort": -0.439,
+    "isabet": 28.9,
+    "gun_pozitif": "0/5"
+   }
+  },
+  {
+   "W": 30,
+   "pay>=": 0.25,
+   "taraf": "ALICI",
+   "esz": {
+    "n": 92,
+    "ort": 0.062,
+    "isabet": 57.6,
+    "gun_pozitif": "5/5"
+   },
+   "5": {
+    "n": 90,
+    "ort": 0.033,
+    "isabet": 60.0,
+    "gun_pozitif": "5/5"
+   },
+   "15": {
+    "n": 87,
+    "ort": 0.03,
+    "isabet": 48.3,
+    "gun_pozitif": "4/5"
+   },
+   "30": {
+    "n": 85,
+    "ort": 0.039,
+    "isabet": 49.4,
+    "gun_pozitif": "4/5"
+   },
+   "60": {
+    "n": 76,
+    "ort": 0.084,
+    "isabet": 60.5,
+    "gun_pozitif": "5/5"
+   },
+   "kapanis": {
+    "n": 91,
+    "ort": 0.337,
+    "isabet": 67.0,
+    "gun_pozitif": "5/5"
+   }
+  },
+  {
+   "W": 30,
+   "pay>=": 0.25,
+   "taraf": "SATICI",
+   "esz": {
+    "n": 86,
+    "ort": 0.011,
+    "isabet": 52.3,
+    "gun_pozitif": "3/5"
+   },
+   "5": {
+    "n": 87,
+    "ort": -0.002,
+    "isabet": 55.2,
+    "gun_pozitif": "2/5"
+   },
+   "15": {
+    "n": 83,
+    "ort": -0.059,
+    "isabet": 45.8,
+    "gun_pozitif": "0/5"
+   },
+   "30": {
+    "n": 81,
+    "ort": -0.083,
+    "isabet": 39.5,
+    "gun_pozitif": "0/5"
+   },
+   "60": {
+    "n": 74,
+    "ort": -0.128,
+    "isabet": 32.4,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 87,
+    "ort": -0.371,
+    "isabet": 31.0,
+    "gun_pozitif": "0/5"
+   }
+  },
+  {
+   "W": 60,
+   "pay>=": 0.1,
+   "taraf": "ALICI",
+   "esz": {
+    "n": 83,
+    "ort": 0.107,
+    "isabet": 68.7,
+    "gun_pozitif": "5/5"
+   },
+   "5": {
+    "n": 83,
+    "ort": 0.017,
+    "isabet": 54.2,
+    "gun_pozitif": "3/5"
+   },
+   "15": {
+    "n": 82,
+    "ort": -0.005,
+    "isabet": 43.9,
+    "gun_pozitif": "2/5"
+   },
+   "30": {
+    "n": 79,
+    "ort": 0.016,
+    "isabet": 54.4,
+    "gun_pozitif": "4/5"
+   },
+   "60": {
+    "n": 75,
+    "ort": 0.018,
+    "isabet": 54.7,
+    "gun_pozitif": "4/5"
+   },
+   "kapanis": {
+    "n": 83,
+    "ort": 0.36,
+    "isabet": 68.7,
+    "gun_pozitif": "5/5"
+   }
+  },
+  {
+   "W": 60,
+   "pay>=": 0.1,
+   "taraf": "SATICI",
+   "esz": {
+    "n": 68,
+    "ort": -0.032,
+    "isabet": 38.2,
+    "gun_pozitif": "2/5"
+   },
+   "5": {
+    "n": 66,
+    "ort": -0.025,
+    "isabet": 42.4,
+    "gun_pozitif": "1/5"
+   },
+   "15": {
+    "n": 66,
+    "ort": -0.02,
+    "isabet": 50.0,
+    "gun_pozitif": "2/5"
+   },
+   "30": {
+    "n": 66,
+    "ort": -0.037,
+    "isabet": 40.9,
+    "gun_pozitif": "1/5"
+   },
+   "60": {
+    "n": 60,
+    "ort": -0.056,
+    "isabet": 36.7,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 68,
+    "ort": -0.381,
+    "isabet": 30.9,
+    "gun_pozitif": "0/5"
+   }
+  },
+  {
+   "W": 60,
+   "pay>=": 0.25,
+   "taraf": "ALICI",
+   "esz": {
+    "n": 42,
+    "ort": 0.132,
+    "isabet": 76.2,
+    "gun_pozitif": "5/5"
+   },
+   "5": {
+    "n": 42,
+    "ort": -0.014,
+    "isabet": 45.2,
+    "gun_pozitif": "2/5"
+   },
+   "15": {
+    "n": 42,
+    "ort": -0.034,
+    "isabet": 38.1,
+    "gun_pozitif": "0/5"
+   },
+   "30": {
+    "n": 40,
+    "ort": -0.026,
+    "isabet": 52.5,
+    "gun_pozitif": "2/5"
+   },
+   "60": {
+    "n": 36,
+    "ort": -0.021,
+    "isabet": 52.8,
+    "gun_pozitif": "2/5"
+   },
+   "kapanis": {
+    "n": 42,
+    "ort": 0.306,
+    "isabet": 76.2,
+    "gun_pozitif": "4/5"
+   }
+  },
+  {
+   "W": 60,
+   "pay>=": 0.25,
+   "taraf": "SATICI",
+   "esz": {
+    "n": 41,
+    "ort": -0.045,
+    "isabet": 36.6,
+    "gun_pozitif": "1/5"
+   },
+   "5": {
+    "n": 39,
+    "ort": -0.038,
+    "isabet": 35.9,
+    "gun_pozitif": "2/5"
+   },
+   "15": {
+    "n": 39,
+    "ort": -0.035,
+    "isabet": 48.7,
+    "gun_pozitif": "3/5"
+   },
+   "30": {
+    "n": 39,
+    "ort": -0.07,
+    "isabet": 35.9,
+    "gun_pozitif": "2/5"
+   },
+   "60": {
+    "n": 34,
+    "ort": -0.053,
+    "isabet": 38.2,
+    "gun_pozitif": "2/5"
+   },
+   "kapanis": {
+    "n": 41,
+    "ort": -0.287,
+    "isabet": 31.7,
+    "gun_pozitif": "0/5"
+   }
+  }
+ ],
+ "kurum_W15": {
+  "MLB": {
+   "n": 102,
+   "esz": {
+    "n": 101,
+    "ort": 0.097,
+    "isabet": 66.3,
+    "gun_pozitif": "4/5"
+   },
+   "+30": {
+    "n": 92,
+    "ort": 0.014,
+    "isabet": 55.4,
+    "gun_pozitif": "3/5"
+   },
+   "kapanis": {
+    "n": 101,
+    "ort": -0.204,
+    "isabet": 42.6,
+    "gun_pozitif": "1/5"
+   }
+  },
+  "YKR": {
+   "n": 79,
+   "esz": {
+    "n": 79,
+    "ort": 0.003,
+    "isabet": 45.6,
+    "gun_pozitif": "3/5"
+   },
+   "+30": {
+    "n": 74,
+    "ort": -0.018,
+    "isabet": 45.9,
+    "gun_pozitif": "2/5"
+   },
+   "kapanis": {
+    "n": 79,
+    "ort": -0.02,
+    "isabet": 46.8,
+    "gun_pozitif": "1/5"
+   }
+  },
+  "AKM": {
+   "n": 67,
+   "esz": {
+    "n": 66,
+    "ort": 0.015,
+    "isabet": 50.0,
+    "gun_pozitif": "3/5"
+   },
+   "+30": {
+    "n": 60,
+    "ort": -0.018,
+    "isabet": 40.0,
+    "gun_pozitif": "4/5"
+   },
+   "kapanis": {
+    "n": 67,
+    "ort": -0.062,
+    "isabet": 49.3,
+    "gun_pozitif": "1/5"
+   }
+  },
+  "IYM": {
+   "n": 63,
+   "esz": {
+    "n": 62,
+    "ort": -0.028,
+    "isabet": 45.2,
+    "gun_pozitif": "2/5"
+   },
+   "+30": {
+    "n": 59,
+    "ort": 0.035,
+    "isabet": 45.8,
+    "gun_pozitif": "3/5"
+   },
+   "kapanis": {
+    "n": 63,
+    "ort": 0.063,
+    "isabet": 44.4,
+    "gun_pozitif": "4/5"
+   }
+  },
+  "GRM": {
+   "n": 45,
+   "esz": {
+    "n": 45,
+    "ort": -0.058,
+    "isabet": 42.2,
+    "gun_pozitif": "1/5"
+   },
+   "+30": {
+    "n": 41,
+    "ort": -0.035,
+    "isabet": 43.9,
+    "gun_pozitif": "3/5"
+   },
+   "kapanis": {
+    "n": 44,
+    "ort": 0.246,
+    "isabet": 61.4,
+    "gun_pozitif": "2/5"
+   }
+  },
+  "YAT": {
+   "n": 29,
+   "esz": {
+    "n": 29,
+    "ort": 0.049,
+    "isabet": 58.6,
+    "gun_pozitif": "4/5"
+   },
+   "+30": {
+    "n": 26,
+    "ort": -0.08,
+    "isabet": 38.5,
+    "gun_pozitif": "0/5"
+   },
+   "kapanis": {
+    "n": 29,
+    "ort": -0.228,
+    "isabet": 44.8,
+    "gun_pozitif": "3/5"
+   }
+  },
+  "ACP": {
+   "n": 27,
+   "esz": {
+    "n": 26,
+    "ort": 0.135,
+    "isabet": 76.9,
+    "gun_pozitif": "5/5"
+   },
+   "+30": {
+    "n": 25,
+    "ort": -0.046,
+    "isabet": 52.0,
+    "gun_pozitif": "2/5"
+   },
+   "kapanis": {
+    "n": 26,
+    "ort": 0.001,
+    "isabet": 50.0,
+    "gun_pozitif": "2/5"
+   }
+  },
+  "TBY": {
+   "n": 25,
+   "esz": {
+    "n": 25,
+    "ort": -0.013,
+    "isabet": 60.0,
+    "gun_pozitif": "2/5"
+   },
+   "+30": {
+    "n": 25,
+    "ort": -0.021,
+    "isabet": 56.0,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 25,
+    "ort": 0.021,
+    "isabet": 52.0,
+    "gun_pozitif": "2/5"
+   }
+  },
+  "DZY": {
+   "n": 21,
+   "esz": {
+    "n": 21,
+    "ort": -0.06,
+    "isabet": 33.3,
+    "gun_pozitif": "1/4"
+   },
+   "+30": {
+    "n": 18,
+    "ort": 0.052,
+    "isabet": 61.1,
+    "gun_pozitif": "2/4"
+   },
+   "kapanis": {
+    "n": 20,
+    "ort": 0.378,
+    "isabet": 65.0,
+    "gun_pozitif": "4/4"
+   }
+  },
+  "FNY": {
+   "n": 18,
+   "esz": {
+    "n": 17,
+    "ort": 0.018,
+    "isabet": 41.2,
+    "gun_pozitif": "2/5"
+   },
+   "+30": {
+    "n": 16,
+    "ort": 0.001,
+    "isabet": 50.0,
+    "gun_pozitif": "3/5"
+   },
+   "kapanis": {
+    "n": 17,
+    "ort": 0.383,
+    "isabet": 76.5,
+    "gun_pozitif": "4/5"
+   }
+  },
+  "VKY": {
+   "n": 12,
+   "esz": {
+    "n": 12,
+    "ort": 0.143,
+    "isabet": 75.0,
+    "gun_pozitif": "4/5"
+   },
+   "+30": {
+    "n": 9,
+    "ort": -0.067,
+    "isabet": 55.6,
+    "gun_pozitif": "1/5"
+   },
+   "kapanis": {
+    "n": 12,
+    "ort": 0.407,
+    "isabet": 66.7,
+    "gun_pozitif": "5/5"
+   }
+  },
+  "HSY": {
+   "n": 11,
+   "esz": {
+    "n": 11,
+    "ort": 0.063,
+    "isabet": 72.7,
+    "gun_pozitif": "2/2"
+   },
+   "+30": {
+    "n": 9,
+    "ort": -0.044,
+    "isabet": 44.4,
+    "gun_pozitif": "0/2"
+   },
+   "kapanis": {
+    "n": 11,
+    "ort": 0.076,
+    "isabet": 63.6,
+    "gun_pozitif": "1/2"
+   }
+  },
+  "PHC": {
+   "n": 10,
+   "esz": {
+    "n": 10,
+    "ort": 0.028,
+    "isabet": 40.0,
+    "gun_pozitif": "2/4"
+   },
+   "+30": {
+    "n": 10,
+    "ort": -0.039,
+    "isabet": 60.0,
+    "gun_pozitif": "2/4"
+   },
+   "kapanis": {
+    "n": 10,
+    "ort": -0.143,
+    "isabet": 40.0,
+    "gun_pozitif": "2/4"
+   }
+  },
+  "COL": {
+   "n": 9,
+   "esz": {
+    "n": 9,
+    "ort": 0.008,
+    "isabet": 55.6,
+    "gun_pozitif": "4/5"
+   },
+   "+30": {
+    "n": 9,
+    "ort": -0.042,
+    "isabet": 22.2,
+    "gun_pozitif": "2/5"
+   },
+   "kapanis": {
+    "n": 9,
+    "ort": 0.217,
+    "isabet": 66.7,
+    "gun_pozitif": "4/5"
+   }
+  },
+  "GLB": {
+   "n": 9,
+   "esz": {
+    "n": 9,
+    "ort": -0.023,
+    "isabet": 22.2,
+    "gun_pozitif": "1/3"
+   },
+   "+30": {
+    "n": 7,
+    "ort": -0.072,
+    "isabet": 57.1,
+    "gun_pozitif": "1/2"
+   },
+   "kapanis": {
+    "n": 9,
+    "ort": -0.399,
+    "isabet": 33.3,
+    "gun_pozitif": "1/3"
+   }
+  },
+  "TAC": {
+   "n": 8,
+   "esz": {
+    "n": 8,
+    "ort": -0.021,
+    "isabet": 37.5,
+    "gun_pozitif": "1/4"
+   },
+   "+30": {
+    "n": 8,
+    "ort": 0.061,
+    "isabet": 50.0,
+    "gun_pozitif": "3/4"
+   },
+   "kapanis": {
+    "n": 8,
+    "ort": -0.115,
+    "isabet": 37.5,
+    "gun_pozitif": "2/4"
+   }
+  }
+ }
+}

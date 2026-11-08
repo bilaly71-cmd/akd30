@@ -2,3 +2,8 @@ logs/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# büyük önbellekler (08.11)
+veri/**/*.pkl
+veri/**/*.npy
+veri/*.pkl
