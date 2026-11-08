@@ -358,6 +358,12 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         ok, pm = akd30_portal.gonder()
     except Exception as e:  # noqa: BLE001
         ok, pm = False, f"portal {type(e).__name__}"
+    try:   # 08.11 seans içi kurum dakika dakika → portal /api/akd30/kurum (/akd30-gun "Bugün · canlı"); değişmediyse yollamaz; hata döngüyü durdurmaz
+        import kurum_dakika
+        km = kurum_dakika.canli_tur(gun)
+        am += "" if km.startswith("kurum ") and "HTTP" not in km and "Error" not in km else f" | {km}"
+    except Exception as e:  # noqa: BLE001
+        am += f" | kurum {type(e).__name__}"
     print(f"[{an}] {len(seri)}/{len(kodlar)} hisse, {time.time() - t:.1f} sn" + (f" | sorun: {' '.join(hata)}" if hata else "")
           + ("" if ok else f" | {pm}") + am, flush=True)
     return an, seri
