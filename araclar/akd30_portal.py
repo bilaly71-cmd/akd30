@@ -74,7 +74,8 @@ def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
     saat = max((r["saat"] for r in ozet if r.get("saat")), default="")
     ek = {}   # akd30_alarm.py: piyasa özeti + alarmlar (aynı tek POST; yoksa null)
     for ad, dosya in (("piyasa", "piyasa.json"), ("piyasa100", "piyasa100.json"), ("alarmlar", "alarmlar.json"),
-                      ("pencere", "pencere.json"), ("yakin", "yakin.json"), ("endeks", "endeks.json")):   # endeks: F_XU030 nabzı (05.11); G1: 5/20/60 dk, 10 dk önce, fiyat etkisi; yakin: dakika dakika izleme
+                      ("pencere", "pencere.json"), ("yakin", "yakin.json"), ("endeks", "endeks.json"), ("firsat", "firsat.json")):   # firsat: akis payi/ayrisma/algo okuması (firsat_canli.py, ~8 KB)
+        #    # endeks: F_XU030 nabzı (05.11); G1: 5/20/60 dk, 10 dk önce, fiyat etkisi; yakin: dakika dakika izleme
         try:
             ek[ad] = json.loads((CIKTI / dosya).read_text(encoding="utf-8"))
         except (OSError, ValueError):

@@ -1,0 +1,133 @@
+"""FIRSAT canli anlik goruntu (10.11.2026): her 2 dk'da bir bugunun dakika serisinden 30 hisse icin akis payi, fiyat-akis ayrismasi, ALGO imzasi,
+hisse profili (gunluk calisma) ve KANIT ozeti -> data/raw/akd30_pano/firsat.json (~8 KB) ; akd30_portal ayni POST'ta 'firsat' diye yollar.
+Dil: gozlem, emir degil. Kanit dururken (7 gun, ayrisma ort ~+2-3 bp << maliyet 20 bp) kart 'ipucu' der; Telegram/alarm yok.
+Hesap firsat_dakika ile ayni (ozellik, kons, algo). python firsat_canli.py  (elle calistirir, JSON'u yazar ve ozet basar)
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import firsat_dakika as fd  # noqa: E402
+
+AKD = Path(__file__).resolve().parents[1]
+KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
+CIKTI = KOK / "data/raw/akd30_pano/firsat.json"
+_son = {"t": 0.0}
+ARALIK = 110  # sn
+
+
+def _oku(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def kanit_ozet() -> dict:
+    d = _oku(AKD / "veri/firsat_dakika.json") or {}
+    g = _oku(AKD / "veri/firsat_gunluk.json") or {}
+    ay = (d.get("ayrisma") or {}).get("W15_30") or {}
+    sn = (d.get("sinama") or {}).get("W15_30") or {}
+    al = (d.get("algo") or {}).get("30") or {}
+    gs = (g.get("sinama") or {}).get("r3") or {}
+    return {
+        "gun_dakika": len(d.get("gun") or []),
+        "ayrisma": {"n": ay.get("n"), "bp": None if ay.get("ort") is None else round(ay["ort"] * 1e4, 1), "isabet": ay.get("isabet"),
+                    "gun": ay.get("gun_pozitif"), "perm_p": ay.get("perm_p")},
+        "akis_tek": {"bp": None if sn.get("ort") is None else round(sn["ort"] * 1e4, 1), "perm_p": sn.get("perm_p")},
+        "algo": {"n": al.get("n"), "isabet": al.get("isabet")},
+        "gunluk_r3_ust_alt_fark_bp": None if gs.get("ust_alt_fark") is None else round(gs["ust_alt_fark"] * 1e4, 0),
+        "gunluk_perm_p": gs.get("ust_alt_fark_perm_p"),
+        "maliyet_bp": 20,
+        "hukum": "ipucu",
+        "metin": ("Fiyat-akış ayrışması 7/7 günde aynı yönde ve rastgele kaydırmadan anlamlı ayrışıyor ama ortalama etkisi ~2-3 baz puan; gidiş-dönüş maliyet ~20. "
+                  "Yalnız akış (tek başına) ve algo imzası ileriyi öngörmüyor; günlük AKD ertesi gün/3 gün için öngörü vermiyor. Yani: okuma aracı, al-sat kuralı değil."),
+    }
+
+
+def profil_ozet() -> dict:
+    g = _oku(AKD / "veri/firsat_gunluk.json") or {}
+    pr, bi = g.get("profil") or {}, (g.get("bilanco") or {}).get("hisse") or {}
+    out = {}
+    for h, p in pr.items():
+        o = {"vol": p.get("vol_gun"), "aralik": p.get("aralik_ort"), "gap": p.get("gap_ort"), "kalicilik": p.get("akis_kalicilik")}
+        b = bi.get(h)
+        if b:
+            o["bil"] = {"n": b["n"], "mutlak": b["tepki_mutlak"], "yukari": b["yukari_orani"], "son": b.get("son")}
+        out[h] = o
+    return out
+
+
+def tur(zorla: bool = False) -> str:
+    if not zorla and time.time() - _son["t"] < ARALIK:
+        return "firsat -"
+    t0 = time.time()
+    gun = max(fd.gunler(), default=None)
+    if not gun:
+        return "firsat gun yok"
+    T, D = fd.gun_yukle(gun)
+    if len(D) < 10:
+        return "firsat veri az"
+    i = len(T) - 1
+    satir = {}
+    for h, v in D.items():
+        o15, o30 = fd.ozellik(v["net"], v["hacim"], i, 15), fd.ozellik(v["net"], v["hacim"], i, 30)
+        if o15 is None:
+            continue
+        fa = v["fiyat"]
+        gp = fa[i] / fa[i - 15] - 1 if not np.isnan(fa[i - 15]) and not np.isnan(fa[i]) else np.nan
+        satir[h] = {"k15": o15[0], "k30": None if o30 is None else o30[0], "gp": gp, "algo": o15[1], "fiyat": float(fa[i])}
+    if not satir:
+        return "firsat satir yok"
+    k = np.array([s["k15"] for s in satir.values()]); g = np.array([s["gp"] if np.isfinite(s["gp"]) else 0.0 for s in satir.values()])
+    z = lambda a: (a - a.mean()) / (a.std() or 1)
+    ayr = z(k) - z(g)
+    pr = profil_ozet()
+    saat = f"{int(T[i]) // 60:02d}:{int(T[i]) % 60:02d}"
+    liste = []
+    for (h, s), a in zip(satir.items(), ayr):
+        r = {"h": h, "k15": round(float(s["k15"]), 3), "k30": None if s["k30"] is None else round(float(s["k30"]), 3),
+             "gp": None if not np.isfinite(s["gp"]) else round(float(s["gp"]) * 100, 2), "ayr": round(float(a), 2), "f": s["fiyat"]}
+        if s["algo"]:
+            kur, oran, pay, yon = s["algo"]
+            r["algo"] = {"k": kur, "yon": int(yon), "pay": round(float(pay), 3), "oran": round(float(oran), 2)}
+        if h in pr:
+            r["p"] = pr[h]
+        liste.append(r)
+    liste.sort(key=lambda r: -abs(r["ayr"]))
+    # okuma cumleleri (gozlem dili): ayrisma |z|>=1.5 ya da algo; en cok 8
+    notlar = []
+    for r in liste:
+        c = []
+        if abs(r["ayr"]) >= 1.5:
+            if r["ayr"] > 0:
+                c.append(f"son 15 dk net akış hacme oranla {r['k15'] * 100:+.0f}% (alım), fiyat {r['gp']:+.2f}%: alıcı fiyatı henüz taşımadı (emilim / ayrışma)" if r["gp"] is not None else "akış alım yönünde, fiyat geride")
+            else:
+                c.append(f"son 15 dk net akış hacme oranla {r['k15'] * 100:+.0f}%, fiyat {r['gp']:+.2f}%: fiyat akıştan fazla gitti (öne geçmiş / dağıtım şüphesi)" if r["gp"] is not None else "fiyat akıştan önde")
+        if r.get("algo"):
+            a = r["algo"]
+            c.append(f"{a['k']} son 15 dk'dır düzenli {'alıyor' if a['yon'] > 0 else 'satıyor'} (dakikaların %{a['oran'] * 100:.0f}'inde aynı yön, hacmin %{a['pay'] * 100:.0f}'i) - algo imzası")
+        if c:
+            notlar.append({"h": r["h"], "ayr": r["ayr"], "c": " · ".join(c)})
+    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "liste": liste, "notlar": notlar[:8],
+            "sozluk": {"k15": "son 15 dk: (ilk 5 alıcı net TL − ilk 5 satıcı net TL) / hisse işlem TL", "ayr": "akış z − fiyat z (30 hisse kesiti); + = akış fiyattan güçlü",
+                       "algo": "tek kurumun 15 dk'da ≥%70 dakikada aynı yönde, ≥%8 hacim payıyla birikmesi"}}
+    CIKTI.parent.mkdir(parents=True, exist_ok=True)
+    CIKTI.write_text(json.dumps(veri, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    _son["t"] = time.time()
+    return f"firsat {saat} not={len(notlar)} {time.time() - t0:.1f}sn"
+
+
+if __name__ == "__main__":
+    print(tur(True))
+    d = _oku(CIKTI) or {}
+    for n in d.get("notlar", []):
+        print(n["h"], n["ayr"], n["c"])
+    print(CIKTI.stat().st_size, "bayt")

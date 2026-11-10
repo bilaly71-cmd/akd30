@@ -353,6 +353,12 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         am += " | " + akd30_endeks.tur(an)
     except Exception as e:  # noqa: BLE001
         am += f" | endeks {type(e).__name__}"
+    try:   # 10.11 FIRSAT okuması (firsat_canli.py): 2 dk'da bir; hata döngüyü durdurmaz
+        import firsat_canli
+        fm = firsat_canli.tur()
+        am += "" if fm.startswith("firsat ") and ("not=" in fm or fm == "firsat -") else f" | {fm}"
+    except Exception as e:  # noqa: BLE001
+        am += f" | firsat {type(e).__name__}"
     am += karne_tur(an) + profil_tur() + ta_bolge_tur(an)
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz
         ok, pm = akd30_portal.gonder()
