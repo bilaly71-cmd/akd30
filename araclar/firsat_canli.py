@@ -77,6 +77,22 @@ def bugun_bilanco(gun: str) -> set:
         return set()
 
 
+def izleme() -> dict:
+    """Cok iyi bilanco izleme listesi + KAP tur calismasi ozeti (yon cagrisi degil)."""
+    out: dict = {}
+    try:
+        b = json.loads((AKD / "veri/iyi_bilanco.json").read_text(encoding="utf-8"))
+        out["iyi"] = [f"{x['h']} +%{x['sapma']:.0f}" for x in b.get("cok_iyi_b30", [])]
+    except (OSError, ValueError):
+        pass
+    try:
+        k = json.loads((AKD / "veri/firsat_kap.json").read_text(encoding="utf-8"))
+        out["kap"] = {"olay": k.get("olay"), "cagri": [g for g, v in k.get("gruplar", {}).items() if any(w.get("hukum") == "CAGRI ADAYI" for w in v.get("pencere", {}).values())]}
+    except (OSError, ValueError):
+        pass
+    return out
+
+
 def yon_cagri(liste: list, gun: str) -> dict:
     """UC DURUM: UZUN / KISA / POZISYONSUZ. Varsayilan POZISYONSUZ; yalniz donmus kuralin tetigi (bilanco tepki gunu -> KISA egilim) bu durumu degistirir.
     Dakika ayrisma/algo maliyeti asmadigi icin tek basina yon vermez (kanit: veri/firsat_yon.json)."""
@@ -150,7 +166,7 @@ def tur(zorla: bool = False) -> str:
             c.append(f"{a['k']} son 15 dk'dır düzenli {'alıyor' if a['yon'] > 0 else 'satıyor'} (dakikaların %{a['oran'] * 100:.0f}'inde aynı yön, hacmin %{a['pay'] * 100:.0f}'i) - algo imzası")
         if c:
             notlar.append({"h": r["h"], "ayr": r["ayr"], "c": " · ".join(c)})
-    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "yon": yon_cagri(liste, gun), "liste": liste, "notlar": notlar[:8],
+    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "yon": yon_cagri(liste, gun), "izleme": izleme(), "liste": liste, "notlar": notlar[:8],
             "sozluk": {"k15": "son 15 dk: (ilk 5 alıcı net TL − ilk 5 satıcı net TL) / hisse işlem TL", "ayr": "akış z − fiyat z (30 hisse kesiti); + = akış fiyattan güçlü",
                        "algo": "tek kurumun 15 dk'da ≥%70 dakikada aynı yönde, ≥%8 hacim payıyla birikmesi"}}
     CIKTI.parent.mkdir(parents=True, exist_ok=True)

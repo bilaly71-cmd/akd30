@@ -1,0 +1,17 @@
+{
+ "guncelleme": "2026-11-10",
+ "kaynak": "robot/kayit/sezon/sonuc.json (gerceklesen net kar - beklenti sapma %)",
+ "not": "BIST30 icinde beklentiyi >= +%20 asan (cok iyi) bilancolar. Izleme listesi; yon cagrisi degil. 3Ç26 ici 16 hissede sapma-tepki sirasi korelasyonu +0.56 (n kucuk: ipucu).",
+ "cok_iyi_b30": [
+  {"h": "TRALT", "sapma": 96.1, "tarih": "2026-11-09", "tepki_ic": -0.0448},
+  {"h": "TOASO", "sapma": 74.0, "tarih": "2026-11-05", "tepki_gun": 0.076},
+  {"h": "KCHOL", "sapma": 43.2, "tarih": "2026-11-09", "tepki_ic": -0.0319},
+  {"h": "VAKBN", "sapma": 26.5, "tarih": "2026-11-05", "tepki_gun": 0.027},
+  {"h": "TCELL", "sapma": 24.3, "tarih": "2026-11-09", "tepki_ic": 0.0532},
+  {"h": "TAVHL", "sapma": 24.1, "tarih": "2026-10-21", "tepki_gun": -0.039},
+  {"h": "ASELS", "sapma": 22.8, "tarih": "2026-10-27", "tepki_gun": 0.050},
+  {"h": "PGSUS", "sapma": 22.1, "tarih": "2026-11-09", "tepki_ic": 0.0213}
+ ],
+ "bist30_disi_cok_iyi": ["OZKGY 155", "ALARK 155", "TRCAS 124", "ISGYO 118", "AVPGY 91", "ALBRK 72", "ENJSA 63", "AKSEN 45", "MPARK 43"],
+ "kotu_b30": ["ASTOR -647", "PETKM -147", "SISE -112", "KRDMD -70", "EKGYO -54", "ENKAI -28"]
+}
