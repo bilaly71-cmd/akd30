@@ -176,15 +176,33 @@ def canli(T: np.ndarray, D: dict, kural: dict, i: int | None = None, en_cok: int
         r = {"h": h, "f": float(fa[i]), "skor": round(float(skor), 2), "kons": round(float(o[0]), 3), "gp": round(float(gp) * 100, 2), "hz": round(float(hz), 1),
              "vol": round(vol * 100, 2), "oynak": bool(vol >= kural["vol60_medyan"]),
              "alici": None if al[0] is None else [al[0], round(al[1] / 1e6, 1)], "satici": None if sa[0] is None else [sa[0], round(sa[1] / 1e6, 1)]}
+        if kural.get("surum") == 2:
+            kd = kurum_durum(v, i)
+            r["kurumlar"] = None if kd is None else {"bf": round(kd["bf"], 3), "alis_vwap": None if kd["alis_vwap"] is None else round(kd["alis_vwap"], 2),
+                                                     "satis_vwap": None if kd["satis_vwap"] is None else round(kd["satis_vwap"], 2), "kurum": kd["kurum"]}
+            r["uzun_ok"] = bool(kd and kd["bf"] >= kural["bf_ust"] and kd["alis_vwap"] and kural["dbuy_alt"] <= fa[i] / kd["alis_vwap"] - 1 <= kural["dbuy_ust"])
+            r["kisa_ok"] = bool(skor <= kural["skor_alt"])
+            if kd and kd["alis_vwap"]:
+                r["alis_uzaklik"] = round(float(fa[i] / kd["alis_vwap"] - 1) * 100, 2)
+        else:
+            r["uzun_ok"] = bool(skor >= kural["skor_ust"]); r["kisa_ok"] = bool(skor <= kural["skor_alt"])
         if hz >= kural["hz_min"]:
             adaylar.append(r)
-    uz = sorted([r for r in adaylar if r["skor"] >= kural["skor_ust"]], key=lambda r: -r["skor"])[:en_cok]
-    ki = sorted([r for r in adaylar if r["skor"] <= kural["skor_alt"]], key=lambda r: r["skor"])[:en_cok]
+    uz = sorted([r for r in adaylar if r["uzun_ok"]], key=lambda r: -(r["kurumlar"]["bf"] if r.get("kurumlar") else r["skor"]))[:en_cok]
+    ki = sorted([r for r in adaylar if r["kisa_ok"]], key=lambda r: r["skor"])[:en_cok]
+    ad = kural["stop"]
     for r in uz:
-        r.update(yon=1, hedef=round(r["f"] * (1 + HEDEF), 2), stop=round(r["f"] * (1 - kural["stop"]), 2))
+        r.update(yon=1, hedef=round(r["f"] * (1 + HEDEF), 2), stop=round(r["f"] * (1 - ad), 2))
     for r in ki:
-        r.update(yon=-1, hedef=round(r["f"] * (1 - HEDEF), 2), stop=round(r["f"] * (1 + kural["stop"]), 2))
-    return {"t": t, "saat": f"{t // 60:02d}:{t % 60:02d}", "uzun": uz, "kisa": ki}
+        r.update(yon=-1, hedef=round(r["f"] * (1 - HEDEF), 2), stop=round(r["f"] * (1 + ad), 2))
+    for r in uz + ki:
+        r.pop("uzun_ok", None); r.pop("kisa_ok", None)
+    out = {"t": t, "saat": f"{t // 60:02d}:{t % 60:02d}", "uzun": uz, "kisa": ki}
+    if kural.get("surum") == 2:
+        rd = sorted([r for r in adaylar if r.get("kurumlar")], key=lambda r: -abs(r["kurumlar"]["bf"]))[:6]
+        out["radar"] = [{"h": r["h"], "f": r["f"], "bf": r["kurumlar"]["bf"], "alis_vwap": r["kurumlar"]["alis_vwap"], "satis_vwap": r["kurumlar"]["satis_vwap"],
+                         "uzaklik": r.get("alis_uzaklik"), "kurum": {k: x for k, x in r["kurumlar"]["kurum"].items() if abs(x["net_mn"]) >= 5}} for r in rd]
+    return out
 
 
 def kaydet(gun: str, c: dict) -> int:
@@ -223,7 +241,11 @@ def karne(kural: dict | None = None) -> dict:
         idx = np.where(T == r["t"])[0]
         if not len(idx):
             continue
-        s = sonuc(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], kural["stop"])
+        if kural.get("surum") == 2:
+            m = merdiven(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], *kural["merdiven"], uzat=240)
+            s = None if m is None else (m[0], "hedef" if m[1] >= 1 else ("stop" if m[0] < 0 else "sure"))
+        else:
+            s = sonuc(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], kural["stop"])
         if s:
             (L if r["yon"] > 0 else K).append(s)
     for ad, X in (("uzun", L), ("kisa", K)):
@@ -233,3 +255,64 @@ def karne(kural: dict | None = None) -> dict:
     out["puanlanan"] = len(L) + len(K)
     out["durum"] = "bekliyor (OOS oneri yok)" if not out["puanlanan"] else "puanlaniyor"
     return out
+
+
+# ---------------- v2 (10.11.2026 gece): maliyet yok, %0,6 stop/TP, basamakli cikis, secili kurumlar ----------------
+KURUMLAR = {"MLB": "BofA", "YKR": "Yapi Kredi Yat.", "DZY": "Deniz Yat.", "AKM": "Ak Yat.", "IYM": "Is Yat."}
+
+
+def merdiven(fa: np.ndarray, i: int, yon: int, ta: int = 2, sa: int = 1, H: int = 60, uzat: int | None = None, adim: float = HEDEF):
+    """Basamakli cikis. Baslangic: TP +1 adim, stop -1 adim (adim=%0,6). TP'ye varinca TP +ta, stop +sa adim ilerler
+    (varsayilan 2/1: TP 1->3, stop -1->0 ->...). H dk icinde hic TP gormediyse piyasadan cikar; TP gorduyse ve uzat verildiyse
+    stop korumasinda uzat dakikaya kadar surer. Donus: (getiri, ulasilan_adim) ya da None (veri yok). Stop seviyesi dolum varsayilir."""
+    n_son = len(fa) - 1
+    if i + H > n_son or np.isnan(fa[i]):
+        return None
+    tp, sl, hit, last = 1, -1, 0, 0.0
+    j = i + 1
+    while j <= min(n_son, i + (uzat or H)):
+        x = fa[j]
+        if not np.isnan(x):
+            r = yon * (x / fa[i] - 1) / adim
+            last = r
+            if r <= sl:
+                return sl * adim, hit
+            while r >= tp:
+                hit += 1
+                tp += ta
+                sl += sa
+            if j >= i + H and hit == 0:
+                return last * adim, hit
+        j += 1
+    return last * adim, hit
+
+
+def kurum_durum(v: dict, i: int) -> dict | None:
+    """Secili 5 kurum: grup 15 dk net/hacim (bf), grup alis/satis VWAP'i (gun basindan), kurum bazinda net ve alis/satis ortalama fiyati."""
+    fa, hv, net = v["fiyat"], v["hacim"], v["net"]
+    ks = [k for k in KURUMLAR if k in net]
+    if not ks or i < W or np.isnan(fa[i]) or hv[i] - hv[i - W] <= 0:
+        return None
+    fp = np.nan_to_num(fa[:i + 1], nan=float(np.nanmean(fa[:i + 1])))
+    nbk = {k: np.nan_to_num(net[k][:i + 1]) for k in ks}
+    nb = sum(nbk.values())
+    dn = np.diff(nb, prepend=nb[0])
+    vb, vs = np.clip(dn, 0, None), np.clip(-dn, 0, None)
+    out = {"bf": float((nb[i] - nb[i - W]) / (hv[i] - hv[i - W])),
+           "alis_vwap": float((vb * fp).sum() / vb.sum()) if vb.sum() > 0 else None,
+           "satis_vwap": float((vs * fp).sum() / vs.sum()) if vs.sum() > 0 else None, "kurum": {}}
+    for k in ks:
+        d = np.diff(nbk[k], prepend=nbk[k][0]); b, s = np.clip(d, 0, None), np.clip(-d, 0, None)
+        out["kurum"][k] = {"net_mn": round(float(nbk[k][i]) / 1e6, 1), "net15_mn": round(float(nbk[k][i] - nbk[k][i - W]) / 1e6, 1),
+                           "alis": None if b.sum() <= 0 else round(float((b * fp).sum() / b.sum()), 2),
+                           "satis": None if s.sum() <= 0 else round(float((s * fp).sum() / s.sum()), 2)}
+    return out
+
+
+def kural_v2(S_rows: list[dict], kural: dict) -> dict:
+    """Mevcut kurala v2 alanlarini ekler (donmus esikler). S_rows: {'bf'} iceren calisma satirlari."""
+    bf = np.array([r["bf"] for r in S_rows], float)
+    kural = dict(kural)
+    kural.update({"surum": 2, "stop": HEDEF, "merdiven": [2, 1], "kurumlar": KURUMLAR, "bf_ust": float(np.nanquantile(bf, 0.9)), "dbuy_alt": -0.002, "dbuy_ust": 0.004,
+                  "not2": "UZUN: secili kurum grup akisi >= bf_ust ve fiyat grubun alis VWAP'ina yakin (-%0,2..+%0,4), hz>=0.8. KISA: skor<=skor_alt, hz>=0.8. Cikis: stop/TP %0,6; TP'de TP+2/stop+1 adim."})
+    return kural

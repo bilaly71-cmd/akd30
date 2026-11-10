@@ -27,3 +27,26 @@ def test_karne_bos(tmp_path, monkeypatch):
     monkeypatch.setattr(gi, "KAYIT", tmp_path / "yok.jsonl")
     r = gi.karne({"dondurma": "2026-11-10", "stop": 0.004})
     assert r["puanlanan"] == 0 and "bekliyor" in r["durum"]
+
+
+def test_merdiven_basamak():
+    # TP'ye varir (+%0,6) sonra basa doner: stop 0'a cekilmis olmali -> getiri 0, 1 adim
+    fa = np.array([100.0, 100.3, 100.7, 100.2, 99.0] + [99.0] * 70)
+    r, adim = gi.merdiven(fa, 0, 1)
+    assert adim == 1 and abs(r) < 1e-12
+    # dogrudan stop: -%0,6, adim yok
+    fa2 = np.array([100.0, 99.0] + [99.0] * 70)
+    r2, a2 = gi.merdiven(fa2, 0, 1)
+    assert a2 == 0 and abs(r2 + 0.006) < 1e-12
+    # kisa yon aynalanir
+    r3, a3 = gi.merdiven(np.array([100.0, 99.3] + [99.4] * 70), 0, -1)
+    assert a3 >= 1
+    # 2. TP (3 adim): stop 1 adima cikar
+    fa4 = np.array([100.0, 100.7, 101.9, 100.3] + [100.3] * 70)
+    r4, a4 = gi.merdiven(fa4, 0, 1)
+    assert a4 == 2 and abs(r4 - 0.006) < 1e-9
+
+
+def test_kurum_durum_bos():
+    v = {"fiyat": np.full(100, 10.0), "hacim": np.arange(100) * 1e5, "net": {"XXX": np.zeros(100)}}
+    assert gi.kurum_durum(v, 80) is None
