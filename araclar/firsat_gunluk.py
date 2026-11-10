@@ -313,7 +313,7 @@ def bilanco(P: dict, A: pd.DataFrame, T: pd.DataFrame) -> dict:
         "gap_tepki_korelasyon": _r(d.gap.corr(d.sonrasi_5g)),
     }
     # AKD: bilanco oncesi akis sonraki tepkiyi/ sonrasi gunleri ongoruyor mu?
-    ak = d.dropna(subset=["kons_once"])
+    ak = d.dropna(subset=["kons_once"]) if "kons_once" in d else d.iloc[0:0]
     if len(ak) >= 20:
         genel["akd_once_n"] = int(len(ak))
         genel["kons_once_tepki_spearman"] = _r(ak.kons_once.rank().corr(ak.tepki.rank()))

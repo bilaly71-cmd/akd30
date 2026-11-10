@@ -65,6 +65,40 @@ def profil_ozet() -> dict:
     return out
 
 
+def bugun_bilanco(gun: str) -> set:
+    """Tepki gunu = bugun olan BIST30 hisseleri (bilanco_tarih.txt; kapanis sonrasi yayin ertesi gun sayilir)."""
+    import pandas as pd
+    try:
+        import firsat_gunluk as fg
+        g = pd.Timestamp(gun)
+        tak = pd.bdate_range(g - pd.Timedelta(days=10), g + pd.Timedelta(days=10))
+        return {h for h, _, z in fg.bilanco_olaylar() if fg.tepki_gunu(z, tak) == g}
+    except Exception:
+        return set()
+
+
+def yon_cagri(liste: list, gun: str) -> dict:
+    """UC DURUM: UZUN / KISA / POZISYONSUZ. Varsayilan POZISYONSUZ; yalniz donmus kuralin tetigi (bilanco tepki gunu -> KISA egilim) bu durumu degistirir.
+    Dakika ayrisma/algo maliyeti asmadigi icin tek basina yon vermez (kanit: veri/firsat_yon.json)."""
+    kural = _oku(AKD / "veri/firsat_kural.json") or {}
+    yon = _oku(AKD / "veri/firsat_yon.json") or {}
+    bil = bugun_bilanco(gun)
+    pen = ((yon.get("takvim") or {}).get("pencere") or {}).get("ic") or {}
+    k = next((x for x in kural.get("kurallar", []) if x.get("id") == "K_BILANCO_IC_KISA"), {})
+    cagri = []
+    for h in sorted(bil):
+        cagri.append({"h": h, "durum": "KISA", "kural": "K_BILANCO_IC_KISA", "guven": "orta-yuksek",
+                      "c": (f"Bilanço tepki günü: 216 olayda açılıştan kapanışa ortalama {(pen.get('ort') or 0) * 100:+.2f}% (sepete göre), 9/9 çeyrekte negatif. "
+                            f"Eğilim kısa; ortalama net ~%{(((yon.get('takvim') or {}).get('bacak') or {}).get('tepki_ic_kisa_net') or 0) * 100:.2f} (maliyet düşülmüş). "
+                            "Hisseye sahipsen: satış/kal-flat için argüman; açığa satış kuralları (BIST) ve izin sende.")})
+    dk = yon.get("dakika") or {}
+    return {"varsayilan": "POZISYONSUZ", "cagri": cagri, "kural_dondurma": kural.get("dondurma"), "kural_durum": k.get("durum"),
+            "dakika": {"uzun_net_bp": None if dk.get("uzun_net") is None else round(dk["uzun_net"] * 1e4, 1),
+                       "kisa_net_bp": None if dk.get("kisa_net") is None else round(dk["kisa_net"] * 1e4, 1)},
+            "metin": ("Çoğu zaman en doğru durum POZISYONSUZ: dakika akış/ayrışma sinyalleri maliyeti (~20 bp) aşmıyor. "
+                      "Yön yalnız önkayıtlı bilanço-tepki kuralı tetiklenince gelir; sonuçlar çeyrek dışı (OOS) karnede puanlanır.")}
+
+
 def tur(zorla: bool = False) -> str:
     if not zorla and time.time() - _son["t"] < ARALIK:
         return "firsat -"
@@ -116,7 +150,7 @@ def tur(zorla: bool = False) -> str:
             c.append(f"{a['k']} son 15 dk'dır düzenli {'alıyor' if a['yon'] > 0 else 'satıyor'} (dakikaların %{a['oran'] * 100:.0f}'inde aynı yön, hacmin %{a['pay'] * 100:.0f}'i) - algo imzası")
         if c:
             notlar.append({"h": r["h"], "ayr": r["ayr"], "c": " · ".join(c)})
-    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "liste": liste, "notlar": notlar[:8],
+    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "yon": yon_cagri(liste, gun), "liste": liste, "notlar": notlar[:8],
             "sozluk": {"k15": "son 15 dk: (ilk 5 alıcı net TL − ilk 5 satıcı net TL) / hisse işlem TL", "ayr": "akış z − fiyat z (30 hisse kesiti); + = akış fiyattan güçlü",
                        "algo": "tek kurumun 15 dk'da ≥%70 dakikada aynı yönde, ≥%8 hacim payıyla birikmesi"}}
     CIKTI.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,13 @@
+{
+ "dondurma": "2026-11-10",
+ "not": "Kurallar bu tarihte dondu; esik/yon degistirilmez. Karne yalniz tepki gunu > dondurma olan olaylari puanlar (OOS). Degisiklik = yeni surum + eski karne korunur.",
+ "kurallar": [
+  {"id": "K_BILANCO_IC_KISA", "ad": "Bilanco tepki gunu: acilistan sonra KISA egilim (acilis->kapanis, XU100'e gore)",
+   "tetik": "BIST30 hissesi, tepki gunu = bugun (kapanis sonrasi ya da seans oncesi yayin)", "yon": "kisa", "pencere": "ic",
+   "kanit": {"olay": 216, "ort": -0.0074, "plasebo_p": 0.0, "t_gun_kume": -2.96, "sezon": "9/9 negatif", "net_kisa": 0.0051},
+   "beklenti": "ort ic < 0; net (maliyet 0.2% dusulmus) > 0", "maliyet": 0.002, "durum": "onkayitli"},
+  {"id": "K_DAKIKA_AYRISMA", "ad": "Dakika fiyat-akis ayrismasi", "yon": "notr", "pencere": "30dk",
+   "kanit": {"gun": 7, "uzun_net": -0.0017, "kisa_net": -0.0017}, "durum": "POZISYONSUZ (maliyeti asmiyor)"},
+  {"id": "K_ALGO", "ad": "Algo imzasi", "yon": "notr", "kanit": {"isabet": 0.5}, "durum": "POZISYONSUZ"}
+ ]
+}
