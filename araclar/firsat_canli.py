@@ -77,6 +77,20 @@ def bugun_bilanco(gun: str) -> set:
         return set()
 
 
+def gunici_oneri(T, D, gun: str) -> dict:
+    """Gun ici %0,6 long/short adaylari (donmus kural veri/firsat_gunici_kural.json); oneriler kayda yazilir, OOS karne."""
+    try:
+        import firsat_gunici as gi
+        kural = json.loads(gi.KURAL.read_text(encoding="utf-8"))
+        c = gi.canli(T, D, kural)
+        gi.kaydet(gun, c)
+        k = _oku(gi.KARNE) or {}
+        c["kanit"] = {"hedef": kural["hedef"], "stop": kural["stop"], "ufuk_dk": kural["ufuk_dk"], "karne": k.get("durum")}
+        return c
+    except Exception as e:  # noqa: BLE001 - canli akis hicbir kosulda dusmesin
+        return {"hata": str(e)[:80], "uzun": [], "kisa": []}
+
+
 def izleme() -> dict:
     """Cok iyi bilanco izleme listesi + KAP tur calismasi ozeti (yon cagrisi degil)."""
     out: dict = {}
@@ -166,7 +180,7 @@ def tur(zorla: bool = False) -> str:
             c.append(f"{a['k']} son 15 dk'dır düzenli {'alıyor' if a['yon'] > 0 else 'satıyor'} (dakikaların %{a['oran'] * 100:.0f}'inde aynı yön, hacmin %{a['pay'] * 100:.0f}'i) - algo imzası")
         if c:
             notlar.append({"h": r["h"], "ayr": r["ayr"], "c": " · ".join(c)})
-    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "yon": yon_cagri(liste, gun), "izleme": izleme(), "liste": liste, "notlar": notlar[:8],
+    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "yon": yon_cagri(liste, gun), "izleme": izleme(), "gunici": gunici_oneri(T, D, gun), "liste": liste, "notlar": notlar[:8],
             "sozluk": {"k15": "son 15 dk: (ilk 5 alıcı net TL − ilk 5 satıcı net TL) / hisse işlem TL", "ayr": "akış z − fiyat z (30 hisse kesiti); + = akış fiyattan güçlü",
                        "algo": "tek kurumun 15 dk'da ≥%70 dakikada aynı yönde, ≥%8 hacim payıyla birikmesi"}}
     CIKTI.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,235 @@
+"""FIRSAT GUN ICI: %0.6+ yakalama calismasi (10.11.2026; Bilal: anlik alis-satis/AKD ile long+short day trade).
+Her hisse x dakika (5 dk adim, 10:20-17:00) icin etiket: 60 dk icinde +HEDEF'e STOP'tan once ulasti mi (uzun) / -HEDEF'e (kisa); aksi halde 60. dk cikis.
+Ozellikler (dakika AKD verisinden): kons15 (ilk5 alici net - ilk5 satici net)/hacim, gp15 (fiyat 15 dk), hz (15 dk hacim / hissenin gun ort. 15 dk hacmi), kons30.
+Skor = z(kons15) - z(gp15) (firsat_yon bulgusu: akis fiyattan guclu = yukari). Esikler leave-one-day-out. Cikti: isabet orani vs ayni hisselerin temel orani,
+ortalama sonuc (brut/net), gun-kumeli t, gun bazinda tutarlilik. python firsat_gunici.py [--yaz] -> veri/firsat_gunici.json
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import firsat_dakika as fd  # noqa: E402
+
+AKD = Path(__file__).resolve().parents[1]
+CIKTI = AKD / "veri/firsat_gunici.json"
+HEDEF, STOP, H, ADIM, W = 0.006, 0.004, 60, 5, 15
+MALIYET = 0.002
+KANIT_MIN_GUN = 5
+
+
+def sonuc(fa: np.ndarray, i: int, yon: int, stop: float = STOP) -> tuple[float, str] | None:
+    """yon +1 uzun / -1 kisa: (getiri, 'hedef'|'stop'|'sure')."""
+    if i + H >= len(fa) or np.isnan(fa[i]):
+        return None
+    seg = fa[i + 1:i + H + 1] / fa[i] - 1
+    if np.isnan(seg).all():
+        return None
+    seg = yon * seg
+    for x in seg:
+        if np.isnan(x):
+            continue
+        if x >= HEDEF:
+            return HEDEF, "hedef"
+        if x <= -stop:
+            return -stop, "stop"
+    last = seg[~np.isnan(seg)][-1]
+    return float(last), "sure"
+
+
+def satirlar() -> list[dict]:
+    out = []
+    for g in fd.gunler():
+        T, D = fd.gun_yukle(g)
+        if len(D) < 10:
+            continue
+        for hs, v in D.items():
+            fa, hv = v["fiyat"], v["hacim"]
+            dh = np.diff(hv[::W])
+            tip = float(np.nanmedian(dh[dh > 0])) if (dh > 0).any() else np.nan
+            for i in range(60, len(T) - H - 1, ADIM):
+                if T[i] < 10 * 60 + 20 or T[i] > 17 * 60:
+                    continue
+                o = fd.ozellik(v["net"], hv, i, W)
+                if o is None or np.isnan(fa[i - W]) or np.isnan(fa[i]) or not tip or np.isnan(tip):
+                    continue
+                o30 = fd.ozellik(v["net"], hv, i, 30)
+                u, k = sonuc(fa, i, 1), sonuc(fa, i, -1)
+                if u is None or k is None:
+                    continue
+                seg60 = fa[i - 60:i + 1]
+                vol60 = float((np.nanmax(seg60) - np.nanmin(seg60)) / fa[i])
+                u6, k6 = sonuc(fa, i, 1, HEDEF), sonuc(fa, i, -1, HEDEF)
+                out.append({"gun": g, "h": hs, "t": int(T[i]), "vol60": vol60, "u6": u6, "k6": k6, "kons": o[0], "kons30": o30[0] if o30 else np.nan,
+                            "gp": fa[i] / fa[i - W] - 1, "hz": (hv[i] - hv[i - W]) / tip, "u": u, "k": k})
+    return out
+
+
+def z(x: np.ndarray) -> np.ndarray:
+    s = np.nanstd(x)
+    return (x - np.nanmean(x)) / (s if s > 0 else 1)
+
+
+def degerlendir(S: list[dict], q: float = 0.9) -> dict:
+    gunler = sorted({s["gun"] for s in S})
+    sk = np.array([s["kons"] for s in S]); gp = np.array([s["gp"] for s in S])
+    skor = z(sk) - z(gp)
+    for s, a in zip(S, skor):
+        s["skor"] = float(a)
+    res = {"uzun": [], "kisa": [], "temel_uzun": [], "temel_kisa": []}
+    for g in gunler:                                   # leave-one-day-out esik
+        dig = np.array([s["skor"] for s in S if s["gun"] != g])
+        hi, lo = np.quantile(dig, q), np.quantile(dig, 1 - q)
+        for s in S:
+            if s["gun"] != g:
+                continue
+            res["temel_uzun"].append((g, s["u"])); res["temel_kisa"].append((g, s["k"]))
+            if s["skor"] >= hi and s["hz"] >= 0.8:
+                res["uzun"].append((g, s["u"]))
+            if s["skor"] <= lo and s["hz"] >= 0.8:
+                res["kisa"].append((g, s["k"]))
+    out = {}
+    for ad, L in res.items():
+        if not L:
+            continue
+        r = np.array([x[1][0] for x in L]); tip = [x[1][1] for x in L]
+        gun_ort = {}
+        for (g, (v, _)) in L:
+            gun_ort.setdefault(g, []).append(v)
+        go = np.array([np.mean(v) for v in gun_ort.values()])
+        t = float(go.mean() / (go.std(ddof=1) / np.sqrt(len(go)))) if len(go) > 2 and go.std() > 0 else None
+        out[ad] = {"n": len(L), "hedef_orani": round(tip.count("hedef") / len(L), 3), "stop_orani": round(tip.count("stop") / len(L), 3),
+                   "ort_brut_bp": round(float(r.mean()) * 1e4, 1), "ort_net_bp": round((float(r.mean()) - MALIYET) * 1e4, 1),
+                   "gun_pozitif": f"{int((go > 0).sum())}/{len(go)}", "t_gun_kume": None if t is None else round(t, 2)}
+    return out
+
+
+def main(argv=None) -> int:
+    arg = list(argv if argv is not None else sys.argv[1:])
+    S = satirlar()
+    r = {"hedef": HEDEF, "stop": STOP, "ufuk_dk": H, "maliyet": MALIYET, "n": len(S), "gun": len({s['gun'] for s in S}), "sonuc": degerlendir(S)}
+    print(json.dumps(r, ensure_ascii=False, indent=1))
+    if "--yaz" in arg:
+        CIKTI.write_text(json.dumps(r, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+# ---------------- DONDURULMUS KURAL + CANLI ONERI + KARNE (10.11.2026) ----------------
+KURAL = AKD / "veri/firsat_gunici_kural.json"
+KAYIT = AKD / "veri/gunici_kayit.jsonl"
+KARNE = AKD / "veri/gunici_karne.json"
+SON_GIRIS = 17 * 60
+ILK_GIRIS = 10 * 60 + 20
+
+
+def hisse_profil(S: list[dict]) -> dict:
+    """Hisse basina: 60 dk icinde +/-%0,6'ya (stop %0,6 olmadan once) ulasma orani (sinyalsiz temel)."""
+    out = {}
+    for h in sorted({s["h"] for s in S}):
+        R = [s for s in S if s["h"] == h]
+        out[h] = {"n": len(R), "yukari": round(sum(1 for s in R if s["u6"][1] == "hedef") / len(R), 3), "asagi": round(sum(1 for s in R if s["k6"][1] == "hedef") / len(R), 3),
+                  "vol60_ort": round(float(np.mean([s["vol60"] for s in R])) * 100, 2)}
+    return out
+
+
+def kural_hesapla(S: list[dict]) -> dict:
+    k = np.array([s["kons"] for s in S], float); g = np.array([s["gp"] for s in S], float)
+    mk, sk, mg, sg = float(np.nanmean(k)), float(np.nanstd(k)), float(np.nanmean(g)), float(np.nanstd(g))
+    skor = (k - mk) / sk - (g - mg) / sg
+    return {"dondurma": "2026-11-10", "gunler": sorted({s["gun"] for s in S}), "n": len(S), "W": W, "ufuk_dk": H, "hedef": HEDEF, "stop": STOP, "hz_min": 0.8,
+            "kons_ort": mk, "kons_std": sk, "gp_ort": mg, "gp_std": sg, "skor_ust": float(np.nanquantile(skor, 0.9)), "skor_alt": float(np.nanquantile(skor, 0.1)),
+            "vol60_medyan": float(np.nanmedian([s["vol60"] for s in S])),
+            "hisse_hareket": hisse_profil(S),
+            "not": "Uzun: skor>=ust; Kisa: skor<=alt; skor=z(kons15)-z(gp15); hz>=0.8. Hedef %0,6, stop %0,4, 60 dk zaman cikisi. Dondurmadan SONRAKI gunler OOS."}
+
+
+def canli(T: np.ndarray, D: dict, kural: dict, i: int | None = None, en_cok: int = 5) -> dict:
+    i = len(T) - 1 if i is None else i
+    t = int(T[i])
+    if i < 60 or t < ILK_GIRIS or t > SON_GIRIS:
+        return {"t": t, "uzun": [], "kisa": [], "not": "Giris penceresi disi (10:20-17:00)."}
+    adaylar = []
+    for h, v in D.items():
+        fa, hv = v["fiyat"], v["hacim"]
+        if np.isnan(fa[i]) or np.isnan(fa[i - W]):
+            continue
+        dh = np.diff(hv[:i + 1][::W])
+        tip = float(np.nanmedian(dh[dh > 0])) if (dh > 0).any() else np.nan
+        o = fd.ozellik(v["net"], hv, i, W)
+        if o is None or not tip or np.isnan(tip):
+            continue
+        hz = (hv[i] - hv[i - W]) / tip
+        gp = fa[i] / fa[i - W] - 1
+        skor = (o[0] - kural["kons_ort"]) / kural["kons_std"] - (gp - kural["gp_ort"]) / kural["gp_std"]
+        seg = fa[i - 60:i + 1]
+        vol = float((np.nanmax(seg) - np.nanmin(seg)) / fa[i])
+        d = {k: a[i] - (a[i - W] if not np.isnan(a[i - W]) else 0.0) for k, a in v["net"].items() if not np.isnan(a[i])}
+        al = max(d.items(), key=lambda x: x[1], default=(None, 0)); sa = min(d.items(), key=lambda x: x[1], default=(None, 0))
+        r = {"h": h, "f": float(fa[i]), "skor": round(float(skor), 2), "kons": round(float(o[0]), 3), "gp": round(float(gp) * 100, 2), "hz": round(float(hz), 1),
+             "vol": round(vol * 100, 2), "oynak": bool(vol >= kural["vol60_medyan"]),
+             "alici": None if al[0] is None else [al[0], round(al[1] / 1e6, 1)], "satici": None if sa[0] is None else [sa[0], round(sa[1] / 1e6, 1)]}
+        if hz >= kural["hz_min"]:
+            adaylar.append(r)
+    uz = sorted([r for r in adaylar if r["skor"] >= kural["skor_ust"]], key=lambda r: -r["skor"])[:en_cok]
+    ki = sorted([r for r in adaylar if r["skor"] <= kural["skor_alt"]], key=lambda r: r["skor"])[:en_cok]
+    for r in uz:
+        r.update(yon=1, hedef=round(r["f"] * (1 + HEDEF), 2), stop=round(r["f"] * (1 - kural["stop"]), 2))
+    for r in ki:
+        r.update(yon=-1, hedef=round(r["f"] * (1 - HEDEF), 2), stop=round(r["f"] * (1 + kural["stop"]), 2))
+    return {"t": t, "saat": f"{t // 60:02d}:{t % 60:02d}", "uzun": uz, "kisa": ki}
+
+
+def kaydet(gun: str, c: dict) -> int:
+    var = set()
+    if KAYIT.exists():
+        for s in KAYIT.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(s)
+                var.add((r["gun"], r["h"], r["yon"]))
+            except ValueError:
+                pass
+    yeni = [{"gun": gun, "t": c["t"], "h": r["h"], "yon": r["yon"], "f": r["f"], "skor": r["skor"]} for r in c.get("uzun", []) + c.get("kisa", []) if (gun, r["h"], r["yon"]) not in var]
+    if yeni:
+        with KAYIT.open("a", encoding="utf-8") as f:
+            for r in yeni:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    return len(yeni)
+
+
+def karne(kural: dict | None = None) -> dict:
+    kural = kural or json.loads(KURAL.read_text(encoding="utf-8"))
+    sat = [json.loads(s) for s in KAYIT.read_text(encoding="utf-8").splitlines() if s.strip()] if KAYIT.exists() else []
+    oos = [r for r in sat if r["gun"] > kural["dondurma"]]
+    out = {"dondurma": kural["dondurma"], "kayit": len(sat), "oos_kayit": len(oos), "puanlanan": 0}
+    cache, L, K = {}, [], []
+    for r in oos:
+        if r["gun"] not in cache:
+            try:
+                cache[r["gun"]] = fd.gun_yukle(r["gun"])
+            except OSError:
+                cache[r["gun"]] = None
+        c = cache[r["gun"]]
+        if not c or r["h"] not in c[1]:
+            continue
+        T, D = c[0], c[1]
+        idx = np.where(T == r["t"])[0]
+        if not len(idx):
+            continue
+        s = sonuc(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], kural["stop"])
+        if s:
+            (L if r["yon"] > 0 else K).append(s)
+    for ad, X in (("uzun", L), ("kisa", K)):
+        if X:
+            v = np.array([x[0] for x in X]); tp = [x[1] for x in X]
+            out[ad] = {"n": len(X), "hedef": round(tp.count("hedef") / len(X), 3), "stop": round(tp.count("stop") / len(X), 3), "brut_bp": round(float(v.mean()) * 1e4, 1)}
+    out["puanlanan"] = len(L) + len(K)
+    out["durum"] = "bekliyor (OOS oneri yok)" if not out["puanlanan"] else "puanlaniyor"
+    return out

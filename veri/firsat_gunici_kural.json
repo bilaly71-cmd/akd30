@@ -1,0 +1,208 @@
+{
+ "dondurma": "2026-11-10",
+ "gunler": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-09",
+  "2026-11-10"
+ ],
+ "n": 12428,
+ "W": 15,
+ "ufuk_dk": 60,
+ "hedef": 0.006,
+ "stop": 0.004,
+ "hz_min": 0.8,
+ "kons_ort": -0.0013663429627307532,
+ "kons_std": 0.0721753259990774,
+ "gp_ort": 0.0003345625393369033,
+ "gp_std": 0.004145110051421767,
+ "skor_ust": 1.3165788343329903,
+ "skor_alt": -1.3321058958410688,
+ "vol60_medyan": 0.00991735537190089,
+ "hisse_hareket": {
+  "AEFES": {
+   "n": 416,
+   "yukari": 0.356,
+   "asagi": 0.279,
+   "vol60_ort": 1.04
+  },
+  "AKBNK": {
+   "n": 416,
+   "yukari": 0.365,
+   "asagi": 0.248,
+   "vol60_ort": 1.09
+  },
+  "ASELS": {
+   "n": 416,
+   "yukari": 0.317,
+   "asagi": 0.344,
+   "vol60_ort": 1.12
+  },
+  "ASTOR": {
+   "n": 416,
+   "yukari": 0.433,
+   "asagi": 0.433,
+   "vol60_ort": 1.89
+  },
+  "BIMAS": {
+   "n": 414,
+   "yukari": 0.234,
+   "asagi": 0.121,
+   "vol60_ort": 0.78
+  },
+  "EKGYO": {
+   "n": 414,
+   "yukari": 0.444,
+   "asagi": 0.304,
+   "vol60_ort": 1.15
+  },
+  "ENKAI": {
+   "n": 414,
+   "yukari": 0.353,
+   "asagi": 0.234,
+   "vol60_ort": 0.92
+  },
+  "EREGL": {
+   "n": 414,
+   "yukari": 0.333,
+   "asagi": 0.348,
+   "vol60_ort": 1.08
+  },
+  "FROTO": {
+   "n": 414,
+   "yukari": 0.406,
+   "asagi": 0.386,
+   "vol60_ort": 1.27
+  },
+  "GARAN": {
+   "n": 414,
+   "yukari": 0.406,
+   "asagi": 0.174,
+   "vol60_ort": 1.04
+  },
+  "GUBRF": {
+   "n": 414,
+   "yukari": 0.367,
+   "asagi": 0.459,
+   "vol60_ort": 1.45
+  },
+  "ISCTR": {
+   "n": 414,
+   "yukari": 0.37,
+   "asagi": 0.21,
+   "vol60_ort": 1.0
+  },
+  "KCHOL": {
+   "n": 414,
+   "yukari": 0.367,
+   "asagi": 0.198,
+   "vol60_ort": 0.99
+  },
+  "KRDMD": {
+   "n": 414,
+   "yukari": 0.295,
+   "asagi": 0.324,
+   "vol60_ort": 1.16
+  },
+  "MGROS": {
+   "n": 414,
+   "yukari": 0.316,
+   "asagi": 0.138,
+   "vol60_ort": 0.94
+  },
+  "PETKM": {
+   "n": 414,
+   "yukari": 0.355,
+   "asagi": 0.3,
+   "vol60_ort": 1.14
+  },
+  "PGSUS": {
+   "n": 414,
+   "yukari": 0.481,
+   "asagi": 0.237,
+   "vol60_ort": 1.19
+  },
+  "SAHOL": {
+   "n": 414,
+   "yukari": 0.316,
+   "asagi": 0.246,
+   "vol60_ort": 1.01
+  },
+  "SASA": {
+   "n": 414,
+   "yukari": 0.266,
+   "asagi": 0.7,
+   "vol60_ort": 1.41
+  },
+  "SISE": {
+   "n": 414,
+   "yukari": 0.341,
+   "asagi": 0.263,
+   "vol60_ort": 1.0
+  },
+  "TAVHL": {
+   "n": 414,
+   "yukari": 0.454,
+   "asagi": 0.234,
+   "vol60_ort": 1.17
+  },
+  "TCELL": {
+   "n": 414,
+   "yukari": 0.275,
+   "asagi": 0.191,
+   "vol60_ort": 0.87
+  },
+  "THYAO": {
+   "n": 414,
+   "yukari": 0.355,
+   "asagi": 0.167,
+   "vol60_ort": 1.06
+  },
+  "TOASO": {
+   "n": 414,
+   "yukari": 0.396,
+   "asagi": 0.408,
+   "vol60_ort": 1.32
+  },
+  "TRALT": {
+   "n": 414,
+   "yukari": 0.379,
+   "asagi": 0.415,
+   "vol60_ort": 1.38
+  },
+  "TRMET": {
+   "n": 414,
+   "yukari": 0.488,
+   "asagi": 0.391,
+   "vol60_ort": 1.47
+  },
+  "TTKOM": {
+   "n": 414,
+   "yukari": 0.333,
+   "asagi": 0.239,
+   "vol60_ort": 0.99
+  },
+  "TUPRS": {
+   "n": 414,
+   "yukari": 0.362,
+   "asagi": 0.326,
+   "vol60_ort": 1.17
+  },
+  "VAKBN": {
+   "n": 414,
+   "yukari": 0.365,
+   "asagi": 0.316,
+   "vol60_ort": 1.26
+  },
+  "YKBNK": {
+   "n": 414,
+   "yukari": 0.345,
+   "asagi": 0.225,
+   "vol60_ort": 1.08
+  }
+ },
+ "not": "Uzun: skor>=ust; Kisa: skor<=alt; skor=z(kons15)-z(gp15); hz>=0.8. Hedef %0,6, stop %0,4, 60 dk zaman cikisi. Dondurmadan SONRAKI gunler OOS."
+}
