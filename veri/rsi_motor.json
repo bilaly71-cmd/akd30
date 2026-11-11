@@ -1,0 +1,399 @@
+{
+ "tarih": "2026-11-11 22:41",
+ "gunler": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11"
+ ],
+ "yarim_sayisi": 16,
+ "kapi": {
+  "t": 2.5,
+  "fark_bp": 3.0,
+  "n_min": 20
+ },
+ "kurum_havuzu": [
+  "MLB",
+  "AKM",
+  "IYM",
+  "YKR",
+  "YAT",
+  "GRM",
+  "FNY",
+  "TBY",
+  "HSY",
+  "DZY",
+  "ZRY",
+  "MDS",
+  "GLB",
+  "TAC",
+  "VKY"
+ ],
+ "canli_genom": {
+  "kurum": [
+   "AKM",
+   "DZY",
+   "IYM",
+   "MLB",
+   "YKR"
+  ],
+  "W": 15,
+  "bf_ust": 0.219,
+  "dbuy_alt": -0.002,
+  "dbuy_ust": 0.004,
+  "hz_min": 0.8,
+  "en_cok": 5,
+  "stop": 0.006,
+  "iz_ac": 0.01,
+  "iz_geri": 0.008,
+  "bf_esik": 0.0,
+  "bf_dk": 5
+ },
+ "canli_tum": {
+  "n": 95,
+  "ort_bp": 22.2,
+  "medyan_bp": 7.5,
+  "isabet": 0.56,
+  "toplam_bp": 2108,
+  "yarim_arti": "10/14",
+  "t_gun": 3.32,
+  "t_yarim": 3.35,
+  "ilk4_bp": 29.8,
+  "son4_bp": 17.5
+ },
+ "meta_test": {
+  "adimlar": [
+   {
+    "yarim": "2026-11-04o",
+    "motor_bp": -2.4,
+    "n": 2,
+    "sabit_bp": -2.4,
+    "terfi": [],
+    "canlidan_fark": {}
+   },
+   {
+    "yarim": "2026-11-05s",
+    "motor_bp": -11.3,
+    "n": 5,
+    "sabit_bp": -11.3,
+    "terfi": [],
+    "canlidan_fark": {}
+   },
+   {
+    "yarim": "2026-11-05o",
+    "motor_bp": 16.5,
+    "n": 12,
+    "sabit_bp": 16.5,
+    "terfi": [],
+    "canlidan_fark": {}
+   },
+   {
+    "yarim": "2026-11-06s",
+    "motor_bp": 49.5,
+    "n": 4,
+    "sabit_bp": 49.5,
+    "terfi": [],
+    "canlidan_fark": {}
+   },
+   {
+    "yarim": "2026-11-06o",
+    "motor_bp": 13.0,
+    "n": 2,
+    "sabit_bp": 13.0,
+    "terfi": [],
+    "canlidan_fark": {}
+   },
+   {
+    "yarim": "2026-11-09s",
+    "motor_bp": 26.1,
+    "n": 11,
+    "sabit_bp": 26.1,
+    "terfi": [],
+    "canlidan_fark": {}
+   },
+   {
+    "yarim": "2026-11-09o",
+    "motor_bp": 18.9,
+    "n": 2,
+    "sabit_bp": 18.9,
+    "terfi": [],
+    "canlidan_fark": {}
+   },
+   {
+    "yarim": "2026-11-10s",
+    "motor_bp": 25.0,
+    "n": 6,
+    "sabit_bp": 38.5,
+    "terfi": [
+     "stop+bf_cik"
+    ],
+    "canlidan_fark": {
+     "stop": [
+      0.006,
+      0.007
+     ],
+     "bf_esik": [
+      0.0,
+      -0.1
+     ],
+     "bf_dk": [
+      5,
+      13
+     ]
+    }
+   },
+   {
+    "yarim": "2026-11-10o",
+    "motor_bp": -40.2,
+    "n": 10,
+    "sabit_bp": -2.9,
+    "terfi": [],
+    "canlidan_fark": {
+     "stop": [
+      0.006,
+      0.007
+     ],
+     "bf_esik": [
+      0.0,
+      -0.1
+     ],
+     "bf_dk": [
+      5,
+      13
+     ]
+    }
+   },
+   {
+    "yarim": "2026-11-11s",
+    "motor_bp": 58.6,
+    "n": 15,
+    "sabit_bp": 28.7,
+    "terfi": [],
+    "canlidan_fark": {
+     "stop": [
+      0.006,
+      0.007
+     ],
+     "bf_esik": [
+      0.0,
+      -0.1
+     ],
+     "bf_dk": [
+      5,
+      13
+     ]
+    }
+   },
+   {
+    "yarim": "2026-11-11o",
+    "motor_bp": -31.4,
+    "n": 7,
+    "sabit_bp": -18.1,
+    "terfi": [],
+    "canlidan_fark": {
+     "stop": [
+      0.006,
+      0.007
+     ],
+     "bf_esik": [
+      0.0,
+      -0.1
+     ],
+     "bf_dk": [
+      5,
+      13
+     ]
+    }
+   }
+  ],
+  "motor": {
+   "n": 76,
+   "ort_bp": 14.4,
+   "medyan_bp": 5.3,
+   "isabet": 0.51,
+   "toplam_bp": 1094,
+   "yarim_arti": "7/11",
+   "t_gun": 1.64,
+   "t_yarim": 1.21,
+   "ilk4_bp": 14.5,
+   "son4_bp": 14.4
+  },
+  "sabit_canli": {
+   "n": 78,
+   "ort_bp": 15.0,
+   "medyan_bp": 5.8,
+   "isabet": 0.51,
+   "toplam_bp": 1172,
+   "yarim_arti": "7/11",
+   "t_gun": 2.72,
+   "t_yarim": 2.23,
+   "ilk4_bp": 14.5,
+   "son4_bp": 15.3
+  },
+  "esli_fark_bp": -3.1,
+  "esli_t": -0.65,
+  "yarim_arti": "1/11",
+  "agirlik": {
+   "bf_ust": 1.0,
+   "dbuy": 1.0,
+   "hz_min": 1.0,
+   "en_cok": 1.0,
+   "W": 1.0,
+   "stop": 1.5,
+   "iz": 1.0,
+   "bf_cik": 1.5,
+   "kurum_ekle": 1.0,
+   "kurum_cikar": 1.0
+  }
+ },
+ "golge_aday": {
+  "genom": {
+   "kurum": [
+    "AKM",
+    "DZY",
+    "IYM",
+    "MLB",
+    "YKR"
+   ],
+   "W": 15,
+   "bf_ust": 0.219,
+   "dbuy_alt": -0.002,
+   "dbuy_ust": 0.004,
+   "hz_min": 0.8,
+   "en_cok": 5,
+   "stop": 0.006,
+   "iz_ac": 0.01,
+   "iz_geri": 0.008,
+   "bf_esik": 0.0,
+   "bf_dk": 5
+  },
+  "canlidan_fark": {},
+  "tum": {
+   "n": 95,
+   "ort_bp": 22.2,
+   "medyan_bp": 7.5,
+   "isabet": 0.56,
+   "toplam_bp": 2108,
+   "yarim_arti": "10/14",
+   "t_gun": 3.32,
+   "t_yarim": 3.35,
+   "ilk4_bp": 29.8,
+   "son4_bp": 17.5
+  },
+  "soy": [
+   {
+    "nesil": 1,
+    "terfi": null,
+    "en_yakin": {
+     "op": "stop",
+     "kapi": {
+      "t": 1.67,
+      "fark_bp": 4.0,
+      "n": 95,
+      "gecti": false
+     },
+     "degisen": {
+      "stop": [
+       0.006,
+       0.008
+      ]
+     }
+    }
+   },
+   {
+    "nesil": 2,
+    "terfi": null,
+    "en_yakin": {
+     "op": "stop",
+     "kapi": {
+      "t": 1.72,
+      "fark_bp": 4.1,
+      "n": 95,
+      "gecti": false
+     },
+     "degisen": {
+      "stop": [
+       0.006,
+       0.007
+      ]
+     }
+    }
+   },
+   {
+    "nesil": 3,
+    "terfi": null,
+    "en_yakin": {
+     "op": "bf_cik",
+     "kapi": {
+      "t": 1.73,
+      "fark_bp": 18.2,
+      "n": 90,
+      "gecti": false
+     },
+     "degisen": {
+      "bf_esik": [
+       0.0,
+       -0.1
+      ],
+      "bf_dk": [
+       5,
+       9
+      ]
+     }
+    }
+   },
+   {
+    "nesil": 4,
+    "terfi": null,
+    "en_yakin": {
+     "op": "bf_cik+dbuy",
+     "kapi": {
+      "t": 1.86,
+      "fark_bp": 20.9,
+      "n": 97,
+      "gecti": false
+     },
+     "degisen": {
+      "dbuy_alt": [
+       -0.002,
+       -0.003
+      ],
+      "bf_esik": [
+       0.0,
+       -0.1
+      ],
+      "bf_dk": [
+       5,
+       13
+      ]
+     }
+    }
+   },
+   {
+    "nesil": 5,
+    "terfi": null,
+    "en_yakin": {
+     "op": "stop",
+     "kapi": {
+      "t": 1.67,
+      "fark_bp": 4.0,
+      "n": 95,
+      "gecti": false
+     },
+     "degisen": {
+      "stop": [
+       0.006,
+       0.008
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "denenen_genom": 649,
+ "hukum": "MOTOR KENDINI KANITLAYAMADI: canli kural kalir"
+}

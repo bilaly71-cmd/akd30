@@ -31,3 +31,29 @@ def test_rsi_seri_cutler():
     assert np.isnan(r[:70]).all() and r[70] == 100.0
     y = np.r_[np.arange(50.0), np.arange(50.0, 0, -1)]  # yukselis sonra dusus -> sonda RSI 0
     assert g2.rsi_seri(y, 1, 14)[-1] == 0.0
+
+
+def test_rsi_motor_kapi_ve_gelecege_bakmaz():
+    import random
+    import rsi_motor as rm
+    Y = [f"d{k}{s}" for k in range(8) for s in "so"]
+    taban = [{"yarim": y, "gun": y[:-1], "bp": 10.0} for y in Y for _ in range(3)]
+    gurultu = [{"yarim": y, "gun": y[:-1], "bp": 10.0 + (30 if k % 2 else -28)} for k, y in enumerate(Y) for _ in range(3)]
+    tutarli = [{"yarim": y, "gun": y[:-1], "bp": 16.0 + (k % 3)} for k, y in enumerate(Y) for _ in range(3)]
+    assert not rm.kapi(taban, gurultu, Y)["gecti"] and rm.kapi(taban, tutarli, Y)["gecti"]
+    # motor: k. yarim seansta yalniz onceki yarimlarla ogrenir. Rakip yalniz SON 2 yarimda iyi -> gecmise bakan motor terfi ettiremez
+    G0 = rm.canli_genom()
+    def degerle(G):
+        if G == G0:
+            return taban
+        return [{"yarim": y, "gun": y[:-1], "bp": (90.0 if k >= 14 else 10.0)} for k, y in enumerate(Y) for _ in range(3)]
+    sec = []
+    orj = rm.ogren
+    def casus(d, G, gecmis, *a, **k):
+        sec.append(len(gecmis)); return orj(d, G, gecmis, *a, **k)
+    rm.ogren = casus
+    try:
+        m = rm.meta_test(degerle, G0, Y, (), nesil=1, rakip=8)
+    finally:
+        rm.ogren = orj
+    assert sec == list(range(rm.ILK, len(Y))) and all(not a["terfi"] for a in m["adimlar"][:9])
