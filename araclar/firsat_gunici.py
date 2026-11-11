@@ -243,7 +243,7 @@ def tekrar_izni(onceki: list[dict], t: int, T: np.ndarray | None, D: dict | None
         idx = np.where(T == r["t"])[0]
         if not len(idx):
             return False
-        d = cikis_detay(D[h]["fiyat"], T, int(idx[0]), r["yon"], mv[0], mv[1], H, 240, HEDEF, False)
+        d = cikis_sec(D[h], T, int(idx[0]), r["yon"], kural, False)
         if d["durum"] != "kapandi":
             return False
         durlar.append(d)
@@ -252,7 +252,7 @@ def tekrar_izni(onceki: list[dict], t: int, T: np.ndarray | None, D: dict | None
         return False
     art = 0
     for d in reversed(durlar):
-        if d["adim"] == 0 and d["getiri_bp"] < -50:
+        if (d["tur"] == "stop") if "tur" in d else (d["adim"] == 0 and d["getiri_bp"] < -50):
             art += 1
         else:
             break
@@ -448,6 +448,71 @@ def cikis_detay(fa: np.ndarray, T: np.ndarray, i: int, yon: int, ta: int = 2, sa
             "sonraki_hedef": round(float(fa[i] * (1 + yon * tp * adim)), 2), "stop_simdi": round(float(fa[i] * (1 + yon * sl * adim)), 2)}
 
 
+# ---- CIKIS v4 (11.11.2026 ogleden sonra, Bilal: "tp'ye geldikce tp'yi yukari cikar demistim; kastim cikis sinyali gelene kadar beklemekti") ----
+# UZUN icin: sabit hedef/60 dk zaman cikisi YOK. Pozisyon su ucundan biri olana dek tutulur:
+#  1) STOP: giristen -%0,6 (sabit, degismez)
+#  2) CIKIS SINYALI: secili 5 kurum grubunun son 15 dk neti (hacme orani) bf15 <= 0 olarak 5 dk UST USTE (alici -> satici dondu)
+#  3) IZ SUREN STOP: kar +%1'i gecince devreye girer, tepeden %0,8 geri cekilmede cikar (sinyal gec kalirsa koruma)
+#  4) SEANS SONU 17:55
+# Olcum (7 gun, 166 ham sinyal, ayni sirali yeniden-giris simulasyonu; in-sample, 36 ayar tarandi, secilen komsu-tutarli plato):
+#  eski kademeli: ort +28,8 bp, isabet %39, medyan 0, sd 102, 92 dk, 5/7 gun | v4: ort +21,7 bp, isabet %54, medyan +9, sd 70, 46 dk, 6/7 gun.
+#  Ortalama farki gurultu icinde (SE~10 bp); fark: sifir-bp "mecbur stop" cikislari azalir, dalgalanma kucuk. OOS ile sinanir.
+CIKIS = {"surum": 4, "stop": 0.006, "iz_ac": 0.010, "iz_geri": 0.008, "bf_esik": 0.0, "bf_dk": 5, "eod": 17 * 60 + 55}
+
+
+def bf_seri(v: dict) -> np.ndarray:
+    """Secili 5 kurum grubunun 15 dk net alimi / ayni sure islem hacmi (TL), dakika dakika."""
+    fa, hv, net = v["fiyat"], v["hacim"], v["net"]
+    ks = [k for k in KURUMLAR if k in net]
+    bf = np.full(len(fa), np.nan)
+    if not ks or len(fa) <= W:
+        return bf
+    nb = sum(np.nan_to_num(net[k]) for k in ks)
+    d = hv[W:] - hv[:-W]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        bf[W:] = np.where(d > 0, (nb[W:] - nb[:-W]) / d, np.nan)
+    return bf
+
+
+def cikis_v4(v: dict, T: np.ndarray, i: int, gun_bitti: bool = False) -> dict:
+    fa = v["fiyat"]; bf = bf_seri(v); p0 = float(fa[i]); n = len(fa)
+    peak, cnt, j_son, r_son = 0.0, 0, i, 0.0
+
+    def kap(j, r, tur, neden):
+        return {"durum": "kapandi", "tur": tur, "cikis_saat": f"{int(T[j]) // 60:02d}:{int(T[j]) % 60:02d}", "cikis_fiyat": round(p0 * (1 + r), 2),
+                "getiri_bp": round(r * 1e4, 1), "adim": int(max(peak, 0) / HEDEF), "cikis_neden": neden}
+    for j in range(i + 1, n):
+        x = fa[j]
+        if np.isnan(x):
+            continue
+        r = float(x) / p0 - 1; j_son, r_son = j, r
+        if r <= -CIKIS["stop"]:
+            return kap(j, -CIKIS["stop"], "stop", "Stop: fiyat girişten %0,6 aşağı indi (sabit stop)")
+        peak = max(peak, r)
+        if peak >= CIKIS["iz_ac"] and r <= peak - CIKIS["iz_geri"]:
+            return kap(j, r, "iz", f"İz süren stop: kâr %{peak * 100:.1f}'e çıkmıştı, tepeden %0,8 geri çekilince çıkıldı".replace(".", ","))
+        b = bf[j]
+        cnt = cnt + 1 if (not np.isnan(b) and b <= CIKIS["bf_esik"]) else 0
+        if cnt >= CIKIS["bf_dk"]:
+            return kap(j, r, "sinyal", f"Çıkış sinyali: seçili kurum grubu {CIKIS['bf_dk']} dk üst üste net SATICIYA döndü (15 dk akış oranı %{b * 100:.1f})".replace(".", ","))
+        if T[j] >= CIKIS["eod"]:
+            return kap(j, r, "eod", "Seans sonu: 17:55'te kapatıldı")
+    if gun_bitti:
+        return kap(j_son, r_son, "eod", "Seans sonu: pozisyon kapanışta çıkarıldı")
+    b = bf[j_son]
+    return {"durum": "acik", "guncel": round(float(fa[j_son]), 2), "getiri_bp": round(r_son * 1e4, 1), "adim": int(max(peak, 0) / HEDEF), "tepe_bp": round(peak * 1e4, 1),
+            "stop_simdi": round(p0 * (1 + max(-CIKIS["stop"], peak - CIKIS["iz_geri"] if peak >= CIKIS["iz_ac"] else -CIKIS["stop"])), 2),
+            "akis_bf": None if np.isnan(b) else round(float(b) * 100, 1), "sinyal_dk": cnt}
+
+
+def cikis_sec(v: dict, T: np.ndarray, i: int, yon: int, kural: dict | None, gun_bitti: bool = False) -> dict:
+    """UZUN: cikis v4 (akis donusu). KISA (kapali ama eski kayit olabilir): eski kademeli."""
+    if yon > 0:
+        return cikis_v4(v, T, i, gun_bitti)
+    mv = (kural or {}).get("merdiven", [2, 1])
+    return cikis_detay(v["fiyat"], T, i, yon, mv[0], mv[1], (kural or {}).get("ufuk_dk", 60), 240, HEDEF, gun_bitti)
+
+
 def neden_metni(kd: dict | None, kural: dict, yon: int, fvg: bool, f_giris: float = 0.0) -> str:
     if yon > 0 and kd:
         ks = sorted(kd["kurum"].items(), key=lambda x: -x[1]["net15_mn"])
@@ -482,8 +547,10 @@ def defter_gun(gun: str, T: np.ndarray, D: dict, kural: dict, kayit: list[dict],
         fv = bool(r["fvg"]) if "fvg" in r else (fvg_geri(fa, i) if yon > 0 else False)
         row = {"gun": gun, "saat": f"{r['t'] // 60:02d}:{r['t'] % 60:02d}", "h": r["h"], "yon": yon, "giris": round(f, 2),
                "hedef": round(f * (1 + yon * HEDEF), 2), "stop": round(f * (1 - yon * kural.get("stop", HEDEF)), 2), "fvg": fv, "neden": neden_metni(kd, kural, yon, fv, f)}
-        row.update(cikis_detay(fa, T, i, yon, mv[0], mv[1], kural.get("ufuk_dk", 60), 240, HEDEF, gun_bitti))
+        row.update(cikis_sec(D[r["h"]], T, i, yon, kural, gun_bitti))
         row["no"] = int(r.get("no", 1))
+        e = cikis_detay(fa, T, i, yon, mv[0], mv[1], kural.get("ufuk_dk", 60), 240, HEDEF, gun_bitti)
+        row["eski"] = {"durum": e["durum"], "bp": e["getiri_bp"], "cikis_saat": e.get("cikis_saat"), "neden": e.get("cikis_neden")}
         g = cikis_detay(fa, T, i, yon, GOLGE["merdiven"][0], GOLGE["merdiven"][1], GOLGE["H"], GOLGE["uzat"], HEDEF, gun_bitti, GOLGE["sl1"])
         row["golge"] = {"durum": g["durum"], "bp": g["getiri_bp"], "cikis_saat": g.get("cikis_saat"), "neden": g.get("cikis_neden")}
         out.append(row)
@@ -513,7 +580,10 @@ def defter(T: np.ndarray, D: dict, gun: str, kural: dict, son_gun: int = 5) -> d
         rows += sorted(S, key=lambda x: x["saat"], reverse=True)
     kap = [x for x in rows if x["durum"] == "kapandi"]
     ozet = {"toplam": len(rows), "acik": len(rows) - len(kap), "kapanan": len(kap), "hedef_alinan": sum(1 for x in kap if x["adim"] >= 1),
-            "stop": sum(1 for x in kap if x["adim"] == 0 and x["getiri_bp"] < -50), "ort_bp": round(float(np.mean([x["getiri_bp"] for x in kap])), 1) if kap else None}
+            "stop": sum(1 for x in kap if (x["tur"] == "stop" if "tur" in x else x["adim"] == 0 and x["getiri_bp"] < -50)), "ort_bp": round(float(np.mean([x["getiri_bp"] for x in kap])), 1) if kap else None,
+            "kazanan": sum(1 for x in kap if x["getiri_bp"] > 0)}
+    ek = [x["eski"]["bp"] for x in kap if x.get("eski") and x["eski"]["durum"] == "kapandi"]
+    ozet["eski"] = {"n": len(ek), "ort_bp": round(float(np.mean(ek)), 1) if ek else None, "basabas": sum(1 for v in ek if abs(v) < 10)}
     gk = [x["golge"]["bp"] for x in kap if x.get("golge") and x["golge"]["durum"] == "kapandi"]
     ozet["golge"] = {"n": len(gk), "ort_bp": round(float(np.mean(gk)), 1) if gk else None, "basabas": sum(1 for v in gk if abs(v) < 10)}
     for ad, on in (("fvg_var", True), ("fvg_yok", False)):

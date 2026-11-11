@@ -108,17 +108,17 @@ def test_tekrar_izni_kapaninca_yeniden():
     kural = {"merdiven": [2, 1], "ufuk_dk": 60}
     # 0. dk giris, 5. dk stop (-%1) -> kapandi; 10 dk bekleme sonra yeniden giris serbest
     fa = np.concatenate([[100.0], np.full(4, 100.0), np.full(195, 99.0)])
-    D = {"X": {"fiyat": fa}}
+    D = {"X": {"fiyat": fa, "hacim": np.arange(len(fa), dtype=float), "net": {}}}
     onc = [{"gun": "g", "t": 600, "h": "X", "yon": 1, "no": 1}]
     assert gi.tekrar_izni([], 700, T, D, kural, "X") is True
     assert gi.tekrar_izni(onc, 606, T, D, kural, "X") is False       # bekleme dolmadi (stop 601'de, +10 dk)
     assert gi.tekrar_izni(onc, 640, T, D, kural, "X") is True
     # acik pozisyon (veri yok: sadece 3 dk) -> izin yok
-    assert gi.tekrar_izni(onc, 640, T[:4], {"X": {"fiyat": fa[:4]}}, kural, "X") is False
+    assert gi.tekrar_izni(onc, 640, T[:4], {"X": {"fiyat": fa[:4], "hacim": np.arange(4.0), "net": {}}}, kural, "X") is False
     # ust uste 2 stop -> dur
     onc2 = onc + [{"gun": "g", "t": 620, "h": "X", "yon": 1, "no": 2}]
     fb = np.concatenate([np.full(1, 100.0), np.full(19, 99.0), [100.0], np.full(179, 98.0)])
-    assert gi.tekrar_izni(onc2, 700, T, {"X": {"fiyat": fb}}, kural, "X") is False
+    assert gi.tekrar_izni(onc2, 700, T, {"X": {"fiyat": fb, "hacim": np.arange(len(fb), dtype=float), "net": {}}}, kural, "X") is False
 
 
 def test_golge_cikis_sl1():
@@ -126,3 +126,32 @@ def test_golge_cikis_sl1():
     fa = np.array([100.0, 100.7, 100.1] + [100.1] * 77)
     g = gi.cikis_detay(fa, T, 0, 1, 2, 1, 30, 240, gi.HEDEF, True, 0.5)
     assert g["durum"] == "kapandi" and g["adim"] == 1 and abs(g["getiri_bp"] - 30.0) < 0.5
+
+
+def _v(fa, nb=None):
+    n = len(fa)
+    return {"fiyat": np.asarray(fa, float), "hacim": np.arange(n, dtype=float) * 100.0, "net": {"MLB": np.zeros(n) if nb is None else np.asarray(nb, float)}}
+
+
+def test_cikis_v4_sinyal_stop_iz_acik():
+    T = np.arange(600, 600 + 120)
+    # fiyat +%0,3 gider, sabit hedef/sure cikisi YOK; grup neti 40. dk'dan sonra duser (satici) -> 5 dk sonra SINYAL
+    n = 120; fa = np.full(n, 100.3); fa[0] = 100.0
+    nb = np.concatenate([np.arange(40) * 50.0, 40 * 50.0 - np.arange(80) * 200.0])
+    d = gi.cikis_v4(_v(fa, nb), T, 0, True)
+    assert d["tur"] == "sinyal" and d["durum"] == "kapandi" and 640 <= int(d["cikis_saat"][:2]) * 60 + int(d["cikis_saat"][3:]) <= 700
+    # 60+ dk boyunca hedef/stop yok, sinyal yok -> hala ACIK (eski kural 60 dk'da disari atardi)
+    fb = np.full(90, 100.2); fb[0] = 100.0
+    d = gi.cikis_v4(_v(fb, np.arange(90) * 50.0), T[:90], 0, False)
+    assert d["durum"] == "acik" and d["sinyal_dk"] == 0
+    # stop -%0,6
+    fc = np.array([100.0] + [99.0] * 50)
+    d = gi.cikis_v4(_v(fc, np.arange(51) * 50.0), T[:51], 0, True)
+    assert d["tur"] == "stop" and abs(d["getiri_bp"] + 60.0) < 0.5
+    # iz suren stop: +%1,2 tepe sonra -%0,8 geri cekilme (tepe 101.2 -> 100.4)
+    fd_ = np.array([100.0, 100.6, 101.2, 100.8, 100.4] + [100.4] * 20)
+    d = gi.cikis_v4(_v(fd_, np.arange(25) * 50.0), T[:25], 0, True)
+    assert d["tur"] == "iz" and d["getiri_bp"] > 30
+    # seans sonu
+    d = gi.cikis_v4(_v(np.full(25, 100.1), np.arange(25) * 50.0), T[:25], 0, True)
+    assert d["tur"] == "eod"
