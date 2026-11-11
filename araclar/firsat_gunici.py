@@ -376,3 +376,102 @@ def kural_v3(kural: dict) -> dict:
                       "Kurum agirligi: tek kurum (MLB) tek basina anlamli degil; MLB'siz grup da ayni (+22,6 bp); HSBC kural degil gosterge. Endeks: kanit yok. Ipucu: fiyat MLB alis ort. altinda >=%0,4 ve MLB net alici = UZUN sicrama (+6 bp, t2,0, post-hoc).",
               "ipucu_zararda_destek": {"da_mlb_alt": -0.004, "not": "post-hoc, kural degil; OOS'ta izle"}})
     return k
+
+
+# ---------------- POZISYON DEFTERI (11.11.2026, Bilal: "onerdigin pozisyonlari kaydet: giris, stop, TP, neden, ne sartta kapandi") ----------------
+DEFTER_GECMIS = AKD / "veri/gunici_defter_gecmis.json"   # biten gunlerin satirlari (degismez; bir kez hesaplanir)
+SEANS_SON = 18 * 60
+
+
+def cikis_detay(fa: np.ndarray, T: np.ndarray, i: int, yon: int, ta: int = 2, sa: int = 1, H: int = 60, uzat: int = 240, adim: float = HEDEF, gun_bitti: bool = False) -> dict:
+    """merdiven() ile ayni kural; ek olarak ne zaman/hangi fiyattan/hangi sartla kapandigini soyler. durum: kapandi | acik."""
+    n_son = len(fa) - 1
+    tp, sl, hit, last, j_son = 1, -1, 0, 0.0, i
+
+    def kap(j, r, neden):
+        return {"durum": "kapandi", "cikis_saat": f"{int(T[j]) // 60:02d}:{int(T[j]) % 60:02d}", "cikis_fiyat": round(float(fa[i] * (1 + yon * r * adim)), 2), "getiri_bp": round(float(r * adim) * 1e4, 1), "adim": hit, "cikis_neden": neden}
+    for j in range(i + 1, min(n_son, i + uzat) + 1):
+        x = fa[j]
+        if np.isnan(x):
+            continue
+        r = yon * (x / fa[i] - 1) / adim
+        last, j_son = r, j
+        if r <= sl:
+            neden = "Stop: fiyat başlangıç stopuna değdi (zarar)" if hit == 0 else (f"Kâr kilidi: TP{hit} alındıktan sonra fiyat geri döndü, çıkış stopu tetiklendi" + (" (başabaş)" if abs(sl) < 1e-9 else ""))
+            return kap(j, sl, neden)
+        while r >= tp:
+            hit += 1; tp += ta; sl += sa
+        if j >= i + H and hit == 0:
+            return kap(j, r, f"Süre: {H} dk içinde ne hedefe ne stopa değdi, piyasadan çıkış")
+    if i + uzat <= n_son:
+        return kap(j_son, last, f"Süre: TP{hit} sonrası {uzat} dk doldu, piyasadan çıkış")
+    if gun_bitti:
+        return kap(j_son, last, "Seans kapandı: pozisyon kapanışta çıkarıldı")
+    return {"durum": "acik", "guncel": round(float(fa[j_son]), 2), "getiri_bp": round(float(last * adim) * 1e4, 1), "adim": hit,
+            "sonraki_hedef": round(float(fa[i] * (1 + yon * tp * adim)), 2), "stop_simdi": round(float(fa[i] * (1 + yon * sl * adim)), 2)}
+
+
+def neden_metni(kd: dict | None, kural: dict, yon: int, fvg: bool, f_giris: float = 0.0) -> str:
+    if yon > 0 and kd:
+        ks = sorted(kd["kurum"].items(), key=lambda x: -x[1]["net15_mn"])
+        ad = {"MLB": "BofA", "YKR": "Yapı Kredi", "DZY": "Deniz", "AKM": "Ak", "IYM": "İş", "HSY": "HSBC"}
+        tr = lambda v, n=1: f"{v:.{n}f}".replace(".", ",")  # noqa: E731
+        al = ", ".join(f"{ad.get(k, k)} +{tr(x['net15_mn'])} mn" for k, x in ks[:2] if x["net15_mn"] > 0)
+        s = (f"Seçili 5 kurum (BofA, Yapı Kredi, Deniz, Ak, İş) son 15 dk'da net ALICI: aldıkları, o sürede işlem gören hacmin %{tr(kd['bf'] * 100)}'i "
+             f"(eşik %{tr(kural.get('bf_ust', 0) * 100)}; güçlü %10'luk dilim). Fiyat ({tr(f_giris, 2)}) bu grubun ortalama alış fiyatına ({tr(kd['alis_vwap'], 2)}) yakın: "
+             f"alıcılar kendi maliyetinde, alım henüz pahalılaşmamış.")
+        if al:
+            s += f" Öne çıkan alıcı: {al}."
+        if fvg:
+            s += " Ek gözlem: 5 dk grafikte FVG boşluğuna geri dönüş var (kural değil, etiket)."
+        return s
+    return "Kural koşulu karşılandı (kayıtta ayrıntı yok)."
+
+
+def defter_gun(gun: str, T: np.ndarray, D: dict, kural: dict, kayit: list[dict], gun_bitti: bool) -> list[dict]:
+    out = []
+    mv = kural.get("merdiven", [2, 1])
+    for r in kayit:
+        if r["gun"] != gun or r["h"] not in D:
+            continue
+        idx = np.where(T == r["t"])[0]
+        if not len(idx):
+            continue
+        i = int(idx[0]); fa = D[r["h"]]["fiyat"]; yon = r["yon"]; f = float(fa[i])
+        try:
+            kd = kurum_durum(D[r["h"]], i)
+        except Exception:  # noqa: BLE001
+            kd = None
+        fv = bool(r["fvg"]) if "fvg" in r else (fvg_geri(fa, i) if yon > 0 else False)
+        row = {"gun": gun, "saat": f"{r['t'] // 60:02d}:{r['t'] % 60:02d}", "h": r["h"], "yon": yon, "giris": round(f, 2),
+               "hedef": round(f * (1 + yon * HEDEF), 2), "stop": round(f * (1 - yon * kural.get("stop", HEDEF)), 2), "fvg": fv, "neden": neden_metni(kd, kural, yon, fv, f)}
+        row.update(cikis_detay(fa, T, i, yon, mv[0], mv[1], kural.get("ufuk_dk", 60), 240, HEDEF, gun_bitti))
+        out.append(row)
+    return out
+
+
+def defter(T: np.ndarray, D: dict, gun: str, kural: dict, son_gun: int = 5) -> dict:
+    """Bugun (canli veri) + onceki gunler (onbellek). Her satir: giris/hedef/stop/neden/durum/cikis. En yeni ustte."""
+    kayit = [json.loads(s) for s in KAYIT.read_text(encoding="utf-8").splitlines() if s.strip()] if KAYIT.exists() else []
+    kayit = [r for r in kayit if r["gun"] > kural.get("dondurma", "")]
+    gecmis = json.loads(DEFTER_GECMIS.read_text(encoding="utf-8")) if DEFTER_GECMIS.exists() else {}
+    gunler = sorted({r["gun"] for r in kayit}, reverse=True)[:son_gun]
+    rows = []
+    for g in gunler:
+        if g == gun:
+            S = defter_gun(g, T, D, kural, kayit, gun_bitti=int(T[-1]) >= SEANS_SON - 5)
+        elif g in gecmis:
+            S = gecmis[g]
+        else:
+            try:
+                c = fd.gun_yukle(g)
+            except OSError:
+                continue
+            S = defter_gun(g, c[0], c[1], kural, kayit, gun_bitti=True)
+            gecmis[g] = S
+            DEFTER_GECMIS.write_text(json.dumps(gecmis, ensure_ascii=False), encoding="utf-8")
+        rows += sorted(S, key=lambda x: x["saat"], reverse=True)
+    kap = [x for x in rows if x["durum"] == "kapandi"]
+    ozet = {"toplam": len(rows), "acik": len(rows) - len(kap), "kapanan": len(kap), "hedef_alinan": sum(1 for x in kap if x["adim"] >= 1),
+            "stop": sum(1 for x in kap if x["adim"] == 0 and x["getiri_bp"] < -50), "ort_bp": round(float(np.mean([x["getiri_bp"] for x in kap])), 1) if kap else None}
+    return {"gun": gun, "ozet": ozet, "satir": rows}

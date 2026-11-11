@@ -85,6 +85,10 @@ def gunici_oneri(T, D, gun: str) -> dict:
         c = gi.canli(T, D, kural)
         gi.kaydet(gun, c)
         k = _oku(gi.KARNE) or {}
+        try:
+            c["defter"] = gi.defter(T, D, gun, kural)
+        except Exception as e:  # noqa: BLE001 - defter hatasi oneri akisini dusurmesin
+            c["defter"] = {"hata": str(e)[:80], "ozet": {}, "satir": []}
         c["kanit"] = {"hedef": kural["hedef"], "stop": kural["stop"], "ufuk_dk": kural["ufuk_dk"], "merdiven": kural.get("merdiven"), "surum": kural.get("surum"), "hedef_esnek": kural.get("hedef_esnek"), "kisa_kapali": kural.get("kisa_kapali"), "kurumlar": list(kural.get("kurumlar", {}).values()), "karne": k.get("durum")}
         return c
     except Exception as e:  # noqa: BLE001 - canli akis hicbir kosulda dusmesin

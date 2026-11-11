@@ -84,3 +84,20 @@ def test_kurum_durum_hsy_ek_ve_tutarlilik():
 def test_kural_v3_kisa_kapali():
     k = gi.kural_v3({"surum": 2, "stop": 0.006})
     assert k["surum"] == 3 and k["kisa_kapali"] and k["hedef_esnek"] == 0.005
+
+
+def test_cikis_detay_durumlar():
+    T = np.arange(600, 600 + 80)
+    # TP1 sonra geri dönüş: kâr kilidi, başabaş
+    fa = np.array([100.0, 100.7, 99.9] + [99.9] * 77)
+    r = gi.cikis_detay(fa, T, 0, 1)
+    assert r["durum"] == "kapandi" and r["adim"] == 1 and "Kâr kilidi" in r["cikis_neden"] and abs(r["getiri_bp"]) < 0.1
+    # doğrudan stop
+    r2 = gi.cikis_detay(np.array([100.0, 99.0] + [99.0] * 78), T, 0, 1)
+    assert r2["adim"] == 0 and r2["getiri_bp"] == -60.0 and r2["cikis_neden"].startswith("Stop")
+    # 60 dk hiç hedef/stop yok: süre
+    r3 = gi.cikis_detay(np.full(80, 100.0), T, 0, 1)
+    assert r3["cikis_neden"].startswith("Süre") and r3["cikis_saat"] == "11:00"
+    # veri henüz yetmiyor: açık
+    r4 = gi.cikis_detay(np.full(20, 100.0), T[:20], 0, 1)
+    assert r4["durum"] == "acik" and r4["stop_simdi"] == 99.4 and r4["sonraki_hedef"] == 100.6
