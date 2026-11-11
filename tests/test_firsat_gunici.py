@@ -101,3 +101,28 @@ def test_cikis_detay_durumlar():
     # veri henüz yetmiyor: açık
     r4 = gi.cikis_detay(np.full(20, 100.0), T[:20], 0, 1)
     assert r4["durum"] == "acik" and r4["stop_simdi"] == 99.4 and r4["sonraki_hedef"] == 100.6
+
+
+def test_tekrar_izni_kapaninca_yeniden():
+    T = np.arange(600, 600 + 200)
+    kural = {"merdiven": [2, 1], "ufuk_dk": 60}
+    # 0. dk giris, 5. dk stop (-%1) -> kapandi; 10 dk bekleme sonra yeniden giris serbest
+    fa = np.concatenate([[100.0], np.full(4, 100.0), np.full(195, 99.0)])
+    D = {"X": {"fiyat": fa}}
+    onc = [{"gun": "g", "t": 600, "h": "X", "yon": 1, "no": 1}]
+    assert gi.tekrar_izni([], 700, T, D, kural, "X") is True
+    assert gi.tekrar_izni(onc, 606, T, D, kural, "X") is False       # bekleme dolmadi (stop 601'de, +10 dk)
+    assert gi.tekrar_izni(onc, 640, T, D, kural, "X") is True
+    # acik pozisyon (veri yok: sadece 3 dk) -> izin yok
+    assert gi.tekrar_izni(onc, 640, T[:4], {"X": {"fiyat": fa[:4]}}, kural, "X") is False
+    # ust uste 2 stop -> dur
+    onc2 = onc + [{"gun": "g", "t": 620, "h": "X", "yon": 1, "no": 2}]
+    fb = np.concatenate([np.full(1, 100.0), np.full(19, 99.0), [100.0], np.full(179, 98.0)])
+    assert gi.tekrar_izni(onc2, 700, T, {"X": {"fiyat": fb}}, kural, "X") is False
+
+
+def test_golge_cikis_sl1():
+    T = np.arange(600, 600 + 80)
+    fa = np.array([100.0, 100.7, 100.1] + [100.1] * 77)
+    g = gi.cikis_detay(fa, T, 0, 1, 2, 1, 30, 240, gi.HEDEF, True, 0.5)
+    assert g["durum"] == "kapandi" and g["adim"] == 1 and abs(g["getiri_bp"] - 30.0) < 0.5

@@ -226,16 +226,53 @@ def canli(T: np.ndarray, D: dict, kural: dict, i: int | None = None, en_cok: int
     return out
 
 
-def kaydet(gun: str, c: dict) -> int:
-    var = set()
+TEKRAR_BEKLEME = 10    # dk: kapanistan sonra ayni hisse+yon icin yeni oneri onceki cikistan en az bu kadar sonra
+TEKRAR_EN_COK = 3      # gunde bir hisse+yon icin en cok giris
+TEKRAR_ART_STOP = 2    # ust uste bu kadar STOP -> o gun o hissede dur (intikam islemi yok)
+
+
+def tekrar_izni(onceki: list[dict], t: int, T: np.ndarray | None, D: dict | None, kural: dict | None, h: str) -> bool:
+    """Ayni gun+hisse+yon: onceki pozisyon KAPANDIYSA (hedef/stop/sure) yeniden giris serbest. Acik pozisyon varken yeni kayit yok.
+    Bekleme TEKRAR_BEKLEME dk, en cok TEKRAR_EN_COK giris, ust uste TEKRAR_ART_STOP stop -> dur. Giris kurali (esikler) DEGISMEZ; yalniz pozisyon yonetimi."""
+    if not onceki:
+        return True
+    if T is None or D is None or h not in D or len(onceki) >= TEKRAR_EN_COK:
+        return False
+    mv = (kural or {}).get("merdiven", [2, 1]); H = (kural or {}).get("ufuk_dk", 60); sirali = sorted(onceki, key=lambda r: r["t"]); durlar = []
+    for r in sirali:
+        idx = np.where(T == r["t"])[0]
+        if not len(idx):
+            return False
+        d = cikis_detay(D[h]["fiyat"], T, int(idx[0]), r["yon"], mv[0], mv[1], H, 240, HEDEF, False)
+        if d["durum"] != "kapandi":
+            return False
+        durlar.append(d)
+    son = durlar[-1]; hh, mm = son["cikis_saat"].split(":")
+    if t < int(hh) * 60 + int(mm) + TEKRAR_BEKLEME:
+        return False
+    art = 0
+    for d in reversed(durlar):
+        if d["adim"] == 0 and d["getiri_bp"] < -50:
+            art += 1
+        else:
+            break
+    return art < TEKRAR_ART_STOP
+
+
+def kaydet(gun: str, c: dict, T: np.ndarray | None = None, D: dict | None = None, kural: dict | None = None) -> int:
+    mevcut: dict[tuple, list[dict]] = {}
     if KAYIT.exists():
         for s in KAYIT.read_text(encoding="utf-8").splitlines():
             try:
                 r = json.loads(s)
-                var.add((r["gun"], r["h"], r["yon"]))
+                mevcut.setdefault((r["gun"], r["h"], r["yon"]), []).append(r)
             except ValueError:
                 pass
-    yeni = [{"gun": gun, "t": c["t"], "h": r["h"], "yon": r["yon"], "f": r["f"], "skor": r["skor"]} for r in c.get("uzun", []) + c.get("kisa", []) if (gun, r["h"], r["yon"]) not in var]
+    yeni = []
+    for r in c.get("uzun", []) + c.get("kisa", []):
+        onc = mevcut.get((gun, r["h"], r["yon"]), [])
+        if tekrar_izni(onc, c["t"], T, D, kural, r["h"]):
+            yeni.append({"gun": gun, "t": c["t"], "h": r["h"], "yon": r["yon"], "f": r["f"], "skor": r["skor"], "no": len(onc) + 1})
     if yeni:
         with KAYIT.open("a", encoding="utf-8") as f:
             for r in yeni:
@@ -383,7 +420,7 @@ DEFTER_GECMIS = AKD / "veri/gunici_defter_gecmis.json"   # biten gunlerin satirl
 SEANS_SON = 18 * 60
 
 
-def cikis_detay(fa: np.ndarray, T: np.ndarray, i: int, yon: int, ta: int = 2, sa: int = 1, H: int = 60, uzat: int = 240, adim: float = HEDEF, gun_bitti: bool = False) -> dict:
+def cikis_detay(fa: np.ndarray, T: np.ndarray, i: int, yon: int, ta: int = 2, sa: int = 1, H: int = 60, uzat: int = 240, adim: float = HEDEF, gun_bitti: bool = False, sl1: float | None = None) -> dict:
     """merdiven() ile ayni kural; ek olarak ne zaman/hangi fiyattan/hangi sartla kapandigini soyler. durum: kapandi | acik."""
     n_son = len(fa) - 1
     tp, sl, hit, last, j_son = 1, -1, 0, 0.0, i
@@ -400,7 +437,7 @@ def cikis_detay(fa: np.ndarray, T: np.ndarray, i: int, yon: int, ta: int = 2, sa
             neden = "Stop: fiyat başlangıç stopuna değdi (zarar)" if hit == 0 else (f"Kâr kilidi: TP{hit} alındıktan sonra fiyat geri döndü, çıkış stopu tetiklendi" + (" (başabaş)" if abs(sl) < 1e-9 else ""))
             return kap(j, sl, neden)
         while r >= tp:
-            hit += 1; tp += ta; sl += sa
+            hit += 1; tp += ta; sl = sl1 if (hit == 1 and sl1 is not None) else sl + sa
         if j >= i + H and hit == 0:
             return kap(j, r, f"Süre: {H} dk içinde ne hedefe ne stopa değdi, piyasadan çıkış")
     if i + uzat <= n_son:
@@ -446,6 +483,9 @@ def defter_gun(gun: str, T: np.ndarray, D: dict, kural: dict, kayit: list[dict],
         row = {"gun": gun, "saat": f"{r['t'] // 60:02d}:{r['t'] % 60:02d}", "h": r["h"], "yon": yon, "giris": round(f, 2),
                "hedef": round(f * (1 + yon * HEDEF), 2), "stop": round(f * (1 - yon * kural.get("stop", HEDEF)), 2), "fvg": fv, "neden": neden_metni(kd, kural, yon, fv, f)}
         row.update(cikis_detay(fa, T, i, yon, mv[0], mv[1], kural.get("ufuk_dk", 60), 240, HEDEF, gun_bitti))
+        row["no"] = int(r.get("no", 1))
+        g = cikis_detay(fa, T, i, yon, GOLGE["merdiven"][0], GOLGE["merdiven"][1], GOLGE["H"], GOLGE["uzat"], HEDEF, gun_bitti, GOLGE["sl1"])
+        row["golge"] = {"durum": g["durum"], "bp": g["getiri_bp"], "cikis_saat": g.get("cikis_saat"), "neden": g.get("cikis_neden")}
         out.append(row)
     return out
 
@@ -474,4 +514,11 @@ def defter(T: np.ndarray, D: dict, gun: str, kural: dict, son_gun: int = 5) -> d
     kap = [x for x in rows if x["durum"] == "kapandi"]
     ozet = {"toplam": len(rows), "acik": len(rows) - len(kap), "kapanan": len(kap), "hedef_alinan": sum(1 for x in kap if x["adim"] >= 1),
             "stop": sum(1 for x in kap if x["adim"] == 0 and x["getiri_bp"] < -50), "ort_bp": round(float(np.mean([x["getiri_bp"] for x in kap])), 1) if kap else None}
+    gk = [x["golge"]["bp"] for x in kap if x.get("golge") and x["golge"]["durum"] == "kapandi"]
+    ozet["golge"] = {"n": len(gk), "ort_bp": round(float(np.mean(gk)), 1) if gk else None, "basabas": sum(1 for v in gk if abs(v) < 10)}
+    for ad, on in (("fvg_var", True), ("fvg_yok", False)):
+        v = [x["getiri_bp"] for x in kap if x["yon"] > 0 and bool(x.get("fvg")) == on]
+        ozet[ad] = {"n": len(v), "ort_bp": round(float(np.mean(v)), 1) if v else None}
+    ozet["tekrar_giris"] = sum(1 for x in rows if x.get("no", 1) > 1)
+    ozet["acik_hisse"] = sorted({x["h"] for x in rows if x["durum"] == "acik"})
     return {"gun": gun, "ozet": ozet, "satir": rows}

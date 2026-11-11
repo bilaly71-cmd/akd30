@@ -83,10 +83,15 @@ def gunici_oneri(T, D, gun: str) -> dict:
         import firsat_gunici as gi
         kural = json.loads(gi.KURAL.read_text(encoding="utf-8"))
         c = gi.canli(T, D, kural)
-        gi.kaydet(gun, c)
+        gi.kaydet(gun, c, T, D, kural)
         k = _oku(gi.KARNE) or {}
         try:
             c["defter"] = gi.defter(T, D, gun, kural)
+            acik = {(x["h"], x["yon"]): x for x in c["defter"]["satir"] if x["gun"] == gun and x["durum"] == "acik"}   # canli listedeki aday zaten acik pozisyonsa etiketle
+            for r in c.get("uzun", []) + c.get("kisa", []):
+                x = acik.get((r["h"], r["yon"]))
+                if x:
+                    r["poz"] = {"saat": x["saat"], "no": x.get("no", 1), "yeni": x["saat"] == c.get("saat")}
         except Exception as e:  # noqa: BLE001 - defter hatasi oneri akisini dusurmesin
             c["defter"] = {"hata": str(e)[:80], "ozet": {}, "satir": []}
         c["kanit"] = {"hedef": kural["hedef"], "stop": kural["stop"], "ufuk_dk": kural["ufuk_dk"], "merdiven": kural.get("merdiven"), "surum": kural.get("surum"), "hedef_esnek": kural.get("hedef_esnek"), "kisa_kapali": kural.get("kisa_kapali"), "kurumlar": list(kural.get("kurumlar", {}).values()), "karne": k.get("durum")}
