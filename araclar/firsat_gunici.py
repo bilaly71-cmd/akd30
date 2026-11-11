@@ -151,6 +151,23 @@ def kural_hesapla(S: list[dict]) -> dict:
             "not": "Uzun: skor>=ust; Kisa: skor<=alt; skor=z(kons15)-z(gp15); hz>=0.8. Hedef %0,6, stop %0,4, 60 dk zaman cikisi. Dondurmadan SONRAKI gunler OOS."}
 
 
+def fvg_geri(fa: np.ndarray, i: int) -> bool:
+    """GOZLEM ETIKETI (11.11.2026, TA x AKD calismasi; kural DEGIL): son ~8 adet 5 dk kapanis barinda yukari FVG (bar k-2 tepesi < bar k dibi)
+    var ve fiyat boslugun icine geri donmus mu. 7 gunde uzun +0,65 vs +0,29 (p0,002, duzeltilmis ~0,02), n=35: OOS'ta sinanir."""
+    b, j = [], i
+    while j - 4 >= 0 and len(b) < 40:
+        w = fa[j - 4:j + 1]; w = w[~np.isnan(w)]
+        if not len(w):
+            break
+        b.append((float(w.max()), float(w.min()))); j -= 5
+    b = b[::-1]; p = fa[i]
+    for q in range(len(b) - 1, max(len(b) - 8, 2), -1):
+        lo0, hi2 = b[q - 2][0], b[q][1]
+        if hi2 > lo0 and lo0 * 0.999 <= p <= hi2 * 1.001:
+            return True
+    return False
+
+
 def canli(T: np.ndarray, D: dict, kural: dict, i: int | None = None, en_cok: int = 5) -> dict:
     i = len(T) - 1 if i is None else i
     t = int(T[i])
@@ -192,7 +209,7 @@ def canli(T: np.ndarray, D: dict, kural: dict, i: int | None = None, en_cok: int
     ki = sorted([r for r in adaylar if r["kisa_ok"]], key=lambda r: r["skor"])[:en_cok]
     ad = kural["stop"]
     for r in uz:
-        r.update(yon=1, hedef=round(r["f"] * (1 + HEDEF), 2), stop=round(r["f"] * (1 - ad), 2))
+        r.update(yon=1, hedef=round(r["f"] * (1 + HEDEF), 2), stop=round(r["f"] * (1 - ad), 2), fvg=fvg_geri(D[r["h"]]["fiyat"], i))
     for r in ki:
         r.update(yon=-1, hedef=round(r["f"] * (1 - HEDEF), 2), stop=round(r["f"] * (1 + ad), 2))
     for r in uz + ki:
@@ -231,7 +248,7 @@ def karne(kural: dict | None = None) -> dict:
     sat = [json.loads(s) for s in KAYIT.read_text(encoding="utf-8").splitlines() if s.strip()] if KAYIT.exists() else []
     oos = [r for r in sat if r["gun"] > kural["dondurma"]]
     out = {"dondurma": kural["dondurma"], "kayit": len(sat), "oos_kayit": len(oos), "puanlanan": 0}
-    cache, L, K, G = {}, [], [], []
+    cache, L, K, G, FV = {}, [], [], [], []
     for r in oos:
         if r["gun"] not in cache:
             try:
@@ -255,6 +272,8 @@ def karne(kural: dict | None = None) -> dict:
             s = sonuc(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], kural["stop"])
         if s:
             (L if r["yon"] > 0 else K).append(s)
+            if r["yon"] > 0:
+                FV.append((fvg_geri(D[r["h"]]["fiyat"], int(idx[0])), s[0]))
     for ad, X in (("uzun", L), ("kisa", K)):
         if X:
             v = np.array([x[0] for x in X]); tp = [x[1] for x in X]
@@ -263,6 +282,14 @@ def karne(kural: dict | None = None) -> dict:
         v = np.array([x[0] for x in G])
         out["golge"] = {"ad": GOLGE["ad"], "n": len(G), "basabas": round(float((np.abs(v) < 0.001).mean()), 3), "brut_bp": round(float(v.mean()) * 1e4, 1),
                         "kural": "TP1 sonrasi stop +%0,3; 30 dk TP yok -> cik", "not": "golge: canli kural degil, 11-10 verisinden turetildi; OOS gunlerle sinanir"}
+    if FV:
+        e = {}
+        for ad, on in (("fvg_var", True), ("fvg_yok", False)):
+            v = np.array([x[1] for x in FV if x[0] == on])
+            if len(v):
+                e[ad] = {"n": len(v), "brut_bp": round(float(v.mean()) * 1e4, 1)}
+        e["not"] = "gozlem etiketi (uzun): 7 gunde FVG'ye donus +65bp vs +29bp, n=35; kural degil, >=20 islem gunu sonra karar"
+        out["fvg_etiket"] = e
     if L + K:
         v = np.array([x[0] for x in L + K]); out["basabas"] = round(float((np.abs(v) < 0.001).mean()), 3)
     out["puanlanan"] = len(L) + len(K)

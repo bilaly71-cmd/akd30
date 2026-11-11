@@ -59,6 +59,14 @@ def test_golge_stop_ilk_tp_sonrasi():
     assert a2 == 0 and abs(r2 - 0.001) < 1e-9
 
 
+def test_fvg_geri():
+    # 5 dk barlar: dusuk ~100, sonra gap yukari (bar k-2 tepesi 100,2 < bar k dibi 101), fiyat bosluga (100,5) geri doner
+    fa = np.concatenate([np.full(5, 100.0), np.full(5, 100.2), np.full(5, 101.5), np.full(5, 101.0), np.array([100.9, 100.8, 100.6, 100.5, 100.5])])
+    assert gi.fvg_geri(fa, len(fa) - 1) is True
+    # bosluk yok: duz seri
+    assert gi.fvg_geri(np.full(60, 100.0), 59) is False
+
+
 def test_kurum_durum_bos():
     v = {"fiyat": np.full(100, 10.0), "hacim": np.arange(100) * 1e5, "net": {"XXX": np.zeros(100)}}
     assert gi.kurum_durum(v, 80) is None
