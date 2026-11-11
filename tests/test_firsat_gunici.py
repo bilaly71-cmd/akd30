@@ -47,6 +47,18 @@ def test_merdiven_basamak():
     assert a4 == 2 and abs(r4 - 0.006) < 1e-9
 
 
+def test_golge_stop_ilk_tp_sonrasi():
+    fa = np.array([100.0, 100.7, 99.9] + [99.9] * 70)
+    r0, a0 = gi.merdiven(fa, 0, 1)                      # mevcut: stop 0'a cekilir -> ~0
+    assert a0 == 1 and abs(r0) < 1e-12
+    r1, a1 = gi.merdiven(fa, 0, 1, sl1=0.5)             # golge: stop +%0,3
+    assert a1 == 1 and abs(r1 - 0.003) < 1e-9
+    # TP gormezse H=30'da cik
+    d = np.array([100.0] + [100.1] * 80)
+    r2, a2 = gi.merdiven(d, 0, 1, H=30, sl1=0.5)
+    assert a2 == 0 and abs(r2 - 0.001) < 1e-9
+
+
 def test_kurum_durum_bos():
     v = {"fiyat": np.full(100, 10.0), "hacim": np.arange(100) * 1e5, "net": {"XXX": np.zeros(100)}}
     assert gi.kurum_durum(v, 80) is None

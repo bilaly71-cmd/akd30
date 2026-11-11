@@ -231,7 +231,7 @@ def karne(kural: dict | None = None) -> dict:
     sat = [json.loads(s) for s in KAYIT.read_text(encoding="utf-8").splitlines() if s.strip()] if KAYIT.exists() else []
     oos = [r for r in sat if r["gun"] > kural["dondurma"]]
     out = {"dondurma": kural["dondurma"], "kayit": len(sat), "oos_kayit": len(oos), "puanlanan": 0}
-    cache, L, K = {}, [], []
+    cache, L, K, G = {}, [], [], []
     for r in oos:
         if r["gun"] not in cache:
             try:
@@ -248,6 +248,9 @@ def karne(kural: dict | None = None) -> dict:
         if kural.get("surum", 1) >= 2:
             m = merdiven(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], *kural["merdiven"], uzat=240)
             s = None if m is None else (m[0], "hedef" if m[1] >= 1 else ("stop" if m[0] < 0 else "sure"))
+            g = merdiven(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], *GOLGE["merdiven"], H=GOLGE["H"], uzat=GOLGE["uzat"], sl1=GOLGE["sl1"])
+            if g is not None:
+                G.append((g[0], "hedef" if g[1] >= 1 else ("stop" if g[0] < 0 else "sure")))
         else:
             s = sonuc(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], kural["stop"])
         if s:
@@ -256,6 +259,12 @@ def karne(kural: dict | None = None) -> dict:
         if X:
             v = np.array([x[0] for x in X]); tp = [x[1] for x in X]
             out[ad] = {"n": len(X), "hedef": round(tp.count("hedef") / len(X), 3), "stop": round(tp.count("stop") / len(X), 3), "brut_bp": round(float(v.mean()) * 1e4, 1)}
+    if G:
+        v = np.array([x[0] for x in G])
+        out["golge"] = {"ad": GOLGE["ad"], "n": len(G), "basabas": round(float((np.abs(v) < 0.001).mean()), 3), "brut_bp": round(float(v.mean()) * 1e4, 1),
+                        "kural": "TP1 sonrasi stop +%0,3; 30 dk TP yok -> cik", "not": "golge: canli kural degil, 11-10 verisinden turetildi; OOS gunlerle sinanir"}
+    if L + K:
+        v = np.array([x[0] for x in L + K]); out["basabas"] = round(float((np.abs(v) < 0.001).mean()), 3)
     out["puanlanan"] = len(L) + len(K)
     out["durum"] = "bekliyor (OOS oneri yok)" if not out["puanlanan"] else "puanlaniyor"
     return out
@@ -266,7 +275,10 @@ KURUMLAR = {"MLB": "BofA", "YKR": "Yapi Kredi Yat.", "DZY": "Deniz Yat.", "AKM":
 RADAR_EK = ("HSY",)   # HSBC: grup disi, yalniz gosterge (v3 olcumu: kural olarak kanit yok)
 
 
-def merdiven(fa: np.ndarray, i: int, yon: int, ta: int = 2, sa: int = 1, H: int = 60, uzat: int | None = None, adim: float = HEDEF):
+GOLGE = {"ad": "v2.1", "merdiven": [2, 1], "H": 30, "sl1": 0.5, "uzat": 240}   # 11.11.2026 golge: TP1 sonrasi stop +0,3% (0,5 adim), TP gormezse 30 dk. Canli kural DEGISMEZ; yalniz karnede paralel sayilir.
+
+
+def merdiven(fa: np.ndarray, i: int, yon: int, ta: int = 2, sa: int = 1, H: int = 60, uzat: int | None = None, adim: float = HEDEF, sl1: float | None = None):
     """Basamakli cikis. Baslangic: TP +1 adim, stop -1 adim (adim=%0,6). TP'ye varinca TP +ta, stop +sa adim ilerler
     (varsayilan 2/1: TP 1->3, stop -1->0 ->...). H dk icinde hic TP gormediyse piyasadan cikar; TP gorduyse ve uzat verildiyse
     stop korumasinda uzat dakikaya kadar surer. Donus: (getiri, ulasilan_adim) ya da None (veri yok). Stop seviyesi dolum varsayilir."""
@@ -285,7 +297,7 @@ def merdiven(fa: np.ndarray, i: int, yon: int, ta: int = 2, sa: int = 1, H: int 
             while r >= tp:
                 hit += 1
                 tp += ta
-                sl += sa
+                sl = sl1 if (hit == 1 and sl1 is not None) else sl + sa
             if j >= i + H and hit == 0:
                 return last * adim, hit
         j += 1
