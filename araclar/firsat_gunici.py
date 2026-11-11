@@ -176,12 +176,12 @@ def canli(T: np.ndarray, D: dict, kural: dict, i: int | None = None, en_cok: int
         r = {"h": h, "f": float(fa[i]), "skor": round(float(skor), 2), "kons": round(float(o[0]), 3), "gp": round(float(gp) * 100, 2), "hz": round(float(hz), 1),
              "vol": round(vol * 100, 2), "oynak": bool(vol >= kural["vol60_medyan"]),
              "alici": None if al[0] is None else [al[0], round(al[1] / 1e6, 1)], "satici": None if sa[0] is None else [sa[0], round(sa[1] / 1e6, 1)]}
-        if kural.get("surum") == 2:
+        if kural.get("surum", 1) >= 2:
             kd = kurum_durum(v, i)
             r["kurumlar"] = None if kd is None else {"bf": round(kd["bf"], 3), "alis_vwap": None if kd["alis_vwap"] is None else round(kd["alis_vwap"], 2),
                                                      "satis_vwap": None if kd["satis_vwap"] is None else round(kd["satis_vwap"], 2), "kurum": kd["kurum"]}
             r["uzun_ok"] = bool(kd and kd["bf"] >= kural["bf_ust"] and kd["alis_vwap"] and kural["dbuy_alt"] <= fa[i] / kd["alis_vwap"] - 1 <= kural["dbuy_ust"])
-            r["kisa_ok"] = bool(skor <= kural["skor_alt"])
+            r["kisa_ok"] = bool(skor <= kural["skor_alt"]) and not kural.get("kisa_kapali")
             if kd and kd["alis_vwap"]:
                 r["alis_uzaklik"] = round(float(fa[i] / kd["alis_vwap"] - 1) * 100, 2)
         else:
@@ -198,10 +198,14 @@ def canli(T: np.ndarray, D: dict, kural: dict, i: int | None = None, en_cok: int
     for r in uz + ki:
         r.pop("uzun_ok", None); r.pop("kisa_ok", None)
     out = {"t": t, "saat": f"{t // 60:02d}:{t % 60:02d}", "uzun": uz, "kisa": ki}
-    if kural.get("surum") == 2:
+    if kural.get("kisa_kapali"):
+        out["kisa_not"] = "KISA kapali: 7 gunde temel orani asan kisa kural bulunamadi (pozisyonsuz)."
+    if kural.get("hedef_esnek"):
+        out["hedef_esnek"] = kural["hedef_esnek"]
+    if kural.get("surum", 1) >= 2:
         rd = sorted([r for r in adaylar if r.get("kurumlar")], key=lambda r: -abs(r["kurumlar"]["bf"]))[:6]
         out["radar"] = [{"h": r["h"], "f": r["f"], "bf": r["kurumlar"]["bf"], "alis_vwap": r["kurumlar"]["alis_vwap"], "satis_vwap": r["kurumlar"]["satis_vwap"],
-                         "uzaklik": r.get("alis_uzaklik"), "kurum": {k: x for k, x in r["kurumlar"]["kurum"].items() if abs(x["net_mn"]) >= 5}} for r in rd]
+                         "uzaklik": r.get("alis_uzaklik"), "kurum": {k: x for k, x in r["kurumlar"]["kurum"].items() if abs(x["net_mn"]) >= 5 or k in ("MLB", "HSY") and abs(x["net_mn"]) >= 1}} for r in rd]
     return out
 
 
@@ -241,7 +245,7 @@ def karne(kural: dict | None = None) -> dict:
         idx = np.where(T == r["t"])[0]
         if not len(idx):
             continue
-        if kural.get("surum") == 2:
+        if kural.get("surum", 1) >= 2:
             m = merdiven(D[r["h"]]["fiyat"], int(idx[0]), r["yon"], *kural["merdiven"], uzat=240)
             s = None if m is None else (m[0], "hedef" if m[1] >= 1 else ("stop" if m[0] < 0 else "sure"))
         else:
@@ -259,6 +263,7 @@ def karne(kural: dict | None = None) -> dict:
 
 # ---------------- v2 (10.11.2026 gece): maliyet yok, %0,6 stop/TP, basamakli cikis, secili kurumlar ----------------
 KURUMLAR = {"MLB": "BofA", "YKR": "Yapi Kredi Yat.", "DZY": "Deniz Yat.", "AKM": "Ak Yat.", "IYM": "Is Yat."}
+RADAR_EK = ("HSY",)   # HSBC: grup disi, yalniz gosterge (v3 olcumu: kural olarak kanit yok)
 
 
 def merdiven(fa: np.ndarray, i: int, yon: int, ta: int = 2, sa: int = 1, H: int = 60, uzat: int | None = None, adim: float = HEDEF):
@@ -291,6 +296,7 @@ def kurum_durum(v: dict, i: int) -> dict | None:
     """Secili 5 kurum: grup 15 dk net/hacim (bf), grup alis/satis VWAP'i (gun basindan), kurum bazinda net ve alis/satis ortalama fiyati."""
     fa, hv, net = v["fiyat"], v["hacim"], v["net"]
     ks = [k for k in KURUMLAR if k in net]
+    ek = [k for k in RADAR_EK if k in net]
     if not ks or i < W or np.isnan(fa[i]) or hv[i] - hv[i - W] <= 0:
         return None
     fp = np.nan_to_num(fa[:i + 1], nan=float(np.nanmean(fa[:i + 1])))
@@ -301,11 +307,16 @@ def kurum_durum(v: dict, i: int) -> dict | None:
     out = {"bf": float((nb[i] - nb[i - W]) / (hv[i] - hv[i - W])),
            "alis_vwap": float((vb * fp).sum() / vb.sum()) if vb.sum() > 0 else None,
            "satis_vwap": float((vs * fp).sum() / vs.sum()) if vs.sum() > 0 else None, "kurum": {}}
-    for k in ks:
+    for k in ks + ek:
+        if k not in nbk:
+            nbk[k] = np.nan_to_num(net[k][:i + 1])
         d = np.diff(nbk[k], prepend=nbk[k][0]); b, s = np.clip(d, 0, None), np.clip(-d, 0, None)
         out["kurum"][k] = {"net_mn": round(float(nbk[k][i]) / 1e6, 1), "net15_mn": round(float(nbk[k][i] - nbk[k][i - W]) / 1e6, 1),
                            "alis": None if b.sum() <= 0 else round(float((b * fp).sum() / b.sum()), 2),
-                           "satis": None if s.sum() <= 0 else round(float((s * fp).sum() / s.sum()), 2)}
+                           "satis": None if s.sum() <= 0 else round(float((s * fp).sum() / s.sum()), 2),
+                           "pay": round(float(nbk[k][i]) / float(hv[i]) * 100, 2) if hv[i] > 0 else None}
+        seg = np.diff(nbk[k][i - W:i + 1]); nz = seg[seg != 0]
+        out["kurum"][k]["tutarlilik"] = round(float(np.sign(nz).mean()), 2) if len(nz) >= 3 else 0.0   # -1..+1: son 15 dk ayni yonde birikme (algo imzasi)
     return out
 
 
@@ -316,3 +327,13 @@ def kural_v2(S_rows: list[dict], kural: dict) -> dict:
     kural.update({"surum": 2, "stop": HEDEF, "merdiven": [2, 1], "kurumlar": KURUMLAR, "bf_ust": float(np.nanquantile(bf, 0.9)), "dbuy_alt": -0.002, "dbuy_ust": 0.004,
                   "not2": "UZUN: secili kurum grup akisi >= bf_ust ve fiyat grubun alis VWAP'ina yakin (-%0,2..+%0,4), hz>=0.8. KISA: skor<=skor_alt, hz>=0.8. Cikis: stop/TP %0,6; TP'de TP+2/stop+1 adim."})
     return kural
+
+
+def kural_v3(kural: dict) -> dict:
+    """v3 (11.11.2026): v2 uzun kurali AYNEN (esikler donmus), kisa kural kapali (7 gunde temelin ustune cikmadi), esnek hedef %0,5, HSBC/MLB radar alani."""
+    k = dict(kural)
+    k.update({"surum": 3, "kisa_kapali": True, "hedef_esnek": 0.005, "radar_ek": list(RADAR_EK),
+              "not3": "v3: UZUN = v2 kurali. KISA kapali: 82 varyant, 7 gun, temelin ustune cikan kisa yok (ipucu degil). %0,5/%0,5 ortalamada ayni (+23,5 vs +24,0 bp), isabet daha yuksek (%56 vs %47): esnek hedef. "
+                      "Kurum agirligi: tek kurum (MLB) tek basina anlamli degil; MLB'siz grup da ayni (+22,6 bp); HSBC kural degil gosterge. Endeks: kanit yok. Ipucu: fiyat MLB alis ort. altinda >=%0,4 ve MLB net alici = UZUN sicrama (+6 bp, t2,0, post-hoc).",
+              "ipucu_zararda_destek": {"da_mlb_alt": -0.004, "not": "post-hoc, kural degil; OOS'ta izle"}})
+    return k

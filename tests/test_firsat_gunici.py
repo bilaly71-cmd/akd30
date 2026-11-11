@@ -50,3 +50,17 @@ def test_merdiven_basamak():
 def test_kurum_durum_bos():
     v = {"fiyat": np.full(100, 10.0), "hacim": np.arange(100) * 1e5, "net": {"XXX": np.zeros(100)}}
     assert gi.kurum_durum(v, 80) is None
+
+
+def test_kurum_durum_hsy_ek_ve_tutarlilik():
+    n = 100
+    mlb = np.cumsum(np.full(n, 1e6)); hsy = np.cumsum(np.full(n, 5e5))
+    v = {"fiyat": np.linspace(10, 10.1, n), "hacim": np.arange(1, n + 1) * 1e7, "net": {"MLB": mlb, "HSY": hsy}}
+    d = gi.kurum_durum(v, 80)
+    assert d["kurum"]["HSY"]["net_mn"] > 0 and d["kurum"]["MLB"]["tutarlilik"] == 1.0
+    assert d["kurum"]["MLB"]["pay"] > 0
+
+
+def test_kural_v3_kisa_kapali():
+    k = gi.kural_v3({"surum": 2, "stop": 0.006})
+    assert k["surum"] == 3 and k["kisa_kapali"] and k["hedef_esnek"] == 0.005
