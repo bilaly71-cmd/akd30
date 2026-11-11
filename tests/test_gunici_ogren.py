@@ -21,3 +21,13 @@ def test_yuruyen_ileri_gelecege_bakmaz():
     assert r["wf"]["ort_bp"] == -40.0 and r["filtresiz_ayni_gunler"]["ort_bp"] == -5.0
     o = go.ozet([_s("a", 10), _s("a", -20), _s("b", 30)])
     assert o["n"] == 3 and o["isabet"] == 0.67 and o["gun_arti"] == "1/2"
+
+
+def test_rsi_seri_cutler():
+    import numpy as np
+    import gunici_ogren2 as g2
+    x = np.arange(100, dtype=float)                    # surekli yukselis -> RSI 100
+    r = g2.rsi_seri(x, adim=5, n=14)
+    assert np.isnan(r[:70]).all() and r[70] == 100.0
+    y = np.r_[np.arange(50.0), np.arange(50.0, 0, -1)]  # yukselis sonra dusus -> sonda RSI 0
+    assert g2.rsi_seri(y, 1, 14)[-1] == 0.0
