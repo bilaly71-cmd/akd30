@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -56,15 +57,49 @@ def ta_bolge_yuk(gun: str | None, n: int = 4) -> dict | None:
         return None
 
 
-def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
-    sir = _env("AKD30_YAZ_ANAHTAR")
-    if not sir:
-        return False, "AKD30_YAZ_ANAHTAR yok (.env)"
-    try:
-        anlik = json.loads((CIKTI / "anlik.json").read_text(encoding="utf-8"))
-        ozet = json.loads((CIKTI / "anlik_ozet.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError) as e:
-        return False, f"dosya: {type(e).__name__}"
+# 13.11 (U6): canlı gövde hafif + ağır. Ağır = yakin (yakın izleme) + pencere.p (1/5/15/20/30/60 dk kart/ısı/piyasa)
+# + pencere.skor'un dilim anahtarları (g hariç). Sayfa ağırı yalnız onu kullanan bölüm açıkken çeker (dilim seçili, kurum odası,
+# yakın izleme, yüzen pencere). Hafif pencere.p yalnız {w: {bas, bit}} (dilim düğmeleri) + p['5'].kart ("Şimdi" şeridi her zaman).
+AGIR_P_KALAN = {"5": ("kart",)}
+
+
+def bol(d: dict) -> tuple[dict, dict]:
+    """Eski biçim gövdeyi (yakin + tam pencere) hafif + ağır olarak böler; girdiyi değiştirmez."""
+    hafif = dict(d)
+    agir = {"yakin": hafif.pop("yakin", None), "p": None, "skor": None}
+    pen = hafif.get("pencere")
+    if isinstance(pen, dict):
+        pen = dict(pen)
+        p = pen.get("p")
+        if isinstance(p, dict):
+            agir["p"] = p
+            pen["p"] = {w: {k: v[k] for k in ("bas", "bit", *AGIR_P_KALAN.get(w, ())) if k in v}
+                        for w, v in p.items() if isinstance(v, dict)}
+        sk = pen.get("skor")
+        if isinstance(sk, dict):
+            agir["skor"] = {w: v for w, v in sk.items() if w != "g"}
+            pen["skor"] = {w: v for w, v in sk.items() if w == "g"}
+        hafif["pencere"] = pen
+    return hafif, agir
+
+
+_ESKI_WORKER = {"t": 0.0}   # yeni gövdeyi tanımayan worker görülünce eski biçime geç (30 dk sonra yeniden dene)
+
+
+def _post(url: str, sir: str, govde: bytes, zaman_asimi: float) -> dict:
+    istek = urllib.request.Request(url, data=govde, method="POST", headers={
+        "authorization": "Bearer " + sir, "content-type": "application/json", "user-agent": "takas-analiz-akd30/1"})
+    with urllib.request.urlopen(istek, timeout=zaman_asimi) as r:
+        try:
+            return json.loads(r.read().decode("utf-8") or "{}")
+        except ValueError:
+            return {}
+
+
+def govde_kur() -> dict:
+    """POST gövdesi (eski/tam biçim: yakin + tam pencere üst düzeyde). Dosya okunamazsa OSError/ValueError."""
+    anlik = json.loads((CIKTI / "anlik.json").read_text(encoding="utf-8"))
+    ozet = json.loads((CIKTI / "anlik_ozet.json").read_text(encoding="utf-8"))
     fz = None
     try:
         fz = json.loads((CIKTI / "anlik_fiyat.json").read_text(encoding="utf-8")).get("zaman")
@@ -101,14 +136,34 @@ def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
         ek["strateji"] = json.loads((CIKTI / "strateji.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         ek["strateji"] = None
-    govde = json.dumps({"gun": gun, "saat": saat, "fiyat_zaman": fz, "anlik": anlik, "anlik_ozet": ozet, **ek},
-                       ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    url = _env("AKD30_PORTAL_URL", "https://portal.bilaly71.workers.dev").rstrip("/") + "/api/akd30/anlik"
-    istek = urllib.request.Request(url, data=govde, method="POST", headers={
-        "authorization": "Bearer " + sir, "content-type": "application/json", "user-agent": "takas-analiz-akd30/1"})
+    return {"gun": gun, "saat": saat, "fiyat_zaman": fz, "anlik": anlik, "anlik_ozet": ozet, **ek}
+
+
+def _js(d: dict) -> bytes:
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
+    sir = _env("AKD30_YAZ_ANAHTAR")
+    if not sir:
+        return False, "AKD30_YAZ_ANAHTAR yok (.env)"
     try:
-        with urllib.request.urlopen(istek, timeout=zaman_asimi) as r:
-            return True, f"portal {saat} ({len(govde) // 1024} KB)"   # canlı satırda yalnız hata yazılır
+        d = govde_kur()
+    except (OSError, ValueError) as e:
+        return False, f"dosya: {type(e).__name__}"
+    saat = d.get("saat", "")
+    url = _env("AKD30_PORTAL_URL", "https://portal.bilaly71.workers.dev").rstrip("/") + "/api/akd30/anlik"
+    try:
+        if time.time() - _ESKI_WORKER["t"] > 1800:   # tek POST: worker hafifi ve ağırı ayrı satırlara yazar
+            hafif, agir = bol(d)
+            govde = _js({**hafif, "agir": agir})
+            yanit = _post(url, sir, govde, zaman_asimi)
+            if "agir" in yanit:
+                return True, f"portal {saat} ({len(govde) // 1024} KB)"   # canlı satırda yalnız hata yazılır
+            _ESKI_WORKER["t"] = time.time()   # eski worker 'agir'ı tanımaz (yakin/pencere.p kaybolur) → aynı dakika eski biçimle yeniden
+        govde = _js(d)
+        _post(url, sir, govde, zaman_asimi)
+        return True, f"portal {saat} ({len(govde) // 1024} KB, eski bicim)"
     except urllib.error.HTTPError as e:
         return False, f"portal HTTP {e.code}"
     except Exception as e:  # noqa: BLE001  (ağ hatası döngüyü durdurmaz)
