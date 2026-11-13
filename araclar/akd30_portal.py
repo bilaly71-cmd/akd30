@@ -83,7 +83,7 @@ def bol(d: dict) -> tuple[dict, dict]:
     return hafif, agir
 
 
-_ESKI_WORKER = {"t": 0.0}   # yeni gövdeyi tanımayan worker görülünce eski biçime geç (30 dk sonra yeniden dene)
+_ESKI_WORKER = {"t": 0.0}   # yeni gövdeyi tanımayan worker görülünce eski biçime geç (5 dk sonra yeniden dene)
 
 
 def _post(url: str, sir: str, govde: bytes, zaman_asimi: float) -> dict:
@@ -154,7 +154,7 @@ def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
     saat = d.get("saat", "")
     url = _env("AKD30_PORTAL_URL", "https://portal.bilaly71.workers.dev").rstrip("/") + "/api/akd30/anlik"
     try:
-        if time.time() - _ESKI_WORKER["t"] > 1800:   # tek POST: worker hafifi ve ağırı ayrı satırlara yazar
+        if time.time() - _ESKI_WORKER["t"] > 300:   # tek POST: worker hafifi ve ağırı ayrı satırlara yazar (13.11: 30→5 dk; yayından önce açılan döngü 30 dk eski biçimde kalıyordu)
             hafif, agir = bol(d)
             govde = _js({**hafif, "agir": agir})
             yanit = _post(url, sir, govde, zaman_asimi)
