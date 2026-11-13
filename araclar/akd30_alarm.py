@@ -239,6 +239,7 @@ class Motor:
         self.ayr: dict[tuple, list] = {}              # B: (grup, hisse, "asagi"|"yukari") -> [uç fiyat, top5 TL, an, geri uç]
         self.ayr_son: dict[tuple, int] = {}           # (hisse, yön) -> dk
         self.ayr_say: dict[str, int] = {}             # hisse -> bugünkü ayrisma sayısı
+        self.hv: dict[str, float] = {}                # 13.11 CFAR: hisse -> son anlık gün hacmi (TL)
 
     def fiyat_at(self, h: str, an: str) -> float | None:
         f = self.fiyat.get(h)
@@ -362,6 +363,13 @@ class Motor:
         b = self.baglam(a)
         if b:
             a["baglam"] = b
+        try:   # 13.11 S-ALARM: CFAR gölge eşiği (akd30_cfar; veri/cfar_esik.json yalnız okunur). Alarm kuralı değişmez.
+            import akd30_cfar
+            c = akd30_cfar.etiket(a, self.hv.get(hisse))
+            if c:
+                a["cfar"] = c
+        except Exception:  # noqa: BLE001
+            pass
         self.alarmlar.append(a)
         return a
 
@@ -388,6 +396,7 @@ class Motor:
         if not seri:   # boş anlık (çekim hatası) önceki sayılmasın: yoksa günün tüm neti "son 1 dk" ani alarmı olur (03.11 17:42, 36 sahte alarm)
             return []
         self.ilk[grup] = self.ilk[grup] or an
+        self.hv.update({h: v for h, v in hacim.items() if v})
         simdi = dk(an)
         harita = self._harita(seri)
         gec = self.gecmis[grup]

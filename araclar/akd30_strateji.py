@@ -22,6 +22,8 @@ Kurallar (tanımlar sabit; kanıt cümleleri portal sayfasında, public/akd30.js
      (BIST30'da çoğu hissede < 40 gün) durum S8 "veri yok", tetik boş. Kullanıcı metni: "kısa tutuş" (vurguncu değil).
      Sonuç yalnız günlük arşivde (karne()/portal yükü değişmez); özet: s8_ozet().
 Küme: aynı gün tetikler tek küme. Liste en çok 3 hisse: önce çok kurallı (S1-S3 kesişimi), sonra MLB net TL.
+  13.11 (S-STRATEJI): S1 tek başına tetiklenen satır "ipucu":1 alır (aday değil), tek kurallıların da altına iner;
+  Telegram 17:55'te ana listeden ayrı, sonda "İpucu" satırı.
 S6/S7/S8 ana listeye girmez: ayrı alt liste `liste_k` {S6, S7, S8} (her biri en çok 3).
 Karne: n, isabet a/b (nötr hariç), ortalama getiri (puan); n < 20 → ipucu (yüzde verilmez).
 
@@ -283,8 +285,13 @@ def liste_sec(t: dict, oz: list[dict]) -> list[dict]:
     for kid in ("S1", "S2", "S3"):
         for x in t[kid]:
             k.setdefault(x["h"], []).append(kid)
-    sira = sorted(k, key=lambda h: (-len(k[h]), -mlb.get(h, 0), h))
-    return [{"h": h, "k": k[h], "mlb": mlb.get(h, 0)} for h in sira[:EN_COK]]
+    sira = sorted(k, key=lambda h: (-len(k[h]), k[h] == ["S1"], -mlb.get(h, 0), h))   # 13.11: S1 yalnız en alta
+    return [{"h": h, "k": k[h], "mlb": mlb.get(h, 0)} | ({"ipucu": 1} if k[h] == ["S1"] else {}) for h in sira[:EN_COK]]
+
+
+def ipucu_mu(x: dict) -> bool:
+    """S-STRATEJI (13.11): S1 tek başına tetiklediyse aday değil, ipucu (eski arşiv satırında alan yoksa k'den)."""
+    return bool(x.get("ipucu")) or list(x.get("k") or []) == ["S1"]
 
 
 def _devreden(anl: list[dict]) -> list[dict]:
@@ -616,7 +623,7 @@ def gorunum(an: str, gun: str | None = None) -> dict:
     kr = karne(gun)
     t = k.get("tetik") if an >= LISTE_AN else None
     v = {"gun": gun, "an": an, "durum": "kapanis" if k.get("kapanis") else ("liste" if t else "once"),
-         "liste": [{"h": x["h"], "k": x["k"]} for x in (k.get("liste") or [])] if t else [],
+         "liste": [{"h": x["h"], "k": x["k"]} | ({"ipucu": 1} if ipucu_mu(x) else {}) for x in (k.get("liste") or [])] if t else [],
          "bugun": {r: [x["h"] for x in t.get(r, [])] for r in ("S1", "S2", "S3")} if t else None,
          "elenen": [x["h"] for x in k.get("elenen") or []] if t else [],
          "s4": k.get("s4"), "s5": k.get("s5") or [], "karne": kr, "hedef": HEDEF_GUN}
@@ -638,14 +645,17 @@ def _etiket(x: dict) -> str:
 
 def tg_metin(k: dict) -> str:
     t = k.get("tetik") or {}
-    li = k.get("liste") or []
+    hepsi = k.get("liste") or []
+    li = [x for x in hepsi if not ipucu_mu(x)]   # 13.11: S1 yalnız satırlar aday değil, sonda ayrı "ipucu"
+    ip = [x for x in hepsi if ipucu_mu(x)]
     el = k.get("elenen") or []
     return "\n".join([
-        f"Strateji 17:55 listesi: {', '.join(_etiket(x) for x in li) or 'tetik yok'}",
+        f"Strateji 17:55 listesi: {', '.join(_etiket(x) for x in li) or ('aday yok' if ip else 'tetik yok')}",
         f"Tetik: S1 {len(t.get('S1', []))} · S2 {len(t.get('S2', []))} · S3 {len(t.get('S3', []))}"
         + (f" (elenen: {', '.join(x['h'] for x in el)} tavan)" if el else "") + " · hepsi tek küme, en çok 3 hisse",
         "Kâğıt üstü kayıt: giriş kapanış; S1 çıkış yarın açılış, S2 5 iş günü, S3 yarın ±%1."]
-        + ([kontra_satiri(k)] if "S7" in t else []) + [NOT])
+        + ([kontra_satiri(k)] if "S7" in t else [])
+        + ([f"İpucu (yalnız S1, aday değil): {', '.join(x['h'] for x in ip)}"] if ip else []) + [NOT])
 
 
 def kontra_satiri(k: dict) -> str:

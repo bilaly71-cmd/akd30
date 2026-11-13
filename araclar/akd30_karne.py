@@ -308,6 +308,8 @@ def puanla(gun: str, alarmlar: list[dict], f: dict, onceki: dict | None = None) 
              "olcu": kiyas.ad if piyasa else "hisse", "trend": trend(a, yon, f, onceki), "u": {}}
         r["es"], r["es_bas"] = es_hesapla(a, f, onceki)
         r["rp"] = int(a.get("rp") or 0)
+        if a.get("cfar"):   # 13.11 S-ALARM: CFAR gölge eşiği etiketi (alarm kuralı değişmez)
+            r["cfar"] = a["cfar"]
         goruldu.add(anahtar)
         if piyasa:
             r["fiyat"] = None
@@ -442,10 +444,19 @@ def ozet(sonuclar: list[dict]) -> dict:
                   "tip": tip_o,
                   "tip_canli": {k: _ozet_grup(v, u) for k, v in sorted(tc.items())},
                   "trend": {t: _ozet_grup([r for r in sonuclar if r.get("trend") == t], u) for t in ("yonunde", "ters")},
+                  "cfar": cfar_ozet(sonuclar, u),
                   "tip_kurum": tk_o,
                   "bekliyor": sum(1 for r in sonuclar if r["u"].get(u, {}).get("durum") == "bekliyor"),
                   "yok": sum(1 for r in sonuclar if r["u"].get(u, {}).get("durum") == "yok")}
     return out
+
+
+def cfar_ozet(sonuclar: list[dict], u: str) -> dict:
+    """13.11: CFAR gölge eşiğini geçen (1) / geçmeyen (0) alarmlar ayrı; etiketsiz (eski alarm, piyasa, ta) sayılır.
+    ort bp ve XU030 fazlası _ozet_grup alanlarıyla (% birimi; bp = ×100)."""
+    o = {str(g): _ozet_grup([r for r in sonuclar if (r.get("cfar") or {}).get("gecti") == g], u) for g in (1, 0)}
+    o["etiketsiz"] = sum(1 for r in sonuclar if not r.get("cfar"))
+    return o
 
 
 # ---------------------------------------------------------------- ana iş
@@ -464,6 +475,13 @@ def _kisa(o: dict, tip: bool = False, es: bool = False) -> dict:
             e = o["es"]
             k["es"] = [e["ort"], e["ort_y"], e["d"], e["n_d"]]
     return k
+
+
+def _cfar_kisa(c: dict | None) -> dict | None:
+    """Pano: {"1": kısa özet, "0": kısa özet, "etiketsiz": n}; hiç etiket yoksa None."""
+    if not c or not (c["1"].get("n") or c["0"].get("n")):
+        return None
+    return {"1": _kisa(c["1"]), "0": _kisa(c["0"]), "etiketsiz": c.get("etiketsiz", 0)}
 
 
 def _yaz(yol: Path, veri, kompakt: bool = True) -> int:
@@ -502,18 +520,20 @@ def guncelle(gun: str | None = None, replay: bool = False) -> str:
         cok = coklu_ozet()
         pano = {"gun": gun, "an": an, "kiyas": kiyas_ad, "min_n": MIN_N,
                 "alarmlar": [{k: r.get(k) for k in ("an", "tip", "hisse", "kurum", "yon", "ilk", "trend", "es")} |
-                             ({"rp": 1} if r.get("rp") else {}) |
+                             ({"rp": 1} if r.get("rp") else {}) | ({"cfar": r["cfar"]} if r.get("cfar") else {}) |
                              {"u": {u: {k: v for k, v in s.items() if k in ("durum", "getiri", "fazla", "isabet")}
                                     for u, s in r["u"].items()}} for r in sonuclar],
                 "gun_ozet": {u: {"genel": _kisa(o["genel"]), "genel_canli": _kisa(o["genel_canli"]), "n_replay": o["n_replay"],
                                  "genel_ilk": _kisa(o["genel_ilk"]),
                                  "tip": {t: _kisa(x, True, u == "30") for t, x in o["tip"].items()},
-                                 "trend": {t: _kisa(x) for t, x in o["trend"].items()}, "bekliyor": o["bekliyor"]}
+                                 "trend": {t: _kisa(x) for t, x in o["trend"].items()}, "bekliyor": o["bekliyor"],
+                                 "cfar": _cfar_kisa(o.get("cfar"))}
                              for u, o in gun_ozet.items()},
                 "cok_gun": {"gunler": cok["gunler"], "n_alarm": cok["n_alarm"],
                             "ozet": {u: {"genel": _kisa(o["genel"]), "genel_canli": _kisa(o["genel_canli"]),
                                          "tip": {t: _kisa(x, True, u == "30") for t, x in o["tip"].items()},
-                                         "tip_kurum": {t: _kisa(x) for t, x in o["tip_kurum"].items()}}
+                                         "tip_kurum": {t: _kisa(x) for t, x in o["tip_kurum"].items()},
+                                         "cfar": _cfar_kisa(o.get("cfar"))}
                                      for u, o in cok["ozet"].items()}}}
         kb = _yaz(PANO / "alarm_karne.json", pano) / 1024
         g, gc = gun_ozet["30"]["genel"], gun_ozet["30"]["genel_canli"]
@@ -543,6 +563,12 @@ def _yazdir(gun: str) -> None:
               f"ort_yonlu={g.get('ort_yonlu', '-')} fazla_isabet=%{g.get('isabet_fazla_pct', '-')} | "
               f"ilk kademe n={gi.get('n', 0)} %{gi.get('isabet_pct', '-')} | bekliyor {o['bekliyor']}")
         gc = o.get("genel_canli", {})
+        for gv, ad in (("1", "geçti"), ("0", "geçmedi")):
+            c = (o.get("cfar") or {}).get(gv) or {}
+            if c.get("n"):
+                f = c.get("ort_fazla_yonlu")
+                print(f"   cfar {ad}: n={c['n']} isabet {c.get('isabet', 0)}/{c.get('n_puan', 0)} ort {c['ort_yonlu'] * 100:+.1f} bp"
+                      + (f" · XU030 fazlası %{c.get('isabet_fazla_pct')} ort {f * 100:+.1f} bp" if f is not None else ""))
         print(f"   canlı-yalnız n={gc.get('n', 0)} isabet {gc.get('isabet', 0)}/{gc.get('n_puan', 0)} (replay {o.get('n_replay', 0)})")
         for t, to in o["tip"].items():
             print(f"   {t:<14} n={to.get('n', 0)} isabet {to.get('isabet', 0)}/{to.get('n_puan', 0)} ters {to.get('ters', 0)} "
