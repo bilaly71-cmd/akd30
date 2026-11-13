@@ -80,15 +80,16 @@ def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
             ek[ad] = json.loads((CIKTI / dosya).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             ek[ad] = [] if ad == "alarmlar" else None
+    if isinstance(ek.get("firsat"), dict):
+        ek["firsat"].pop("sozluk", None)   # 13.11: sayfa okumuyor
     ek["ta_bolge"] = ta_bolge_yuk(gun)   # 08.11: hisse başına fiyata en yakın ≤4 teknik bölge (sayfa şeridi)
     try:   # G4: alarm karnesi (akd30_karne.py, 5 dk'da bir); son 30 alarm (yük sınırı), özetler tam
         k = json.loads((CIKTI / "alarm_karne.json").read_text(encoding="utf-8"))
         if k.get("gun") != gun:
             k["alarmlar"] = []   # dünün alarmları bugüne taşınmasın (çok gün özeti kalır)
         k["alarmlar"] = sorted(k.get("alarmlar", []), key=lambda r: r["an"])[-KARNE_N:]
-        if len(json.dumps(k, ensure_ascii=False, separators=(",", ":"))) > 40_000:   # çok gün tip×kurum büyürse n<5'leri at
-            for o in (k.get("cok_gun") or {}).get("ozet", {}).values():
-                o["tip_kurum"] = {t: v for t, v in o.get("tip_kurum", {}).items() if v.get("n", 0) >= 5}
+        for o in (k.get("cok_gun") or {}).get("ozet", {}).values():   # 13.11: sayfa okumuyor (~37 KB/dk ölü yük)
+            o.pop("tip_kurum", None)
         ek["karne"] = k
     except (OSError, ValueError, KeyError, TypeError):
         ek["karne"] = None
