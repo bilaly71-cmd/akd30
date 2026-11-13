@@ -155,3 +155,15 @@ def test_cikis_v4_sinyal_stop_iz_acik():
     # seans sonu
     d = gi.cikis_v4(_v(np.full(25, 100.1), np.arange(25) * 50.0), T[:25], 0, True)
     assert d["tur"] == "eod"
+
+
+def test_hisse_analiz_karakter_ve_denge():
+    import gunici_hisse_analiz as ha
+    T = np.arange(595, 595 + 400)
+    n = len(T)
+    fa = np.linspace(100, 102, n)                       # +%2 gun
+    v = {"fiyat": fa, "hacim": np.arange(1, n + 1) * 1e6,
+         "net": {"MLB": np.linspace(0, 50e6, n), "SKY": np.linspace(0, -20e6, n), "MDS": np.linspace(0, -30e6, n)}}
+    r = ha.hisse("XXX", v, T, [])
+    assert r["karakter"].startswith("KURUM BİRİKİMİ") and r["denge"] == 0.0 and r["alici"][0][0] == "BofA"
+    assert r["grup_mn"] == 50.0 and r["perakende_mn"] == -20.0 and len(r["dilim"]) == 4

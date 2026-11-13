@@ -229,7 +229,7 @@ def main(argv=None) -> int:
                  "wf_filtre_bugun": r["yuruyen_ileri"]["gunler"][-1] if r["yuruyen_ileri"]["gunler"] else None,
                  # GOLGE (11.11'de donduruldu; 12.11+ OOS): perakende (SKY/KVY/TKY/GNI) 15 dk net satici iken girisler vs alici iken
                  "golge_perakende": {ad: ozet([x for x in S if x["gun"] == bugun and FILTRE[ad](x)]) for ad in ("perakende_satici", "perakende_alici")}}
-        eski = [s for s in KARNE.read_text(encoding="utf-8").splitlines() if s and json.loads(s)["gun"] != bugun] if KARNE.exists() else []
+        eski = [s for s in KARNE.read_text(encoding="utf-8").splitlines() if s and json.loads(s).get("gun") != bugun] if KARNE.exists() else []
         KARNE.write_text("\n".join(eski + [json.dumps(satir, ensure_ascii=False)]) + "\n", encoding="utf-8")
     return 0
 

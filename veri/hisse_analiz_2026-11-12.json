@@ -1,0 +1,3730 @@
+{
+ "gun": "2026-11-12",
+ "hisse": [
+  {
+   "h": "AEFES",
+   "acilis": 16.47,
+   "kapanis": 16.59,
+   "getiri": 0.73,
+   "tepe": 16.79,
+   "tepe_saat": "15:30",
+   "dip": 16.44,
+   "dip_saat": "11:45",
+   "aralik": 2.13,
+   "hacim_mn": 533.0,
+   "alici": [
+    [
+     "Yapı Kredi",
+     22.0
+    ],
+    [
+     "Deniz Yat.",
+     9.0
+    ],
+    [
+     "Ak Yat.",
+     5.6
+    ]
+   ],
+   "satici": [
+    [
+     "Oyak",
+     -13.3
+    ],
+    [
+     "Garanti",
+     -10.7
+    ],
+    [
+     "TEB",
+     -5.2
+    ]
+   ],
+   "denge": 0.06,
+   "yogun3": 6.9,
+   "grup_mn": 38.1,
+   "grup_pay": 7.2,
+   "perakende_mn": -0.4,
+   "midas_mn": -3.5,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 0.24,
+     "grup_mn": 2.0,
+     "perakende_mn": 1.8,
+     "grup_pay": 1.3
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.06,
+     "grup_mn": 5.2,
+     "perakende_mn": -0.7,
+     "grup_pay": 8.2
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.88,
+     "grup_mn": 18.0,
+     "perakende_mn": -1.9,
+     "grup_pay": 11.3
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.96,
+     "grup_mn": 12.4,
+     "perakende_mn": 0.3,
+     "grup_pay": 7.9
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.21
+    ],
+    [
+     "Tacirler",
+     0.2
+    ],
+    [
+     "Garanti",
+     0.17
+    ]
+   ],
+   "oncu": [
+    [
+     "Marbaş",
+     -0.15
+    ],
+    [
+     "Yatırım Fin.",
+     -0.14
+    ],
+    [
+     "Yapı Kredi",
+     0.13
+    ]
+   ],
+   "son60_grup_pay": 7.7,
+   "kapanis_vs_grup_alis": -0.08,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 3,
+   "defter_bp": 42.3,
+   "defter": [
+    [
+     "14:51",
+     "sinyal",
+     12.0
+    ],
+    [
+     "11:56",
+     "sinyal",
+     54.5
+    ],
+    [
+     "15:02",
+     "sinyal",
+     -24.2
+    ]
+   ]
+  },
+  {
+   "h": "AKBNK",
+   "acilis": 71.25,
+   "kapanis": 70.1,
+   "getiri": -1.61,
+   "tepe": 71.8,
+   "tepe_saat": "10:30",
+   "dip": 69.6,
+   "dip_saat": "16:21",
+   "aralik": 3.16,
+   "hacim_mn": 8424.0,
+   "alici": [
+    [
+     "İş Yat.",
+     192.1
+    ],
+    [
+     "Yatırım Fin.",
+     100.8
+    ],
+    [
+     "Deniz Yat.",
+     71.3
+    ]
+   ],
+   "satici": [
+    [
+     "Ak Yat.",
+     -441.3
+    ],
+    [
+     "BofA",
+     -364.2
+    ],
+    [
+     "Yapı Kredi",
+     -45.0
+    ]
+   ],
+   "denge": -0.29,
+   "yogun3": 4.3,
+   "grup_mn": -587.1,
+   "grup_pay": -7.0,
+   "perakende_mn": 1.9,
+   "midas_mn": 42.8,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": -0.28,
+     "grup_mn": -376.4,
+     "perakende_mn": 2.5,
+     "grup_pay": -11.6
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.56,
+     "grup_mn": -43.8,
+     "perakende_mn": -0.1,
+     "grup_pay": -4.7
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.35,
+     "grup_mn": -70.5,
+     "perakende_mn": 0.2,
+     "grup_pay": -5.5
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.13,
+     "grup_mn": -104.8,
+     "perakende_mn": -0.8,
+     "grup_pay": -3.6
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.27
+    ],
+    [
+     "Marbaş",
+     -0.26
+    ],
+    [
+     "Ak Yat.",
+     -0.24
+    ]
+   ],
+   "oncu": [
+    [
+     "Garanti",
+     0.16
+    ],
+    [
+     "Ak Yat.",
+     0.13
+    ],
+    [
+     "Deniz Yat.",
+     -0.11
+    ]
+   ],
+   "son60_grup_pay": -3.2,
+   "kapanis_vs_grup_alis": -1.11,
+   "karakter": "KURUM DAĞITIMI (fiyat aşağı, perakende topluyor)",
+   "defter_n": 2,
+   "defter_bp": -42.3,
+   "defter": [
+    [
+     "12:28",
+     "sinyal",
+     -14.0
+    ],
+    [
+     "17:00",
+     "sinyal",
+     -28.3
+    ]
+   ]
+  },
+  {
+   "h": "ASELS",
+   "acilis": 345.0,
+   "kapanis": 344.75,
+   "getiri": -0.07,
+   "tepe": 349.5,
+   "tepe_saat": "11:00",
+   "dip": 343.25,
+   "dip_saat": "10:03",
+   "aralik": 1.82,
+   "hacim_mn": 9132.0,
+   "alici": [
+    [
+     "İş Yat.",
+     241.8
+    ],
+    [
+     "Oyak",
+     240.6
+    ],
+    [
+     "Marmara",
+     92.7
+    ]
+   ],
+   "satici": [
+    [
+     "BofA",
+     -561.6
+    ],
+    [
+     "Ak Yat.",
+     -78.7
+    ],
+    [
+     "Yatırım Fin.",
+     -63.8
+    ]
+   ],
+   "denge": -0.03,
+   "yogun3": 6.3,
+   "grup_mn": -396.0,
+   "grup_pay": -4.3,
+   "perakende_mn": 5.9,
+   "midas_mn": -3.6,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 0.43,
+     "grup_mn": -55.9,
+     "perakende_mn": 7.9,
+     "grup_pay": -1.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.36,
+     "grup_mn": -152.1,
+     "perakende_mn": 6.1,
+     "grup_pay": -13.8
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.58,
+     "grup_mn": 44.4,
+     "perakende_mn": -5.1,
+     "grup_pay": 2.2
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.51,
+     "grup_mn": -216.1,
+     "perakende_mn": 1.5,
+     "grup_pay": -8.4
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.5
+    ],
+    [
+     "Yapı Kredi",
+     0.39
+    ],
+    [
+     "Gedik",
+     -0.31
+    ]
+   ],
+   "oncu": [
+    [
+     "Gedik",
+     0.1
+    ],
+    [
+     "Global",
+     0.09
+    ],
+    [
+     "Oyak",
+     -0.07
+    ]
+   ],
+   "son60_grup_pay": -11.4,
+   "kapanis_vs_grup_alis": -0.62,
+   "karakter": "DENGELİ / YATAY",
+   "defter_n": 1,
+   "defter_bp": 28.9,
+   "defter": [
+    [
+     "14:45",
+     "sinyal",
+     28.9
+    ]
+   ]
+  },
+  {
+   "h": "ASTOR",
+   "acilis": 155.7,
+   "kapanis": 177.2,
+   "getiri": 13.81,
+   "tepe": 177.2,
+   "tepe_saat": "16:35",
+   "dip": 155.7,
+   "dip_saat": "09:55",
+   "aralik": 13.81,
+   "hacim_mn": 7805.0,
+   "alici": [
+    [
+     "BofA",
+     410.7
+    ],
+    [
+     "Ak Yat.",
+     189.5
+    ],
+    [
+     "Marmara",
+     143.5
+    ]
+   ],
+   "satici": [
+    [
+     "İş Yat.",
+     -224.7
+    ],
+    [
+     "Midas",
+     -99.5
+    ],
+    [
+     "Tacirler",
+     -75.3
+    ]
+   ],
+   "denge": 0.21,
+   "yogun3": 9.5,
+   "grup_mn": 414.6,
+   "grup_pay": 5.3,
+   "perakende_mn": -29.3,
+   "midas_mn": -99.5,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 7.9,
+     "grup_mn": 285.4,
+     "perakende_mn": -11.4,
+     "grup_pay": 9.5
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.71,
+     "grup_mn": 7.2,
+     "perakende_mn": 1.9,
+     "grup_pay": 0.5
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 2.6,
+     "grup_mn": 129.9,
+     "perakende_mn": -4.0,
+     "grup_pay": 8.1
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": 2.25,
+     "grup_mn": 6.4,
+     "perakende_mn": -12.4,
+     "grup_pay": 0.4
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.39
+    ],
+    [
+     "Yapı Kredi",
+     0.22
+    ],
+    [
+     "İş Yat.",
+     -0.22
+    ]
+   ],
+   "oncu": [
+    [
+     "HSBC",
+     -0.2
+    ],
+    [
+     "İş Yat.",
+     0.17
+    ],
+    [
+     "Tacirler",
+     0.16
+    ]
+   ],
+   "son60_grup_pay": -1.8,
+   "kapanis_vs_grup_alis": 5.01,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 1,
+   "defter_bp": -24.6,
+   "defter": [
+    [
+     "11:48",
+     "sinyal",
+     -24.6
+    ]
+   ]
+  },
+  {
+   "h": "BIMAS",
+   "acilis": 377.0,
+   "kapanis": 388.0,
+   "getiri": 2.92,
+   "tepe": 388.0,
+   "tepe_saat": "18:10",
+   "dip": 376.25,
+   "dip_saat": "10:01",
+   "aralik": 3.12,
+   "hacim_mn": 5047.0,
+   "alici": [
+    [
+     "BofA",
+     470.1
+    ],
+    [
+     "Global",
+     180.3
+    ],
+    [
+     "Yatırım Fin.",
+     175.1
+    ]
+   ],
+   "satici": [
+    [
+     "İş Yat.",
+     -285.1
+    ],
+    [
+     "Midas",
+     -111.5
+    ],
+    [
+     "Kuveyt Türk",
+     -92.4
+    ]
+   ],
+   "denge": 0.23,
+   "yogun3": 16.4,
+   "grup_mn": 68.5,
+   "grup_pay": 1.4,
+   "perakende_mn": -102.8,
+   "midas_mn": -111.5,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 2.06,
+     "grup_mn": 147.0,
+     "perakende_mn": -59.0,
+     "grup_pay": 10.5
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.32,
+     "grup_mn": -20.3,
+     "perakende_mn": -11.2,
+     "grup_pay": -2.7
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.72,
+     "grup_mn": -25.6,
+     "perakende_mn": 5.9,
+     "grup_pay": -3.1
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": 0.45,
+     "grup_mn": -41.8,
+     "perakende_mn": -38.3,
+     "grup_pay": -2.1
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Midas",
+     -0.4
+    ],
+    [
+     "Yapı Kredi",
+     0.26
+    ],
+    [
+     "Ak Yat.",
+     -0.23
+    ]
+   ],
+   "oncu": [
+    [
+     "Global",
+     -0.18
+    ],
+    [
+     "Oyak",
+     -0.14
+    ],
+    [
+     "HSBC",
+     -0.12
+    ]
+   ],
+   "son60_grup_pay": -4.9,
+   "kapanis_vs_grup_alis": 1.0,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 2,
+   "defter_bp": 65.2,
+   "defter": [
+    [
+     "12:02",
+     "sinyal",
+     32.5
+    ],
+    [
+     "11:38",
+     "sinyal",
+     32.7
+    ]
+   ]
+  },
+  {
+   "h": "EKGYO",
+   "acilis": 18.46,
+   "kapanis": 18.81,
+   "getiri": 1.9,
+   "tepe": 18.96,
+   "tepe_saat": "14:51",
+   "dip": 18.46,
+   "dip_saat": "09:55",
+   "aralik": 2.71,
+   "hacim_mn": 1718.0,
+   "alici": [
+    [
+     "HSBC",
+     126.6
+    ],
+    [
+     "BofA",
+     113.2
+    ],
+    [
+     "Ziraat Yat.",
+     16.9
+    ]
+   ],
+   "satici": [
+    [
+     "Ak Yat.",
+     -81.4
+    ],
+    [
+     "Marbaş",
+     -28.7
+    ],
+    [
+     "Garanti",
+     -26.5
+    ]
+   ],
+   "denge": 0.21,
+   "yogun3": 14.9,
+   "grup_mn": -22.0,
+   "grup_pay": -1.3,
+   "perakende_mn": 1.9,
+   "midas_mn": -10.8,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.73,
+     "grup_mn": -0.2,
+     "perakende_mn": -9.4,
+     "grup_pay": -0.0
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.27,
+     "grup_mn": 10.0,
+     "perakende_mn": -2.6,
+     "grup_pay": 5.2
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.96,
+     "grup_mn": 26.4,
+     "perakende_mn": -1.6,
+     "grup_pay": 10.9
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.58,
+     "grup_mn": -64.6,
+     "perakende_mn": 11.7,
+     "grup_pay": -10.5
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.34
+    ],
+    [
+     "Marbaş",
+     -0.21
+    ],
+    [
+     "Ziraat Yat.",
+     -0.15
+    ]
+   ],
+   "oncu": [
+    [
+     "Marbaş",
+     -0.21
+    ],
+    [
+     "Ak Yat.",
+     0.2
+    ],
+    [
+     "Vakıf Yat.",
+     -0.16
+    ]
+   ],
+   "son60_grup_pay": 4.5,
+   "kapanis_vs_grup_alis": -0.09,
+   "karakter": "PERAKENDE RALLİSİ (kurumlar satarak çıkıyor)",
+   "defter_n": 2,
+   "defter_bp": 0.0,
+   "defter": [
+    [
+     "15:17",
+     "sinyal",
+     5.3
+    ],
+    [
+     "12:04",
+     "sinyal",
+     -5.3
+    ]
+   ]
+  },
+  {
+   "h": "ENKAI",
+   "acilis": 81.45,
+   "kapanis": 82.35,
+   "getiri": 1.1,
+   "tepe": 83.45,
+   "tepe_saat": "15:54",
+   "dip": 81.3,
+   "dip_saat": "10:19",
+   "aralik": 2.64,
+   "hacim_mn": 883.0,
+   "alici": [
+    [
+     "HSBC",
+     37.7
+    ],
+    [
+     "Ak Yat.",
+     31.6
+    ],
+    [
+     "Oyak",
+     26.2
+    ]
+   ],
+   "satici": [
+    [
+     "Tacirler",
+     -28.5
+    ],
+    [
+     "Midas",
+     -19.0
+    ],
+    [
+     "Halk Yat.",
+     -16.3
+    ]
+   ],
+   "denge": 0.17,
+   "yogun3": 10.8,
+   "grup_mn": 45.2,
+   "grup_pay": 5.1,
+   "perakende_mn": -2.1,
+   "midas_mn": -19.0,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 0.61,
+     "grup_mn": 20.7,
+     "perakende_mn": -0.4,
+     "grup_pay": 8.9
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.49,
+     "grup_mn": 13.8,
+     "perakende_mn": -1.6,
+     "grup_pay": 13.1
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.4,
+     "grup_mn": 0.6,
+     "perakende_mn": -0.3,
+     "grup_pay": 0.3
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.08,
+     "grup_mn": 9.8,
+     "perakende_mn": 0.1,
+     "grup_pay": 3.2
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Deniz Yat.",
+     0.23
+    ],
+    [
+     "İş Yat.",
+     -0.18
+    ],
+    [
+     "Yatırım Fin.",
+     0.17
+    ]
+   ],
+   "oncu": [
+    [
+     "QNB",
+     0.08
+    ],
+    [
+     "Oyak",
+     -0.05
+    ],
+    [
+     "BofA",
+     -0.04
+    ]
+   ],
+   "son60_grup_pay": 6.6,
+   "kapanis_vs_grup_alis": 0.13,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 1,
+   "defter_bp": 12.2,
+   "defter": [
+    [
+     "13:07",
+     "sinyal",
+     12.2
+    ]
+   ]
+  },
+  {
+   "h": "EREGL",
+   "acilis": 31.6,
+   "kapanis": 32.06,
+   "getiri": 1.46,
+   "tepe": 32.56,
+   "tepe_saat": "15:15",
+   "dip": 31.6,
+   "dip_saat": "09:55",
+   "aralik": 3.04,
+   "hacim_mn": 4735.0,
+   "alici": [
+    [
+     "BofA",
+     380.2
+    ],
+    [
+     "Yapı Kredi",
+     201.5
+    ],
+    [
+     "Yatırım Fin.",
+     68.2
+    ]
+   ],
+   "satici": [
+    [
+     "TEB",
+     -156.4
+    ],
+    [
+     "Garanti",
+     -93.5
+    ],
+    [
+     "İş Yat.",
+     -88.6
+    ]
+   ],
+   "denge": 0.19,
+   "yogun3": 13.7,
+   "grup_mn": 470.5,
+   "grup_pay": 9.9,
+   "perakende_mn": -28.9,
+   "midas_mn": 18.1,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.84,
+     "grup_mn": 203.0,
+     "perakende_mn": -20.3,
+     "grup_pay": 15.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.37,
+     "grup_mn": -40.8,
+     "perakende_mn": 10.0,
+     "grup_pay": -7.3
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.37,
+     "grup_mn": 174.5,
+     "perakende_mn": -5.6,
+     "grup_pay": 12.5
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.23,
+     "grup_mn": 134.0,
+     "perakende_mn": -11.8,
+     "grup_pay": 9.2
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.25
+    ],
+    [
+     "Yapı Kredi",
+     0.22
+    ],
+    [
+     "Phillip",
+     -0.19
+    ]
+   ],
+   "oncu": [
+    [
+     "Phillip",
+     0.17
+    ],
+    [
+     "Deniz Yat.",
+     0.1
+    ],
+    [
+     "Ak Yat.",
+     -0.09
+    ]
+   ],
+   "son60_grup_pay": 13.2,
+   "kapanis_vs_grup_alis": -0.53,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 2,
+   "defter_bp": 61.8,
+   "defter": [
+    [
+     "14:55",
+     "sinyal",
+     68.0
+    ],
+    [
+     "14:23",
+     "sinyal",
+     -6.2
+    ]
+   ]
+  },
+  {
+   "h": "FROTO",
+   "acilis": 73.5,
+   "kapanis": 73.35,
+   "getiri": -0.2,
+   "tepe": 74.55,
+   "tepe_saat": "10:30",
+   "dip": 73.1,
+   "dip_saat": "16:21",
+   "aralik": 1.98,
+   "hacim_mn": 1103.0,
+   "alici": [
+    [
+     "İş Yat.",
+     27.8
+    ],
+    [
+     "Deniz Yat.",
+     18.0
+    ],
+    [
+     "Garanti",
+     17.8
+    ]
+   ],
+   "satici": [
+    [
+     "HSBC",
+     -20.5
+    ],
+    [
+     "TEB",
+     -17.4
+    ],
+    [
+     "Ak Yat.",
+     -17.3
+    ]
+   ],
+   "denge": 0.01,
+   "yogun3": 5.8,
+   "grup_mn": 21.7,
+   "grup_pay": 2.0,
+   "perakende_mn": 2.3,
+   "midas_mn": 10.8,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 0.68,
+     "grup_mn": 5.8,
+     "perakende_mn": -0.4,
+     "grup_pay": 1.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.34,
+     "grup_mn": -0.4,
+     "perakende_mn": 0.3,
+     "grup_pay": -0.3
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.54,
+     "grup_mn": 24.1,
+     "perakende_mn": 1.0,
+     "grup_pay": 10.9
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.28,
+     "grup_mn": -8.2,
+     "perakende_mn": 1.9,
+     "grup_pay": -2.1
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.41
+    ],
+    [
+     "Vakıf Yat.",
+     -0.24
+    ],
+    [
+     "Ak Yat.",
+     -0.22
+    ]
+   ],
+   "oncu": [
+    [
+     "Yapı Kredi",
+     0.12
+    ],
+    [
+     "Osmanlı",
+     0.12
+    ],
+    [
+     "Garanti",
+     0.1
+    ]
+   ],
+   "son60_grup_pay": 4.6,
+   "kapanis_vs_grup_alis": -0.98,
+   "karakter": "DENGELİ / YATAY",
+   "defter_n": 1,
+   "defter_bp": -60.0,
+   "defter": [
+    [
+     "14:51",
+     "stop",
+     -60.0
+    ]
+   ]
+  },
+  {
+   "h": "GARAN",
+   "acilis": 156.2,
+   "kapanis": 152.6,
+   "getiri": -2.3,
+   "tepe": 157.1,
+   "tepe_saat": "10:30",
+   "dip": 151.0,
+   "dip_saat": "16:54",
+   "aralik": 4.04,
+   "hacim_mn": 5782.0,
+   "alici": [
+    [
+     "Global",
+     519.3
+    ],
+    [
+     "QNB",
+     174.3
+    ],
+    [
+     "Deniz Yat.",
+     86.9
+    ]
+   ],
+   "satici": [
+    [
+     "BofA",
+     -552.0
+    ],
+    [
+     "HSBC",
+     -161.4
+    ],
+    [
+     "Ünlü",
+     -90.4
+    ]
+   ],
+   "denge": 0.0,
+   "yogun3": 13.5,
+   "grup_mn": -466.7,
+   "grup_pay": -8.1,
+   "perakende_mn": 3.2,
+   "midas_mn": 28.0,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": -0.9,
+     "grup_mn": -121.1,
+     "perakende_mn": 2.4,
+     "grup_pay": -7.5
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.9,
+     "grup_mn": -96.0,
+     "perakende_mn": -2.7,
+     "grup_pay": -9.1
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.07,
+     "grup_mn": -139.5,
+     "perakende_mn": 0.4,
+     "grup_pay": -16.0
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.65,
+     "grup_mn": -99.1,
+     "perakende_mn": 2.3,
+     "grup_pay": -4.6
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Midas",
+     -0.27
+    ],
+    [
+     "BofA",
+     0.27
+    ],
+    [
+     "Ak Yat.",
+     0.26
+    ]
+   ],
+   "oncu": [
+    [
+     "Ünlü",
+     0.22
+    ],
+    [
+     "HSBC",
+     0.13
+    ],
+    [
+     "Garanti",
+     -0.12
+    ]
+   ],
+   "son60_grup_pay": 4.3,
+   "kapanis_vs_grup_alis": -1.05,
+   "karakter": "KURUM DAĞITIMI (fiyat aşağı, perakende topluyor)",
+   "defter_n": 2,
+   "defter_bp": -13.0,
+   "defter": [
+    [
+     "16:40",
+     "sinyal",
+     -6.5
+    ],
+    [
+     "11:56",
+     "sinyal",
+     -6.5
+    ]
+   ]
+  },
+  {
+   "h": "GUBRF",
+   "acilis": 280.5,
+   "kapanis": 280.5,
+   "getiri": 0.0,
+   "tepe": 288.5,
+   "tepe_saat": "12:51",
+   "dip": 279.0,
+   "dip_saat": "10:01",
+   "aralik": 3.41,
+   "hacim_mn": 1092.0,
+   "alici": [
+    [
+     "BofA",
+     65.5
+    ],
+    [
+     "Ak Yat.",
+     36.4
+    ],
+    [
+     "Yapı Kredi",
+     31.7
+    ]
+   ],
+   "satici": [
+    [
+     "HSBC",
+     -78.9
+    ],
+    [
+     "Yatırım Fin.",
+     -36.7
+    ],
+    [
+     "Midas",
+     -26.7
+    ]
+   ],
+   "denge": -0.04,
+   "yogun3": 12.2,
+   "grup_mn": 119.7,
+   "grup_pay": 11.0,
+   "perakende_mn": 1.2,
+   "midas_mn": -26.7,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 0.98,
+     "grup_mn": 20.3,
+     "perakende_mn": 4.5,
+     "grup_pay": 7.3
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.62,
+     "grup_mn": 53.5,
+     "perakende_mn": -1.2,
+     "grup_pay": 20.4
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.26,
+     "grup_mn": 36.5,
+     "perakende_mn": 2.5,
+     "grup_pay": 17.5
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.84,
+     "grup_mn": 8.5,
+     "perakende_mn": -5.0,
+     "grup_pay": 2.6
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.25
+    ],
+    [
+     "Deniz Yat.",
+     -0.23
+    ],
+    [
+     "Yatırım Fin.",
+     -0.22
+    ]
+   ],
+   "oncu": [
+    [
+     "Yapı Kredi",
+     -0.11
+    ],
+    [
+     "İş Yat.",
+     -0.11
+    ],
+    [
+     "Vakıf Yat.",
+     -0.11
+    ]
+   ],
+   "son60_grup_pay": 5.5,
+   "kapanis_vs_grup_alis": -1.47,
+   "karakter": "DENGELİ / YATAY",
+   "defter_n": 3,
+   "defter_bp": 133.3,
+   "defter": [
+    [
+     "14:43",
+     "sinyal",
+     52.6
+    ],
+    [
+     "13:59",
+     "stop",
+     -60.0
+    ],
+    [
+     "12:12",
+     "sinyal",
+     140.7
+    ]
+   ]
+  },
+  {
+   "h": "ISCTR",
+   "acilis": 13.73,
+   "kapanis": 13.63,
+   "getiri": -0.73,
+   "tepe": 13.83,
+   "tepe_saat": "10:16",
+   "dip": 13.55,
+   "dip_saat": "16:21",
+   "aralik": 2.07,
+   "hacim_mn": 4310.0,
+   "alici": [
+    [
+     "Ak Yat.",
+     95.1
+    ],
+    [
+     "Yapı Kredi",
+     26.5
+    ],
+    [
+     "QNB",
+     22.1
+    ]
+   ],
+   "satici": [
+    [
+     "Yatırım Fin.",
+     -57.9
+    ],
+    [
+     "BofA",
+     -38.1
+    ],
+    [
+     "Ziraat Yat.",
+     -19.8
+    ]
+   ],
+   "denge": 0.07,
+   "yogun3": 3.3,
+   "grup_mn": 83.1,
+   "grup_pay": 1.9,
+   "perakende_mn": 4.0,
+   "midas_mn": 7.6,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": -0.15,
+     "grup_mn": -9.2,
+     "perakende_mn": 0.3,
+     "grup_pay": -0.6
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.51,
+     "grup_mn": 21.7,
+     "perakende_mn": 11.7,
+     "grup_pay": 4.6
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.59,
+     "grup_mn": 4.2,
+     "perakende_mn": -6.4,
+     "grup_pay": 0.6
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.94,
+     "grup_mn": 43.2,
+     "perakende_mn": -0.4,
+     "grup_pay": 2.8
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.37
+    ],
+    [
+     "Deniz Yat.",
+     -0.33
+    ],
+    [
+     "Yapı Kredi",
+     0.28
+    ]
+   ],
+   "oncu": [
+    [
+     "İş Yat.",
+     0.13
+    ],
+    [
+     "BofA",
+     -0.09
+    ],
+    [
+     "Ziraat Yat.",
+     -0.09
+    ]
+   ],
+   "son60_grup_pay": 11.5,
+   "kapanis_vs_grup_alis": -0.58,
+   "karakter": "KARIŞIK (düşüş, taraflar aynı yönde)",
+   "defter_n": 0,
+   "defter_bp": 0,
+   "defter": []
+  },
+  {
+   "h": "KCHOL",
+   "acilis": 204.4,
+   "kapanis": 208.2,
+   "getiri": 1.86,
+   "tepe": 209.8,
+   "tepe_saat": "16:00",
+   "dip": 204.4,
+   "dip_saat": "09:55",
+   "aralik": 2.64,
+   "hacim_mn": 10343.0,
+   "alici": [
+    [
+     "BofA",
+     923.6
+    ],
+    [
+     "Yatırım Fin.",
+     122.8
+    ],
+    [
+     "HSBC",
+     101.7
+    ]
+   ],
+   "satici": [
+    [
+     "Ak Yat.",
+     -498.3
+    ],
+    [
+     "Garanti",
+     -186.1
+    ],
+    [
+     "İş Yat.",
+     -165.5
+    ]
+   ],
+   "denge": 0.1,
+   "yogun3": 11.1,
+   "grup_mn": 322.9,
+   "grup_pay": 3.1,
+   "perakende_mn": -20.8,
+   "midas_mn": -104.7,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 0.98,
+     "grup_mn": -266.5,
+     "perakende_mn": -9.5,
+     "grup_pay": -8.1
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.0,
+     "grup_mn": 8.0,
+     "perakende_mn": -1.1,
+     "grup_pay": 0.6
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.55,
+     "grup_mn": 133.7,
+     "perakende_mn": -11.7,
+     "grup_pay": 5.9
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.76,
+     "grup_mn": 407.5,
+     "perakende_mn": 0.2,
+     "grup_pay": 13.0
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Global",
+     -0.42
+    ],
+    [
+     "Midas",
+     -0.28
+    ],
+    [
+     "İş Yat.",
+     -0.27
+    ]
+   ],
+   "oncu": [
+    [
+     "Gedik",
+     0.22
+    ],
+    [
+     "Halk Yat.",
+     0.17
+    ],
+    [
+     "Yatırım Fin.",
+     -0.14
+    ]
+   ],
+   "son60_grup_pay": 14.4,
+   "kapanis_vs_grup_alis": 0.21,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 0,
+   "defter_bp": 0,
+   "defter": []
+  },
+  {
+   "h": "KRDMD",
+   "acilis": 38.1,
+   "kapanis": 38.88,
+   "getiri": 2.05,
+   "tepe": 39.28,
+   "tepe_saat": "15:54",
+   "dip": 38.1,
+   "dip_saat": "09:55",
+   "aralik": 3.1,
+   "hacim_mn": 1499.0,
+   "alici": [
+    [
+     "BofA",
+     159.4
+    ],
+    [
+     "QNB",
+     111.4
+    ],
+    [
+     "TEB",
+     19.1
+    ]
+   ],
+   "satici": [
+    [
+     "Garanti",
+     -79.7
+    ],
+    [
+     "İş Yat.",
+     -79.3
+    ],
+    [
+     "Yapı Kredi",
+     -47.3
+    ]
+   ],
+   "denge": 0.1,
+   "yogun3": 19.3,
+   "grup_mn": 3.8,
+   "grup_pay": 0.3,
+   "perakende_mn": -6.1,
+   "midas_mn": -4.1,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.84,
+     "grup_mn": -31.0,
+     "perakende_mn": -4.3,
+     "grup_pay": -4.8
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.21,
+     "grup_mn": -37.3,
+     "perakende_mn": -0.2,
+     "grup_pay": -19.6
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.29,
+     "grup_mn": 15.8,
+     "perakende_mn": -0.0,
+     "grup_pay": 7.2
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.92,
+     "grup_mn": 57.4,
+     "perakende_mn": -2.1,
+     "grup_pay": 13.5
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.34
+    ],
+    [
+     "Oyak",
+     -0.29
+    ],
+    [
+     "Yatırım Fin.",
+     0.19
+    ]
+   ],
+   "oncu": [
+    [
+     "Deniz Yat.",
+     0.2
+    ],
+    [
+     "Yapı Kredi",
+     0.17
+    ],
+    [
+     "Yatırım Fin.",
+     -0.14
+    ]
+   ],
+   "son60_grup_pay": 17.3,
+   "kapanis_vs_grup_alis": -0.12,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 0,
+   "defter_bp": 0,
+   "defter": []
+  },
+  {
+   "h": "MGROS",
+   "acilis": 476.0,
+   "kapanis": 475.5,
+   "getiri": -0.11,
+   "tepe": 483.75,
+   "tepe_saat": "10:50",
+   "dip": 474.5,
+   "dip_saat": "16:35",
+   "aralik": 1.95,
+   "hacim_mn": 856.0,
+   "alici": [
+    [
+     "Ünlü",
+     33.4
+    ],
+    [
+     "Garanti",
+     24.7
+    ],
+    [
+     "Yapı Kredi",
+     18.3
+    ]
+   ],
+   "satici": [
+    [
+     "BofA",
+     -47.9
+    ],
+    [
+     "İş Yat.",
+     -47.0
+    ],
+    [
+     "TEB",
+     -17.9
+    ]
+   ],
+   "denge": -0.13,
+   "yogun3": 8.9,
+   "grup_mn": -90.3,
+   "grup_pay": -10.6,
+   "perakende_mn": 4.2,
+   "midas_mn": 1.8,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.0,
+     "grup_mn": -32.3,
+     "perakende_mn": 0.3,
+     "grup_pay": -12.8
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.62,
+     "grup_mn": 1.3,
+     "perakende_mn": 0.0,
+     "grup_pay": 1.2
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.58,
+     "grup_mn": -14.9,
+     "perakende_mn": 0.6,
+     "grup_pay": -11.3
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.94,
+     "grup_mn": -45.6,
+     "perakende_mn": 3.8,
+     "grup_pay": -12.6
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.29
+    ],
+    [
+     "Halk Yat.",
+     -0.17
+    ],
+    [
+     "Deniz Yat.",
+     -0.11
+    ]
+   ],
+   "oncu": [
+    [
+     "Yapı Kredi",
+     0.16
+    ],
+    [
+     "Garanti",
+     0.15
+    ],
+    [
+     "GCM",
+     -0.14
+    ]
+   ],
+   "son60_grup_pay": -6.3,
+   "kapanis_vs_grup_alis": -0.79,
+   "karakter": "DENGELİ / YATAY",
+   "defter_n": 1,
+   "defter_bp": 36.4,
+   "defter": [
+    [
+     "11:38",
+     "sinyal",
+     36.4
+    ]
+   ]
+  },
+  {
+   "h": "PETKM",
+   "acilis": 16.62,
+   "kapanis": 16.79,
+   "getiri": 1.02,
+   "tepe": 16.98,
+   "tepe_saat": "10:51",
+   "dip": 16.62,
+   "dip_saat": "09:55",
+   "aralik": 2.17,
+   "hacim_mn": 1147.0,
+   "alici": [
+    [
+     "İş Yat.",
+     23.2
+    ],
+    [
+     "Yatırım Fin.",
+     16.3
+    ],
+    [
+     "Yapı Kredi",
+     16.0
+    ]
+   ],
+   "satici": [
+    [
+     "Ak Yat.",
+     -59.7
+    ],
+    [
+     "QNB",
+     -15.3
+    ],
+    [
+     "Garanti",
+     -14.6
+    ]
+   ],
+   "denge": -0.13,
+   "yogun3": 4.8,
+   "grup_mn": -3.5,
+   "grup_pay": -0.3,
+   "perakende_mn": 2.1,
+   "midas_mn": 13.2,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.26,
+     "grup_mn": 23.5,
+     "perakende_mn": -0.8,
+     "grup_pay": 6.6
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.48,
+     "grup_mn": -12.1,
+     "perakende_mn": 1.7,
+     "grup_pay": -8.3
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.89,
+     "grup_mn": 2.1,
+     "perakende_mn": -0.6,
+     "grup_pay": 1.1
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.53,
+     "grup_mn": -16.5,
+     "perakende_mn": 2.4,
+     "grup_pay": -3.7
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.24
+    ],
+    [
+     "Midas",
+     -0.21
+    ],
+    [
+     "Yapı Kredi",
+     0.16
+    ]
+   ],
+   "oncu": [
+    [
+     "QNB",
+     0.19
+    ],
+    [
+     "Yapı Kredi",
+     0.17
+    ],
+    [
+     "BofA",
+     -0.15
+    ]
+   ],
+   "son60_grup_pay": 2.1,
+   "kapanis_vs_grup_alis": -0.41,
+   "karakter": "PERAKENDE RALLİSİ (kurumlar satarak çıkıyor)",
+   "defter_n": 0,
+   "defter_bp": 0,
+   "defter": []
+  },
+  {
+   "h": "PGSUS",
+   "acilis": 155.1,
+   "kapanis": 158.2,
+   "getiri": 2.0,
+   "tepe": 160.0,
+   "tepe_saat": "15:40",
+   "dip": 155.1,
+   "dip_saat": "09:55",
+   "aralik": 3.16,
+   "hacim_mn": 2054.0,
+   "alici": [
+    [
+     "Tacirler",
+     79.9
+    ],
+    [
+     "Ak Yat.",
+     78.6
+    ],
+    [
+     "BofA",
+     35.7
+    ]
+   ],
+   "satici": [
+    [
+     "İş Yat.",
+     -83.1
+    ],
+    [
+     "Halk Yat.",
+     -50.4
+    ],
+    [
+     "Ziraat Yat.",
+     -45.5
+    ]
+   ],
+   "denge": -0.0,
+   "yogun3": 9.5,
+   "grup_mn": -26.1,
+   "grup_pay": -1.3,
+   "perakende_mn": -1.2,
+   "midas_mn": -16.0,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.35,
+     "grup_mn": -13.8,
+     "perakende_mn": 3.3,
+     "grup_pay": -2.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.06,
+     "grup_mn": -30.0,
+     "perakende_mn": -3.5,
+     "grup_pay": -10.2
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.46,
+     "grup_mn": 53.5,
+     "perakende_mn": -0.9,
+     "grup_pay": 9.6
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.57,
+     "grup_mn": -31.8,
+     "perakende_mn": -1.0,
+     "grup_pay": -4.7
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.26
+    ],
+    [
+     "İnfo",
+     -0.21
+    ],
+    [
+     "Midas",
+     -0.14
+    ]
+   ],
+   "oncu": [
+    [
+     "Deniz Yat.",
+     0.18
+    ],
+    [
+     "BofA",
+     0.18
+    ],
+    [
+     "Yatırım Fin.",
+     -0.16
+    ]
+   ],
+   "son60_grup_pay": 0.2,
+   "kapanis_vs_grup_alis": 0.1,
+   "karakter": "KARIŞIK (yükseliş, taraflar aynı yönde)",
+   "defter_n": 3,
+   "defter_bp": 18.9,
+   "defter": [
+    [
+     "14:40",
+     "iz",
+     25.3
+    ],
+    [
+     "15:54",
+     "sinyal",
+     -6.4
+    ],
+    [
+     "12:33",
+     "sinyal",
+     0.0
+    ]
+   ]
+  },
+  {
+   "h": "SAHOL",
+   "acilis": 83.2,
+   "kapanis": 84.5,
+   "getiri": 1.56,
+   "tepe": 87.2,
+   "tepe_saat": "10:20",
+   "dip": 83.2,
+   "dip_saat": "09:55",
+   "aralik": 4.81,
+   "hacim_mn": 4509.0,
+   "alici": [
+    [
+     "BofA",
+     306.4
+    ],
+    [
+     "Oyak",
+     83.9
+    ],
+    [
+     "Yatırım Fin.",
+     70.9
+    ]
+   ],
+   "satici": [
+    [
+     "QNB",
+     -333.2
+    ],
+    [
+     "Ak Yat.",
+     -95.6
+    ],
+    [
+     "TEB",
+     -64.3
+    ]
+   ],
+   "denge": -0.01,
+   "yogun3": 10.2,
+   "grup_mn": 211.3,
+   "grup_pay": 4.7,
+   "perakende_mn": 11.9,
+   "midas_mn": -6.5,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 3.91,
+     "grup_mn": 106.5,
+     "perakende_mn": 2.5,
+     "grup_pay": 5.5
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -1.5,
+     "grup_mn": -97.5,
+     "perakende_mn": 6.3,
+     "grup_pay": -16.9
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.59,
+     "grup_mn": 62.7,
+     "perakende_mn": 2.2,
+     "grup_pay": 8.9
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.34,
+     "grup_mn": 150.3,
+     "perakende_mn": 0.5,
+     "grup_pay": 12.4
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.26
+    ],
+    [
+     "QNB",
+     0.23
+    ],
+    [
+     "Deniz Yat.",
+     -0.23
+    ]
+   ],
+   "oncu": [
+    [
+     "Ünlü",
+     -0.19
+    ],
+    [
+     "Halk Yat.",
+     -0.15
+    ],
+    [
+     "Tacirler",
+     -0.1
+    ]
+   ],
+   "son60_grup_pay": 24.1,
+   "kapanis_vs_grup_alis": -1.32,
+   "karakter": "KARIŞIK (yükseliş, taraflar aynı yönde)",
+   "defter_n": 3,
+   "defter_bp": -77.8,
+   "defter": [
+    [
+     "14:51",
+     "sinyal",
+     -58.1
+    ],
+    [
+     "16:14",
+     "stop",
+     -60.0
+    ],
+    [
+     "11:38",
+     "sinyal",
+     40.3
+    ]
+   ]
+  },
+  {
+   "h": "SASA",
+   "acilis": 1.56,
+   "kapanis": 1.6,
+   "getiri": 2.56,
+   "tepe": 1.63,
+   "tepe_saat": "12:09",
+   "dip": 1.56,
+   "dip_saat": "09:55",
+   "aralik": 4.49,
+   "hacim_mn": 3108.0,
+   "alici": [
+    [
+     "Yapı Kredi",
+     131.0
+    ],
+    [
+     "BofA",
+     60.2
+    ],
+    [
+     "Garanti",
+     53.5
+    ]
+   ],
+   "satici": [
+    [
+     "QNB",
+     -82.3
+    ],
+    [
+     "İş Yat.",
+     -65.8
+    ],
+    [
+     "Deniz Yat.",
+     -52.5
+    ]
+   ],
+   "denge": 0.01,
+   "yogun3": 7.9,
+   "grup_mn": 75.9,
+   "grup_pay": 2.4,
+   "perakende_mn": 0.8,
+   "midas_mn": -16.0,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 3.21,
+     "grup_mn": 33.1,
+     "perakende_mn": -3.6,
+     "grup_pay": 4.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.0,
+     "grup_mn": -16.7,
+     "perakende_mn": -4.7,
+     "grup_pay": -1.7
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.0,
+     "grup_mn": 4.7,
+     "perakende_mn": 2.6,
+     "grup_pay": 2.2
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.23,
+     "grup_mn": 34.5,
+     "perakende_mn": 6.2,
+     "grup_pay": 2.8
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Yatırım Fin.",
+     -0.3
+    ],
+    [
+     "BofA",
+     0.19
+    ],
+    [
+     "Deniz Yat.",
+     -0.13
+    ]
+   ],
+   "oncu": [
+    [
+     "Midas",
+     -0.14
+    ],
+    [
+     "Ak Yat.",
+     -0.09
+    ],
+    [
+     "Yatırım Fin.",
+     0.08
+    ]
+   ],
+   "son60_grup_pay": -6.8,
+   "kapanis_vs_grup_alis": -0.32,
+   "karakter": "KARIŞIK (yükseliş, taraflar aynı yönde)",
+   "defter_n": 1,
+   "defter_bp": -60.0,
+   "defter": [
+    [
+     "11:38",
+     "stop",
+     -60.0
+    ]
+   ]
+  },
+  {
+   "h": "SISE",
+   "acilis": 35.2,
+   "kapanis": 36.02,
+   "getiri": 2.33,
+   "tepe": 36.66,
+   "tepe_saat": "15:50",
+   "dip": 35.2,
+   "dip_saat": "09:55",
+   "aralik": 4.15,
+   "hacim_mn": 1714.0,
+   "alici": [
+    [
+     "BofA",
+     164.1
+    ],
+    [
+     "Yapı Kredi",
+     20.5
+    ],
+    [
+     "QNB İnvest",
+     16.5
+    ]
+   ],
+   "satici": [
+    [
+     "İş Yat.",
+     -64.7
+    ],
+    [
+     "Garanti",
+     -45.8
+    ],
+    [
+     "Ak Yat.",
+     -22.9
+    ]
+   ],
+   "denge": 0.16,
+   "yogun3": 11.7,
+   "grup_mn": 108.5,
+   "grup_pay": 6.3,
+   "perakende_mn": -1.3,
+   "midas_mn": -7.3,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.87,
+     "grup_mn": 30.5,
+     "perakende_mn": 1.2,
+     "grup_pay": 7.0
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.0,
+     "grup_mn": 17.5,
+     "perakende_mn": -2.5,
+     "grup_pay": 12.0
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 2.23,
+     "grup_mn": 79.3,
+     "perakende_mn": -2.3,
+     "grup_pay": 16.0
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.42,
+     "grup_mn": -19.3,
+     "perakende_mn": 1.7,
+     "grup_pay": -3.1
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Tacirler",
+     -0.26
+    ],
+    [
+     "BofA",
+     0.2
+    ],
+    [
+     "Ak Yat.",
+     0.15
+    ]
+   ],
+   "oncu": [
+    [
+     "Deniz Yat.",
+     -0.15
+    ],
+    [
+     "İş Yat.",
+     0.13
+    ],
+    [
+     "Ak Yat.",
+     0.13
+    ]
+   ],
+   "son60_grup_pay": 11.4,
+   "kapanis_vs_grup_alis": -0.22,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 2,
+   "defter_bp": 116.7,
+   "defter": [
+    [
+     "13:25",
+     "sinyal",
+     94.4
+    ],
+    [
+     "11:44",
+     "sinyal",
+     22.3
+    ]
+   ]
+  },
+  {
+   "h": "TAVHL",
+   "acilis": 299.25,
+   "kapanis": 300.25,
+   "getiri": 0.33,
+   "tepe": 305.25,
+   "tepe_saat": "15:50",
+   "dip": 297.25,
+   "dip_saat": "11:48",
+   "aralik": 2.69,
+   "hacim_mn": 1669.0,
+   "alici": [
+    [
+     "BofA",
+     79.7
+    ],
+    [
+     "Tacirler",
+     27.6
+    ],
+    [
+     "Yapı Kredi",
+     20.0
+    ]
+   ],
+   "satici": [
+    [
+     "Deniz Yat.",
+     -77.3
+    ],
+    [
+     "Ünlü",
+     -44.7
+    ],
+    [
+     "Halk Yat.",
+     -18.8
+    ]
+   ],
+   "denge": -0.05,
+   "yogun3": 7.6,
+   "grup_mn": 41.1,
+   "grup_pay": 2.5,
+   "perakende_mn": -0.5,
+   "midas_mn": 4.5,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": -0.25,
+     "grup_mn": 40.0,
+     "perakende_mn": 0.0,
+     "grup_pay": 10.6
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.08,
+     "grup_mn": -0.6,
+     "perakende_mn": 1.5,
+     "grup_pay": -0.3
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 2.18,
+     "grup_mn": -25.5,
+     "perakende_mn": -1.0,
+     "grup_pay": -5.9
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.4,
+     "grup_mn": 24.6,
+     "perakende_mn": -0.9,
+     "grup_pay": 3.7
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "QNB",
+     0.18
+    ],
+    [
+     "Ziraat Yat.",
+     0.17
+    ],
+    [
+     "Deniz Yat.",
+     -0.15
+    ]
+   ],
+   "oncu": [
+    [
+     "Ak Yat.",
+     -0.2
+    ],
+    [
+     "İş Yat.",
+     0.17
+    ],
+    [
+     "Ziraat Yat.",
+     0.13
+    ]
+   ],
+   "son60_grup_pay": -1.7,
+   "kapanis_vs_grup_alis": -0.17,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 2,
+   "defter_bp": 66.4,
+   "defter": [
+    [
+     "14:40",
+     "sinyal",
+     91.4
+    ],
+    [
+     "13:43",
+     "sinyal",
+     -25.0
+    ]
+   ]
+  },
+  {
+   "h": "TCELL",
+   "acilis": 95.5,
+   "kapanis": 96.45,
+   "getiri": 0.99,
+   "tepe": 97.55,
+   "tepe_saat": "12:49",
+   "dip": 95.4,
+   "dip_saat": "10:01",
+   "aralik": 2.25,
+   "hacim_mn": 1749.0,
+   "alici": [
+    [
+     "Oyak",
+     79.9
+    ],
+    [
+     "BofA",
+     28.5
+    ],
+    [
+     "Gedik",
+     23.0
+    ]
+   ],
+   "satici": [
+    [
+     "Ak Yat.",
+     -58.9
+    ],
+    [
+     "Garanti",
+     -40.8
+    ],
+    [
+     "Yatırım Fin.",
+     -30.2
+    ]
+   ],
+   "denge": 0.01,
+   "yogun3": 7.5,
+   "grup_mn": -32.7,
+   "grup_pay": -1.9,
+   "perakende_mn": 0.5,
+   "midas_mn": -12.1,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.57,
+     "grup_mn": 18.5,
+     "perakende_mn": -0.4,
+     "grup_pay": 3.5
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.05,
+     "grup_mn": 7.6,
+     "perakende_mn": -0.0,
+     "grup_pay": 3.9
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.36,
+     "grup_mn": 7.1,
+     "perakende_mn": 1.0,
+     "grup_pay": 1.7
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -0.77,
+     "grup_mn": -65.3,
+     "perakende_mn": 0.0,
+     "grup_pay": -10.9
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.29
+    ],
+    [
+     "Gedik",
+     -0.28
+    ],
+    [
+     "Midas",
+     -0.26
+    ]
+   ],
+   "oncu": [
+    [
+     "Oyak",
+     -0.16
+    ],
+    [
+     "Yapı Kredi",
+     0.13
+    ],
+    [
+     "Gedik",
+     0.11
+    ]
+   ],
+   "son60_grup_pay": -18.9,
+   "kapanis_vs_grup_alis": -0.4,
+   "karakter": "PERAKENDE RALLİSİ (kurumlar satarak çıkıyor)",
+   "defter_n": 1,
+   "defter_bp": 25.7,
+   "defter": [
+    [
+     "12:16",
+     "sinyal",
+     25.7
+    ]
+   ]
+  },
+  {
+   "h": "THYAO",
+   "acilis": 315.5,
+   "kapanis": 319.0,
+   "getiri": 1.11,
+   "tepe": 325.25,
+   "tepe_saat": "15:40",
+   "dip": 315.5,
+   "dip_saat": "09:55",
+   "aralik": 3.09,
+   "hacim_mn": 15608.0,
+   "alici": [
+    [
+     "BofA",
+     1702.8
+    ],
+    [
+     "Oyak",
+     520.9
+    ],
+    [
+     "Global",
+     128.9
+    ]
+   ],
+   "satici": [
+    [
+     "İş Yat.",
+     -529.3
+    ],
+    [
+     "Yatırım Fin.",
+     -431.9
+    ],
+    [
+     "Garanti",
+     -365.5
+    ]
+   ],
+   "denge": 0.16,
+   "yogun3": 15.1,
+   "grup_mn": 622.4,
+   "grup_pay": 4.0,
+   "perakende_mn": -42.3,
+   "midas_mn": -27.7,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.03,
+     "grup_mn": -136.5,
+     "perakende_mn": -24.0,
+     "grup_pay": -3.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.47,
+     "grup_mn": 189.5,
+     "perakende_mn": -3.3,
+     "grup_pay": 9.1
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.56,
+     "grup_mn": 203.4,
+     "perakende_mn": -22.1,
+     "grup_pay": 6.2
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.69,
+     "grup_mn": 376.2,
+     "perakende_mn": 19.8,
+     "grup_pay": 5.9
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Marmara",
+     -0.23
+    ],
+    [
+     "Deniz Yat.",
+     -0.22
+    ],
+    [
+     "Phillip",
+     0.19
+    ]
+   ],
+   "oncu": [
+    [
+     "Oyak",
+     0.1
+    ],
+    [
+     "Marmara",
+     0.1
+    ],
+    [
+     "Garanti",
+     0.09
+    ]
+   ],
+   "son60_grup_pay": 10.6,
+   "kapanis_vs_grup_alis": -0.47,
+   "karakter": "KURUM BİRİKİMİ (fiyat yukarı, perakende satıyor)",
+   "defter_n": 4,
+   "defter_bp": -15.9,
+   "defter": [
+    [
+     "12:48",
+     "sinyal",
+     7.8
+    ],
+    [
+     "15:50",
+     "sinyal",
+     -15.8
+    ],
+    [
+     "14:48",
+     "sinyal",
+     0.0
+    ],
+    [
+     "13:24",
+     "sinyal",
+     -7.9
+    ]
+   ]
+  },
+  {
+   "h": "TOASO",
+   "acilis": 233.0,
+   "kapanis": 238.0,
+   "getiri": 2.15,
+   "tepe": 241.4,
+   "tepe_saat": "15:54",
+   "dip": 233.0,
+   "dip_saat": "09:55",
+   "aralik": 3.61,
+   "hacim_mn": 1508.0,
+   "alici": [
+    [
+     "Ünlü",
+     127.8
+    ],
+    [
+     "BofA",
+     43.3
+    ],
+    [
+     "Oyak",
+     23.2
+    ]
+   ],
+   "satici": [
+    [
+     "Global",
+     -117.2
+    ],
+    [
+     "Ak Yat.",
+     -35.2
+    ],
+    [
+     "Yapı Kredi",
+     -21.1
+    ]
+   ],
+   "denge": 0.07,
+   "yogun3": 12.9,
+   "grup_mn": -21.6,
+   "grup_pay": -1.4,
+   "perakende_mn": 0.1,
+   "midas_mn": -1.3,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 0.9,
+     "grup_mn": -10.2,
+     "perakende_mn": 0.1,
+     "grup_pay": -2.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.21,
+     "grup_mn": 8.5,
+     "perakende_mn": 0.1,
+     "grup_pay": 4.7
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 2.85,
+     "grup_mn": -10.1,
+     "perakende_mn": 0.0,
+     "grup_pay": -2.6
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.2,
+     "grup_mn": -8.5,
+     "perakende_mn": -0.0,
+     "grup_pay": -1.6
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Ak Portföy",
+     -0.37
+    ],
+    [
+     "BofA",
+     0.24
+    ],
+    [
+     "Ak Yat.",
+     -0.17
+    ]
+   ],
+   "oncu": [
+    [
+     "Ak Portföy",
+     0.27
+    ],
+    [
+     "Ata",
+     -0.23
+    ],
+    [
+     "BofA",
+     -0.23
+    ]
+   ],
+   "son60_grup_pay": -8.2,
+   "kapanis_vs_grup_alis": 0.37,
+   "karakter": "PERAKENDE RALLİSİ (kurumlar satarak çıkıyor)",
+   "defter_n": 1,
+   "defter_bp": -60.0,
+   "defter": [
+    [
+     "14:28",
+     "stop",
+     -60.0
+    ]
+   ]
+  },
+  {
+   "h": "TRALT",
+   "acilis": 38.36,
+   "kapanis": 37.68,
+   "getiri": -1.77,
+   "tepe": 38.52,
+   "tepe_saat": "10:51",
+   "dip": 37.56,
+   "dip_saat": "17:58",
+   "aralik": 2.56,
+   "hacim_mn": 2728.0,
+   "alici": [
+    [
+     "Deniz Yat.",
+     50.5
+    ],
+    [
+     "Yatırım Fin.",
+     46.7
+    ],
+    [
+     "Halk Yat.",
+     33.3
+    ]
+   ],
+   "satici": [
+    [
+     "BofA",
+     -260.2
+    ],
+    [
+     "Ak Yat.",
+     -42.0
+    ],
+    [
+     "İş Yat. (F)",
+     -28.1
+    ]
+   ],
+   "denge": -0.3,
+   "yogun3": 4.8,
+   "grup_mn": -220.3,
+   "grup_pay": -8.1,
+   "perakende_mn": 15.2,
+   "midas_mn": 18.4,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": -0.78,
+     "grup_mn": -101.0,
+     "perakende_mn": 7.9,
+     "grup_pay": -10.4
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.21,
+     "grup_mn": -4.7,
+     "perakende_mn": 0.2,
+     "grup_pay": -1.5
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.52,
+     "grup_mn": -33.1,
+     "perakende_mn": 2.1,
+     "grup_pay": -7.5
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.52,
+     "grup_mn": -85.2,
+     "perakende_mn": 5.3,
+     "grup_pay": -8.6
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.51
+    ],
+    [
+     "TEB",
+     -0.23
+    ],
+    [
+     "Deniz Yat.",
+     -0.22
+    ]
+   ],
+   "oncu": [
+    [
+     "Global",
+     0.27
+    ],
+    [
+     "TEB",
+     -0.11
+    ],
+    [
+     "İş Yat. (F)",
+     0.1
+    ]
+   ],
+   "son60_grup_pay": -9.1,
+   "kapanis_vs_grup_alis": -1.45,
+   "karakter": "KURUM DAĞITIMI (fiyat aşağı, perakende topluyor)",
+   "defter_n": 1,
+   "defter_bp": -46.8,
+   "defter": [
+    [
+     "14:51",
+     "sinyal",
+     -46.8
+    ]
+   ]
+  },
+  {
+   "h": "TRMET",
+   "acilis": 110.7,
+   "kapanis": 108.3,
+   "getiri": -2.17,
+   "tepe": 111.7,
+   "tepe_saat": "10:30",
+   "dip": 108.3,
+   "dip_saat": "17:58",
+   "aralik": 3.14,
+   "hacim_mn": 642.0,
+   "alici": [
+    [
+     "Yatırım Fin.",
+     43.1
+    ],
+    [
+     "Ak Yat.",
+     31.8
+    ],
+    [
+     "Ziraat Yat.",
+     17.5
+    ]
+   ],
+   "satici": [
+    [
+     "HSBC",
+     -32.9
+    ],
+    [
+     "Ünlü",
+     -22.5
+    ],
+    [
+     "Global",
+     -22.4
+    ]
+   ],
+   "denge": 0.02,
+   "yogun3": 14.4,
+   "grup_mn": 24.2,
+   "grup_pay": 3.8,
+   "perakende_mn": 0.4,
+   "midas_mn": 11.1,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": -1.45,
+     "grup_mn": -5.4,
+     "perakende_mn": 0.2,
+     "grup_pay": -2.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -0.09,
+     "grup_mn": 8.3,
+     "perakende_mn": 1.1,
+     "grup_pay": 10.5
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.1,
+     "grup_mn": 3.4,
+     "perakende_mn": -0.2,
+     "grup_pay": 4.0
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.9,
+     "grup_mn": 16.0,
+     "perakende_mn": -0.7,
+     "grup_pay": 5.8
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.27
+    ],
+    [
+     "Global",
+     -0.19
+    ],
+    [
+     "Midas",
+     -0.19
+    ]
+   ],
+   "oncu": [
+    [
+     "Oyak",
+     -0.12
+    ],
+    [
+     "Global",
+     -0.12
+    ],
+    [
+     "Ziraat Yat.",
+     0.12
+    ]
+   ],
+   "son60_grup_pay": 7.8,
+   "kapanis_vs_grup_alis": -1.29,
+   "karakter": "KARIŞIK (düşüş, taraflar aynı yönde)",
+   "defter_n": 1,
+   "defter_bp": 27.2,
+   "defter": [
+    [
+     "14:49",
+     "sinyal",
+     27.2
+    ]
+   ]
+  },
+  {
+   "h": "TTKOM",
+   "acilis": 49.44,
+   "kapanis": 50.55,
+   "getiri": 2.25,
+   "tepe": 51.45,
+   "tepe_saat": "15:40",
+   "dip": 49.44,
+   "dip_saat": "09:55",
+   "aralik": 4.07,
+   "hacim_mn": 1325.0,
+   "alici": [
+    [
+     "BofA",
+     60.8
+    ],
+    [
+     "Oyak",
+     35.5
+    ],
+    [
+     "Phillip",
+     29.7
+    ]
+   ],
+   "satici": [
+    [
+     "Ak Yat.",
+     -37.1
+    ],
+    [
+     "İş Yat.",
+     -25.0
+    ],
+    [
+     "Tacirler",
+     -17.1
+    ]
+   ],
+   "denge": 0.16,
+   "yogun3": 9.5,
+   "grup_mn": 2.5,
+   "grup_pay": 0.2,
+   "perakende_mn": 3.2,
+   "midas_mn": -14.1,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 2.04,
+     "grup_mn": 5.9,
+     "perakende_mn": 0.1,
+     "grup_pay": 1.5
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.3,
+     "grup_mn": 0.4,
+     "perakende_mn": 1.3,
+     "grup_pay": 0.2
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 1.48,
+     "grup_mn": 39.7,
+     "perakende_mn": 0.2,
+     "grup_pay": 10.5
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.37,
+     "grup_mn": -36.9,
+     "perakende_mn": 1.4,
+     "grup_pay": -11.1
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.35
+    ],
+    [
+     "Garanti",
+     -0.3
+    ],
+    [
+     "Global",
+     -0.21
+    ]
+   ],
+   "oncu": [
+    [
+     "TEB",
+     0.27
+    ],
+    [
+     "Global",
+     0.19
+    ],
+    [
+     "Garanti",
+     0.12
+    ]
+   ],
+   "son60_grup_pay": -17.9,
+   "kapanis_vs_grup_alis": -0.38,
+   "karakter": "KARIŞIK (yükseliş, taraflar aynı yönde)",
+   "defter_n": 1,
+   "defter_bp": 100.4,
+   "defter": [
+    [
+     "11:38",
+     "sinyal",
+     100.4
+    ]
+   ]
+  },
+  {
+   "h": "TUPRS",
+   "acilis": 348.0,
+   "kapanis": 357.0,
+   "getiri": 2.59,
+   "tepe": 359.25,
+   "tepe_saat": "16:16",
+   "dip": 345.0,
+   "dip_saat": "10:03",
+   "aralik": 4.13,
+   "hacim_mn": 10122.0,
+   "alici": [
+    [
+     "HSBC",
+     607.7
+    ],
+    [
+     "İş Yat.",
+     418.5
+    ],
+    [
+     "Oyak",
+     357.6
+    ]
+   ],
+   "satici": [
+    [
+     "BofA",
+     -725.5
+    ],
+    [
+     "Ak Yat.",
+     -389.9
+    ],
+    [
+     "Yapı Kredi",
+     -235.9
+    ]
+   ],
+   "denge": -0.03,
+   "yogun3": 13.7,
+   "grup_mn": -848.3,
+   "grup_pay": -8.4,
+   "perakende_mn": 33.4,
+   "midas_mn": 1.5,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 1.58,
+     "grup_mn": -205.0,
+     "perakende_mn": 17.7,
+     "grup_pay": -5.7
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.35,
+     "grup_mn": -229.4,
+     "perakende_mn": -12.1,
+     "grup_pay": -19.7
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.56,
+     "grup_mn": 19.7,
+     "perakende_mn": 7.1,
+     "grup_pay": 1.2
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": 0.07,
+     "grup_mn": -428.7,
+     "perakende_mn": 20.6,
+     "grup_pay": -11.8
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Yapı Kredi",
+     0.3
+    ],
+    [
+     "BofA",
+     0.25
+    ],
+    [
+     "Global",
+     -0.24
+    ]
+   ],
+   "oncu": [
+    [
+     "QNB",
+     -0.16
+    ],
+    [
+     "Yapı Kredi",
+     0.11
+    ],
+    [
+     "Yatırım Fin.",
+     0.09
+    ]
+   ],
+   "son60_grup_pay": -15.5,
+   "kapanis_vs_grup_alis": 0.65,
+   "karakter": "PERAKENDE RALLİSİ (kurumlar satarak çıkıyor)",
+   "defter_n": 0,
+   "defter_bp": 0,
+   "defter": []
+  },
+  {
+   "h": "VAKBN",
+   "acilis": 33.0,
+   "kapanis": 33.66,
+   "getiri": 2.0,
+   "tepe": 34.28,
+   "tepe_saat": "14:09",
+   "dip": 33.0,
+   "dip_saat": "09:55",
+   "aralik": 3.88,
+   "hacim_mn": 1726.0,
+   "alici": [
+    [
+     "HSBC",
+     264.8
+    ],
+    [
+     "Yatırım Fin.",
+     63.6
+    ],
+    [
+     "BofA",
+     39.7
+    ]
+   ],
+   "satici": [
+    [
+     "Yapı Kredi",
+     -45.6
+    ],
+    [
+     "İş Yat.",
+     -42.4
+    ],
+    [
+     "Vakıf Yat.",
+     -39.0
+    ]
+   ],
+   "denge": 0.31,
+   "yogun3": 21.3,
+   "grup_mn": -74.0,
+   "grup_pay": -4.3,
+   "perakende_mn": -4.4,
+   "midas_mn": -16.7,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": 2.73,
+     "grup_mn": -52.2,
+     "perakende_mn": -6.2,
+     "grup_pay": -5.3
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": 0.47,
+     "grup_mn": -23.6,
+     "perakende_mn": -0.1,
+     "grup_pay": -9.1
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": -0.23,
+     "grup_mn": 8.8,
+     "perakende_mn": -0.0,
+     "grup_pay": 5.4
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.23,
+     "grup_mn": -8.2,
+     "perakende_mn": 1.6,
+     "grup_pay": -2.7
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "Deniz Yat.",
+     -0.27
+    ],
+    [
+     "BofA",
+     0.24
+    ],
+    [
+     "Halk Yat.",
+     -0.18
+    ]
+   ],
+   "oncu": [
+    [
+     "Garanti",
+     0.2
+    ],
+    [
+     "BofA",
+     -0.18
+    ],
+    [
+     "Ak Yat.",
+     -0.17
+    ]
+   ],
+   "son60_grup_pay": -4.7,
+   "kapanis_vs_grup_alis": -0.9,
+   "karakter": "KARIŞIK (yükseliş, taraflar aynı yönde)",
+   "defter_n": 1,
+   "defter_bp": -42.2,
+   "defter": [
+    [
+     "11:46",
+     "sinyal",
+     -42.2
+    ]
+   ]
+  },
+  {
+   "h": "YKBNK",
+   "acilis": 38.84,
+   "kapanis": 37.9,
+   "getiri": -2.42,
+   "tepe": 39.08,
+   "tepe_saat": "10:10",
+   "dip": 37.78,
+   "dip_saat": "16:40",
+   "aralik": 3.44,
+   "hacim_mn": 7930.0,
+   "alici": [
+    [
+     "İş Yat.",
+     275.3
+    ],
+    [
+     "Garanti",
+     141.2
+    ],
+    [
+     "Midas",
+     79.8
+    ]
+   ],
+   "satici": [
+    [
+     "BofA",
+     -589.3
+    ],
+    [
+     "Ak Yat.",
+     -176.3
+    ],
+    [
+     "QNB",
+     -46.2
+    ]
+   ],
+   "denge": -0.18,
+   "yogun3": 6.3,
+   "grup_mn": -540.7,
+   "grup_pay": -6.8,
+   "perakende_mn": 4.7,
+   "midas_mn": 79.8,
+   "dilim": [
+    {
+     "dilim": "10:00-12:00",
+     "getiri": -0.77,
+     "grup_mn": -370.9,
+     "perakende_mn": 11.8,
+     "grup_pay": -14.0
+    },
+    {
+     "dilim": "12:00-14:00",
+     "getiri": -1.09,
+     "grup_mn": -69.6,
+     "perakende_mn": 0.2,
+     "grup_pay": -6.7
+    },
+    {
+     "dilim": "14:00-16:00",
+     "getiri": 0.31,
+     "grup_mn": -128.8,
+     "perakende_mn": 1.5,
+     "grup_pay": -10.9
+    },
+    {
+     "dilim": "16:00-18:10",
+     "getiri": -1.04,
+     "grup_mn": -26.4,
+     "perakende_mn": -9.2,
+     "grup_pay": -0.9
+    }
+   ],
+   "fiyat_yapici": [
+    [
+     "BofA",
+     0.45
+    ],
+    [
+     "İş Yat.",
+     -0.39
+    ],
+    [
+     "HSBC",
+     0.21
+    ]
+   ],
+   "oncu": [
+    [
+     "İş Yat.",
+     0.18
+    ],
+    [
+     "Yatırım Fin.",
+     -0.17
+    ],
+    [
+     "Garanti",
+     -0.12
+    ]
+   ],
+   "son60_grup_pay": -3.3,
+   "kapanis_vs_grup_alis": -1.0,
+   "karakter": "KURUM DAĞITIMI (fiyat aşağı, perakende topluyor)",
+   "defter_n": 1,
+   "defter_bp": 15.6,
+   "defter": [
+    [
+     "16:16",
+     "sinyal",
+     15.6
+    ]
+   ]
+  }
+ ],
+ "ertesi_gun_testi": {
+  "gunler": [
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12"
+  ],
+  "test": {
+   "grup->gece": {
+    "ort_kor": -0.031,
+    "t": -0.52,
+    "arti_gun": "3/8",
+    "n_gun": 8
+   },
+   "grup->ertesi_gun": {
+    "ort_kor": 0.14,
+    "t": 2.17,
+    "arti_gun": "6/8",
+    "n_gun": 8
+   },
+   "grup->ertesi_tam": {
+    "ort_kor": 0.096,
+    "t": 1.49,
+    "arti_gun": "5/8",
+    "n_gun": 8
+   },
+   "perakende->gece": {
+    "ort_kor": -0.06,
+    "t": -0.58,
+    "arti_gun": "2/8",
+    "n_gun": 8
+   },
+   "perakende->ertesi_gun": {
+    "ort_kor": -0.14,
+    "t": -2.5,
+    "arti_gun": "1/8",
+    "n_gun": 8
+   },
+   "perakende->ertesi_tam": {
+    "ort_kor": -0.145,
+    "t": -2.71,
+    "arti_gun": "1/8",
+    "n_gun": 8
+   },
+   "grup60->gece": {
+    "ort_kor": 0.002,
+    "t": 0.06,
+    "arti_gun": "5/8",
+    "n_gun": 8
+   },
+   "grup60->ertesi_gun": {
+    "ort_kor": -0.045,
+    "t": -0.65,
+    "arti_gun": "4/8",
+    "n_gun": 8
+   },
+   "grup60->ertesi_tam": {
+    "ort_kor": 0.008,
+    "t": 0.14,
+    "arti_gun": "5/8",
+    "n_gun": 8
+   },
+   "bofa->gece": {
+    "ort_kor": -0.006,
+    "t": -0.06,
+    "arti_gun": "3/8",
+    "n_gun": 8
+   },
+   "bofa->ertesi_gun": {
+    "ort_kor": 0.029,
+    "t": 0.41,
+    "arti_gun": "4/8",
+    "n_gun": 8
+   },
+   "bofa->ertesi_tam": {
+    "ort_kor": 0.001,
+    "t": 0.02,
+    "arti_gun": "2/8",
+    "n_gun": 8
+   },
+   "gun_getiri->gece": {
+    "ort_kor": -0.035,
+    "t": -0.38,
+    "arti_gun": "5/8",
+    "n_gun": 8
+   },
+   "gun_getiri->ertesi_gun": {
+    "ort_kor": 0.138,
+    "t": 2.28,
+    "arti_gun": "6/8",
+    "n_gun": 8
+   },
+   "gun_getiri->ertesi_tam": {
+    "ort_kor": 0.105,
+    "t": 2.95,
+    "arti_gun": "6/8",
+    "n_gun": 8
+   }
+  },
+  "not": "Kesit sira korelasyonu (30 hisse) gun basina; t = gunler arasi. Coklu test: 15 karsilastirma -> |t|>=3 ve arti_gun tutarli degilse kenar sayilmaz."
+ },
+ "defter_ozet": {
+  "toplam": 43,
+  "acik": 0,
+  "kapanan": 43,
+  "hedef_alinan": 8,
+  "stop": 5,
+  "ort_bp": 7.2,
+  "kazanan": 21,
+  "eski": {
+   "n": 43,
+   "ort_bp": -10.1,
+   "basabas": 16
+  },
+  "golge": {
+   "n": 43,
+   "ort_bp": 4.5,
+   "basabas": 6
+  },
+  "fvg_var": {
+   "n": 12,
+   "ort_bp": 18.0
+  },
+  "fvg_yok": {
+   "n": 31,
+   "ort_bp": 3.0
+  },
+  "tekrar_giris": 11,
+  "acik_hisse": []
+ },
+ "golge_ertesi": {
+  "gun": "2026-11-12",
+  "ust": [
+   "EREGL",
+   "ASTOR",
+   "ENKAI",
+   "AEFES",
+   "THYAO"
+  ],
+  "alt": [
+   "TTKOM",
+   "GARAN",
+   "TUPRS",
+   "TRALT",
+   "MGROS"
+  ],
+  "kapanis": {
+   "AEFES": 16.59,
+   "AKBNK": 70.1,
+   "ASELS": 344.75,
+   "ASTOR": 177.2,
+   "BIMAS": 388.0,
+   "EKGYO": 18.81,
+   "ENKAI": 82.35,
+   "EREGL": 32.06,
+   "FROTO": 73.35,
+   "GARAN": 152.6,
+   "GUBRF": 280.5,
+   "ISCTR": 13.63,
+   "KCHOL": 208.2,
+   "KRDMD": 38.88,
+   "MGROS": 475.5,
+   "PETKM": 16.79,
+   "PGSUS": 158.2,
+   "SAHOL": 84.5,
+   "SASA": 1.6,
+   "SISE": 36.02,
+   "TAVHL": 300.25,
+   "TCELL": 96.45,
+   "THYAO": 319.0,
+   "TOASO": 238.0,
+   "TRALT": 37.68,
+   "TRMET": 108.3,
+   "TTKOM": 50.55,
+   "TUPRS": 357.0,
+   "VAKBN": 33.66,
+   "YKBNK": 37.9
+  }
+ },
+ "golge_ertesi_karne": []
+}

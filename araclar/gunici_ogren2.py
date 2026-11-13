@@ -258,7 +258,7 @@ def main(argv=None) -> int:
         if KARNE.exists():
             sat = [json.loads(s) for s in KARNE.read_text(encoding="utf-8").splitlines() if s]
             for s in sat:
-                if s["gun"] == bugun:
+                if s.get("gun") == bugun:
                     s["v2"] = {"bugun_surum": r["bugun_surum"], "wf": r["yuruyen_ileri"]["wf"], "wf_taban": r["yuruyen_ileri"]["taban_ayni_yarimlar"],
                                "wf_son_secim": r["yuruyen_ileri"]["secimler"][-1]}
             KARNE.write_text("\n".join(json.dumps(s, ensure_ascii=False) for s in sat) + "\n", encoding="utf-8")
