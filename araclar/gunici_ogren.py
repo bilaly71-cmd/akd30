@@ -195,6 +195,33 @@ def hisse_profil_bugun(T: np.ndarray, D: dict) -> list[dict]:
     return sorted(out, key=lambda x: -x["gun_ret"])
 
 
+def sim_canli(g: str, T: np.ndarray, D: dict, kural: dict, sim: dict | None) -> dict | None:
+    """13.11 (E_karne oneri 2): ayni gun sim ort (sim_bugun) ile canli defter ort (kapananlar) farki. fark_bp = canli - sim.
+    Canli defter yoksa (o gun kayit yok) ya da sim bossa None. Hata karneyi durdurmaz."""
+    try:
+        if not sim or not sim.get("n"):
+            return None
+        c = gi.canli_gun_ozet(gi.canli_satirlar(g, T, D, kural))
+        if not c["n"]:
+            return None
+        return {"sim_bp": sim["ort_bp"], "sim_n": sim["n"], "canli_bp": c["ort_bp"], "canli_n": c["n"], "canli_fazla_bp": c["fazla_bp"],
+                "fark_bp": round(c["ort_bp"] - sim["ort_bp"], 1)}
+    except Exception as e:  # noqa: BLE001
+        print("sim_canli hata", g, str(e)[:80])
+        return None
+
+
+def karne_tamamla(s: str, sc: dict) -> str:
+    try:
+        j = json.loads(s)
+    except ValueError:
+        return s
+    if j.get("gun") and "sim_canli" not in j and sc.get(j["gun"]):
+        j["sim_canli"] = sc[j["gun"]]
+        return json.dumps(j, ensure_ascii=False)
+    return s
+
+
 def main(argv=None) -> int:
     arg = list(argv if argv is not None else sys.argv[1:])
     kural = json.loads(gi.KURAL.read_text(encoding="utf-8"))
@@ -229,7 +256,18 @@ def main(argv=None) -> int:
                  "wf_filtre_bugun": r["yuruyen_ileri"]["gunler"][-1] if r["yuruyen_ileri"]["gunler"] else None,
                  # GOLGE (11.11'de donduruldu; 12.11+ OOS): perakende (SKY/KVY/TKY/GNI) 15 dk net satici iken girisler vs alici iken
                  "golge_perakende": {ad: ozet([x for x in S if x["gun"] == bugun and FILTRE[ad](x)]) for ad in ("perakende_satici", "perakende_alici")}}
+        ks = {}   # gecmis gun: karnede yazili sim_bugun esas (karne ne dediyse o); bugun: yeni sim
+        for s in (KARNE.read_text(encoding="utf-8").splitlines() if KARNE.exists() else []):
+            try:
+                j = json.loads(s) if s.strip() else {}
+            except ValueError:
+                continue
+            if j.get("gun") and j.get("sim_bugun") and "sim_canli" not in j:
+                ks[j["gun"]] = j["sim_bugun"]
+        sc = {g: sim_canli(g, T, D, kural, gun_tablo.get(g) if g == bugun else ks.get(g)) for g, T, D in veri if g == bugun or g in ks}
+        satir["sim_canli"] = sc.get(bugun)
         eski = [s for s in KARNE.read_text(encoding="utf-8").splitlines() if s and json.loads(s).get("gun") != bugun] if KARNE.exists() else []
+        eski = [karne_tamamla(s, sc) for s in eski]   # eski gun satirina eksik sim_canli bir kez eklenir; diger alanlar degismez
         KARNE.write_text("\n".join(eski + [json.dumps(satir, ensure_ascii=False)]) + "\n", encoding="utf-8")
     return 0
 

@@ -557,13 +557,107 @@ def defter_gun(gun: str, T: np.ndarray, D: dict, kural: dict, kayit: list[dict],
     return out
 
 
+# ---- DURUSTLUK SATIRLARI (13.11.2026, E_karne oneri 2): endekse gore fazla + sim-canli farki ----
+OGREN_KARNE = AKD / "veri/gunici_ogren_karne.jsonl"   # gunici_ogren.py --yaz; satirda "sim_canli" alani
+_XU_ON: dict = {}   # {gun: ((mtime, boyut), {dk: XU030})}
+
+
+def xu_seri(gun: str) -> dict:
+    """O gunun XU030 1 dk kapanislari {dakika: fiyat} (anahtar = mumun bitis dakikasi). Yoksa {}. (mtime, boyut) degisince yeniden okur."""
+    p = fd.KOK / gun / "fiyat_1dk.json"
+    try:
+        st = p.stat(); imza = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return {}
+    o = _XU_ON.get(gun)
+    if o and o[0] == imza:
+        return o[1]
+    try:
+        x = json.loads(p.read_text(encoding="utf-8")).get("f", {}).get("XU030") or {}
+        s = {fd.dk(k): float(v) for k, v in x.items() if v}
+    except (OSError, ValueError, AttributeError):
+        s = {}
+    _XU_ON[gun] = (imza, s)
+    return s
+
+
+def xu_fiyat(s: dict, m: int) -> float | None:
+    """m dakikasina kadarki son XU030 degeri (ileri doldurma; m'den once deger yoksa None)."""
+    k = [t for t in s if t <= m]
+    return s[max(k)] if k else None
+
+
+def endeks_ekle(rows: list[dict], xs: dict) -> bool:
+    """Kapanan satira ayni giris->cikis penceresinde XU030 getirisi (yon isaretli, bp) ve fazla = getiri_bp - xu_bp. Var olan alana dokunmaz.
+    Doner: en az bir satir degisti mi."""
+    deg = False
+    for r in rows:
+        if r.get("durum") != "kapandi" or "xu_bp" in r or not r.get("cikis_saat") or not xs:
+            continue
+        a, b = xu_fiyat(xs, fd.dk(r["saat"])), xu_fiyat(xs, fd.dk(r["cikis_saat"]))
+        if not a or not b:
+            continue
+        r["xu_bp"] = round(r.get("yon", 1) * (b / a - 1) * 1e4, 1)
+        r["fazla_bp"] = round(float(r["getiri_bp"]) - r["xu_bp"], 1)
+        deg = True
+    return deg
+
+
+def endeks_ozet(kap: list[dict]) -> dict:
+    v = [x for x in kap if x.get("fazla_bp") is not None]
+    if not v:
+        return {"n": 0, "fazla_bp": None, "xu_bp": None, "ort_bp": None, "gun": 0}
+    m = lambda a: round(float(np.mean(a)), 1)  # noqa: E731
+    return {"n": len(v), "fazla_bp": m([x["fazla_bp"] for x in v]), "xu_bp": m([x["xu_bp"] for x in v]), "ort_bp": m([x["getiri_bp"] for x in v]),
+            "gun": len({x["gun"] for x in v}), "arti": sum(1 for x in v if x["fazla_bp"] > 0)}
+
+
+def canli_gun_ozet(rows: list[dict]) -> dict:
+    """Bir gunun canli defter satirlarindan (kapananlar) n, ort getiri, ort fazla."""
+    kap = [x for x in rows if x.get("durum") == "kapandi"]
+    e = endeks_ozet(kap)
+    return {"n": len(kap), "ort_bp": round(float(np.mean([x["getiri_bp"] for x in kap])), 1) if kap else None, "fazla_bp": e["fazla_bp"]}
+
+
+def canli_satirlar(g: str, T: np.ndarray, D: dict, kural: dict) -> list[dict]:
+    """Bir gunun canli defter satirlari (aksam icin): onbellekte varsa o, yoksa kayittan gun_bitti=True ile hesaplanir. Dosyaya YAZMAZ."""
+    gecmis = json.loads(DEFTER_GECMIS.read_text(encoding="utf-8")) if DEFTER_GECMIS.exists() else {}
+    if g in gecmis:
+        S = gecmis[g]
+    else:
+        kayit = [json.loads(s) for s in KAYIT.read_text(encoding="utf-8").splitlines() if s.strip()] if KAYIT.exists() else []
+        kayit = [r for r in kayit if r["gun"] > kural.get("dondurma", "")]
+        S = defter_gun(g, T, D, kural, kayit, gun_bitti=True) if any(r["gun"] == g for r in kayit) else []
+    endeks_ekle(S, xu_seri(g))
+    return S
+
+
+def sim_canli_ozet(son: int = 5) -> dict | None:
+    """gunici_ogren karnesindeki 'sim_canli' alanlari: son k gun listesi, son fark, ort fark. fark_bp = canli ort - sim ort (eksi = canli simden kotu)."""
+    if not OGREN_KARNE.exists():
+        return None
+    L = []
+    for s in OGREN_KARNE.read_text(encoding="utf-8").splitlines():
+        try:
+            j = json.loads(s) if s.strip() else {}
+        except ValueError:
+            continue
+        sc = j.get("sim_canli")
+        if j.get("gun") and isinstance(sc, dict) and sc.get("fark_bp") is not None:
+            L.append({"gun": j["gun"], **sc})
+    L = sorted(L, key=lambda x: x["gun"])[-son:]
+    if not L:
+        return None
+    return {"liste": L, "son": L[-1], "k": len(L), "ort_bp": round(float(np.mean([x["fark_bp"] for x in L])), 1)}
+
+
 def defter(T: np.ndarray, D: dict, gun: str, kural: dict, son_gun: int = 5) -> dict:
     """Bugun (canli veri) + onceki gunler (onbellek). Her satir: giris/hedef/stop/neden/durum/cikis. En yeni ustte."""
     kayit = [json.loads(s) for s in KAYIT.read_text(encoding="utf-8").splitlines() if s.strip()] if KAYIT.exists() else []
     kayit = [r for r in kayit if r["gun"] > kural.get("dondurma", "")]
     gecmis = json.loads(DEFTER_GECMIS.read_text(encoding="utf-8")) if DEFTER_GECMIS.exists() else {}
     gunler = sorted({r["gun"] for r in kayit}, reverse=True)[:son_gun]
-    rows = []
+    rows, kirli = [], False
     for g in gunler:
         if g == gun:
             S = defter_gun(g, T, D, kural, kayit, gun_bitti=int(T[-1]) >= SEANS_SON - 5)
@@ -575,9 +669,15 @@ def defter(T: np.ndarray, D: dict, gun: str, kural: dict, son_gun: int = 5) -> d
             except OSError:
                 continue
             S = defter_gun(g, c[0], c[1], kural, kayit, gun_bitti=True)
-            gecmis[g] = S
-            DEFTER_GECMIS.write_text(json.dumps(gecmis, ensure_ascii=False), encoding="utf-8")
+            gecmis[g] = S; kirli = True
+        try:   # endekse gore fazla; gecmis satira eksik alan bir kez eklenir (var olan alan degismez)
+            if endeks_ekle(S, xu_seri(g)) and g != gun:
+                kirli = True
+        except Exception:  # noqa: BLE001
+            pass
         rows += sorted(S, key=lambda x: x["saat"], reverse=True)
+    if kirli:
+        DEFTER_GECMIS.write_text(json.dumps(gecmis, ensure_ascii=False), encoding="utf-8")
     kap = [x for x in rows if x["durum"] == "kapandi"]
     ozet = {"toplam": len(rows), "acik": len(rows) - len(kap), "kapanan": len(kap), "hedef_alinan": sum(1 for x in kap if x["adim"] >= 1),
             "stop": sum(1 for x in kap if (x["tur"] == "stop" if "tur" in x else x["adim"] == 0 and x["getiri_bp"] < -50)), "ort_bp": round(float(np.mean([x["getiri_bp"] for x in kap])), 1) if kap else None,
@@ -591,4 +691,9 @@ def defter(T: np.ndarray, D: dict, gun: str, kural: dict, son_gun: int = 5) -> d
         ozet[ad] = {"n": len(v), "ort_bp": round(float(np.mean(v)), 1) if v else None}
     ozet["tekrar_giris"] = sum(1 for x in rows if x.get("no", 1) > 1)
     ozet["acik_hisse"] = sorted({x["h"] for x in rows if x["durum"] == "acik"})
+    try:
+        ozet["endeks"] = endeks_ozet(kap)      # ayni pencerede XU030'a gore fazla (n<20: ipucu)
+        ozet["sim_canli"] = sim_canli_ozet()   # aksam karnesi: canli defter ort - sim ort
+    except Exception as e:  # noqa: BLE001
+        ozet["endeks_hata"] = str(e)[:60]
     return {"gun": gun, "ozet": ozet, "satir": rows}
