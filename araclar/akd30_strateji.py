@@ -494,12 +494,34 @@ def sonuclari_doldur(an: str, gun: str | None = None) -> str:
 
 
 # ---------------------------------------------------------------- karne + portal görünümü
-def _ozet(liste_: list[tuple[bool | None, float | None]], kume: int, bek: int) -> dict:
+def _xu_r(k: dict, kid: str, v: dict, bugun: str) -> float | None:
+    """13.11: aynı pencerede XU030 getirisi (%) → karnede 'fz' = ort − XU030 (yükselen piyasada ham ort şişer)."""
+    try:
+        g = _seri(_fiyat(k["gun"], bugun), "XU030")
+        d = _seri(_fiyat(v["gun"], bugun), "XU030")
+        if not g or not d:
+            return None
+        giris = [p for t, p in g if t <= "18:10"][-1]
+        if kid in ("S1", "S7"):
+            cik = next((p for t, p in d if t >= v.get("an", "")), None)
+        elif kid == "S6":
+            giris, cik = d[0][1], d[-1][1]
+        else:
+            cik = d[-1][1]
+        return None if cik is None else (cik / giris - 1) * 100
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def _ozet(liste_: list[tuple[bool | None, float | None]], kume: int, bek: int, fz: list[float] | None = None) -> dict:
     p = [i for i, _ in liste_ if i is not None]
     r = [x for _, x in liste_ if x is not None]
     o = {"n": len(liste_), "a": sum(p), "b": len(p), "kume": kume, "bek": bek}
     if r:
         o["ort"] = round(sum(r) / len(r), 2)
+    if fz:
+        o["fz"] = round(sum(fz) / len(fz), 2)   # XU030'a göre fazla (puan), n_fz kadar sonuçta
+        o["n_fz"] = len(fz)
     if o["n"] < MIN_N:
         o["ipucu"] = 1
     elif o["b"]:
@@ -514,6 +536,7 @@ def karne(bugun: str | None = None) -> dict:
     kume = {r: 0 for r in sonuc}
     bek = {r: 0 for r in sonuc}
     gap, veri_yok6 = [0, 0], 0
+    fz: dict = {r: [] for r in sonuc}
     for k in tum:
         t, s = k.get("tetik") or {}, k.get("sonuc") or {}
         if "S6" in t and (k.get("kontra_durum") or {}).get("S6"):
@@ -528,6 +551,8 @@ def karne(bugun: str | None = None) -> dict:
                     continue
                 if v.get("yok"):
                     continue
+                if v.get("r") is not None and (xr := _xu_r(k, r, v, bugun)) is not None:
+                    fz[r].append(v["r"] - xr)
                 if r in ("S1", "S7"):
                     sonuc[r].append((None if v["r"] == 0 else v["r"] > 0, v["r"]))
                 elif r == "S6":   # beklenti aşağı: açılış → kapanış düşüş isabet; ort = ham r
@@ -544,7 +569,7 @@ def karne(bugun: str | None = None) -> dict:
                 sonuc["S5"].append((bool(x["ust"]), x.get("r")))
             else:
                 bek["S5"] += 1
-    out = {r: _ozet(sonuc[r], kume[r], bek[r]) for r in sonuc}
+    out = {r: _ozet(sonuc[r], kume[r], bek[r], fz[r]) for r in sonuc}
     out["S6"]["gap"] = gap        # açılış > D kapanış a/b
     if veri_yok6:
         out["S6"]["veri_yok"] = veri_yok6   # profil olmadan geçen gün sayısı
