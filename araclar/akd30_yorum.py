@@ -53,6 +53,19 @@ def yuzde(x: float) -> str:
     return ("+" if x > 0 else "−" if x < 0 else "") + "%" + f"{abs(x):.1f}".replace(".", ",")
 
 
+def nasil_veriden(r: dict, al: list, sat: list, ad) -> dict:
+    """İŞ 1 (15.11): 'Nasıl kullanmalı' metnindeki elle yazılmış "Fikrimi ne değiştirir: <kurum> ..." cümlesi sabitti
+    (13.11'de QNB günün en büyük alıcısıyken 'QNB satışı' diyordu). O kısım atılır, yerine 10 günlük kurum verisinden cümle yazılır."""
+    m = str(r.get("metin") or "")
+    i = m.find("Fikrimi ne değiştirir")
+    if i >= 0:
+        m = m[:i].rstrip()
+    if al and sat:
+        m += (f" Yön değişimini izle: 10 günün en büyük net alıcısı {ad(al[0])} ({tl(al[0]['net_tl'])}) satıcıya, "
+              f"en büyük net satıcısı {ad(sat[0])} ({tl(sat[0]['net_tl'])}) alıcıya dönerse dönemin akışı değişiyor demektir.")
+    return {**r, "metin": m}
+
+
 def uret(go: list, donem: list, kb: list, sinyal: list, xu: list, eski: list) -> list:
     go = [r for r in go if r.get("veri") != "endeks"]   # XU030 satırları (sayfa gün başlığı için) hisse sayılmaz
     gunler = sorted({r["gun"] for r in go})
@@ -115,6 +128,7 @@ def uret(go: list, donem: list, kb: list, sinyal: list, xu: list, eski: list) ->
             {"bolum": "yorum", "sira": 2, "baslik": "BofA (MLB)", "metin": bofa},
             {"bolum": "yorum", "sira": 3, "baslik": "Rol deseni: BofA alıcı + Garanti satıcı", "metin": rol_m}]
     kalan = [r for r in eski if r.get("bolum") == "bulgu" or r.get("baslik") == "Nasıl kullanmalı"]
+    kalan = [nasil_veriden(r, al, sat, ad) if r.get("baslik") == "Nasıl kullanmalı" else r for r in kalan]
     return yeni + kalan + [{"bolum": "veri", "sira": 7, "baslik": "Veri notu", "metin": veri}]
 
 
