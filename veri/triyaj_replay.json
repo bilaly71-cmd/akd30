@@ -1,0 +1,6834 @@
+{
+ "uretim": "2026-11-15T05:19",
+ "gunler": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13"
+ ],
+ "skor": "100*max(alici,|satici|)/hacim + 1.2*min(alarm_90dk,4) + |fiyat%|",
+ "hacim_taban": 0.08,
+ "kapi_olcut": {
+  "medyan_min": 2,
+  "medyan_max": 4,
+  "gun_tekil_max": 9,
+  "gecis_hisse_saat_max": 0.15,
+  "en_kotu_saat_max": 2
+ },
+ "kurallar": {
+  "A_mutlak": {
+   "kural": {
+    "tip": "mutlak",
+    "on_sira": 3,
+    "on_esik": 9.0,
+    "iz_sira": 12,
+    "iz_esik": 6.0
+   },
+   "gunler": [
+    {
+     "skor_ust_medyan": 23.21,
+     "skor_4_medyan": 18.84,
+     "bofa_en_buyuk_one_cikanda": "0/14",
+     "kontrol": [
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 8,
+     "tekil_liste": [
+      "AEFES",
+      "BIMAS",
+      "ENKAI",
+      "GUBRF",
+      "MGROS",
+      "PETKM",
+      "PGSUS",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.246,
+     "gecis_toplam": 50,
+     "en_kotu_saat_gecis": 8,
+     "kisa_ziyaret_10dk": 12,
+     "gun": "2026-11-02"
+    },
+    {
+     "skor_ust_medyan": 16.95,
+     "skor_4_medyan": 13.53,
+     "bofa_en_buyuk_one_cikanda": "14/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 18,
+     "tekil_liste": [
+      "AEFES",
+      "AKBNK",
+      "ASTOR",
+      "EKGYO",
+      "GARAN",
+      "GUBRF",
+      "KCHOL",
+      "KRDMD",
+      "MGROS",
+      "PETKM",
+      "PGSUS",
+      "SAHOL",
+      "SISE",
+      "TAVHL",
+      "TCELL",
+      "TOASO",
+      "TTKOM",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.379,
+     "gecis_toplam": 91,
+     "en_kotu_saat_gecis": 14,
+     "kisa_ziyaret_10dk": 24,
+     "gun": "2026-11-03"
+    },
+    {
+     "skor_ust_medyan": 24.9,
+     "skor_4_medyan": 20.91,
+     "bofa_en_buyuk_one_cikanda": "8/15",
+     "kontrol": [
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 15,
+     "tekil_hisse": 12,
+     "tekil_liste": [
+      "AKBNK",
+      "BIMAS",
+      "EREGL",
+      "FROTO",
+      "KRDMD",
+      "MGROS",
+      "PETKM",
+      "SASA",
+      "SISE",
+      "THYAO",
+      "TRMET",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.266,
+     "gecis_toplam": 58,
+     "en_kotu_saat_gecis": 7,
+     "kisa_ziyaret_10dk": 14,
+     "gun": "2026-11-04"
+    },
+    {
+     "skor_ust_medyan": 21.43,
+     "skor_4_medyan": 15.45,
+     "bofa_en_buyuk_one_cikanda": "11/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "ASELS",
+      "EREGL",
+      "KRDMD",
+      "MGROS",
+      "SASA",
+      "TAVHL",
+      "TRALT",
+      "TRMET",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.217,
+     "gecis_toplam": 52,
+     "en_kotu_saat_gecis": 8,
+     "kisa_ziyaret_10dk": 14,
+     "gun": "2026-11-05"
+    },
+    {
+     "skor_ust_medyan": 22.45,
+     "skor_4_medyan": 17.2,
+     "bofa_en_buyuk_one_cikanda": "0/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "AEFES",
+      "ASTOR",
+      "FROTO",
+      "GUBRF",
+      "KRDMD",
+      "MGROS",
+      "PGSUS",
+      "SAHOL",
+      "TCELL",
+      "TOASO",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.354,
+     "gecis_toplam": 85,
+     "en_kotu_saat_gecis": 10,
+     "kisa_ziyaret_10dk": 29,
+     "gun": "2026-11-06"
+    },
+    {
+     "skor_ust_medyan": 30.46,
+     "skor_4_medyan": 17.83,
+     "bofa_en_buyuk_one_cikanda": "4/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 13,
+     "tekil_liste": [
+      "AKBNK",
+      "BIMAS",
+      "EKGYO",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "GUBRF",
+      "SASA",
+      "TAVHL",
+      "TCELL",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.388,
+     "gecis_toplam": 93,
+     "en_kotu_saat_gecis": 12,
+     "kisa_ziyaret_10dk": 31,
+     "gun": "2026-11-09"
+    },
+    {
+     "skor_ust_medyan": 25.8,
+     "skor_4_medyan": 18.59,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 13,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "BIMAS",
+      "EREGL",
+      "FROTO",
+      "KCHOL",
+      "KRDMD",
+      "PGSUS",
+      "SASA",
+      "TAVHL",
+      "TCELL",
+      "THYAO",
+      "TOASO"
+     ],
+     "gecis_hisse_saat": 0.212,
+     "gecis_toplam": 51,
+     "en_kotu_saat_gecis": 9,
+     "kisa_ziyaret_10dk": 17,
+     "gun": "2026-11-10"
+    },
+    {
+     "skor_ust_medyan": 17.86,
+     "skor_4_medyan": 13.02,
+     "bofa_en_buyuk_one_cikanda": "16/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 19,
+     "tekil_liste": [
+      "AEFES",
+      "AKBNK",
+      "ASTOR",
+      "BIMAS",
+      "EKGYO",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "KCHOL",
+      "MGROS",
+      "SAHOL",
+      "SISE",
+      "TAVHL",
+      "TOASO",
+      "TRMET",
+      "TUPRS",
+      "VAKBN",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.433,
+     "gecis_toplam": 104,
+     "en_kotu_saat_gecis": 12,
+     "kisa_ziyaret_10dk": 35,
+     "gun": "2026-11-11"
+    },
+    {
+     "skor_ust_medyan": 30.78,
+     "skor_4_medyan": 15.0,
+     "bofa_en_buyuk_one_cikanda": "10/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 15,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "BIMAS",
+      "KRDMD",
+      "PETKM",
+      "SAHOL",
+      "SASA",
+      "SISE",
+      "TCELL",
+      "THYAO",
+      "TRALT",
+      "TRMET",
+      "TUPRS",
+      "VAKBN",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.448,
+     "gecis_toplam": 107,
+     "en_kotu_saat_gecis": 13,
+     "kisa_ziyaret_10dk": 33,
+     "gun": "2026-11-12"
+    },
+    {
+     "skor_ust_medyan": 18.31,
+     "skor_4_medyan": 11.28,
+     "bofa_en_buyuk_one_cikanda": "8/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 17,
+     "tekil_liste": [
+      "AEFES",
+      "ASELS",
+      "ASTOR",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "KCHOL",
+      "PETKM",
+      "PGSUS",
+      "SASA",
+      "TCELL",
+      "THYAO",
+      "TOASO",
+      "TRMET",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.463,
+     "gecis_toplam": 111,
+     "en_kotu_saat_gecis": 12,
+     "kisa_ziyaret_10dk": 37,
+     "gun": "2026-11-13"
+    }
+   ],
+   "r60": {
+    "one_cikan": {
+     "n": 411,
+     "ort": 0.636,
+     "medyan": 0.445
+    },
+    "sessiz": {
+     "n": 2466,
+     "ort": 0.59,
+     "medyan": 0.446
+    }
+   },
+   "kapi": {
+    "gecti": false,
+    "ihlal": [
+     "2026-11-02: gecis 0.246/hisse-saat",
+     "2026-11-02: bir hissede 60 dk icinde 8 gecis",
+     "2026-11-03: gun icinde tekil 18 hisse",
+     "2026-11-03: gecis 0.379/hisse-saat",
+     "2026-11-03: bir hissede 60 dk icinde 14 gecis",
+     "2026-11-04: gun icinde tekil 12 hisse",
+     "2026-11-04: gecis 0.266/hisse-saat",
+     "2026-11-04: bir hissede 60 dk icinde 7 gecis",
+     "2026-11-05: gun icinde tekil 10 hisse",
+     "2026-11-05: gecis 0.217/hisse-saat",
+     "2026-11-05: bir hissede 60 dk icinde 8 gecis",
+     "2026-11-06: gun icinde tekil 11 hisse",
+     "2026-11-06: gecis 0.354/hisse-saat",
+     "2026-11-06: bir hissede 60 dk icinde 10 gecis",
+     "2026-11-09: gun icinde tekil 13 hisse",
+     "2026-11-09: gecis 0.388/hisse-saat",
+     "2026-11-09: bir hissede 60 dk icinde 12 gecis",
+     "2026-11-10: gun icinde tekil 13 hisse",
+     "2026-11-10: gecis 0.212/hisse-saat",
+     "2026-11-10: bir hissede 60 dk icinde 9 gecis",
+     "2026-11-11: gun icinde tekil 19 hisse",
+     "2026-11-11: gecis 0.433/hisse-saat",
+     "2026-11-11: bir hissede 60 dk icinde 12 gecis",
+     "2026-11-12: gun icinde tekil 15 hisse",
+     "2026-11-12: gecis 0.448/hisse-saat",
+     "2026-11-12: bir hissede 60 dk icinde 13 gecis",
+     "2026-11-13: gun icinde tekil 17 hisse",
+     "2026-11-13: gecis 0.463/hisse-saat",
+     "2026-11-13: bir hissede 60 dk icinde 12 gecis"
+    ]
+   }
+  },
+  "B_dagilim": {
+   "kural": {
+    "tip": "dagilim",
+    "on_sira": 4,
+    "z_gir": 2.5,
+    "s_taban": 6.0,
+    "iz_sira": 12,
+    "z_izle": 0.8,
+    "s_taban_izle": 4.0
+   },
+   "gunler": [
+    {
+     "skor_ust_medyan": 23.21,
+     "skor_4_medyan": 18.84,
+     "bofa_en_buyuk_one_cikanda": "2/14",
+     "kontrol": [
+      {
+       "an": "12:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 0,
+       "izle": 6
+      }
+     ],
+     "one_cikan_medyan": 2,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 1,
+     "kontrol_n": 13,
+     "tekil_hisse": 5,
+     "tekil_liste": [
+      "AEFES",
+      "BIMAS",
+      "GUBRF",
+      "PGSUS",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.285,
+     "gecis_toplam": 58,
+     "en_kotu_saat_gecis": 17,
+     "kisa_ziyaret_10dk": 21,
+     "gun": "2026-11-02"
+    },
+    {
+     "skor_ust_medyan": 16.95,
+     "skor_4_medyan": 13.53,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 0,
+       "izle": 5
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 1,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 0.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 11,
+     "kontrol_n": 16,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "AKBNK",
+      "EKGYO",
+      "GARAN",
+      "KCHOL",
+      "MGROS",
+      "PGSUS",
+      "SISE",
+      "TCELL",
+      "TOASO",
+      "TTKOM",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.263,
+     "gecis_toplam": 63,
+     "en_kotu_saat_gecis": 11,
+     "kisa_ziyaret_10dk": 25,
+     "gun": "2026-11-03"
+    },
+    {
+     "skor_ust_medyan": 24.9,
+     "skor_4_medyan": 20.91,
+     "bofa_en_buyuk_one_cikanda": "0/15",
+     "kontrol": [
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 1,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 0,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 10,
+     "kontrol_n": 15,
+     "tekil_hisse": 4,
+     "tekil_liste": [
+      "BIMAS",
+      "FROTO",
+      "MGROS",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.028,
+     "gecis_toplam": 6,
+     "en_kotu_saat_gecis": 3,
+     "kisa_ziyaret_10dk": 1,
+     "gun": "2026-11-04"
+    },
+    {
+     "skor_ust_medyan": 21.43,
+     "skor_4_medyan": 15.45,
+     "bofa_en_buyuk_one_cikanda": "7/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 1.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 4,
+     "kontrol_n": 16,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "ASELS",
+      "EREGL",
+      "KRDMD",
+      "MGROS",
+      "PGSUS",
+      "SASA",
+      "TAVHL",
+      "TRALT",
+      "TRMET",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.312,
+     "gecis_toplam": 75,
+     "en_kotu_saat_gecis": 16,
+     "kisa_ziyaret_10dk": 28,
+     "gun": "2026-11-05"
+    },
+    {
+     "skor_ust_medyan": 22.45,
+     "skor_4_medyan": 17.2,
+     "bofa_en_buyuk_one_cikanda": "0/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 0,
+       "izle": 10
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 0,
+       "izle": 7
+      }
+     ],
+     "one_cikan_medyan": 1.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 7,
+     "kontrol_n": 16,
+     "tekil_hisse": 8,
+     "tekil_liste": [
+      "AEFES",
+      "ASTOR",
+      "FROTO",
+      "KRDMD",
+      "MGROS",
+      "PGSUS",
+      "TOASO",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.258,
+     "gecis_toplam": 62,
+     "en_kotu_saat_gecis": 14,
+     "kisa_ziyaret_10dk": 24,
+     "gun": "2026-11-06"
+    },
+    {
+     "skor_ust_medyan": 30.46,
+     "skor_4_medyan": 17.83,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 8
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 2,
+       "izle": 6
+      }
+     ],
+     "one_cikan_medyan": 1.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 1,
+     "kontrol_n": 16,
+     "tekil_hisse": 12,
+     "tekil_liste": [
+      "BIMAS",
+      "EKGYO",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "GUBRF",
+      "KCHOL",
+      "SASA",
+      "TCELL",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.283,
+     "gecis_toplam": 68,
+     "en_kotu_saat_gecis": 14,
+     "kisa_ziyaret_10dk": 24,
+     "gun": "2026-11-09"
+    },
+    {
+     "skor_ust_medyan": 25.8,
+     "skor_4_medyan": 18.59,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 2,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 14,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "EREGL",
+      "FROTO",
+      "ISCTR",
+      "KCHOL",
+      "KRDMD",
+      "PGSUS",
+      "SASA",
+      "TAVHL",
+      "TCELL",
+      "THYAO",
+      "TOASO",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.392,
+     "gecis_toplam": 94,
+     "en_kotu_saat_gecis": 14,
+     "kisa_ziyaret_10dk": 36,
+     "gun": "2026-11-10"
+    },
+    {
+     "skor_ust_medyan": 17.86,
+     "skor_4_medyan": 13.02,
+     "bofa_en_buyuk_one_cikanda": "7/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 7
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 8
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 0,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 0,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 2,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 1.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 6,
+     "kontrol_n": 16,
+     "tekil_hisse": 14,
+     "tekil_liste": [
+      "ASTOR",
+      "EKGYO",
+      "ENKAI",
+      "EREGL",
+      "KCHOL",
+      "KRDMD",
+      "MGROS",
+      "SAHOL",
+      "SISE",
+      "TAVHL",
+      "TOASO",
+      "TRALT",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.517,
+     "gecis_toplam": 124,
+     "en_kotu_saat_gecis": 17,
+     "kisa_ziyaret_10dk": 48,
+     "gun": "2026-11-11"
+    },
+    {
+     "skor_ust_medyan": 30.78,
+     "skor_4_medyan": 15.0,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 0,
+       "izle": 6
+      }
+     ],
+     "one_cikan_medyan": 1.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 1,
+     "kontrol_n": 16,
+     "tekil_hisse": 8,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "KRDMD",
+      "SAHOL",
+      "SASA",
+      "TRMET",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.259,
+     "gecis_toplam": 62,
+     "en_kotu_saat_gecis": 16,
+     "kisa_ziyaret_10dk": 22,
+     "gun": "2026-11-12"
+    },
+    {
+     "skor_ust_medyan": 18.31,
+     "skor_4_medyan": 11.28,
+     "bofa_en_buyuk_one_cikanda": "7/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 2,
+       "izle": 8
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 2,
+       "izle": 8
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 1,
+       "izle": 9
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 1,
+       "izle": 9
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 8
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 8
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 2
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 2,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 2.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 17,
+     "tekil_liste": [
+      "AEFES",
+      "ASELS",
+      "ASTOR",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "KCHOL",
+      "PETKM",
+      "PGSUS",
+      "SASA",
+      "TCELL",
+      "THYAO",
+      "TOASO",
+      "TRALT",
+      "TRMET",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.504,
+     "gecis_toplam": 121,
+     "en_kotu_saat_gecis": 17,
+     "kisa_ziyaret_10dk": 48,
+     "gun": "2026-11-13"
+    }
+   ],
+   "r60": {
+    "one_cikan": {
+     "n": 215,
+     "ort": 0.586,
+     "medyan": 0.4
+    },
+    "sessiz": {
+     "n": 3115,
+     "ort": 0.583,
+     "medyan": 0.442
+    }
+   },
+   "kapi": {
+    "gecti": false,
+    "ihlal": [
+     "2026-11-02: gecis 0.285/hisse-saat",
+     "2026-11-02: bir hissede 60 dk icinde 17 gecis",
+     "2026-11-03: medyan 0.0",
+     "2026-11-03: gun icinde tekil 11 hisse",
+     "2026-11-03: gecis 0.263/hisse-saat",
+     "2026-11-03: bir hissede 60 dk icinde 11 gecis",
+     "2026-11-04: medyan 0",
+     "2026-11-04: bir hissede 60 dk icinde 3 gecis",
+     "2026-11-05: medyan 1.0",
+     "2026-11-05: gun icinde tekil 11 hisse",
+     "2026-11-05: gecis 0.312/hisse-saat",
+     "2026-11-05: bir hissede 60 dk icinde 16 gecis",
+     "2026-11-06: medyan 1.0",
+     "2026-11-06: gecis 0.258/hisse-saat",
+     "2026-11-06: bir hissede 60 dk icinde 14 gecis",
+     "2026-11-09: medyan 1.0",
+     "2026-11-09: gun icinde tekil 12 hisse",
+     "2026-11-09: gecis 0.283/hisse-saat",
+     "2026-11-09: bir hissede 60 dk icinde 14 gecis",
+     "2026-11-10: gun icinde tekil 14 hisse",
+     "2026-11-10: gecis 0.392/hisse-saat",
+     "2026-11-10: bir hissede 60 dk icinde 14 gecis",
+     "2026-11-11: medyan 1.0",
+     "2026-11-11: gun icinde tekil 14 hisse",
+     "2026-11-11: gecis 0.517/hisse-saat",
+     "2026-11-11: bir hissede 60 dk icinde 17 gecis",
+     "2026-11-12: medyan 1.0",
+     "2026-11-12: gecis 0.259/hisse-saat",
+     "2026-11-12: bir hissede 60 dk icinde 16 gecis",
+     "2026-11-13: gun icinde tekil 17 hisse",
+     "2026-11-13: gecis 0.504/hisse-saat",
+     "2026-11-13: bir hissede 60 dk icinde 17 gecis"
+    ]
+   }
+  },
+  "C_histerezis": {
+   "kural": {
+    "tip": "dagilim",
+    "on_sira": 4,
+    "z_gir": 2.5,
+    "z_kal": 1.5,
+    "taban_kal": 0.8,
+    "kalici_dk": 20,
+    "s_taban": 6.0,
+    "iz_sira": 12,
+    "z_izle": 0.8,
+    "s_taban_izle": 4.0
+   },
+   "gunler": [
+    {
+     "skor_ust_medyan": 23.21,
+     "skor_4_medyan": 18.84,
+     "bofa_en_buyuk_one_cikanda": "3/14",
+     "kontrol": [
+      {
+       "an": "12:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 4,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 5,
+     "tekil_liste": [
+      "AEFES",
+      "BIMAS",
+      "GUBRF",
+      "PGSUS",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.025,
+     "gecis_toplam": 5,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-02"
+    },
+    {
+     "skor_ust_medyan": 16.95,
+     "skor_4_medyan": 13.53,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 0,
+       "izle": 5
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 2,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 1.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 6,
+     "kontrol_n": 16,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "AKBNK",
+      "EKGYO",
+      "GARAN",
+      "KCHOL",
+      "MGROS",
+      "PGSUS",
+      "SISE",
+      "TCELL",
+      "TOASO",
+      "TTKOM"
+     ],
+     "gecis_hisse_saat": 0.092,
+     "gecis_toplam": 22,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-03"
+    },
+    {
+     "skor_ust_medyan": 24.9,
+     "skor_4_medyan": 20.91,
+     "bofa_en_buyuk_one_cikanda": "0/15",
+     "kontrol": [
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 7
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 0,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 0,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 8,
+     "kontrol_n": 15,
+     "tekil_hisse": 4,
+     "tekil_liste": [
+      "BIMAS",
+      "FROTO",
+      "MGROS",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.018,
+     "gecis_toplam": 4,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-04"
+    },
+    {
+     "skor_ust_medyan": 21.43,
+     "skor_4_medyan": 15.45,
+     "bofa_en_buyuk_one_cikanda": "9/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 2.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "ASELS",
+      "EREGL",
+      "KRDMD",
+      "MGROS",
+      "TAVHL",
+      "TRALT",
+      "TRMET",
+      "TTKOM",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.079,
+     "gecis_toplam": 19,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-05"
+    },
+    {
+     "skor_ust_medyan": 22.45,
+     "skor_4_medyan": 17.2,
+     "bofa_en_buyuk_one_cikanda": "1/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 0,
+       "izle": 7
+      }
+     ],
+     "one_cikan_medyan": 1.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 1,
+     "kontrol_n": 16,
+     "tekil_hisse": 6,
+     "tekil_liste": [
+      "AEFES",
+      "FROTO",
+      "MGROS",
+      "PGSUS",
+      "TOASO",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.05,
+     "gecis_toplam": 12,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-06"
+    },
+    {
+     "skor_ust_medyan": 30.46,
+     "skor_4_medyan": 17.83,
+     "bofa_en_buyuk_one_cikanda": "4/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 8
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 2.5,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 12,
+     "tekil_liste": [
+      "BIMAS",
+      "EKGYO",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "GUBRF",
+      "KCHOL",
+      "SASA",
+      "TCELL",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.071,
+     "gecis_toplam": 17,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-09"
+    },
+    {
+     "skor_ust_medyan": 25.8,
+     "skor_4_medyan": 18.59,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 2
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "ASTOR",
+      "EREGL",
+      "FROTO",
+      "ISCTR",
+      "KRDMD",
+      "PGSUS",
+      "SASA",
+      "TAVHL",
+      "TCELL",
+      "TOASO"
+     ],
+     "gecis_hisse_saat": 0.054,
+     "gecis_toplam": 13,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-10"
+    },
+    {
+     "skor_ust_medyan": 17.86,
+     "skor_4_medyan": 13.02,
+     "bofa_en_buyuk_one_cikanda": "13/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 7
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 0,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 2,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 2,
+     "kontrol_n": 16,
+     "tekil_hisse": 13,
+     "tekil_liste": [
+      "ASTOR",
+      "ENKAI",
+      "EREGL",
+      "KCHOL",
+      "KRDMD",
+      "MGROS",
+      "SAHOL",
+      "SISE",
+      "TAVHL",
+      "TOASO",
+      "TRALT",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.1,
+     "gecis_toplam": 24,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-11"
+    },
+    {
+     "skor_ust_medyan": 30.78,
+     "skor_4_medyan": 15.0,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 1,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 1.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 8,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "KRDMD",
+      "SAHOL",
+      "SASA",
+      "TRMET",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.075,
+     "gecis_toplam": 18,
+     "en_kotu_saat_gecis": 3,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-12"
+    },
+    {
+     "skor_ust_medyan": 18.31,
+     "skor_4_medyan": 11.28,
+     "bofa_en_buyuk_one_cikanda": "10/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 2,
+       "izle": 8
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 7
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 2
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 2.5,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 14,
+     "tekil_liste": [
+      "AEFES",
+      "ASTOR",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "KCHOL",
+      "PETKM",
+      "SASA",
+      "TCELL",
+      "THYAO",
+      "TOASO",
+      "TRALT",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.117,
+     "gecis_toplam": 28,
+     "en_kotu_saat_gecis": 3,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-13"
+    }
+   ],
+   "r60": {
+    "one_cikan": {
+     "n": 327,
+     "ort": 0.621,
+     "medyan": 0.413
+    },
+    "sessiz": {
+     "n": 3115,
+     "ort": 0.583,
+     "medyan": 0.442
+    }
+   },
+   "kapi": {
+    "gecti": false,
+    "ihlal": [
+     "2026-11-03: medyan 1.0",
+     "2026-11-03: gun icinde tekil 10 hisse",
+     "2026-11-04: medyan 0",
+     "2026-11-05: gun icinde tekil 10 hisse",
+     "2026-11-06: medyan 1.0",
+     "2026-11-09: gun icinde tekil 12 hisse",
+     "2026-11-10: gun icinde tekil 10 hisse",
+     "2026-11-11: gun icinde tekil 13 hisse",
+     "2026-11-12: medyan 1.0",
+     "2026-11-12: bir hissede 60 dk icinde 3 gecis",
+     "2026-11-13: gun icinde tekil 14 hisse",
+     "2026-11-13: bir hissede 60 dk icinde 3 gecis"
+    ]
+   }
+  },
+  "D_gevsek_giris": {
+   "kural": {
+    "tip": "dagilim",
+    "on_sira": 4,
+    "z_gir": 2.0,
+    "z_kal": 1.0,
+    "taban_kal": 0.7,
+    "kalici_dk": 30,
+    "s_taban": 6.0,
+    "iz_sira": 12,
+    "z_izle": 0.8,
+    "s_taban_izle": 4.0
+   },
+   "gunler": [
+    {
+     "skor_ust_medyan": 23.21,
+     "skor_4_medyan": 18.84,
+     "bofa_en_buyuk_one_cikanda": "3/14",
+     "kontrol": [
+      {
+       "an": "12:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 2
+      }
+     ],
+     "one_cikan_medyan": 4,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 6,
+     "tekil_liste": [
+      "AEFES",
+      "BIMAS",
+      "GUBRF",
+      "PETKM",
+      "PGSUS",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.025,
+     "gecis_toplam": 5,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-02"
+    },
+    {
+     "skor_ust_medyan": 16.95,
+     "skor_4_medyan": 13.53,
+     "bofa_en_buyuk_one_cikanda": "8/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 2.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 12,
+     "tekil_liste": [
+      "AKBNK",
+      "EKGYO",
+      "GARAN",
+      "KCHOL",
+      "MGROS",
+      "PGSUS",
+      "SISE",
+      "TCELL",
+      "TOASO",
+      "TRMET",
+      "TTKOM",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.104,
+     "gecis_toplam": 25,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-03"
+    },
+    {
+     "skor_ust_medyan": 24.9,
+     "skor_4_medyan": 20.91,
+     "bofa_en_buyuk_one_cikanda": "1/15",
+     "kontrol": [
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 2,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 2,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 15,
+     "tekil_hisse": 8,
+     "tekil_liste": [
+      "AKBNK",
+      "BIMAS",
+      "FROTO",
+      "KRDMD",
+      "MGROS",
+      "PETKM",
+      "TRMET",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.046,
+     "gecis_toplam": 10,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-04"
+    },
+    {
+     "skor_ust_medyan": 21.43,
+     "skor_4_medyan": 15.45,
+     "bofa_en_buyuk_one_cikanda": "9/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 13,
+     "tekil_liste": [
+      "ASELS",
+      "EREGL",
+      "GUBRF",
+      "KRDMD",
+      "MGROS",
+      "PGSUS",
+      "SAHOL",
+      "SASA",
+      "TAVHL",
+      "TRALT",
+      "TTKOM",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.075,
+     "gecis_toplam": 18,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-05"
+    },
+    {
+     "skor_ust_medyan": 22.45,
+     "skor_4_medyan": 17.2,
+     "bofa_en_buyuk_one_cikanda": "1/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 7,
+     "tekil_liste": [
+      "ASTOR",
+      "FROTO",
+      "KRDMD",
+      "MGROS",
+      "PGSUS",
+      "TOASO",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.046,
+     "gecis_toplam": 11,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-06"
+    },
+    {
+     "skor_ust_medyan": 30.46,
+     "skor_4_medyan": 17.83,
+     "bofa_en_buyuk_one_cikanda": "7/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "BIMAS",
+      "EKGYO",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "GUBRF",
+      "KCHOL",
+      "SASA",
+      "TCELL",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.058,
+     "gecis_toplam": 14,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-09"
+    },
+    {
+     "skor_ust_medyan": 25.8,
+     "skor_4_medyan": 18.59,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 1
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 9,
+     "tekil_liste": [
+      "ASTOR",
+      "EREGL",
+      "FROTO",
+      "ISCTR",
+      "KRDMD",
+      "PGSUS",
+      "TAVHL",
+      "TCELL",
+      "TOASO"
+     ],
+     "gecis_hisse_saat": 0.042,
+     "gecis_toplam": 10,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-10"
+    },
+    {
+     "skor_ust_medyan": 17.86,
+     "skor_4_medyan": 13.02,
+     "bofa_en_buyuk_one_cikanda": "16/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 2
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 13,
+     "tekil_liste": [
+      "ASTOR",
+      "EREGL",
+      "FROTO",
+      "KCHOL",
+      "KRDMD",
+      "MGROS",
+      "SAHOL",
+      "SISE",
+      "TAVHL",
+      "TOASO",
+      "TRALT",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.087,
+     "gecis_toplam": 21,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-11"
+    },
+    {
+     "skor_ust_medyan": 30.78,
+     "skor_4_medyan": 15.0,
+     "bofa_en_buyuk_one_cikanda": "11/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 1,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 9,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "ENKAI",
+      "SAHOL",
+      "SASA",
+      "THYAO",
+      "TUPRS",
+      "VAKBN",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.059,
+     "gecis_toplam": 14,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-12"
+    },
+    {
+     "skor_ust_medyan": 18.31,
+     "skor_4_medyan": 11.28,
+     "bofa_en_buyuk_one_cikanda": "11/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 1
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 12,
+     "tekil_liste": [
+      "AEFES",
+      "ASTOR",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "KCHOL",
+      "PETKM",
+      "THYAO",
+      "TOASO",
+      "TRALT",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.087,
+     "gecis_toplam": 21,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-13"
+    }
+   ],
+   "r60": {
+    "one_cikan": {
+     "n": 464,
+     "ort": 0.636,
+     "medyan": 0.45
+    },
+    "sessiz": {
+     "n": 3112,
+     "ort": 0.583,
+     "medyan": 0.442
+    }
+   },
+   "kapi": {
+    "gecti": false,
+    "ihlal": [
+     "2026-11-03: gun icinde tekil 12 hisse",
+     "2026-11-05: gun icinde tekil 13 hisse",
+     "2026-11-09: gun icinde tekil 11 hisse",
+     "2026-11-11: gun icinde tekil 13 hisse",
+     "2026-11-13: gun icinde tekil 12 hisse"
+    ]
+   }
+  },
+  "E_yumusak": {
+   "kural": {
+    "tip": "dagilim",
+    "on_sira": 4,
+    "z_gir": 2.0,
+    "z_kal": 1.0,
+    "taban_kal": 0.7,
+    "kalici_dk": 30,
+    "yumusat_dk": 10,
+    "s_taban": 6.0,
+    "iz_sira": 12,
+    "z_izle": 0.8,
+    "s_taban_izle": 4.0
+   },
+   "gunler": [
+    {
+     "skor_ust_medyan": 23.21,
+     "skor_4_medyan": 18.84,
+     "bofa_en_buyuk_one_cikanda": "3/14",
+     "kontrol": [
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 2
+      }
+     ],
+     "one_cikan_medyan": 4,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 6,
+     "tekil_liste": [
+      "AEFES",
+      "BIMAS",
+      "GUBRF",
+      "PETKM",
+      "PGSUS",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.025,
+     "gecis_toplam": 5,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-02"
+    },
+    {
+     "skor_ust_medyan": 16.95,
+     "skor_4_medyan": 13.53,
+     "bofa_en_buyuk_one_cikanda": "8/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 2.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 8,
+     "tekil_liste": [
+      "AKBNK",
+      "GARAN",
+      "MGROS",
+      "PGSUS",
+      "SISE",
+      "TCELL",
+      "TOASO",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.054,
+     "gecis_toplam": 13,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-03"
+    },
+    {
+     "skor_ust_medyan": 24.9,
+     "skor_4_medyan": 20.91,
+     "bofa_en_buyuk_one_cikanda": "0/15",
+     "kontrol": [
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 7
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 1,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 2,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 15,
+     "tekil_hisse": 5,
+     "tekil_liste": [
+      "BIMAS",
+      "FROTO",
+      "MGROS",
+      "PETKM",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.023,
+     "gecis_toplam": 5,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-04"
+    },
+    {
+     "skor_ust_medyan": 21.43,
+     "skor_4_medyan": 15.45,
+     "bofa_en_buyuk_one_cikanda": "11/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "ASELS",
+      "GUBRF",
+      "KRDMD",
+      "MGROS",
+      "SAHOL",
+      "SASA",
+      "TAVHL",
+      "TRALT",
+      "TTKOM",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.058,
+     "gecis_toplam": 14,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-05"
+    },
+    {
+     "skor_ust_medyan": 22.45,
+     "skor_4_medyan": 17.2,
+     "bofa_en_buyuk_one_cikanda": "1/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 7,
+     "tekil_liste": [
+      "AEFES",
+      "FROTO",
+      "GUBRF",
+      "MGROS",
+      "PGSUS",
+      "TOASO",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.046,
+     "gecis_toplam": 11,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-06"
+    },
+    {
+     "skor_ust_medyan": 30.46,
+     "skor_4_medyan": 17.83,
+     "bofa_en_buyuk_one_cikanda": "7/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "BIMAS",
+      "EKGYO",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "GUBRF",
+      "SASA",
+      "TCELL",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.071,
+     "gecis_toplam": 17,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-09"
+    },
+    {
+     "skor_ust_medyan": 25.8,
+     "skor_4_medyan": 18.59,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 1
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "ASTOR",
+      "EREGL",
+      "FROTO",
+      "GUBRF",
+      "KRDMD",
+      "PGSUS",
+      "SASA",
+      "TAVHL",
+      "TCELL",
+      "TOASO"
+     ],
+     "gecis_hisse_saat": 0.054,
+     "gecis_toplam": 13,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-10"
+    },
+    {
+     "skor_ust_medyan": 17.86,
+     "skor_4_medyan": 13.02,
+     "bofa_en_buyuk_one_cikanda": "16/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 2
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 2,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 3.5,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "ASTOR",
+      "EKGYO",
+      "ENKAI",
+      "EREGL",
+      "KCHOL",
+      "SAHOL",
+      "SISE",
+      "TOASO",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.075,
+     "gecis_toplam": 18,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-11"
+    },
+    {
+     "skor_ust_medyan": 30.78,
+     "skor_4_medyan": 15.0,
+     "bofa_en_buyuk_one_cikanda": "11/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 1,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 8,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "SAHOL",
+      "SASA",
+      "THYAO",
+      "TRMET",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.059,
+     "gecis_toplam": 14,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-12"
+    },
+    {
+     "skor_ust_medyan": 18.31,
+     "skor_4_medyan": 11.28,
+     "bofa_en_buyuk_one_cikanda": "11/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 1
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 12,
+     "tekil_liste": [
+      "ASTOR",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "KCHOL",
+      "PGSUS",
+      "TCELL",
+      "THYAO",
+      "TOASO",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.092,
+     "gecis_toplam": 22,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-13"
+    }
+   ],
+   "r60": {
+    "one_cikan": {
+     "n": 459,
+     "ort": 0.623,
+     "medyan": 0.428
+    },
+    "sessiz": {
+     "n": 3116,
+     "ort": 0.585,
+     "medyan": 0.445
+    }
+   },
+   "kapi": {
+    "gecti": false,
+    "ihlal": [
+     "2026-11-05: gun icinde tekil 11 hisse",
+     "2026-11-09: gun icinde tekil 11 hisse",
+     "2026-11-10: gun icinde tekil 10 hisse",
+     "2026-11-11: gun icinde tekil 10 hisse",
+     "2026-11-13: gun icinde tekil 12 hisse"
+    ]
+   }
+  },
+  "F_kalici": {
+   "kural": {
+    "tip": "dagilim",
+    "on_sira": 4,
+    "z_gir": 2.0,
+    "z_kal": 1.0,
+    "taban_kal": 0.7,
+    "kalici_dk": 45,
+    "yumusat_dk": 20,
+    "s_taban": 6.0,
+    "iz_sira": 12,
+    "z_izle": 0.8,
+    "s_taban_izle": 4.0
+   },
+   "gunler": [
+    {
+     "skor_ust_medyan": 23.21,
+     "skor_4_medyan": 18.84,
+     "bofa_en_buyuk_one_cikanda": "2/14",
+     "kontrol": [
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 2
+      }
+     ],
+     "one_cikan_medyan": 4,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 6,
+     "tekil_liste": [
+      "AEFES",
+      "BIMAS",
+      "GUBRF",
+      "PETKM",
+      "PGSUS",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.025,
+     "gecis_toplam": 5,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-02"
+    },
+    {
+     "skor_ust_medyan": 16.95,
+     "skor_4_medyan": 13.53,
+     "bofa_en_buyuk_one_cikanda": "8/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 2.0,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 9,
+     "tekil_liste": [
+      "AKBNK",
+      "GARAN",
+      "MGROS",
+      "PGSUS",
+      "SAHOL",
+      "SISE",
+      "TCELL",
+      "TOASO",
+      "YKBNK"
+     ],
+     "gecis_hisse_saat": 0.062,
+     "gecis_toplam": 15,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-03"
+    },
+    {
+     "skor_ust_medyan": 24.9,
+     "skor_4_medyan": 20.91,
+     "bofa_en_buyuk_one_cikanda": "0/15",
+     "kontrol": [
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 7
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 2,
+       "izle": 2
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 1,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 1,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 2,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 15,
+     "tekil_hisse": 5,
+     "tekil_liste": [
+      "BIMAS",
+      "FROTO",
+      "MGROS",
+      "PETKM",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.023,
+     "gecis_toplam": 5,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-04"
+    },
+    {
+     "skor_ust_medyan": 21.43,
+     "skor_4_medyan": 15.45,
+     "bofa_en_buyuk_one_cikanda": "9/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 8
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "ASELS",
+      "GUBRF",
+      "KRDMD",
+      "MGROS",
+      "SAHOL",
+      "SASA",
+      "TAVHL",
+      "TRALT",
+      "TTKOM",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.058,
+     "gecis_toplam": 14,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-05"
+    },
+    {
+     "skor_ust_medyan": 22.45,
+     "skor_4_medyan": 17.2,
+     "bofa_en_buyuk_one_cikanda": "1/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 7,
+     "tekil_liste": [
+      "AEFES",
+      "ASTOR",
+      "FROTO",
+      "GUBRF",
+      "MGROS",
+      "PGSUS",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.046,
+     "gecis_toplam": 11,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-06"
+    },
+    {
+     "skor_ust_medyan": 30.46,
+     "skor_4_medyan": 17.83,
+     "bofa_en_buyuk_one_cikanda": "7/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 4
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "BIMAS",
+      "EKGYO",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "GUBRF",
+      "SASA",
+      "TCELL",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.071,
+     "gecis_toplam": 17,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-09"
+    },
+    {
+     "skor_ust_medyan": 25.8,
+     "skor_4_medyan": 18.59,
+     "bofa_en_buyuk_one_cikanda": "3/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 2
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 4,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "ASTOR",
+      "EREGL",
+      "FROTO",
+      "GUBRF",
+      "KRDMD",
+      "PGSUS",
+      "SASA",
+      "TAVHL",
+      "TCELL",
+      "TOASO"
+     ],
+     "gecis_hisse_saat": 0.054,
+     "gecis_toplam": 13,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-10"
+    },
+    {
+     "skor_ust_medyan": 17.86,
+     "skor_4_medyan": 13.02,
+     "bofa_en_buyuk_one_cikanda": "16/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 2
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 3.0,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 9,
+     "tekil_liste": [
+      "ASTOR",
+      "EKGYO",
+      "EREGL",
+      "KCHOL",
+      "SISE",
+      "TAVHL",
+      "TOASO",
+      "TRMET",
+      "TUPRS"
+     ],
+     "gecis_hisse_saat": 0.062,
+     "gecis_toplam": 15,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-11"
+    },
+    {
+     "skor_ust_medyan": 30.78,
+     "skor_4_medyan": 15.0,
+     "bofa_en_buyuk_one_cikanda": "8/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 1
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 1,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 3.5,
+     "one_cikan_min": 1,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 8,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "SAHOL",
+      "SASA",
+      "THYAO",
+      "TRMET",
+      "TUPRS",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.059,
+     "gecis_toplam": 14,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-12"
+    },
+    {
+     "skor_ust_medyan": 18.31,
+     "skor_4_medyan": 11.28,
+     "bofa_en_buyuk_one_cikanda": "14/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 2
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "13:00",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "13:30",
+       "one_cikan": 4,
+       "izle": 6
+      },
+      {
+       "an": "14:00",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 7
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 4.0,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 16,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "ASTOR",
+      "ENKAI",
+      "EREGL",
+      "FROTO",
+      "GARAN",
+      "KCHOL",
+      "PGSUS",
+      "THYAO",
+      "TOASO",
+      "VAKBN"
+     ],
+     "gecis_hisse_saat": 0.067,
+     "gecis_toplam": 16,
+     "en_kotu_saat_gecis": 1,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-13"
+    }
+   ],
+   "r60": {
+    "one_cikan": {
+     "n": 461,
+     "ort": 0.63,
+     "medyan": 0.44
+    },
+    "sessiz": {
+     "n": 3111,
+     "ort": 0.583,
+     "medyan": 0.442
+    }
+   },
+   "kapi": {
+    "gecti": false,
+    "ihlal": [
+     "2026-11-05: gun icinde tekil 11 hisse",
+     "2026-11-09: gun icinde tekil 11 hisse",
+     "2026-11-10: gun icinde tekil 10 hisse",
+     "2026-11-13: gun icinde tekil 10 hisse"
+    ]
+   }
+  }
+ },
+ "secilen": "F_kalici",
+ "karar": "GECMEDI",
+ "ayar": {
+  "tip": "dagilim",
+  "on_sira": 4,
+  "z_gir": 2.0,
+  "z_kal": 1.0,
+  "taban_kal": 0.7,
+  "kalici_dk": 45,
+  "yumusat_dk": 20,
+  "s_taban": 6.0,
+  "iz_sira": 12,
+  "z_izle": 0.8,
+  "s_taban_izle": 4.0,
+  "ad": "F_kalici",
+  "hacim_taban": 0.08,
+  "alarm_pencere_dk": 90,
+  "alarm_tavan": 4,
+  "alarm_kat": 1.2,
+  "acik": false,
+  "profil": [
+   4.1,
+   140.3,
+   76.9,
+   78.5,
+   62.2,
+   56.2,
+   45.9,
+   45.3,
+   36.0,
+   40.7,
+   42.4,
+   49.3,
+   44.2,
+   54.3,
+   71.0,
+   52.2,
+   78.3,
+   22.0
+  ],
+  "not": "Deneme ayarı: 10 günlük testte ekranda aynı anda medyan 2-4 hisse öne çıktı, ama gün boyu toplam 5-11 farklı hisse (hedef en çok 9).",
+  "kaynak": "triyaj_replay.json 2026-11-15"
+ }
+}
