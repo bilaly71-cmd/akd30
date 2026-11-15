@@ -96,6 +96,26 @@ def _post(url: str, sir: str, govde: bytes, zaman_asimi: float) -> dict:
             return {}
 
 
+def karar_alanlari(gun: str | None) -> dict:
+    """15.11 S2 (akd30_olay): hafif gövdeye üç anahtar. Alarm kaynağı alarm_durum.json (günün TÜM alarmları; alarmlar.json
+    son 60 ile sınırlı, birleştirme eksik kalırdı). Hiçbir hata gövdeyi düşürmez."""
+    bos = {"gunun_olayi": None, "olaylar": None, "tip_karne": None}
+    if not gun:
+        return bos
+    try:
+        import sys
+        sys.path.insert(0, str(AKD / "araclar"))
+        import akd30_olay
+        try:
+            d = json.loads((CIKTI / "alarm_durum.json").read_text(encoding="utf-8"))
+            al = d.get("alarmlar") if d.get("gun") == gun else []
+        except (OSError, ValueError):
+            al = []
+        return akd30_olay.alanlar(gun, al or [])
+    except Exception:  # noqa: BLE001
+        return bos
+
+
 def govde_kur() -> dict:
     """POST gövdesi (eski/tam biçim: yakin + tam pencere üst düzeyde). Dosya okunamazsa OSError/ValueError."""
     anlik = json.loads((CIKTI / "anlik.json").read_text(encoding="utf-8"))
@@ -136,6 +156,7 @@ def govde_kur() -> dict:
         ek["strateji"] = json.loads((CIKTI / "strateji.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         ek["strateji"] = None
+    ek.update(karar_alanlari(gun))   # 15.11 S2: gunun_olayi, olaylar, tip_karne (SOZLESME §5; hata → None)
     return {"gun": gun, "saat": saat, "fiyat_zaman": fz, "anlik": anlik, "anlik_ozet": ozet, **ek}
 
 
