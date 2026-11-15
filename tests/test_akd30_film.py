@@ -47,10 +47,13 @@ def coz(d: dict) -> list[dict]:
     P = {h: g(d["p"][i]) for i, h in enumerate(d["h"])}
     BN = {h: g(d["bn"][i]) for i, h in enumerate(d["h"])}
     SN = {h: g(d["sn"][i]) for i, h in enumerate(d["h"])}
-    M = {h: g(d["m"][i]) for i, h in enumerate(d["h"])}
+    M = {h: g(d["kn"][0][i]) for i, h in enumerate(d["h"])}
+    KN = {(kf, h): g(d["kn"][a][i]) for a, kf in enumerate(d["kf"]) for i, h in enumerate(d["h"])}
     X, SA = g(d["x"]), g(d["sa"])
     for j in range(d["n"]):
-        kare = {"x": X[j] if j >= d["x0"] else None, "sa": SA[j], "olay": []}
+        kare = {"x": X[j] if j >= d["x0"] else None, "sa": SA[j], "olay": [],
+                "kn": {a: v[j] for a, v in KN.items()},
+                "hm": [(o[0], d["h"][o[1]], d["k"][o[2]], o[3], o[4], o[5]) for o in d["hm"] if o[0] <= j * d["adim"]]}
         for i, h in enumerate(d["h"]):
             bk, sk = d["bk"][i][j], d["sk"][i][j]
             kare[h] = (P[h][j] if j >= d["p0"][i] else None, d["k"][bk] if bk >= 0 else None, BN[h][j],
@@ -62,9 +65,16 @@ def coz(d: dict) -> list[dict]:
     return out
 
 
+@pytest.fixture(autouse=True)
+def _esik(monkeypatch):
+    """Sentetik günün akışı küçük: hamle eşiği ölçeğe indirilir (AAA 15 dk hacmi 150 mn, MLB 15 / 75 mn)."""
+    monkeypatch.setattr(f, "HME", {"mn": 10, "pay": 5, "buyuk": 1000})
+
+
 def test_bicim_ve_cozum(tmp_path):
     kok = _kur(tmp_path)
     d = f.uret(GUN, kok)
+    assert d["v"] == 2 and "m" not in d and d["kf"] == ["MLB", "YKR", "GRM", "IYM"] and len(d["kn"]) == 4
     assert d["n"] == 101 and d["t0"] == "09:55" and d["h"] == ["AAA", "BBB"]
     k = coz(d)
     # 09:55 karesi: seri ve fiyat yok (veri 10:00'da başlıyor); 07:53 bayat kaydı kullanılmadı
@@ -75,10 +85,28 @@ def test_bicim_ve_cozum(tmp_path):
     p, al, bn, sat, sn, mlb = k[j]["AAA"]
     assert al == "MLB" and bn == 2400 and sat == "BBX" and sn == -2400 and mlb == 2400
     assert p == round((104.8 / 100 - 1) * 1e4)
+    assert k[j]["kn"][("MLB", "AAA")] == 2400 and k[j]["kn"][("YKR", "AAA")] == 0
     # son kare: MLB artık net satıcı
     assert k[-1]["AAA"][3] == "MLB"
     # tekrarlı alarm birleşti; piyasa alarmı hisse -1
     assert len(d["o"]) == 3 and any(o[1] == -1 for o in d["o"])
+
+
+def test_hamleler(tmp_path):
+    kok = _kur(tmp_path)
+    d = f.uret(GUN, kok)
+    hm = [(o[0], d["h"][o[1]], d["k"][o[2]], o[3], o[4], o[5]) for o in d["hm"]]
+    assert d["hme"] == {"mn": 10, "pay": 5, "buyuk": 1000}
+    mlb = [x for x in hm if x[1] == "AAA" and x[2] == "MLB"]
+    al, sat = [x for x in mlb if x[3] > 0], [x for x in mlb if x[3] < 0]
+    # 10:15: son 15 dk +15 mn, hacim 150 mn -> %10, fiyat 100 -> 100,30 (30 bp)
+    assert al[0] == (10 * 60 + 15 - f.T0, "AAA", "MLB", 150, 10, 30)
+    # yön 14:00'te döner: satış hamlesi dönüşten önce görünmez, -75 mn / %50
+    assert sat and sat[0][0] > 14 * 60 - f.T0 and min(x[3] for x in sat) == -750 and sat[-1][4] == 50
+    # aynı (hisse, kurum, yön) 30 dk içinde tekrar etmez
+    for seri in (al, sat):
+        assert all(b[0] - a[0] >= f.HM_TEKRAR for a, b in zip(seri, seri[1:]))
+    assert not any(x[2] in ("CCC", "DDD") for x in hm), "eşik altı kurum hamle değil"
 
 
 def test_sizinti_yok(tmp_path):
@@ -88,7 +116,11 @@ def test_sizinti_yok(tmp_path):
     for T in (10 * 60 + 3, 11 * 60, 11 * 60 + 2, 13 * 60 + 59, 14 * 60, 15 * 60 + 30, 17 * 60 + 47):
         kesik = coz(f.uret(GUN, kok, kesik=T))
         n = (T - f.T0) // f.ADIM + 1
-        assert kesik[:n] == tam[:n], f"T={f.saat(T)}"
+        assert kesik[:n] == tam[:n], f"T={f.saat(T)}"   # kn ve hm (dk <= T) dahil
+        d_tam, d_kes = f.uret(GUN, kok), f.uret(GUN, kok, kesik=T)
+        a = [(o[0], d_tam["h"][o[1]], d_tam["k"][o[2]], *o[3:]) for o in d_tam["hm"] if o[0] <= T - f.T0]
+        b = [(o[0], d_kes["h"][o[1]], d_kes["k"][o[2]], *o[3:]) for o in d_kes["hm"] if o[0] <= T - f.T0]
+        assert a == b, f"hm T={f.saat(T)}"
         # olay, dakikası gelmeden karede görünmez
         for j, kr in enumerate(tam):
             assert all(o[0] <= j * f.ADIM for o in kr["olay"])
@@ -123,3 +155,15 @@ def test_gercek_gun_sizinti_ve_butce():
     a, b = coz(tam), coz(f.uret("2026-11-13", kesik=13 * 60 + 2))
     n = (13 * 60 + 2 - f.T0) // f.ADIM + 1
     assert b[:n] == a[:n]
+
+
+@pytest.mark.skipif(not (f.KOK / "data/raw/anlik/2026-11-13/seri").is_dir(), reason="gerçek veri yok")
+def test_gercek_gun_hamle_sizintisi(monkeypatch):
+    monkeypatch.setattr(f, "HME", {"mn": 100, "pay": 25, "buyuk": 400})
+    tam = f.uret("2026-11-13")
+    assert 3 <= len(tam["hm"]) <= 60
+    for T in (11 * 60 + 7, 14 * 60 + 33):
+        kes = f.uret("2026-11-13", kesik=T)
+        a = [(o[0], tam["h"][o[1]], tam["k"][o[2]], *o[3:]) for o in tam["hm"] if o[0] <= T - f.T0]
+        b = [(o[0], kes["h"][o[1]], kes["k"][o[2]], *o[3:]) for o in kes["hm"] if o[0] <= T - f.T0]
+        assert a == b and a, f"T={f.saat(T)}"

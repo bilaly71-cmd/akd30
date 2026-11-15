@@ -10,12 +10,16 @@ Girdi (yalnız okunur, canlı dosyalara yazılmaz):
 
 SIZINTI KURALI: kare k (saat t_k) YALNIZ dakikası <= t_k olan kayıtlardan kurulur (seri, fiyat, alarm). Test:
   tests/test_akd30_film.py veriyi T'de kesip T'ye kadarki karelerin birebir aynı kaldığını sınar.
-Biçim (v1, dizi-dizi, delta kodlu; sayfa akd30-film.js çözer):
+Biçim (v2, dizi-dizi, delta kodlu; sayfa akd30-film.js çözer):
   t0 "09:55", adim 5, n kare sayısı; h hisse kodları; k kurum kodları, ka kısa adları;
   p[hisse]  fiyat % x100 (bp), delta;  p0[hisse] ilk geçerli kare (öncesi fiyat yok)
   bk/sk[hisse] en büyük net alıcı/satıcı kurum indeksi (-1 yok), ham;  bn/sn[hisse] net, 0,1 mn TL, delta
-  m[hisse]  BofA (MLB) net, 0,1 mn TL, delta;  x XU030 % bp delta;  sa kare başına seri kaydının dakikası (delta; -1 kayıt yok)
+  kf sabit kurum kodları ["MLB","YKR","GRM","IYM"], kfa kısa adları; kn[kf_i][hisse] net, 0,1 mn TL, delta (v2; v1 m = kn[0]);
+    x XU030 % bp delta;  sa kare başına seri kaydının dakikası (delta; -1 kayıt yok)
   o olaylar [dk (t0'dan dakika), hisse_i (-1 piyasa), kurum_i (-1), tip_i, onem 0/1/2];  ot tip etiketleri
+  hm hamleler [dk, hisse_i, kurum_i (k), d (kurumun son 15 dk neti, 0,1 mn TL), pay (aynı 15 dk hisse işlem TL'sine
+     oran %, -1 hacim yok), fb (aynı 15 dk fiyat bp)]; kare kare, yalnız dk <= t_k kayıtla; eşik hme {mn, pay, buyuk}:
+     |d| >= mn mn TL ve (pay >= %pay ya da |d| >= buyuk mn TL); aynı (hisse, kurum, yön) 30 dk tekrar etmez
   go günün olayı (kapanış bilgisi; yalnız çubukta işaret) {dk, hisse_i, kurum_i, tur, metin} ya da null
 Kullanım: python akd30_film.py [GUN ...] [--hepsi]   (gün yoksa: seri klasörü olan, tamamlanmış en son gün)
 Geri alma: bu dosya + tests/test_akd30_film.py + aksam.cmd'deki tek satır; çıktı klasörü public/arsiv/akd30/film.
@@ -32,7 +36,12 @@ from pathlib import Path
 
 KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
 CIKTI = Path(os.environ.get("AKD30_FILM_CIKTI", "C:/dev/PORTAL/public/arsiv/akd30/film"))
-SURUM = 1
+SURUM = 2
+KF = ["MLB", "YKR", "GRM", "IYM"]   # sabit kurum serileri (kn): BofA, Yapı Kredi, Garanti, İş
+HM_PENCERE = 15                 # hamle: kurumun son 15 dk net değişimi
+HM_TEKRAR = 30                  # aynı (hisse, kurum, yön) 30 dk içinde tekrar etmez (ilk tespit kalır)
+HM_BOSLUK = 25                  # pencere ucu kayıtları arası en çok 25 dk (veri boşluğunda birikmiş net hamle sayılmaz)
+HME = {"mn": 100, "pay": 25, "buyuk": 400}   # S4 eşik, 02-13.11 ölçümü: gün başına 7-31 (ort. 16) hamle
 T0, T1, ADIM = 9 * 60 + 55, 18 * 60 + 15, 5
 SERI_ALT = 9 * 60 + 50          # bundan önceki seri kayıtları seans dışı/bayat (05.11'de 07:53 kaydı var): kullanılmaz
 OLAY_ESIK = 5.0                 # SOZLESME §5 gunun_olayi: |fiyat| >= %5 ya da |kurum net / hacim| >= %5
@@ -143,25 +152,32 @@ def uret(gun: str, kok: Path = KOK, kesik: int | None = None) -> dict | None:
             out.append(None if (j < 0 or not o) else int(round((an[j][1] / o - 1) * 1e4)))
         return out
 
-    P, P0, BK, BN, SK, SN, M = [], [], [], [], [], [], []
+    P, P0, BK, BN, SK, SN = [], [], [], [], [], []
+    KN = [[] for _ in KF]
     for h in hisseler:
         pd = fiyat_dizi(h)
         p0 = next((i for i, v in enumerate(pd) if v is not None), len(K))
         pd = [v if v is not None else 0 for v in pd]
-        bk, bn, sk, sn, mm = [], [], [], [], []
+        bk, bn, sk, sn = [], [], [], []
+        kn = [[] for _ in KF]
         for m in s_kare:
             rows = seri(m).get(h) if m is not None else None
             if not rows:
-                bk.append(-1); bn.append(0); sk.append(-1); sn.append(0); mm.append(0)
+                bk.append(-1); bn.append(0); sk.append(-1); sn.append(0)
+                for x in kn:
+                    x.append(0)
                 continue
             al = max(rows, key=lambda r: r[2])
             sa = min(rows, key=lambda r: r[2])
-            ml = next((r[2] for r in rows if r[0] == "MLB"), 0)
+            net = {r[0]: r[2] for r in rows}
             bk.append(kidx(al[0]) if al[2] > 0 else -1); bn.append(_mn10(al[2]) if al[2] > 0 else 0)
             sk.append(kidx(sa[0]) if sa[2] < 0 else -1); sn.append(_mn10(sa[2]) if sa[2] < 0 else 0)
-            mm.append(_mn10(ml))
+            for x, kk in zip(kn, KF):
+                x.append(_mn10(net.get(kk, 0)))
         P.append(_delta(pd)); P0.append(p0); BK.append(bk); BN.append(_delta(bn))
-        SK.append(sk); SN.append(_delta(sn)); M.append(_delta(mm))
+        SK.append(sk); SN.append(_delta(sn))
+        for X, x in zip(KN, kn):
+            X.append(_delta(x))
     xu = fiyat_dizi("XU030") if "XU030" in onceki else [None] * len(K)
     x0 = next((i for i, v in enumerate(xu) if v is not None), len(K))
     xu = [v if v is not None else 0 for v in xu]
@@ -192,11 +208,13 @@ def uret(gun: str, kok: Path = KOK, kesik: int | None = None) -> dict | None:
         olay.append([m - T0, hi, kri, oti[tip], ONEM.get(a.get("onem"), 1)])
     olay.sort()
 
+    hm = hamleler(hisseler, K, s_anlar, seri, h_anlar, h_yol, fseri, onceki, kesik, kidx)
     go = gunun_olayi(hisseler, K, s_kare, seri, h_anlar, h_yol, P, P0, kidx)
     son_seri = s_anlar[-1]
     return {"v": SURUM, "gun": gun, "t0": saat(T0), "adim": ADIM, "n": len(K),
             "h": hisseler, "k": kurumlar, "ka": [_ad(k) for k in kurumlar],
-            "p": P, "p0": P0, "bk": BK, "bn": BN, "sk": SK, "sn": SN, "m": M,
+            "p": P, "p0": P0, "bk": BK, "bn": BN, "sk": SK, "sn": SN,
+            "kf": KF, "kfa": [_ad(k) for k in KF], "kn": KN, "hm": hm, "hme": HME,
             "x": _delta(xu), "x0": x0,
             "sa": _delta([(m - T0) if m is not None else -1 for m in s_kare]),
             "o": olay, "ot": ot, "ota": [TIP_AD.get(t, t) for t in ot], "go": go,
@@ -208,6 +226,72 @@ def _geri(d: list[int]) -> list[int]:
     for v in d:
         s += v
         out.append(s)
+    return out
+
+
+def hamleler(hisseler, K, s_anlar, seri, h_anlar, h_yol, fseri, onceki, kesik, kidx, esik=None) -> list[list[int]]:
+    """Dikkat çekici hamleler. Kare t_k: uç kayıtlar m_k = son kayıt <= t_k, m_p = son kayıt <= t_k - 15 (yoksa ve
+    t_k - 15 seans açılışından (10:00) önceyse gün başı = 0). Hepsi <= t_k: sızıntı yok. Tüm kurumlar aday."""
+    esik = esik or HME
+    hac = {}
+
+    def hacim(m):
+        if m not in hac:
+            hac[m] = _json(h_yol[m]) or {}
+        return hac[m]
+
+    fdk = {}
+    for h in hisseler:
+        an = sorted((dk(a), v) for a, v in (fseri.get(h) or {}).items() if v and (kesik is None or dk(a) <= kesik))
+        fdk[h] = ([a for a, _ in an], [v for _, v in an])
+
+    def fiyat(h, m):
+        mins, vals = fdk[h]
+        j = bisect.bisect_right(mins, m) - 1
+        return vals[j] if j >= 0 else None
+
+    out, son = [], {}
+    for t in K:
+        mk = _onceki_kayit(s_anlar, t)
+        if mk is None:
+            continue
+        mp = _onceki_kayit(s_anlar, t - HM_PENCERE)
+        if mp is None:
+            if t - HM_PENCERE >= 600:
+                continue            # gün ortasında başlayan veri: ilk kayıt birikmiş neti taşır, hamle değil
+        elif mk == mp or mk - mp > HM_BOSLUK:
+            continue
+        # hacim uçları (seri dakikasından en çok 5 dk geride); yoksa pay = -1, yalnız büyük eşik geçer
+        hk = _onceki_kayit(h_anlar, mk) if h_anlar else None
+        hp = (_onceki_kayit(h_anlar, mp) if h_anlar else None) if mp is not None else -1
+        hac_ok = hk is not None and mk - hk <= 5 and hp is not None and (mp is None or mp - hp <= 5)
+        Sk, Sp = seri(mk), (seri(mp) if mp is not None else {})
+        for hi, h in enumerate(hisseler):
+            rk = {r[0]: r[2] for r in Sk.get(h) or []}
+            if not rk:
+                continue
+            rp = {r[0]: r[2] for r in Sp.get(h) or []}
+            vol = None
+            if hac_ok:
+                vol = (hacim(hk).get(h) or 0) - ((hacim(hp).get(h) or 0) if mp is not None else 0)
+            fk = fiyat(h, mk)
+            fp = fiyat(h, mp) if mp is not None else None
+            fp = fp or onceki.get(h)
+            fb = int(round((fk / fp - 1) * 1e4)) if fk and fp else 0
+            for kr in sorted(set(rk) | set(rp)):
+                d = rk.get(kr, 0) - rp.get(kr, 0)
+                ad = abs(d) / 1e6
+                if ad < esik["mn"]:
+                    continue
+                pay = int(round(abs(d) / vol * 100)) if vol and vol > 0 else -1
+                if not (ad >= esik["buyuk"] or pay >= esik["pay"]):
+                    continue
+                key = (h, kr, d > 0)
+                if key in son and t - son[key] < HM_TEKRAR:
+                    continue
+                son[key] = t
+                out.append([t - T0, hi, kidx(kr), _mn10(d), pay, fb])
+    out.sort(key=lambda x: (x[0], x[1], -abs(x[3]), x[2]))
     return out
 
 
@@ -288,7 +372,7 @@ def index_yaz(cikti: Path = CIKTI) -> list[dict]:
             continue
         b = p.read_bytes()
         bos = sum(1 for v in _geri(d["sa"]) if v < 0)
-        satir.append({"gun": d["gun"], "n": d["n"], "son": d.get("son"), "olay": len(d.get("o") or []),
+        satir.append({"gun": d["gun"], "n": d["n"], "son": d.get("son"), "olay": len(d.get("o") or []), "hm": len(d.get("hm") or []),
                       "go": (d.get("go") or {}).get("metin"), "bos_kare": bos,
                       "kb_gz": round(len(gzip.compress(b, 9)) / 1024, 1)})
     metin = json.dumps({"v": SURUM, "gunler": satir}, ensure_ascii=False, separators=(",", ":"))
