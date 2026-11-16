@@ -104,14 +104,9 @@ def uret(gun: str | None = None) -> dict | None:
         say = [x[1] for x in p if x[1] is not None]
         notr = sum(1 for x in p if x[1] is None and x[2] is not None)
         puanli = sorted([x for x in p if x[2] is not None], key=lambda x: x[2])
-        s = f"Alarm {len(al)} (ilk kademe {sum(1 for a in al if a.get('ilk'))}) · 30′ isabet {_oran(say)}" + (f" (+{notr} nötr)" if notr else "")
-        if puanli:
-            ad = lambda x: f"{x[0]['an']} {x[0]['hisse']} {TIP_KISA.get(x[0]['tip'], x[0]['tip'])} {x[0].get('kurum') or ''}".strip()  # noqa: E731
-            iyi, kotu = puanli[-1], puanli[0]
-            s += f" · en iyi {ad(iyi)} {A.yzd(iyi[2])}"
-            if kotu is not iyi and kotu[2] < 0:
-                s += f" · en kötü {ad(kotu)} {A.yzd(kotu[2])}"
-        satir.append(s)
+        # W2 #7 (16.11): "en iyi/en kötü alarm" satırı kaldırıldı (tek alarmı öne çıkarmak yön iddiası gibi okunuyordu).
+        # Yerine canlı isabetten türeyen tek sade cümle; etiket de sayıdan gelir, sabit yazılmış kanıt cümlesi yok.
+        satir.append(_alarm_satiri(len(al), say, notr))
         tr = {"ters": [], "yonunde": []}
         for a, isb, _ in p:
             t_ = a.get("trend") or piyasa_trend(a.get("yon"), a["an"], f)
@@ -138,15 +133,45 @@ def uret(gun: str | None = None) -> dict | None:
         if len(parca) > 2:
             satir.append("Yarına devreden: " + parca[2])
     satir = satir[:8]
-    try:   # strateji defteri: en çok 1 satır (akd30_strateji; 18:10 kapanış listesi)
-        import akd30_strateji
-        ss = akd30_strateji.gunsonu_satiri(gun)
-        if ss:
-            satir.append(ss)
-    except Exception:  # noqa: BLE001
-        pass
+    ss = _strateji_satiri(gun)   # W2 #8: "S1/S2/S3 · kayıt gün" jargonu yerine sade cümle
+    if ss:
+        satir.append(ss)
     satir = satir + [NOT]
     return {"gun": gun, "an": an, "uretim": dt.datetime.now().strftime("%H:%M"), "satirlar": satir, "metin": metin(satir)}
+
+
+def _alarm_satiri(n_alarm: int, say: list[bool], notr: int) -> str:
+    """W2 #7: tek sade cümle, hepsi günün verisinden. Yön iddiası ve tek alarm vurgusu yok."""
+    if not say:
+        satir = f"Alarm {n_alarm} · 30 dk sonucu henüz yok"
+    else:
+        pay = 100.0 * sum(say) / len(say)
+        etiket = "yazı-tura" if 45 <= pay <= 55 else ("ipucu" if pay < 70 else "güçlü ipucu")
+        satir = (f"Alarm {n_alarm} · 30 dk sonrasında {_oran(say)} tuttu (%{pay:.0f})"
+                 + (f", {notr} alarmda fiyat değişmedi" if notr else "") + f" — {etiket}")
+    return satir + "; alarm tek başına karar tetiği değil."
+
+
+def _strateji_satiri(gun: str) -> str | None:
+    """W2 #8: kapanış denemesi (akd30_strateji defteri) sade Türkçe. Veri yoksa None; sayı uydurmaz."""
+    try:
+        import akd30_strateji as S
+        k = S._oku(S.ARSIV / f"{gun}.json")
+        if not k or not k.get("tetik"):
+            return None
+        li = [x["h"] for x in (k.get("liste") or []) if x.get("h")]
+        kayit = S.karne(gun).get("kayit_gun", 1)
+        s = ("Kapanış denemesi: bugün " + (f"{len(li)} hisse ({', '.join(li[:3])}{'…' if len(li) > 3 else ''})" if li else "liste yok"))
+        dun = [y for y in sorted(S.ARSIV.glob("*.json")) if y.stem < gun][-1:]
+        if dun:
+            r = [v["r"] for v in ((S._oku(dun[0]) or {}).get("sonuc") or {}).get("S1", {}).values() if "r" in v]
+            if r:
+                ort = sum(r) / len(r)
+                s += (f" · dün {len(r)} hissenin {sum(1 for x in r if x > 0)}'ı ertesi açılışta artıdaydı "
+                      f"(ortalama {A.yzd(ort)} puan)")
+        return s + f" · kayıt {kayit}/{S.HEDEF_GUN} gün"
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def metin(satirlar: list[str]) -> str:

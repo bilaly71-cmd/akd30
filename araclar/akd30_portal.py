@@ -61,12 +61,18 @@ def ta_bolge_yuk(gun: str | None, n: int = 4) -> dict | None:
 # + pencere.skor'un dilim anahtarları (g hariç). Sayfa ağırı yalnız onu kullanan bölüm açıkken çeker (dilim seçili, kurum odası,
 # yakın izleme, yüzen pencere). Hafif pencere.p yalnız {w: {bas, bit}} (dilim düğmeleri) + p['5'].kart ("Şimdi" şeridi her zaman).
 AGIR_P_KALAN = {"5": ("kart",)}
+# 16.11 (S6 bütçe): hafif gövde 40 KB gzip bütçesi. Hafifte son HAFIF_ALARM alarm kalır (sayfa son olayları ve ham "?"
+# metnini buradan okur), eskiler agir["alarmlar_eski"]'ne taşınır — veri kaybı yok. Fırsat defterinin işlem satırları
+# (firsat.gunici.defter.satir) ağıra gider; özet (defter.ozet) hafifte kalır, sayfa satırları defter bölümü açılınca çeker.
+HAFIF_ALARM = 20
+HAFIF_BUTCE = 40960   # 40 KB gzip; aşarsa bol() sırayla alarm kırpar, sonra devir/mg'yi ağıra atar (hepsi agir'de kalır)
+HAFIF_DEFTER_SATIR = 3   # son 3 işlem satırı hafifte kalsın: defter sekmesi "kayıt yok" demesin, özet + son kayıtlar görünsün
 
 
 def bol(d: dict) -> tuple[dict, dict]:
     """Eski biçim gövdeyi (yakin + tam pencere) hafif + ağır olarak böler; girdiyi değiştirmez."""
     hafif = dict(d)
-    agir = {"yakin": hafif.pop("yakin", None), "p": None, "skor": None}
+    agir = {"yakin": hafif.pop("yakin", None), "p": None, "skor": None, "etki": None}
     pen = hafif.get("pencere")
     if isinstance(pen, dict):
         pen = dict(pen)
@@ -75,10 +81,52 @@ def bol(d: dict) -> tuple[dict, dict]:
             agir["p"] = p
             pen["p"] = {w: {k: v[k] for k in ("bas", "bit", *AGIR_P_KALAN.get(w, ())) if k in v}
                         for w, v in p.items() if isinstance(v, dict)}
+        if pen.get("etki") is not None:
+            agir["etki"] = pen.pop("etki")   # kart içi "alım başından beri" satırı; sayfada her okuması korumalı (yoksa satır çizilmez)
         sk = pen.get("skor")
         if isinstance(sk, dict):
             agir["skor"] = {w: v for w, v in sk.items() if w != "g"}
             pen["skor"] = {w: v for w, v in sk.items() if w == "g"}
+        hafif["pencere"] = pen
+    al = hafif.get("alarmlar")
+    agir["alarmlar_eski"] = None
+    if isinstance(al, list) and len(al) > HAFIF_ALARM:
+        agir["alarmlar_eski"] = al[:-HAFIF_ALARM]
+        hafif["alarmlar"] = al[-HAFIF_ALARM:]
+    agir["defter_satir"] = None
+    fr = hafif.get("firsat")
+    gi = fr.get("gunici") if isinstance(fr, dict) else None
+    df = gi.get("defter") if isinstance(gi, dict) else None
+    sat = df.get("satir") if isinstance(df, dict) else None
+    if isinstance(sat, list) and len(sat) > HAFIF_DEFTER_SATIR:
+        agir["defter_satir"] = sat
+        fr = dict(fr); gi = dict(gi); df = dict(df)
+        df["satir"] = sat[-HAFIF_DEFTER_SATIR:]
+        gi["defter"] = df; fr["gunici"] = gi; hafif["firsat"] = fr
+    return _butceye_indir(hafif, agir)
+
+
+def _gz(d: dict) -> int:
+    import gzip
+    return len(gzip.compress(_js(d), 6))
+
+
+def _butceye_indir(hafif: dict, agir: dict) -> tuple[dict, dict]:
+    """Hafif gövde HAFIF_BUTCE'yi aşıyorsa en az zararlı sırayla kırpar; kesilen her şey agir'e taşınır (veri kaybı yok)."""
+    if _gz(hafif) <= HAFIF_BUTCE:
+        return hafif, agir
+    al = hafif.get("alarmlar")
+    while isinstance(al, list) and len(al) > 8 and _gz(hafif) > HAFIF_BUTCE:
+        kes = max(1, len(al) - 8 if len(al) - 8 < 4 else 4)
+        agir["alarmlar_eski"] = al[:kes] + (agir.get("alarmlar_eski") or [])
+        al = al[kes:]
+        hafif["alarmlar"] = al
+    for anah in ("devir", "mg"):   # kart içi ek katmanlar (dün devreden, mini grafik); sayfada okuması korumalı
+        pen = hafif.get("pencere")
+        if _gz(hafif) <= HAFIF_BUTCE or not (isinstance(pen, dict) and pen.get(anah) is not None):
+            continue
+        pen = dict(pen)
+        agir[anah] = pen.pop(anah)
         hafif["pencere"] = pen
     return hafif, agir
 

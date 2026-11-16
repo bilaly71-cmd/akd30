@@ -39,7 +39,9 @@ def test_bol_hafif_agir():
 
 def test_bol_eksik_alanlar():
     h, a = ap.bol({"gun": "2026-11-13", "anlik": [], "anlik_ozet": [], "pencere": None, "yakin": None})
-    assert a == {"yakin": None, "p": None, "skor": None} and h["pencere"] is None and "yakin" not in h
+    # 16.11 (S6): agir'e yeni kesinti anahtarları eklendi (alarmlar_eski, defter_satir, etki) — hepsi None kalmalı
+    assert all(v is None for v in a.values()) and {"yakin", "p", "skor"} <= set(a)
+    assert h["pencere"] is None and "yakin" not in h
 
 
 def test_hafif_gercek_veride_kucuk():
