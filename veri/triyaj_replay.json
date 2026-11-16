@@ -1,5 +1,5 @@
 {
- "uretim": "2026-11-15T05:19",
+ "uretim": "2026-11-16T20:47",
  "gunler": [
   "2026-11-02",
   "2026-11-03",
@@ -10,7 +10,8 @@
   "2026-11-10",
   "2026-11-11",
   "2026-11-12",
-  "2026-11-13"
+  "2026-11-13",
+  "2026-11-16"
  ],
  "skor": "100*max(alici,|satici|)/hacim + 1.2*min(alarm_90dk,4) + |fiyat%|",
  "hacim_taban": 0.08,
@@ -1146,18 +1147,114 @@
      "en_kotu_saat_gecis": 12,
      "kisa_ziyaret_10dk": 37,
      "gun": "2026-11-13"
+    },
+    {
+     "skor_ust_medyan": 16.39,
+     "skor_4_medyan": 12.97,
+     "bofa_en_buyuk_one_cikanda": "14/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 9
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 9
+      }
+     ],
+     "one_cikan_medyan": 3,
+     "one_cikan_min": 3,
+     "one_cikan_max": 3,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "AEFES",
+      "ASTOR",
+      "BIMAS",
+      "GARAN",
+      "KCHOL",
+      "KRDMD",
+      "PETKM",
+      "SASA",
+      "SISE",
+      "TCELL",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.233,
+     "gecis_toplam": 56,
+     "en_kotu_saat_gecis": 13,
+     "kisa_ziyaret_10dk": 19,
+     "gun": "2026-11-16"
     }
    ],
    "r60": {
     "one_cikan": {
-     "n": 411,
-     "ort": 0.636,
-     "medyan": 0.445
+     "n": 444,
+     "ort": 0.622,
+     "medyan": 0.436
     },
     "sessiz": {
-     "n": 2466,
-     "ort": 0.59,
-     "medyan": 0.446
+     "n": 2664,
+     "ort": 0.58,
+     "medyan": 0.437
     }
    },
    "kapi": {
@@ -1191,7 +1288,10 @@
      "2026-11-12: bir hissede 60 dk icinde 13 gecis",
      "2026-11-13: gun icinde tekil 17 hisse",
      "2026-11-13: gecis 0.463/hisse-saat",
-     "2026-11-13: bir hissede 60 dk icinde 12 gecis"
+     "2026-11-13: bir hissede 60 dk icinde 12 gecis",
+     "2026-11-16: gun icinde tekil 11 hisse",
+     "2026-11-16: gecis 0.233/hisse-saat",
+     "2026-11-16: bir hissede 60 dk icinde 13 gecis"
     ]
    }
   },
@@ -2289,18 +2389,114 @@
      "en_kotu_saat_gecis": 17,
      "kisa_ziyaret_10dk": 48,
      "gun": "2026-11-13"
+    },
+    {
+     "skor_ust_medyan": 16.39,
+     "skor_4_medyan": 12.97,
+     "bofa_en_buyuk_one_cikanda": "7/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 1,
+       "izle": 6
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 1,
+       "izle": 5
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 0,
+       "izle": 8
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 0,
+       "izle": 9
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 0,
+       "izle": 7
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 0,
+       "izle": 5
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 1,
+       "izle": 5
+      }
+     ],
+     "one_cikan_medyan": 1,
+     "one_cikan_min": 0,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 6,
+     "kontrol_n": 13,
+     "tekil_hisse": 11,
+     "tekil_liste": [
+      "AEFES",
+      "ASELS",
+      "ASTOR",
+      "BIMAS",
+      "ENKAI",
+      "GARAN",
+      "KCHOL",
+      "SASA",
+      "SISE",
+      "TCELL",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.242,
+     "gecis_toplam": 58,
+     "en_kotu_saat_gecis": 8,
+     "kisa_ziyaret_10dk": 20,
+     "gun": "2026-11-16"
     }
    ],
    "r60": {
     "one_cikan": {
-     "n": 215,
-     "ort": 0.586,
-     "medyan": 0.4
+     "n": 227,
+     "ort": 0.587,
+     "medyan": 0.404
     },
     "sessiz": {
-     "n": 3115,
-     "ort": 0.583,
-     "medyan": 0.442
+     "n": 3362,
+     "ort": 0.574,
+     "medyan": 0.433
     }
    },
    "kapi": {
@@ -2337,7 +2533,11 @@
      "2026-11-12: bir hissede 60 dk icinde 16 gecis",
      "2026-11-13: gun icinde tekil 17 hisse",
      "2026-11-13: gecis 0.504/hisse-saat",
-     "2026-11-13: bir hissede 60 dk icinde 17 gecis"
+     "2026-11-13: bir hissede 60 dk icinde 17 gecis",
+     "2026-11-16: medyan 1",
+     "2026-11-16: gun icinde tekil 11 hisse",
+     "2026-11-16: gecis 0.242/hisse-saat",
+     "2026-11-16: bir hissede 60 dk icinde 8 gecis"
     ]
    }
   },
@@ -3426,18 +3626,113 @@
      "en_kotu_saat_gecis": 3,
      "kisa_ziyaret_10dk": 0,
      "gun": "2026-11-13"
+    },
+    {
+     "skor_ust_medyan": 16.39,
+     "skor_4_medyan": 12.97,
+     "bofa_en_buyuk_one_cikanda": "15/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 2,
+       "izle": 4
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 2,
+       "izle": 6
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 2,
+       "izle": 7
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 2,
+       "izle": 5
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 2,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 2,
+     "one_cikan_min": 2,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "AEFES",
+      "ASELS",
+      "ASTOR",
+      "ENKAI",
+      "GARAN",
+      "KCHOL",
+      "SASA",
+      "SISE",
+      "TCELL",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.075,
+     "gecis_toplam": 18,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-16"
     }
    ],
    "r60": {
     "one_cikan": {
-     "n": 327,
-     "ort": 0.621,
-     "medyan": 0.413
+     "n": 357,
+     "ort": 0.614,
+     "medyan": 0.411
     },
     "sessiz": {
-     "n": 3115,
-     "ort": 0.583,
-     "medyan": 0.442
+     "n": 3362,
+     "ort": 0.574,
+     "medyan": 0.433
     }
    },
    "kapi": {
@@ -3454,7 +3749,8 @@
      "2026-11-12: medyan 1.0",
      "2026-11-12: bir hissede 60 dk icinde 3 gecis",
      "2026-11-13: gun icinde tekil 14 hisse",
-     "2026-11-13: bir hissede 60 dk icinde 3 gecis"
+     "2026-11-13: bir hissede 60 dk icinde 3 gecis",
+     "2026-11-16: gun icinde tekil 10 hisse"
     ]
    }
   },
@@ -4551,18 +4847,113 @@
      "en_kotu_saat_gecis": 2,
      "kisa_ziyaret_10dk": 0,
      "gun": "2026-11-13"
+    },
+    {
+     "skor_ust_medyan": 16.39,
+     "skor_4_medyan": 12.97,
+     "bofa_en_buyuk_one_cikanda": "15/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 4,
+       "izle": 2
+      }
+     ],
+     "one_cikan_medyan": 3,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 10,
+     "tekil_liste": [
+      "ASELS",
+      "ASTOR",
+      "ENKAI",
+      "GARAN",
+      "KCHOL",
+      "KRDMD",
+      "SASA",
+      "SISE",
+      "TCELL",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.071,
+     "gecis_toplam": 17,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-16"
     }
    ],
    "r60": {
     "one_cikan": {
-     "n": 464,
-     "ort": 0.636,
-     "medyan": 0.45
+     "n": 501,
+     "ort": 0.627,
+     "medyan": 0.445
     },
     "sessiz": {
-     "n": 3112,
-     "ort": 0.583,
-     "medyan": 0.442
+     "n": 3359,
+     "ort": 0.573,
+     "medyan": 0.433
     }
    },
    "kapi": {
@@ -4572,7 +4963,8 @@
      "2026-11-05: gun icinde tekil 13 hisse",
      "2026-11-09: gun icinde tekil 11 hisse",
      "2026-11-11: gun icinde tekil 13 hisse",
-     "2026-11-13: gun icinde tekil 12 hisse"
+     "2026-11-13: gun icinde tekil 12 hisse",
+     "2026-11-16: gun icinde tekil 10 hisse"
     ]
    }
   },
@@ -5658,18 +6050,110 @@
      "en_kotu_saat_gecis": 2,
      "kisa_ziyaret_10dk": 0,
      "gun": "2026-11-13"
+    },
+    {
+     "skor_ust_medyan": 16.39,
+     "skor_4_medyan": 12.97,
+     "bofa_en_buyuk_one_cikanda": "14/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 5
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 8
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 2
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 3,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 7,
+     "tekil_liste": [
+      "ASTOR",
+      "BIMAS",
+      "GARAN",
+      "KCHOL",
+      "SISE",
+      "TCELL",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.054,
+     "gecis_toplam": 13,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-16"
     }
    ],
    "r60": {
     "one_cikan": {
-     "n": 459,
-     "ort": 0.623,
-     "medyan": 0.428
+     "n": 497,
+     "ort": 0.61,
+     "medyan": 0.42
     },
     "sessiz": {
-     "n": 3116,
-     "ort": 0.585,
-     "medyan": 0.445
+     "n": 3361,
+     "ort": 0.574,
+     "medyan": 0.435
     }
    },
    "kapi": {
@@ -6763,18 +7247,109 @@
      "en_kotu_saat_gecis": 1,
      "kisa_ziyaret_10dk": 0,
      "gun": "2026-11-13"
+    },
+    {
+     "skor_ust_medyan": 16.39,
+     "skor_4_medyan": 12.97,
+     "bofa_en_buyuk_one_cikanda": "14/16",
+     "kontrol": [
+      {
+       "an": "10:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "11:30",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "12:30",
+       "one_cikan": 4,
+       "izle": 5
+      },
+      {
+       "an": "14:30",
+       "one_cikan": 4,
+       "izle": 3
+      },
+      {
+       "an": "15:00",
+       "one_cikan": 4,
+       "izle": 4
+      },
+      {
+       "an": "15:30",
+       "one_cikan": 3,
+       "izle": 4
+      },
+      {
+       "an": "16:00",
+       "one_cikan": 3,
+       "izle": 7
+      },
+      {
+       "an": "16:30",
+       "one_cikan": 3,
+       "izle": 6
+      },
+      {
+       "an": "17:00",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "17:30",
+       "one_cikan": 3,
+       "izle": 3
+      },
+      {
+       "an": "18:00",
+       "one_cikan": 3,
+       "izle": 3
+      }
+     ],
+     "one_cikan_medyan": 4,
+     "one_cikan_min": 3,
+     "one_cikan_max": 4,
+     "sifir_kontrol": 0,
+     "kontrol_n": 13,
+     "tekil_hisse": 6,
+     "tekil_liste": [
+      "ASTOR",
+      "GARAN",
+      "KCHOL",
+      "SISE",
+      "TCELL",
+      "TRMET"
+     ],
+     "gecis_hisse_saat": 0.046,
+     "gecis_toplam": 11,
+     "en_kotu_saat_gecis": 2,
+     "kisa_ziyaret_10dk": 0,
+     "gun": "2026-11-16"
     }
    ],
    "r60": {
     "one_cikan": {
-     "n": 461,
-     "ort": 0.63,
-     "medyan": 0.44
+     "n": 499,
+     "ort": 0.616,
+     "medyan": 0.43
     },
     "sessiz": {
-     "n": 3111,
-     "ort": 0.583,
-     "medyan": 0.442
+     "n": 3358,
+     "ort": 0.573,
+     "medyan": 0.432
     }
    },
    "kapi": {
@@ -6809,26 +7384,26 @@
   "alarm_kat": 1.2,
   "acik": false,
   "profil": [
-   4.1,
-   140.3,
-   76.9,
-   78.5,
-   62.2,
-   56.2,
-   45.9,
+   4.4,
+   139.7,
+   76.2,
+   78.2,
+   62.4,
+   59.0,
+   46.8,
    45.3,
-   36.0,
-   40.7,
-   42.4,
-   49.3,
-   44.2,
-   54.3,
-   71.0,
-   52.2,
-   78.3,
-   22.0
+   36.9,
+   40.5,
+   42.2,
+   49.9,
+   44.8,
+   54.9,
+   68.2,
+   51.5,
+   76.7,
+   22.3
   ],
-  "not": "Deneme ayarı: 10 günlük testte ekranda aynı anda medyan 2-4 hisse öne çıktı, ama gün boyu toplam 5-11 farklı hisse (hedef en çok 9).",
-  "kaynak": "triyaj_replay.json 2026-11-15"
+  "not": "Deneme ayarı: 11 günlük testte ekranda aynı anda medyan 2-4 hisse öne çıktı, ama gün boyu toplam 5-11 farklı hisse (hedef en çok 9).",
+  "kaynak": "triyaj_replay.json 2026-11-16"
  }
 }

@@ -38,10 +38,12 @@ KOK = Path(__file__).resolve().parents[1]
 HAM = Path("C:/dev/takas-analiz/data/raw")
 PANO = HAM / "akd30_pano"
 KARNE = HAM / "akd30_karne"
+ANLIK = HAM / "anlik"
 CIKTI = KOK / "veri" / "triyaj_replay.json"
 JS = Path("C:/dev/PORTAL/public/akd30-triyaj.js")
 
 ONW = {"yuksek": 2.0, "orta": 1.0}
+IZLENEN = ["MLB", "YKR", "GRM", "IYM"]  # arsivdeki izlenen kurumlar (BofA, Yapi Kredi, Garanti, Is)
 DILIMLER = list(range(570, 1110, 30))  # 09:30 .. 18:00 dilim baslari (dk)
 # Fintables mumlar_5dk_gh, 30 hisse toplam TL hacim (mn), 15.11.2026'da cekildi.
 HACIM_PROFIL = {
@@ -55,6 +57,9 @@ HACIM_PROFIL = {
     "2026-11-11": [345, 14507, 5968, 8923, 9878, 8567, 6040, 4696, 4129, 3486, 4037, 4617, 3807, 3739, 3126, 4984, 8014, 2313],
     "2026-11-12": [397, 17259, 9478, 7719, 4630, 5772, 3760, 4225, 2761, 2893, 8427, 6390, 6429, 17022, 7246, 6611, 7314, 2866],
     "2026-11-13": [317, 13947, 6991, 8700, 6046, 7446, 4667, 3558, 2332, 2961, 4400, 6324, 5021, 5023, 6090, 4289, 7086, 2768],
+    # 16.11: gun sonu arsivi yok; anlik/2026-11-16/seri_hacim kumulatif TL hacminden uretildi
+    # (12:47-14:10 ve kisa toplayici bosluklarinda dogrusal ara deger; gun toplami 99.517 mn dogru).
+    "2026-11-16": [712, 13250, 6895, 7492, 6484, 8633, 5554, 4513, 4513, 3870, 4012, 5598, 5013, 6033, 4073, 4448, 5963, 2461],
 }
 HACIM_TABAN = 0.08  # acilisin ilk dakikalarinda payda patlamasin (canli sayfa da ayni tabani kullanir)
 SEANS_BAS, SEANS_SON = 10 * 60, 18 * 60  # degerlendirme penceresi
@@ -86,11 +91,74 @@ def hacim_payi(gun: str, m: int) -> float:
 
 
 # ───────────────────────── veri yukleme ─────────────────────────
+def alarm_yukle(gun: str) -> list[tuple[int, str, float]]:
+    alarm = []
+    fa = KARNE / f"{gun}.json"
+    if fa.exists():
+        for a in json.loads(fa.read_text(encoding="utf-8")).get("sonuclar", []):
+            if a.get("an") and a.get("hisse"):
+                alarm.append((dk(a["an"]), a["hisse"], ONW.get(a.get("onem"), 0.5)))
+    return alarm
+
+
+def gun_yukle_anlik(gun: str) -> dict | None:
+    """Gun sonu arsivi henuz yazilmadiysa dakika anlik goruntulerinden ayni yapiyi kurar.
+
+    anlik/<gun>/seri/HHMM.json: {kod: [[kurum, lot, tl], ...]} kumulatif net
+    anlik/<gun>/seri_hacim/HHMM.json: {kod: kumulatif TL hacim}
+    Seri secimi arsivle ayni: izlenen 4 kurum + gun sonu |net| en buyuk 3 diger.
+    """
+    d = ANLIK / gun
+    sd, hd, fyol = d / "seri", d / "seri_hacim", d / "fiyat_1dk.json"
+    if not (sd.is_dir() and hd.is_dir() and fyol.exists()):
+        return None
+    kareler = []
+    for p in sorted(sd.glob("[0-9][0-9][0-9][0-9].json")):
+        try:
+            X = json.loads(p.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if not isinstance(X, dict) or len(X) < 30:  # bos/yarim goruntu atlanir
+            continue
+        kareler.append((int(p.stem[:2]) * 60 + int(p.stem[2:4]), X))
+    if len(kareler) < 60:
+        return None
+    ts = [m for m, _ in kareler]
+    hacim: dict[str, float] = {}
+    for p in sorted(hd.glob("[0-9][0-9][0-9][0-9].json")):
+        try:
+            H = json.loads(p.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if not isinstance(H, dict) or len(H) < 30:
+            continue
+        for k, v in H.items():
+            hacim[k] = max(hacim.get(k, 0.0), float(v or 0))
+    F = json.loads(fyol.read_text(encoding="utf-8"))
+    fiy, onc = F.get("f", {}), F.get("onceki", {})
+    hisseler = {}
+    for kod in sorted(kareler[-1][1]):
+        son = {r[0]: float(r[2] or 0) for r in kareler[-1][1].get(kod, []) if isinstance(r, list) and len(r) >= 3}
+        digerler = sorted((k for k in son if k not in IZLENEN), key=lambda k: -abs(son[k]))[:3]
+        sec = [k for k in IZLENEN if k in son] + digerler
+        seri = {k: [] for k in sec}
+        p_list, sonf = [], None
+        for m, X in kareler:
+            net = {r[0]: float(r[2] or 0) / 1000.0 for r in X.get(kod, []) if isinstance(r, list) and len(r) >= 3}
+            for k in sec:
+                seri[k].append(net.get(k, seri[k][-1] if seri[k] else 0.0))
+            f = (fiy.get(kod) or {}).get(hhmm(m))
+            sonf = float(f) if f else sonf
+            p_list.append(sonf)
+        hisseler[kod] = {"p": p_list, "o": onc.get(kod), "seri": seri, "hacim": hacim.get(kod, 0.0)}
+    return {"gun": gun, "t": ts, "h": hisseler, "alarm": alarm_yukle(gun), "kaynak": "anlik"}
+
+
 def gun_yukle(gun: str) -> dict | None:
     fk = PANO / "gunluk" / "kurum" / f"{gun}.json"
     fg = PANO / "gunluk" / f"{gun}.json"
     if not (fk.exists() and fg.exists()):
-        return None
+        return gun_yukle_anlik(gun)
     K = json.loads(fk.read_text(encoding="utf-8"))
     G = json.loads(fg.read_text(encoding="utf-8"))
     hac = {h["kod"]: float(h.get("hacim") or 0) for h in G.get("hisseler", [])}
@@ -108,13 +176,7 @@ def gun_yukle(gun: str) -> dict | None:
         for kk, v in (e.get("x") or {}).items():
             seri[kk] = v
         hisseler[kod] = {"p": p, "o": e.get("o"), "seri": seri, "hacim": hac.get(kod, 0.0)}
-    alarm = []
-    fa = KARNE / f"{gun}.json"
-    if fa.exists():
-        for a in json.loads(fa.read_text(encoding="utf-8")).get("sonuclar", []):
-            if a.get("an") and a.get("hisse"):
-                alarm.append((dk(a["an"]), a["hisse"], ONW.get(a.get("onem"), 0.5)))
-    return {"gun": gun, "t": ts, "h": hisseler, "alarm": alarm}
+    return {"gun": gun, "t": ts, "h": hisseler, "alarm": alarm_yukle(gun), "kaynak": "arsiv"}
 
 
 def skor_matrisi(D: dict) -> tuple[list[int], dict[str, list[float]], dict[str, list[float]]]:
@@ -343,7 +405,10 @@ def ozet_r(xs):
 
 
 def calistir(gunler: list[str] | None = None) -> dict:
-    gunler = gunler or sorted(p.stem for p in (PANO / "gunluk" / "kurum").glob("2026-*.json"))
+    if not gunler:
+        g = {p.stem for p in (PANO / "gunluk" / "kurum").glob("2026-*.json")}
+        g |= {p.name for p in ANLIK.glob("2026-*") if (p / "seri").is_dir() and (p / "fiyat_1dk.json").exists()}
+        gunler = sorted(g)
     veri = {g: gun_yukle(g) for g in gunler}
     veri = {g: v for g, v in veri.items() if v}
     mats = {g: skor_matrisi(v) for g, v in veri.items()}
