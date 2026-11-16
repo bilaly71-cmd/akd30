@@ -22,6 +22,7 @@ import datetime as dt
 import json
 import os
 import statistics
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -39,6 +40,13 @@ PAY = ["AEFES", "AKBNK", "AKSEN", "ALARK", "ARCLK", "ASELS", "ASTOR", "BIMAS", "
        "TRMET", "TSKB", "TTKOM", "TUPRS", "ULKER", "VAKBN", "VESTL", "YKBNK"]
 ENDEKS = "XU030"   # endeks vadelisi çift aylarda (12, 02, 04…)
 ARALIK_DK = 5
+# 16.11.2026: VIOP cekimi canli donguyu ac biraktiriyordu. 16.11'de 53 kosunun 10'u 5 dk'yi asti (en uzun 1.177 sn,
+# medyan 73 sn); sebep 144 sembolun 25'erli fetch'i ve asili kalan istekler (page.evaluate'in zaman asimi yok).
+# Iki katman: (1) JS tarafinda son tarih -> butce dolunca kalan toplu islem hic baslatilmaz, kodlar "butce" isaretlenir;
+# (2) buna ragmen adim BUTCE_SN'yi asarsa VIOP SOGUMA_DK boyunca atlanir (ikincil veri ana donguyu ac birakmasin).
+BUTCE_SN = 90      # VIOP adiminin duvar-saati butcesi
+SOGUMA_DK = 15     # butce asilirsa VIOP bu kadar dakika atlanir
+ISTEK_SN = 15      # tek fetch ust siniri (mevcut AbortSignal ile ayni)
 SEANS = (dt.time(9, 40), dt.time(18, 15))
 BAYAT_DK = 30      # vadelide son işlem spot zamanından bu kadar eskiyse "eski fiyat"
 SAPMA_ESIK = 0.5   # yüzde puan
@@ -49,7 +57,7 @@ TATIL = {dt.date(*x) for x in [
     (2026, 5, 29), (2026, 7, 15), (2026, 10, 29), (2027, 1, 1), (2027, 3, 9), (2027, 3, 10), (2027, 3, 11), (2027, 4, 23),
     (2027, 5, 17), (2027, 5, 18), (2027, 5, 19), (2027, 7, 15), (2027, 10, 29)]}
 
-_durum = {"son": None}
+_durum = {"son": None, "soguma": None, "atlanan": 0}
 
 
 def vade_sonu(yil: int, ay: int) -> dt.date:
@@ -194,6 +202,34 @@ def etiket(r: dict) -> dict | None:
     return {"tur": "normal", "metin": "Faiz kadar; olağan taşıma maliyeti"}
 
 
+# Butceli fiyat cekimi: akd30_canli._FIYAT ile ayni uc, iki farkla -> (a) her toplu islemden once son tarih bakilir,
+# gecmisse kalan kodlar istege bile cikmaz ("butce"); (b) her fetch Promise.race ile kalan sureye sikistirilir, yani
+# AbortSignal calismasa da tek istek butceyi asamaz. Donen sozluk _FIYAT ile ayni sekilde (kod -> {rt,t,c} | metin).
+_FIYAT_BUTCE = r"""async ([kodlar, bas, bit, res, bitis]) => {
+  const h = window.__akdH; if (!h) return {hata: 'baslik yok'};
+  const out = {};
+  for (let i = 0; i < kodlar.length; i += 25) {
+    const dilim = kodlar.slice(i, i + 25);
+    const kalan = bitis - Date.now();
+    if (kalan <= 0) { for (const k of dilim) out[k] = 'butce'; continue; }
+    const sure = Math.min(15000, kalan);
+    await Promise.all(dilim.map(async k => {
+      const url = `https://markets.fintables.com/barbar/udf/history?symbol=${k}&resolution=${res || 5}&from=${bas}&to=${bit}`;
+      const zaman = new Promise(r => setTimeout(() => r('zaman asimi'), sure));
+      const cek = (async () => {
+        try { const r = await fetch(url, {headers: h, signal: AbortSignal.timeout(sure)});
+              if (!r.ok) return r.status;
+              const d = await r.json();
+              return d.s === 'ok' ? {rt: !!d.realtime_price, t: d.t || [], c: d.c || []} : (d.s || 'bos'); }
+        catch (e) { return String(e).slice(0, 60); }
+      })();
+      out[k] = await Promise.race([cek, zaman]);
+    }));
+  }
+  return out;
+}"""
+
+
 def kodlar(bugun: dt.date) -> list[str]:
     vp, ve = vadeler(bugun), vadeler(bugun, cift=True)
     return ([ENDEKS] + [f"F_{ENDEKS}{a}" for a, _ in ve] + PAY + [f"F_{k}{a}" for k in PAY for a, _ in vp])
@@ -237,21 +273,41 @@ def gonder(govde: dict, zaman_asimi: float = 15) -> tuple[bool, str]:
         return False, f"portal {type(e).__name__}"
 
 
+def _soguma_kur(gecen: float) -> str:
+    """Adim butceyi astiysa VIOP'u SOGUMA_DK boyunca kapat; log'a tek ek yazi doner."""
+    if gecen < BUTCE_SN:
+        _durum["soguma"] = None
+        return ""
+    _durum["soguma"] = dt.datetime.now() + dt.timedelta(minutes=SOGUMA_DK)
+    return f" · BUTCE ASILDI ({gecen:.0f} sn) viop {SOGUMA_DK} dk atlanacak"
+
+
 def tur(o, an: str, fiyat_js: str, zorla: bool = False) -> str:
-    """akd30_canli.tur içinden her dakika çağrılır; 5 dk dolmadıysa / seans dışıysa hiçbir şey yapmaz ('')."""
+    """akd30_canli.tur içinden her dakika çağrılır; 5 dk dolmadıysa / seans dışıysa hiçbir şey yapmaz ('').
+
+    16.11.2026: fiyat_js artık kullanılmıyor (geriye uyum için duruyor); çekim _FIYAT_BUTCE ile yapılır, çünkü
+    page.evaluate'in zaman aşımı yok ve asılı bir fetch tüm canlı döngüyü bekletiyordu. Bütçe aşılırsa SOGUMA_DK.
+    """
     simdi = dt.datetime.now()
     if not zorla:
         if not (SEANS[0] <= simdi.time() <= SEANS[1]):
             return ""
         if _durum["son"] and (simdi - _durum["son"]).total_seconds() < ARALIK_DK * 60 - 5:
             return ""
+        if _durum["soguma"] and simdi < _durum["soguma"]:
+            _durum["atlanan"] += 1
+            return ""   # butce asildi: VIOP soguma bitene kadar atlanir (ana dongu beklemesin)
     _durum["son"] = simdi
+    atlanan, _durum["atlanan"] = _durum["atlanan"], 0
+    basla = time.monotonic()
     try:
         liste = kodlar(simdi.date())
         bas = int((simdi - dt.timedelta(days=5)).timestamp())
-        fiyat = o.page.evaluate(fiyat_js, [liste, bas, int(simdi.timestamp()) + 60, 5])
+        bitis_ms = int((time.time() + BUTCE_SN) * 1000)   # JS tarafi Date.now() ile kiyaslar
+        fiyat = o.page.evaluate(_FIYAT_BUTCE, [liste, bas, int(simdi.timestamp()) + 60, 5, bitis_ms])
         if not isinstance(fiyat, dict) or "hata" in fiyat:
-            return "viop başlık yok"
+            # Erken donus de butce muhasebesinden gecer: yavas ama basliksiz bir tur de sogumayi hak eder.
+            return "viop başlık yok" + _soguma_kur(time.monotonic() - basla)
         kap, desen = _temettu(simdi.date())
         sonuc = hesapla(fiyat, simdi, kap, desen)
         sonuc["seri"] = _seri_ekle(sonuc)
@@ -259,6 +315,13 @@ def tur(o, an: str, fiyat_js: str, zorla: bool = False) -> str:
         ok, pm = gonder(sonuc)
         dolu = sum(1 for r in sonuc["satir"] if r["v"][0].get("fark") is not None)
         hata = sum(1 for k in liste if not isinstance(fiyat.get(k), dict))
-        return f"viop {dolu}/{len(sonuc['satir'])} faiz %{sonuc['faiz']}" + (f" hata {hata}" if hata else "") + ("" if ok else f" {pm}")
+        butce = sum(1 for k in liste if fiyat.get(k) == "butce")
+        gecen = time.monotonic() - basla
+        ek = _soguma_kur(gecen)
+        return (f"viop {dolu}/{len(sonuc['satir'])} faiz %{sonuc['faiz']}"
+                + (f" hata {hata}" if hata else "") + (f" (butce {butce})" if butce else "")
+                + (f" {gecen:.0f} sn" if gecen >= BUTCE_SN / 3 else "")
+                + (f" · onceki {atlanan} tur atlandi" if atlanan else "") + ek + ("" if ok else f" {pm}"))
     except Exception as e:  # noqa: BLE001
-        return f"viop {type(e).__name__}: {str(e)[:80]}"
+        ek = _soguma_kur(time.monotonic() - basla)
+        return f"viop {type(e).__name__}: {str(e)[:80]}{ek}"
