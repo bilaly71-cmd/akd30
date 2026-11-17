@@ -77,6 +77,16 @@ def bugun_bilanco(gun: str) -> set:
         return set()
 
 
+# 17.11 T2_C #17 / ŞEF: canlı gün içi fırsat kuralı GÖLGEYE alındı. Sim +19,4 bp (örnek içi) ama canlı
+# defter XU030'a göre −2,8 bp (n72, 4 gün) ve bağımsız backtest −2,5 bp -> iki örnek-dışı sayı da eksi.
+# Eşik sertleştirme REDDEDİLDİ (aynı 9 güne daha çok uydurmak olurdu). Üretim + kayıt (firsat_gunici.kaydet)
+# 20 güne kadar aynen sürer; yalnız aday kartları ve defter çağrısı susar.
+# Yeniden açma kapısı: n_gün >= 20 VE canlı defter ozet.endeks.fazla_bp > +20 bp VE alıcı grubundan ters kurumlar çıkarılmış.
+GUNICI_ACIK = False
+GUNICI_NEDEN = ("gölge: canlı defter XU030'a göre −2,8 bp (n72, 4 gün), bağımsız backtest −2,5 bp; "
+                "kayıt 20 güne sürüyor, hüküm ≈ 04.12")
+
+
 def gunici_oneri(T, D, gun: str) -> dict:
     """Gun ici %0,6 long/short adaylari (donmus kural veri/firsat_gunici_kural.json); oneriler kayda yazilir, OOS karne."""
     try:
@@ -94,10 +104,12 @@ def gunici_oneri(T, D, gun: str) -> dict:
                     r["poz"] = {"saat": x["saat"], "no": x.get("no", 1), "yeni": x["saat"] == c.get("saat")}
         except Exception as e:  # noqa: BLE001 - defter hatasi oneri akisini dusurmesin
             c["defter"] = {"hata": str(e)[:80], "ozet": {}, "satir": []}
+        c["acik"] = GUNICI_ACIK   # 17.11 T2_C #17: gün içi fırsat kuralı GÖLGE — ekran/Telegram susar, kayıt sürer
+        c["neden"] = GUNICI_NEDEN
         c["kanit"] = {"hedef": kural["hedef"], "stop": kural["stop"], "ufuk_dk": kural["ufuk_dk"], "merdiven": kural.get("merdiven"), "surum": kural.get("surum"), "hedef_esnek": kural.get("hedef_esnek"), "kisa_kapali": kural.get("kisa_kapali"), "kurumlar": list(kural.get("kurumlar", {}).values()), "karne": k.get("durum")}
         return c
     except Exception as e:  # noqa: BLE001 - canli akis hicbir kosulda dusmesin
-        return {"hata": str(e)[:80], "uzun": [], "kisa": []}
+        return {"hata": str(e)[:80], "uzun": [], "kisa": [], "acik": GUNICI_ACIK, "neden": GUNICI_NEDEN}
 
 
 def izleme() -> dict:

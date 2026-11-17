@@ -36,8 +36,12 @@ def test_az_satirda_kirpma_yok():
     d = _govde(n_alarm=5, n_satir=2)
     h, a = ap.bol(d)
     assert len(h["alarmlar"]) == 5 and a["alarmlar_eski"] is None
+    # 18.11 (şef): HAFIF_DEFTER_SATIR 3'e geri alındı (AG.lazim defter sekmesini saymıyor, boş defter yanlış
+    # cümle gösteriyordu). Sınırın altında kırpma olmaz: satırlar hafifte kalır, ağıra kopya düşmez.
     assert h["firsat"]["gunici"]["defter"]["satir"] == d["firsat"]["gunici"]["defter"]["satir"]
-    assert a["defter_satir"] is None
+    assert a["defter_satir"] is None, "sınırın altında ağıra kopya gitmez"
+    h2, a2 = ap.bol(_govde(n_alarm=5, n_satir=0))
+    assert a2["defter_satir"] is None and h2["firsat"]["gunici"]["defter"]["satir"] == []
 
 
 def test_butce_asilirsa_kademeli_iner():

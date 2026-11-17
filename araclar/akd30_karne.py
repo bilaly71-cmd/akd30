@@ -16,7 +16,8 @@ Kurallar:
       gün kapandıysa günün son fiyatı kullanılır, durum "son_fiyat"; gün sürüyorsa "bekliyor" (puanlanmaz).
   - Beklenen yön: alis_satisa / ani_satis = aşağı; satis_alisa / ani_alis = yukarı;
       piyasa_donusu = kurum alıcıyken dönüş -> aşağı, satıcıyken -> yukarı (ölçü = kıyas endeksi);
-      faz_degisimi = toplama -> yukarı, dağıtım -> aşağı.
+      faz_degisimi = toplama -> yukarı, dağıtım -> aşağı; ta_akd / ta = alarmın `ta.yon` alanı
+      (long -> yukarı, short -> aşağı; 17.11'e kadar tanınmıyordu -> bu tipler hiç puanlanmıyordu).
   - Kıyas: fiyat_1dk'da "XU030" varsa o; yoksa BIST30 eşit ağırlık ortalaması (aynı kaynak, aynı dakika anahtarı,
       ek istek yok). XU030'u udf/history listesine eklemek akd30_canli'nin işi (Chrome içi istek); eklenince
       bu dosya kendiliğinden XU030'a geçer, "kiyas" alanı hangisinin kullanıldığını yazar.
@@ -28,6 +29,12 @@ Kurallar:
       Akış fiyatı aynı anda açıklar, sonraki barda tersine dönebilir (kripto.md §3) → "devam mı tersine mi" ölçüsü.
   - Ters yön: `ters` = n_puan − isabet, `p_ters` = tek yönlü binom P(X ≥ ters | n_puan, 0,5); tip ve tip×kurum.
       `kontra`: "aday" (n_puan ≥ 20, BH q < 0,05, aynı ufuktaki gruplar arası) | "ipucu" (ters > %50 ve p < 0,10).
+  - `kyn` (17.11) = alarmın kaynağı: "durum"/"log"/"replay" = ekranda görünen nüfus · "olay" = yalnız
+      `akd30_pano/ta_olay_<GUN>.jsonl`'de duran (üretilmiş, duruma girmemiş) alarm. Özetlerin TAMAMI görünen
+      nüfustan gelir; üretilen nüfus yalnız `genel_olay` / `tip_olay` / `n_olay` / `n_uretilen`'da.
+      Log satırı aynı alarmı `ta` yükü olmadan kurabildiği için olay satırı düşürülmez, görünen satırın yanında
+      ayrı kayıt olur; üretilen nüfus özeti çifti olan anahtarda olay satırını kullanır (çift sayım yok).
+      İki nüfus hiçbir yerde toplanmaz.
   - `rp` = 1: alarm canlıda üretilmedi, yeniden başlatmada replay ile kuruldu (logda "(replay)", ya da --replay ile
       yalnız yeniden üretildi). Özet `genel` tümü, `genel_canli` / `tip_canli` yalnız canlı.
   - ayrisma (B): beklenen yön alarmın `beklenen` alanı ("yukari"/"asagi"); yoksa None.
@@ -53,6 +60,12 @@ PANO = KOK / "data/raw/akd30_pano"
 ARSIV = KOK / "data/raw/akd30_karne"
 LOG = KOK / "logs/akd30_alarm.log"
 
+# 17.11 (T3-3): alarm kaynağı etiketi. İKİ NÜFUS KARIŞMAZ:
+#   "durum"/"log"/"replay" = Bilal'in ekranda gördüğü alarmlar (alarm_durum.json + log) -> `genel`, `genel_canli`
+#   "olay"                 = yalnız ta_olay_<GUN>.jsonl'de duran, üretilmiş ama duruma girmemiş alarmlar
+# Üretilen nüfus ("kural öngörüyor mu?") ayrı anahtarlarda: `genel_olay`, `tip_olay`, `n_olay`.
+KYN_GORUNEN = ("durum", "log", "replay")
+KYN_OLAY = "olay"
 UFUK = (15, 30, 60)
 FIYAT_TOL = 3
 KAPANIS_DK = 18 * 60          # sürekli işlem 18:00'de biter; veri bunu geçtiyse ya da saat 18:15'i geçtiyse gün kapalı
@@ -60,6 +73,11 @@ MIN_N = 20
 SURUM = 1
 
 YON = {"alis_satisa": -1, "ani_satis": -1, "satis_alisa": 1, "ani_alis": 1}
+# 17.11 (T3-3) eşleme düzeltmesi: ta_akd / ta alarmlarının beklenen yönü alarmın `ta.yon` alanında gelir
+# ("long"/"short"); tip YON'da olmadığı için beklenen_yon None dönüyor, bütün ta_akd alarmları puanlanmıyordu
+# (karne n=0 "karnesi yok" hükmü bir ölçüm hatasının ürünüydü).
+TA_TIP = ("ta_akd", "ta")
+TA_YON = {"long": 1, "short": -1}
 
 
 # ---------------------------------------------------------------- yardımcılar
@@ -94,6 +112,8 @@ def beklenen_yon(a: dict) -> int | None:
     tip = a.get("tip")
     if tip in YON:
         return YON[tip]
+    if tip in TA_TIP:   # 17.11: TA × akış alarmı; yön bölge olayından (akd30_ta_olay._alarm -> ta.yon)
+        return TA_YON.get(str((a.get("ta") or {}).get("yon") or ""))
     if tip == "ayrisma":   # B: alan alarmda; log kaynağında yoksa None
         return {"yukari": 1, "asagi": -1}.get(a.get("beklenen"))
     if tip == "piyasa_donusu":
@@ -141,15 +161,38 @@ def _rp(a: dict, loglar: list[tuple], varsayilan: int) -> int:
     return 1 if all(yakin) else 0
 
 
+def _olay_alarmlari(gun: str) -> list[dict]:
+    """`akd30_pano/ta_olay_<GUN>.jsonl` içindeki `kayit=="alarm"` satırları: akd30_ta_olay'ın canlıda ürettiği
+    alarm sözlüğünün tamamı, `ta` alt sözlüğü (ve `ta.yon`) dahil. Dosya yoksa/bozuksa boş liste (hata fırlatmaz)."""
+    out = []
+    yol = PANO / f"ta_olay_{gun}.jsonl"
+    try:
+        for satir in yol.read_text(encoding="utf-8").splitlines():
+            if '"alarm"' not in satir:
+                continue
+            try:
+                a = json.loads(satir)
+            except ValueError:
+                continue
+            if a.get("kayit") == "alarm" and a.get("an") and a.get("tip"):
+                a.pop("kayit", None)
+                out.append(a)
+    except OSError:
+        pass
+    return out
+
+
 def alarmlari_oku(gun: str, replay: bool = False) -> tuple[list[dict], list[str]]:
-    """Durum + log (+ istenirse replay) birleşimi. Döner (alarmlar, kaynaklar). Her alarma `rp` (0/1) yazılır (kopya)."""
+    """Durum + log (+ istenirse replay) + ta_olay jsonl birleşimi. Döner (alarmlar, kaynaklar).
+    Her alarma `rp` (0/1) ve `kyn` ("durum"/"log"/"replay"/"olay") yazılır (kopya). Tekilleme `_anahtar()` ile,
+    sıra önemli: görünen kaynaklar önce, `olay` en sonda -> aynı alarm iki nüfusta birden sayılmaz."""
     kay: dict[tuple, dict] = {}
     kaynak = []
     loglar = _log_satirlari(gun)
     d = _oku(PANO / "alarm_durum.json")
     if d and d.get("gun") == gun and d.get("alarmlar"):
         for a in d["alarmlar"]:
-            kay[_anahtar(a)] = dict(a, rp=_rp(a, loglar, 0))
+            kay[_anahtar(a)] = dict(a, rp=_rp(a, loglar, 0), kyn="durum")
         kaynak.append(f"alarm_durum ({len(d['alarmlar'])})")
     if replay or not kay:
         try:
@@ -157,7 +200,7 @@ def alarmlari_oku(gun: str, replay: bool = False) -> tuple[list[dict], list[str]
             m = akd30_alarm.replay(gun)
             for a in m.alarmlar:
                 if _anahtar(a) not in kay:
-                    kay[_anahtar(a)] = dict(a, rp=_rp(a, loglar, 1))
+                    kay[_anahtar(a)] = dict(a, rp=_rp(a, loglar, 1), kyn="replay")
             kaynak.append(f"replay ({len(m.alarmlar)})")
         except Exception as e:  # noqa: BLE001
             kaynak.append(f"replay hata {type(e).__name__}")
@@ -165,7 +208,7 @@ def alarmlari_oku(gun: str, replay: bool = False) -> tuple[list[dict], list[str]
         n = 0
         for an, onem, tip, hisse, kurum, mesaj, rp in loglar:
             a = {"id": f"{gun}-log-{tip}-{hisse}-{kurum}-{an}", "an": an, "tip": tip, "hisse": hisse,
-                 "kurum": kurum, "onem": onem, "mesaj": mesaj, "tepe_tl": None, "rp": int(rp)}
+                 "kurum": kurum, "onem": onem, "mesaj": mesaj, "tepe_tl": None, "rp": int(rp), "kyn": "log"}
             yakin = any(k[1:] == _anahtar(a)[1:] and abs(dk(k[0]) - dk(an)) <= 3 for k in kay)   # G5: yeniden başlatmada
             if tip == "faz_degisimi":   # replay aynı alarmı ±1-3 dk kaydırıp üretebiliyor (02.11 PGSUS 12:28/12:29) → tekrar sayma
                 y = "t" if "toplama" in mesaj else "d" if "dağıtım" in mesaj else ""
@@ -179,10 +222,29 @@ def alarmlari_oku(gun: str, replay: bool = False) -> tuple[list[dict], list[str]
             kaynak.append(f"log +{n}")
     except OSError:
         pass
+    # 3. kaynak: TA olay günlüğü (ta_olay_<GUN>.jsonl) — `ta` yükünü (ta.yon) TAŞIYAN tek geçmiş kaynak.
+    # Log satırı aynı alarmı `ta` olmadan yeniden kurduğu için tekilleme anahtarını KAPIYOR ve yön kayboluyordu.
+    # Çözüm: olay satırı (i) hiç eşi yoksa yeni alarm, (ii) eşi var ama yükü yoksa görünen satırın YANINDA
+    # ayrı `kyn="olay"` kaydı olarak durur. Görünen nüfusun satırları ve sayıları DEĞİŞMEZ; üretilen nüfus
+    # özeti (`genel_olay`) çifti olan anahtarda olay satırını kullanır (çift sayım yok, bkz. ozet()).
+    n = n_ek = 0
+    ek_olay: list[dict] = []
+    for a in _olay_alarmlari(gun):
+        k = _anahtar(a)
+        var = kay.get(k)
+        if var is None:
+            kay[k] = dict(a, rp=_rp(a, loglar, 1), kyn=KYN_OLAY)
+            n += 1
+        elif a.get("ta") and not var.get("ta"):
+            ek_olay.append(dict(a, rp=int(var.get("rp") or 1), kyn=KYN_OLAY))
+            n_ek += 1
+    if n or n_ek:
+        kaynak.append(f"olay +{n}" + (f" (+{n_ek} yük tamamlama)" if n_ek else ""))
     nrp = sum(1 for a in kay.values() if a.get("rp"))
     if nrp:
         kaynak.append(f"replay etiketli {nrp}")
-    return sorted(kay.values(), key=lambda a: (a["an"], a.get("tip", ""), a.get("hisse", ""))), kaynak
+    return sorted(list(kay.values()) + ek_olay,
+                  key=lambda a: (a["an"], a.get("tip", ""), a.get("hisse", ""), a.get("kyn", ""))), kaynak
 
 
 # ---------------------------------------------------------------- kıyas
@@ -231,6 +293,9 @@ def es_hesapla(a: dict, f: dict, onceki: dict | None) -> tuple[float | None, str
     elif tip in ("ani_alis", "ani_satis"):
         m = _SON_RE.search(a.get("mesaj") or "")
         bas = an_str(d1 - (int(m.group(1)) if m else 1))
+    elif tip in TA_TIP:   # 17.11: olayın başı = bölge olayının anı (ta.olay_an); biçim bozuksa gün başı
+        v = str((a.get("ta") or {}).get("olay_an") or "")
+        bas = v if re.fullmatch(r"\d{2}:\d{2}", v) else None
     if bas:
         p0, _ = fiyat_at(seri, dk(bas))
         return (round((p1 / p0 - 1) * 100, 3), bas) if p0 else (None, None)
@@ -308,6 +373,7 @@ def puanla(gun: str, alarmlar: list[dict], f: dict, onceki: dict | None = None) 
              "olcu": kiyas.ad if piyasa else "hisse", "trend": trend(a, yon, f, onceki), "u": {}}
         r["es"], r["es_bas"] = es_hesapla(a, f, onceki)
         r["rp"] = int(a.get("rp") or 0)
+        r["kyn"] = a.get("kyn") or "durum"   # 17.11: nüfus etiketi (özetler bunun üzerinden ayrılır)
         if a.get("cfar"):   # 13.11 S-ALARM: CFAR gölge eşiği etiketi (alarm kuralı değişmez)
             r["cfar"] = a["cfar"]
         goruldu.add(anahtar)
@@ -418,14 +484,25 @@ def es_yorum(tip: str, o: dict, u: str) -> str | None:
 
 
 def ozet(sonuclar: list[dict]) -> dict:
+    """17.11: GÖRÜNEN nüfus (alarm_durum + log + replay) ile ÜRETİLEN nüfus (+ ta_olay jsonl) ayrı hesaplanır.
+    Mevcut bütün anahtarlar ("genel", "genel_canli", "tip", "trend", "cfar", ...) GÖRÜNEN nüfustan gelir ->
+    eski karne sayıları birebir aynı kalır. Üretilen nüfus yalnız yeni anahtarlarda: `genel_olay`, `tip_olay`, `n_olay`."""
     out = {}
+    gor = [r for r in sonuclar if r.get("kyn", "durum") != KYN_OLAY]
+    _ak = lambda r: (r.get("an"), r.get("tip"), r.get("hisse"), r.get("kurum") or "")  # noqa: E731
+    olay_ak = {_ak(r) for r in sonuclar if r.get("kyn") == KYN_OLAY}
+    # çifti olan anahtarda yükü taşıyan (olay) satır temsil eder -> aynı alarm iki kez sayılmaz
+    uretilen = [r for r in sonuclar if r.get("kyn") == KYN_OLAY or _ak(r) not in olay_ak]
     for u in map(str, UFUK):
         tk: dict[str, list] = {}
         tipler: dict[str, list] = {}
-        for r in sonuclar:
+        to: dict[str, list] = {}
+        for r in uretilen:
+            to.setdefault(r["tip"], []).append(r)
+        for r in gor:
             tipler.setdefault(r["tip"], []).append(r)
             tk.setdefault(f"{r['tip']}|{r['kurum'] or '-'}", []).append(r)
-        canli = [r for r in sonuclar if not r.get("rp")]
+        canli = [r for r in gor if not r.get("rp")]
         tip_o = {k: _ozet_grup(v, u) for k, v in sorted(tipler.items())}
         _kontra(tip_o)
         for k, o in tip_o.items():
@@ -437,17 +514,21 @@ def ozet(sonuclar: list[dict]) -> dict:
         tc: dict[str, list] = {}
         for r in canli:
             tc.setdefault(r["tip"], []).append(r)
-        out[u] = {"genel": _ozet_grup(sonuclar, u),
+        out[u] = {"genel": _ozet_grup(gor, u),
                   "genel_canli": _ozet_grup(canli, u),
-                  "n_replay": len(sonuclar) - len(canli),
-                  "genel_ilk": _ozet_grup([r for r in sonuclar if r["ilk"]], u),
+                  "n_replay": len(gor) - len(canli),
+                  "genel_ilk": _ozet_grup([r for r in gor if r["ilk"]], u),
                   "tip": tip_o,
                   "tip_canli": {k: _ozet_grup(v, u) for k, v in sorted(tc.items())},
-                  "trend": {t: _ozet_grup([r for r in sonuclar if r.get("trend") == t], u) for t in ("yonunde", "ters")},
-                  "cfar": cfar_ozet(sonuclar, u),
+                  "trend": {t: _ozet_grup([r for r in gor if r.get("trend") == t], u) for t in ("yonunde", "ters")},
+                  "cfar": cfar_ozet(gor, u),
                   "tip_kurum": tk_o,
-                  "bekliyor": sum(1 for r in sonuclar if r["u"].get(u, {}).get("durum") == "bekliyor"),
-                  "yok": sum(1 for r in sonuclar if r["u"].get(u, {}).get("durum") == "yok")}
+                  "bekliyor": sum(1 for r in gor if r["u"].get(u, {}).get("durum") == "bekliyor"),
+                  "yok": sum(1 for r in gor if r["u"].get(u, {}).get("durum") == "yok"),
+                  # ÜRETİLEN nüfus (ta_olay jsonl dahil): "kural öngörüyor mu?" sorusunun doğru nüfusu
+                  "genel_olay": _ozet_grup(uretilen, u),
+                  "tip_olay": {k: _ozet_grup(v, u) for k, v in sorted(to.items())},
+                  "n_olay": len(sonuclar) - len(gor), "n_uretilen": len(uretilen)}
     return out
 
 
@@ -520,10 +601,12 @@ def guncelle(gun: str | None = None, replay: bool = False) -> str:
         cok = coklu_ozet()
         pano = {"gun": gun, "an": an, "kiyas": kiyas_ad, "min_n": MIN_N,
                 "alarmlar": [{k: r.get(k) for k in ("an", "tip", "hisse", "kurum", "yon", "ilk", "trend", "es")} |
-                             ({"rp": 1} if r.get("rp") else {}) | ({"cfar": r["cfar"]} if r.get("cfar") else {}) |
+                             ({"rp": 1} if r.get("rp") else {}) | ({"kyn": r["kyn"]} if r.get("kyn") not in (None, "durum") else {}) |
+                             ({"cfar": r["cfar"]} if r.get("cfar") else {}) |
                              {"u": {u: {k: v for k, v in s.items() if k in ("durum", "getiri", "fazla", "isabet")}
                                     for u, s in r["u"].items()}} for r in sonuclar],
                 "gun_ozet": {u: {"genel": _kisa(o["genel"]), "genel_canli": _kisa(o["genel_canli"]), "n_replay": o["n_replay"],
+                                 "genel_olay": _kisa(o["genel_olay"]), "n_olay": o["n_olay"],
                                  "genel_ilk": _kisa(o["genel_ilk"]),
                                  "tip": {t: _kisa(x, True, u == "30") for t, x in o["tip"].items()},
                                  "trend": {t: _kisa(x) for t, x in o["trend"].items()}, "bekliyor": o["bekliyor"],
@@ -531,6 +614,7 @@ def guncelle(gun: str | None = None, replay: bool = False) -> str:
                              for u, o in gun_ozet.items()},
                 "cok_gun": {"gunler": cok["gunler"], "n_alarm": cok["n_alarm"],
                             "ozet": {u: {"genel": _kisa(o["genel"]), "genel_canli": _kisa(o["genel_canli"]),
+                                         "genel_olay": _kisa(o["genel_olay"]), "n_olay": o["n_olay"],
                                          "tip": {t: _kisa(x, True, u == "30") for t, x in o["tip"].items()},
                                          "tip_kurum": {t: _kisa(x) for t, x in o["tip_kurum"].items()},
                                          "cfar": _cfar_kisa(o.get("cfar"))}

@@ -51,11 +51,13 @@ KARNE_ARSIV = KOK / "data/raw/akd30_karne"
 LISTE_AN, KAPANIS_AN, TG_SON = "17:55", "18:10", "18:15"
 TAVAN, S3_PAY, S5_YAKIN, S5_DK, S2_GUN, ESIK = 9.5, 5.0, 0.3, 60, 5, 1.0
 EN_COK, MIN_N, HEDEF_GUN, GERI_GUN = 3, 20, 20, 20
-KURAL = {"S1": ("Kapanış devri", "aday"), "S2": ("Rol skoru (kaba)", "B"), "S3": ("Garanti büyük satıcı", "B"),
+# 17.11 T2_C #9: S1 n68, isabet %43,9 -> rozet "aday" değil "ipucu" (tetik + karne aynen sürer)
+KURAL = {"S1": ("Kapanış devri", "ipucu"), "S2": ("Rol skoru (kaba)", "B"), "S3": ("Garanti büyük satıcı", "B"),
          "S4": ("Piyasa yönü süzgeci", "ipucu"), "S5": ("Maliyet testi", "hipotez"),
          "S6": ("Kısa tutuş tersi", "hipotez"), "S7": ("Ters Top-5", "kontrol"),
          "S8": ("BIL-M1 MLB alıp yükseltiyor", "hipotez")}
 S6_ESIK, S7_ESIK = 5.0, -5.0
+GOLGE_K = ("S6", "S7")   # 17.11 T2_C #14/#15: tetik + arşiv + karne sürer, ekran/Telegram'da yok (gölge)
 S8_YUZ, S8_ESIK, S8_GUN = 90.0, 1.0, 3   # tur6 05.11: yüzdelik 0-100 ölçeğinde (önce 0.90 yazılıydı → süzgeç fiilen kapalıydı)
 _YOK = object()           # kontra_tetik(yuz=_YOK): S8 hesaplanmaz (eski çağrılar)
 SONUC_KURAL = ("S1", "S2", "S3", "S6", "S7", "S8")
@@ -277,6 +279,12 @@ def liste_k(t: dict) -> dict:
     if "S8" in t:   # S8: en yüksek MLB yüzdeliği önde; yük şemasına yeni anahtar yok (liste_k içinde)
         out["S8"] = [{"h": x["h"], "p": x["p"]} for x in sorted(t["S8"], key=lambda x: (-x["p"], x["h"]))[:EN_COK]]
     return out
+
+
+def k_gorunur(lk: dict | None) -> dict:
+    """liste_k çıktısının ekrana/Telegram'a çıkan kısmı: gölge kurallar (S6/S7) ayıklanır.
+    Arşiv (gün dosyasındaki `liste_k`) dokunulmaz -> eski günler ve karne hattı birebir aynı kalır."""
+    return {k: v for k, v in (lk or {}).items() if k not in GOLGE_K}
 
 
 def liste_sec(t: dict, oz: list[dict]) -> list[dict]:
@@ -627,8 +635,13 @@ def gorunum(an: str, gun: str | None = None) -> dict:
          "bugun": {r: [x["h"] for x in t.get(r, [])] for r in ("S1", "S2", "S3")} if t else None,
          "elenen": [x["h"] for x in k.get("elenen") or []] if t else [],
          "s4": k.get("s4"), "s5": k.get("s5") or [], "karne": kr, "hedef": HEDEF_GUN}
-    if t and "S7" in t:   # C: kontrarian alt liste (ana listeye girmez)
-        v["kontra"] = (k.get("liste_k") or liste_k(t)) | ({"durum": k["kontra_durum"]} if k.get("kontra_durum") else {})
+    # 17.11 TUZAK düzeltmesi: koşul eskiden yalnız `"S7" in t` idi -> S6/S7 gölgeye alınınca S8'in
+    # "veri yok" satırı da kaybolurdu. Artık S6/S7/S8'den biri ya da kontra_durum varsa blok çizilir.
+    if t and (any(r in t for r in ("S6", "S7", "S8")) or k.get("kontra_durum")):   # C: kontrarian alt liste (ana listeye girmez)
+        gor = k_gorunur(k.get("liste_k") or liste_k(t))
+        kd = {r: x for r, x in (k.get("kontra_durum") or {}).items() if r not in GOLGE_K}
+        if gor or kd:
+            v["kontra"] = gor | ({"durum": kd} if kd else {})
     if t:
         e: dict = {}
         for r in ("S1", "S2", "S3"):
@@ -654,20 +667,20 @@ def tg_metin(k: dict) -> str:
         f"Tetik: S1 {len(t.get('S1', []))} · S2 {len(t.get('S2', []))} · S3 {len(t.get('S3', []))}"
         + (f" (elenen: {', '.join(x['h'] for x in el)} tavan)" if el else "") + " · hepsi tek küme, en çok 3 hisse",
         "Kâğıt üstü kayıt: giriş kapanış; S1 çıkış yarın açılış, S2 5 iş günü, S3 yarın ±%1."]
-        + ([kontra_satiri(k)] if "S7" in t else [])
+        + [x for x in [kontra_satiri(k)] if x]
         + ([f"İpucu (yalnız S1, aday değil): {', '.join(x['h'] for x in ip)}"] if ip else []) + [NOT])
 
 
 def kontra_satiri(k: dict) -> str:
-    """17:55 listesinde S6/S7 ayrı satır (kontrarian, kâğıt üstü)."""
-    lk, d = k.get("liste_k") or {}, k.get("kontra_durum") or {}
-    s6 = "veri yok" if d.get("S6") else (", ".join(x["h"] + (" (tavan)" if x.get("tv") else "") for x in lk.get("S6", [])) or "yok")
-    s7 = ", ".join(x["h"] for x in lk.get("S7", [])) or "yok"
-    m = f"Kontrarian (ayrı, kâğıt): S6 kısa tutuş tersi {s6} → yarın açılıştan kapanışa aşağı? · S7 ters Top-5 {s7} → yarın açılış yukarı?"
-    if "S8" in lk or d.get("S8"):
-        s8 = "veri yok" if d.get("S8") else (", ".join(x["h"] for x in lk.get("S8", [])) or "yok")
-        m += f" · S8 BIL-M1 MLB alıp yükseltiyor (kısa tutuş) {s8} → 3 iş günü sonra yön?"
-    return m
+    """17:55 Telegram'daki kontrarian satırı. 17.11: S6 (n=3) ve S7 (n15, fz −0,37) GÖLGEDE -> bu satıra girmez;
+    üretim/arşiv/karne aynen sürer (GOLGE_K). Geriye kalan S8 satırı — "veri yok" dahil — korunur.
+    Gösterilecek bir şey yoksa boş döner (çağıran boş satır eklemez)."""
+    lk = k_gorunur(k.get("liste_k"))
+    d = {r: x for r, x in (k.get("kontra_durum") or {}).items() if r not in GOLGE_K}
+    if "S8" not in lk and not d.get("S8"):
+        return ""
+    s8 = "veri yok" if d.get("S8") else (", ".join(x["h"] for x in lk.get("S8", [])) or "yok")
+    return f"Kontrarian (ayrı, kâğıt): S8 BIL-M1 MLB alıp yükseltiyor (kısa tutuş) {s8} → 3 iş günü sonra yön?"
 
 
 def _tg(k: dict) -> str:

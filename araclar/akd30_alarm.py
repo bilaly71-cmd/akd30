@@ -655,50 +655,130 @@ def bildir(alarmlar: list[dict]) -> None:
 
 
 # ---------------------------------------------------------------- G5: Telegram (yüksek önemli alarmlar, 5 dk'da en çok 1 mesaj)
+# ---------------------------------------------------------------- G5: Telegram — 17.11 (ŞEF KARARI 2) iki kademeli kapı
+# Kademe 1 (kanıt): tip_karne etiketi "kanit" olan tip → bugünküyle aynı, tek tek alarm mesajı (+ Windows bildirimi).
+# Kademe 2 (kanıtı yok): kapıyı geçen ama kanıtı olmayan koşullar → gün içinde EN ÇOK 2 TOPLU mesaj,
+#   başlığı açıkça "kanıtı yok" olan tek liste. Tek tek bağırma yok, görmezden gelme de yok.
+# Gün sonu özetleri (18:10 akd30_gunsonu, 17:55 akd30_strateji) bu kapının DIŞINDADIR (alarm değil, rapor).
 TG_ARALIK = 5
 TG_EN_COK = 8
+TG_TOPLU_EN_COK_MESAJ = 2     # karnesiz koşullar: gün içinde en çok bu kadar toplu mesaj
+TG_TOPLU_ARALIK_DK = 120      # iki toplu mesaj arasında en az bu kadar dakika
+TG_TOPLU_MIN = 3              # ilk toplu mesaj için en az bu kadar koşul birikmeli
+TG_TOPLU_SATIR = 12           # toplu listede en çok satır (gerisi "+N daha")
+TG_TOPLU_SON_AN = "17:30"     # bu andan sonra kalan koşullar TG_TOPLU_MIN beklemeden (kota varsa) yollanır
+TG_KANITSIZ_ENV = "AKD30_TG_KANITSIZ"   # =1 → eski davranış (her yüksek alarm tek tek); yalnız teşhis
 TG_ANLAM = {"satis_alisa": "satan geri alıyor", "alis_satisa": "alan geri satıyor", "ani_alis": "ani alım", "ani_satis": "ani satış",
             "piyasa_donusu": "piyasa dönüşü", "faz_degisimi": "faz", "ayrisma": "akış-fiyat ayrışması",
             "ta_akd": "teknik × akış", "ta": "teknik"}
 
 
+def _env(ad: str, varsayilan: str) -> str:
+    try:
+        import akd30_portal
+        return akd30_portal._env(ad, varsayilan)
+    except Exception:  # noqa: BLE001
+        return varsayilan
+
+
+def kanit_tipleri() -> set:
+    """tip_karne (akd30_olay, +30 dk arşivi) içinde etiketi "kanit" olan tipler. Hata → boş küme (kapı kapalı taraf)."""
+    try:
+        import akd30_olay
+        return {t for t, k in akd30_olay.tip_karne_onbellekli().items() if (k or {}).get("etiket") == "kanit"}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def telegram_gecer(a: dict, kanit: set | None = None) -> str:
+    """Telegram/masaüstü kapısı — TEK NOKTA (17.11). Döner:
+    "kanit" → tek tek alarm mesajı (+ Windows bildirimi) · "toplu" → "kanıtı yok" listesinde tek satır · "" → çıkmaz.
+    Birinci süzgeç bugünkü kapı: onem=="yuksek" (ONEMLI kurum / >= YUKSEK_TL / piyasa_donusu). İkincisi karne."""
+    if a.get("onem") != "yuksek":
+        return ""
+    if _env(TG_KANITSIZ_ENV, "0") == "1":   # kaçış kapısı (yalnız teşhis): eski davranış
+        return "kanit"
+    tipler = kanit_tipleri() if kanit is None else kanit
+    return "kanit" if a.get("tip") in tipler else "toplu"
+
+
+def tg_toplu_metin(satir: list[dict]) -> str:
+    """Kademe 2 mesajı: başlığı açıkça "kanıtı yok" olan tek liste (kaç koşul, hangi hisse/tip)."""
+    g = [f"{x['an']} {x['h'] or '-'} [{TG_ANLAM.get(x['t'], x['t'])}]" for x in satir[:TG_TOPLU_SATIR]]
+    kalan = len(satir) - len(g)
+    return (f"AKD30 · kanıtı yok ({len(satir)} koşul) — karne beklemede, işlem sinyali değil\n"
+            + "\n".join(g) + (f"\n+{kalan} daha (portal /akd30)" if kalan > 0 else ""))
+
+
+def _tg_yolla(metin: str, gun: str, an: str) -> None:
+    """Mesajı arka plan iş parçacığında yollar (döngüyü bekletmez). Testler bu işlevi yamalar."""
+    def _is(m=metin):
+        try:
+            sys.path.insert(0, str(KOK))
+            from takas_radar.telegram import mesaj
+            mesaj(m)
+        except RuntimeError as e:   # ayar yok → sessiz
+            if "kurulu değil" not in str(e):
+                _logla([f"{gun} {an} telegram hata: {str(e)[:120]}"])
+        except Exception as e:  # noqa: BLE001
+            _logla([f"{gun} {an} telegram hata {type(e).__name__}: {str(e)[:120]}"])
+    import threading
+    threading.Thread(target=_is, daemon=True).start()
+
+
 def telegram_kuyruk(gun: str, an: str, yeni: list[dict]) -> str:
-    """Yeni yüksek alarmları kuyruğa ekler; son gönderimden ≥5 dk geçtiyse kuyruğu tek mesajda yollar (arka plan iş parçacığı,
-    döngüyü bekletmez). .env AKD30_TELEGRAM=0 kapatır; Telegram ayarı (token/chat) yoksa sessizce atlar. Döner: kısa durum."""
+    """Yeni alarmları `telegram_gecer()` ile iki kuyruğa ayırır (17.11):
+    kademe 1 "kanit" -> tek tek alarm mesajı (son gönderimden >=TG_ARALIK dk geçtiyse tek mesajda) ·
+    kademe 2 "toplu" -> "kanıtı yok" listesi, gün içinde en çok TG_TOPLU_EN_COK_MESAJ mesaj (kota dolunca
+    kalanlar durumda birikir, kaybolmaz). Gönderim arka plan iş parçacığında (döngüyü bekletmez).
+    .env AKD30_TELEGRAM=0 kapatır; ayar (token/chat) yoksa sessizce atlar. Döner: kısa durum."""
     yol = CIKTI / "tg_kuyruk.json"
     k = _oku(yol) or {}
     if k.get("gun") != gun:
         k = {"gun": gun, "son": None, "bekleyen": []}
+    k.setdefault("bekleyen", [])
+    k.setdefault("toplu", [])           # kademe 2: kanıtı olmayan koşullar (gün içi durum)
+    k.setdefault("toplu_son", None)     # son toplu mesajın anı
+    k.setdefault("toplu_sayi", 0)       # bugün gönderilen toplu mesaj sayısı (<= TG_TOPLU_EN_COK_MESAJ)
+    kanit = kanit_tipleri()
     for a in yeni:
-        if a.get("onem") == "yuksek":
+        gec = telegram_gecer(a, kanit)
+        if gec == "kanit":
             ek = " · piyasaya ters" if (a.get("baglam") or {}).get("trend") == "ters" else ""
             k["bekleyen"].append(f"{a['an']} [{TG_ANLAM.get(a['tip'], a['tip'])}] {a['mesaj']}{ek}")
+        elif gec == "toplu":
+            k["toplu"].append({"an": a["an"], "h": a.get("hisse") or "", "t": a.get("tip") or ""})
     k["bekleyen"] = k["bekleyen"][-30:]
-    durum = ""
+    k["toplu"] = k["toplu"][-60:]
+    kapali = _env("AKD30_TELEGRAM", "1") == "0"
+    durum = []
+    # kademe 1 — kanıtı olan tipler: bugünküyle aynı, 5 dk'da en çok 1 mesaj
     if k["bekleyen"] and (not k["son"] or dk(an) - dk(k["son"]) >= TG_ARALIK):
-        import akd30_portal
-        if akd30_portal._env("AKD30_TELEGRAM", "1") == "0":
-            k["bekleyen"], durum = [], "tg kapalı"
+        if kapali:
+            k["bekleyen"] = []
+            durum.append("tg kapalı")
         else:
             l = k["bekleyen"]
             metin = f"AKD30 alarm ({len(l)})\n" + "\n".join(l[-TG_EN_COK:]) + (f"\n+{len(l) - TG_EN_COK} daha (portal /akd30)" if len(l) > TG_EN_COK else "")
             k["bekleyen"], k["son"] = [], an
-
-            def _yolla(m=metin):
-                try:
-                    sys.path.insert(0, str(KOK))
-                    from takas_radar.telegram import mesaj
-                    mesaj(m)
-                except RuntimeError as e:   # ayar yok → sessiz
-                    if "kurulu değil" not in str(e):
-                        _logla([f"{gun} {an} telegram hata: {str(e)[:120]}"])
-                except Exception as e:  # noqa: BLE001
-                    _logla([f"{gun} {an} telegram hata {type(e).__name__}: {str(e)[:120]}"])
-            import threading
-            threading.Thread(target=_yolla, daemon=True).start()
-            durum = f"tg {len(l)}"
+            _tg_yolla(metin, gun, an)
+            durum.append(f"tg {len(l)}")
+    # kademe 2 — kanıtı yok: gün içinde en çok TG_TOPLU_EN_COK_MESAJ toplu mesaj
+    if k["toplu"] and k["toplu_sayi"] < TG_TOPLU_EN_COK_MESAJ:
+        yeter = len(k["toplu"]) >= TG_TOPLU_MIN or an >= TG_TOPLU_SON_AN
+        aralik = k["toplu_son"] is None or dk(an) - dk(k["toplu_son"]) >= TG_TOPLU_ARALIK_DK
+        if yeter and aralik:
+            n = len(k["toplu"])
+            if kapali:
+                k["toplu"] = []
+                durum.append("tg toplu kapalı")
+            else:
+                _tg_yolla(tg_toplu_metin(k["toplu"]), gun, an)
+                k["toplu"], k["toplu_son"] = [], an
+                k["toplu_sayi"] += 1
+                durum.append(f"tg toplu {n} ({k['toplu_sayi']}/{TG_TOPLU_EN_COK_MESAJ})")
     yol.write_text(json.dumps(k, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    return durum
+    return " · ".join(durum)
 
 
 # ---------------------------------------------------------------- canlı tur (akd30_canli.py çağırır)
@@ -767,7 +847,8 @@ def tur(an: str, gun: str | None = None, kurum_yeni: bool = False) -> str:
                                             encoding="utf-8")
     if taze:
         _logla([_log_satir(gun, a) for a in taze])
-        bildir([a for a in taze if a["onem"] == "yuksek"])
+        _kt = kanit_tipleri()   # masaüstü bildirimi de Telegram'la AYNI kapıdan (T2_C §3)
+        bildir([a for a in taze if telegram_gecer(a, _kt) == "kanit"])
     try:   # G5: Telegram (her tur: kuyruk 5 dk dolunca gider); hata döngüyü durdurmaz
         tg = telegram_kuyruk(gun, an, taze)
     except Exception as e:  # noqa: BLE001

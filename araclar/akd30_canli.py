@@ -45,6 +45,9 @@ import akd30_portal  # noqa: E402
 CIKTI = KOK / "data/raw/akd30_pano"
 SEANS_BAS, SEANS_BIT = dt.time(9, 55), dt.time(18, 15)
 BOS_SN = 120   # başka iş bittikten sonra profil bu kadar boş kalınca döngü geri döner (art arda komutlarda gidip gelmesin)
+# Profili bu kadar bekleyince Telegram'a BİR kez uyarı. 17.11.2026: bayat istek yüzünden döngü 09:57-18:15 sessizce
+# bekledi, sayfa bütün gün kör kaldı, kimse görmedi. Bir daha sessiz beklemesin.
+BEKLE_UYARI_DK = 20
 
 _YAKALA = r"""() => {
   if (window.__akdYakala) return; window.__akdYakala = true;
@@ -301,10 +304,44 @@ def aralik_ozet(once: dict, simdi: dict, bas: str, bit: str) -> list[dict]:
     return rows
 
 
+# 18.11.2026: "cikis kodu 0" saglik olcusu degil. 17.11'de 323 turun 21'i 5 dk'yi asti (en uzun 1.239,8 sn) ve
+# hangi adimin yedigini log soylemiyordu: tur icinde adim sureleri olculur, ama log yalniz ESIKTEN yavas turda
+# kirilimi yazar (hizli turda tek satir kalabalik olmasin). Ayni satir veri/saglik_tur.jsonl'e de duser ki
+# "bugun kac tur yavasti, hangi adim yedi" sorusu sonradan sayiyla cevaplanabilsin. Olcum kesmez, yalniz gorunur kilar.
+ADIM_ESIK_SN = 120
+SAGLIK = AKD / "veri" / "saglik_tur.jsonl"
+_adim: dict[str, float] = {}
+
+
+def _dmg(ad: str, b: float) -> float:
+    """Adim suresini kaydeder ve yeni baslangici dondurur (blok girintisi degismesin diye context manager degil)."""
+    s = time.monotonic()
+    _adim[ad] = _adim.get(ad, 0.0) + s - b
+    return s
+
+
+def _adim_ozet(toplam: float, an: str, gun: str) -> str:
+    """Esikten yavas turda: log'a en pahali 4 adim, saglik dosyasina tam kirilim. Hizli turda bos doner."""
+    if toplam < ADIM_ESIK_SN or not _adim:
+        return ""
+    sira = sorted(_adim.items(), key=lambda x: -x[1])
+    try:
+        SAGLIK.parent.mkdir(parents=True, exist_ok=True)
+        with SAGLIK.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"gun": gun, "an": an, "toplam_sn": round(toplam, 1),
+                                 "adim": {k: round(v, 1) for k, v in sira}}, separators=(",", ":")) + "\n")
+    except Exception:  # noqa: BLE001  (saglik kaydi turu durdurmaz)
+        pass
+    return " | YAVAS TUR: " + " · ".join(f"{k} {v:.0f} sn" for k, v in sira[:4] if v >= 1)
+
+
 def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[str, dict]:
     t = time.time()
+    b = time.monotonic()
+    _adim.clear()
     gun = dt.date.today().isoformat()
     veri = cek(o, kodlar, gun)
+    b = _dmg("akd", b)
     seri, hata, hacim = {}, [], {}
     for k in kodlar:
         d = veri.get(k)
@@ -321,10 +358,12 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     hd = _gun_dir() / "seri_hacim"; hd.mkdir(exist_ok=True)
     (hd / f"{an.replace(':', '')}.json").write_text(json.dumps(hacim, separators=(",", ":")), encoding="utf-8")
     akd30_anlik.main(kodlar, gun)
+    b = _dmg("anlik", b)
     if onceki and onceki[0] < an:
         rows = aralik_ozet(onceki[1], seri, onceki[0], an)
         (CIKTI / "anlik_aralik.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     am = " | " + fiyat_tur(o, kodlar + ([KIYAS] if KIYAS not in kodlar else []))
+    b = _dmg("fiyat", b)
     try:   # BIST100 (kurum ucu, 5 dk) + piyasa özeti + alarmlar; hata BIST30 akışını durdurmaz
         yeni100 = kurum_tur(o, an, gun, seri) if set(kodlar) >= set(akd30_anlik.BIST30) else False
         if yeni100:
@@ -332,46 +371,55 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         am += " | " + akd30_alarm.tur(an, gun, yeni100) + (" | 100✓" if yeni100 else "")
     except Exception as e:  # noqa: BLE001
         am = f" | alarm {type(e).__name__}: {str(e)[:100]}"
+    b = _dmg("alarm100", b)
     try:   # strateji defteri (17:55 liste, sonuç doldurma); gün sonundan önce. Hata döngüyü durdurmaz.
         import akd30_strateji
         am += " | " + akd30_strateji.tur(an)
     except Exception as e:  # noqa: BLE001
         am += f" | strateji {type(e).__name__}"
+    b = _dmg("strateji", b)
     try:   # yakın izleme (04.11): dakika dakika kurum akışı + pencere + ivme + alarm → portal "yakin"; hata döngüyü durdurmaz
         import akd30_yakin
         am += " | " + akd30_yakin.tur(an)
     except Exception as e:  # noqa: BLE001
         am += f" | yakın {type(e).__name__}"
+    b = _dmg("yakin", b)
     try:   # VİOP farkları (05.11): spot ↔ yakın ↔ t+1, 5 dk'da bir, aynı oturum + aynı uç → portal /viop; hata döngüyü durdurmaz
         import akd30_viop
         vm = akd30_viop.tur(o, an, _FIYAT)
         am += (" | " + vm) if vm else ""
     except Exception as e:  # noqa: BLE001
         am += f" | viop {type(e).__name__}"
+    b = _dmg("viop", b)
     try:   # F_XU030 endeks nabzı (05.11): BofA spot akışı ↔ XU030, gün sonu ayrışma; viop.json'dan sonra; hata döngüyü durdurmaz
         import akd30_endeks
         am += " | " + akd30_endeks.tur(an)
     except Exception as e:  # noqa: BLE001
         am += f" | endeks {type(e).__name__}"
+    b = _dmg("endeks", b)
     try:   # 10.11 FIRSAT okuması (firsat_canli.py): 2 dk'da bir; hata döngüyü durdurmaz
         import firsat_canli
         fm = firsat_canli.tur()
         am += "" if fm.startswith("firsat ") and ("not=" in fm or fm == "firsat -") else f" | {fm}"
     except Exception as e:  # noqa: BLE001
         am += f" | firsat {type(e).__name__}"
+    b = _dmg("firsat", b)
     am += karne_tur(an) + profil_tur() + ta_bolge_tur(an)
+    b = _dmg("karne_ta", b)
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz
         ok, pm = akd30_portal.gonder()
     except Exception as e:  # noqa: BLE001
         ok, pm = False, f"portal {type(e).__name__}"
+    b = _dmg("portal", b)
     try:   # 08.11 seans içi kurum dakika dakika → portal /api/akd30/kurum (/akd30-gun "Bugün · canlı"); değişmediyse yollamaz; hata döngüyü durdurmaz
         import kurum_dakika
         km = kurum_dakika.canli_tur(gun)
         am += "" if km.startswith("kurum ") and "HTTP" not in km and "Error" not in km else f" | {km}"
     except Exception as e:  # noqa: BLE001
         am += f" | kurum {type(e).__name__}"
+    b = _dmg("kurum_dk", b)
     print(f"[{an}] {len(seri)}/{len(kodlar)} hisse, {time.time() - t:.1f} sn" + (f" | sorun: {' '.join(hata)}" if hata else "")
-          + ("" if ok else f" | {pm}") + am, flush=True)
+          + ("" if ok else f" | {pm}") + am + _adim_ozet(time.time() - t, an, gun), flush=True)
     return an, seri
 
 
@@ -467,9 +515,22 @@ def _sonraki(aralik: float) -> dt.datetime:
     return max(s, dt.datetime.combine(simdi.date(), SEANS_BAS))
 
 
-def _bos_bekle(bitis: dt.time, bos_sn: float = BOS_SN) -> bool:
-    """Profil başka işteyken bekle; iş bitip profil bos_sn boyunca boş kalınca True. Seans biterse False."""
+def _uyar(m: str) -> None:
+    """Loga + Telegram'a bir satır; gönderim hatası döngüyü durdurmaz."""
+    _log(m)
+    try:
+        from takas_radar.telegram import mesaj
+        mesaj(f"AKD30 gün içi döngü: {m}")
+    except Exception as e:  # noqa: BLE001
+        _log(f"uyarı gönderilemedi: {type(e).__name__}")
+
+
+def _bos_bekle(bitis: dt.time, bos_sn: float = BOS_SN, uyari_dk: float = BEKLE_UYARI_DK) -> bool:
+    """Profil başka işteyken bekle; iş bitip profil bos_sn boyunca boş kalınca True. Seans biterse False.
+    uyari_dk'yı aşan beklemede bir kez Telegram uyarısı (sessiz kör gün olmasın)."""
     bos_bas = None
+    bas = time.time()
+    uyarildi = False
     while dt.datetime.now().time() < bitis:
         if profil_sira.istek_var() or profil_sira.profil_kilitli():
             bos_bas = None
@@ -477,6 +538,10 @@ def _bos_bekle(bitis: dt.time, bos_sn: float = BOS_SN) -> bool:
             bos_bas = time.time()
         elif time.time() - bos_bas >= bos_sn:
             return True
+        if not uyarildi and time.time() - bas >= uyari_dk * 60:
+            uyarildi = True
+            _uyar(f"profil {uyari_dk:.0f} dk'dan uzun süre başka işte, sayfa güncellenmiyor "
+                  f"(istek dosyası {profil_sira.ISTEK.exists()}, profil kilidi {profil_sira.profil_kilitli()})")
         time.sleep(5)
     return False
 

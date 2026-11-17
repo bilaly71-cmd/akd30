@@ -103,7 +103,7 @@ def hesapla() -> dict:
         "bofa_al": ("BofA günü net alıcı kapattı (≥ hacmin %2'si)", ""),
         "bofa_sat": ("BofA günü net satıcı kapattı (≥ hacmin %2'si)", ""),
         "lider_al": ("Günün 1. net alıcısının yönü (alım)", "her hissede en büyük alıcı"),
-        "gec_al": ("Son 45 dk büyük alım", ""), "gec_sat": ("Son 45 dk büyük satış", ""),
+        "gec_al": ("Son 45 dk büyük alım", ""), "gec_sat": ("Son 45 dk büyük satış", ""),   # GOLGE_B
     }.items()}
     son_ornek = []
     for gun in gunluk:
@@ -169,6 +169,9 @@ def gecmis_2y() -> dict:
             "kurum_hisse": {k: sade(v) for k, v in d.get("kurum_hisse", {}).items() if (v.get("n") or 0) >= 30}}
 
 
+GOLGE_B = ("Son 45 dk büyük alım", "Son 45 dk büyük satış")   # 17.11 #27: B tablosundan çıktı, ölçüm sürüyor
+
+
 def anlatim(r: dict, c: dict) -> list[str]:
     """Okumalık 3-5 cümle (yalnız sayının taşıdığı kadar)."""
     s = []
@@ -193,8 +196,13 @@ def anlatim(r: dict, c: dict) -> list[str]:
 def yaz() -> dict:
     r = hesapla()
     c = gecmis_2y()
+    # 17.11 T2_C #27: "Son 45 dk büyük alım/satış" (gec_al n11 %45 · gec_sat n10 %38, ikisi de "erken")
+    # GÖLGE -> B tablosundan çıkar, `golge` altına taşınır. Besleme ve ölçüm aynen sürer; eski
+    # arşivlerde ikisi B'de kalır (okuyucu kr.B.forEach anahtar-genel, kırılmaz).
+    b_gor = [x for x in r["B"] if x["etiket"] not in GOLGE_B]
+    b_golge = [x for x in r["B"] if x["etiket"] in GOLGE_B]
     out = {"uretim": dt.datetime.now().isoformat(timespec="minutes"), "gunler": r["gunler"], "notr": NOTR,
-           "A": r["A"], "B": r["B"], "C": c, "anlatim": anlatim(r, c)}
+           "A": r["A"], "B": b_gor, "golge": b_golge, "C": c, "anlatim": anlatim(r, c)}
     H.CIKTI.mkdir(parents=True, exist_ok=True)
     (H.CIKTI / "karne.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"akd30_evre_karne: {len(r['gunler'])} gün, A {sum(x['kap']['n'] for x in r['A'][:4])} evre, "

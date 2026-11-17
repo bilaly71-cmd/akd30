@@ -120,8 +120,10 @@ class StratejiC(unittest.TestCase):
         k = {"tetik": {"S1": [], "S2": [], "S3": [], **t}, "liste": [], "elenen": el, "liste_k": S.liste_k(t),
              "kontra_durum": d}
         m = S.tg_metin(k)
-        self.assertIn("S6 kısa tutuş tersi veri yok", m)
-        self.assertIn("S7 ters Top-5 BBB", m)
+        # 17.11 T3-3 (T2_C #14/#15): S6/S7 GÖLGEDE -> Telegram satırına girmez; üretim + arşiv (liste_k) sürer
+        self.assertNotIn("S6 kısa tutuş tersi", m)
+        self.assertNotIn("S7 ters Top-5", m)
+        self.assertEqual([x["h"] for x in k["liste_k"]["S7"]], ["BBB"])
         self.assertTrue(m.endswith(S.NOT))
 
     def test_vurguncu(self):
