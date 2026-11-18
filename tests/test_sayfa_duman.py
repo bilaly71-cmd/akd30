@@ -1,0 +1,119 @@
+"""18.11.2026 akd30 boş sayfa olayı — sayfa duman testi (yayından önce koş).
+
+Olay: PORTAL 9138b5a ("17 öğe kalktı" elemesi) piyasaCiz içindeki `const o10 = ...` satırını sildi, kullanımı kaldı.
+Seans içinde (gövdede pencere.on10 varken) ReferenceError → kur() yarıda kesildi, alarm/gün sonu/yorum hiç çizilmedi,
+sayfa "Yükleniyor…"da kaldı. Önceki doğrulama 17.11 KAPANIŞ arşiviyle yapılmıştı; on10 seans dışında yok → hata görünmedi.
+
+Bu test:
+  * PORTAL/public dosyalarını YEREL olarak (page.route; parola yok, ağ yok) gerçek Chromium'da açar,
+  * /api/akd30/anlik'e SEANS İÇİ gövde verir (tests/fixtures/sayfa_seans_*.json.gz, 18.11 11:48; on10 dahil),
+  * üç düzende (telefon 390 px omurga, masaüstü klasik, /akd30 masa) şunları ister:
+      - atılan JS hatası (pageerror) = 0,
+      - yalıtılmış bölüm hatası (window.AKD30_BOLUM_HATA) = 0,
+      - piyasa bölümü gerçekten satır çizmiş (klasik) / "AKD hh:mm" damgası görünür.
+Koşum: C:\\dev\\takas-analiz\\.venv\\Scripts\\python.exe -m pytest -q tests/test_sayfa_duman.py
+Başka JS dosyasıyla denemek (ör. kırık sürümü kanıtlamak): ortam değişkeni AKD30_DUMAN_JS=<yol>.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import mimetypes
+import os
+from pathlib import Path
+from urllib.parse import urlparse
+
+import pytest
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+PUBLIC = Path(os.environ.get("PORTAL_PUBLIC", r"C:\dev\PORTAL\public"))
+FIX = Path(__file__).parent / "fixtures"
+TABAN = "https://portal.test"
+
+if not PUBLIC.is_dir():
+    pytest.skip("PORTAL/public yok", allow_module_level=True)
+
+
+def _fikstur(ad: str) -> bytes:
+    return gzip.decompress((FIX / ad).read_bytes())
+
+
+HAFIF = _fikstur("sayfa_seans_hafif.json.gz")
+AGIR = _fikstur("sayfa_seans_agir.json.gz")
+SAAT = json.loads(HAFIF)["saat"]
+
+
+def _yonlendir(route, request):
+    u = urlparse(request.url)
+    if u.netloc != "portal.test":
+        return route.abort()   # yazı tipi / CDN / dış fiyat: ağ yok
+    yol = u.path
+    if yol == "/api/akd30/anlik":
+        govde = AGIR if "p=agir" in (u.query or "") else HAFIF
+        return route.fulfill(status=200, body=govde, headers={"content-type": "application/json; charset=utf-8", "etag": "duman"})
+    if yol.startswith("/api/"):
+        return route.fulfill(status=404, body='{"hata":"yerel"}', headers={"content-type": "application/json"})
+    if yol == "/akd30.js" and os.environ.get("AKD30_DUMAN_JS"):
+        return route.fulfill(status=200, body=Path(os.environ["AKD30_DUMAN_JS"]).read_bytes(),
+                             headers={"content-type": "text/javascript; charset=utf-8"})
+    dosya = PUBLIC / yol.lstrip("/")
+    if yol in ("/akd30", "/akd30-klasik"):
+        dosya = PUBLIC / (yol.lstrip("/") + ".html")
+    if dosya.is_file():
+        tur = mimetypes.guess_type(dosya.name)[0] or "application/octet-stream"
+        if tur.startswith("text/") or tur.endswith("javascript") or tur.endswith("json"):
+            tur += "; charset=utf-8"
+        return route.fulfill(status=200, body=dosya.read_bytes(), headers={"content-type": tur})
+    return route.fulfill(status=404, body="yok")
+
+
+DUZENLER = [
+    # (ad, yol, genişlik, localStorage akd30-duzen)
+    ("omurga_telefon", "/akd30-klasik", 390, None),
+    ("klasik_masaustu", "/akd30-klasik", 1280, "klasik"),
+    ("masa", "/akd30", 1280, "masa"),
+]
+
+
+@pytest.fixture(scope="module")
+def tarayici():
+    with sync_api.sync_playwright() as p:
+        b = p.chromium.launch()
+        yield b
+        b.close()
+
+
+@pytest.mark.parametrize("ad,yol,gen,duzen", DUZENLER, ids=[d[0] for d in DUZENLER])
+def test_sayfa_seans_verisiyle_hatasiz_cizer(tarayici, ad, yol, gen, duzen):
+    ctx = tarayici.new_context(viewport={"width": gen, "height": 900}, device_scale_factor=1)
+    try:
+        if duzen:
+            ctx.add_init_script(f"try{{localStorage.setItem('akd30-duzen',{json.dumps(duzen)})}}catch(e){{}}")
+        ctx.route("**/*", _yonlendir)
+        sayfa = ctx.new_page()
+        sayfa.set_default_timeout(20_000)
+        hatalar: list[str] = []
+        sayfa.on("pageerror", lambda e: hatalar.append(str(e)))
+
+        def _konsol(m):   # sayfa kendi try/catch'inde yakalayıp console.error yazar (kur() hatası böyle görünür); 404 kaynak satırı sayılmaz
+            if m.type == "error" and "Failed to load resource" not in m.text and "net::ERR_FAILED" not in m.text:
+                hatalar.append("console.error: " + m.text[:300])
+        sayfa.on("console", _konsol)
+        sayfa.goto(TABAN + yol, wait_until="domcontentloaded")
+        # AKD damgası görünene kadar bekle (kur() en az bir kez çalıştı demek)
+        try:
+            sayfa.wait_for_function(f"document.body && document.body.innerText.includes('AKD {SAAT}')", timeout=15_000)
+        except sync_api.TimeoutError:
+            pass
+        sayfa.wait_for_timeout(1_500)   # triyaj eki (async) yüklensin
+        bolum = sayfa.evaluate("window.AKD30_BOLUM_HATA ? [...window.AKD30_BOLUM_HATA] : []")
+        metin = sayfa.evaluate("document.body.innerText")
+        assert not hatalar, f"{ad}: sayfa JS hatası atıyor (canlıda sayfa boş kalır): {hatalar[:3]}"
+        assert not bolum, f"{ad}: yalıtılmış bölüm hatası: {bolum}"
+        assert f"AKD {SAAT}" in metin, f"{ad}: AKD {SAAT} damgası yok, veri çizilmedi"
+        if ad == "klasik_masaustu":
+            n = sayfa.evaluate("document.querySelectorAll('#piyasa .a3-pk').length")
+            assert n > 0, "klasik: piyasa bölümü satır çizmedi"
+    finally:
+        ctx.close()
