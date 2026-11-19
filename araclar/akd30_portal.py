@@ -336,6 +336,18 @@ def govde_kur() -> dict:
         ek["strateji"] = json.loads((CIKTI / "strateji.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         ek["strateji"] = None
+    try:   # strateji kitabı sinyalleri (akd30_kitap.py; ≤ 8 KB, hafif gövdede kalır): yarın listesi, gün içi olaylar, karne
+        ek["kitap"] = json.loads((CIKTI / "kitap.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        ek["kitap"] = None
+    try:   # 19.11 (tur7 A8): satır eylem notu (akd30_eylem.py; ≤ 1,5 KB ham, hafif gövdede). Hata → None, gövde düşmez
+        import sys
+        if str(AKD / "araclar") not in sys.path:
+            sys.path.insert(0, str(AKD / "araclar"))
+        import akd30_eylem
+        ek["eylem"] = akd30_eylem.hesapla(anlik, ek.get("kitap"), akd30_eylem.tablo_yukle(), saat)
+    except Exception:  # noqa: BLE001
+        ek["eylem"] = None
     ek.update(karar_alanlari(gun))   # 15.11 S2: gunun_olayi, olaylar, tip_karne (SOZLESME §5; hata → None)
     # 17.11 (T3-4): sayfanın kendi hesabını yapmaması gereken üç alan. Hiçbiri gövdeyi düşürmez; veri yoksa yazılmaz.
     for ad, deger in (("taz", tazelik(gun, saat)), ("snf", sinif_haritasi(ek.get("tip_karne"), ek.get("strateji"))),

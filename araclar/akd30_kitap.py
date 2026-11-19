@@ -1,0 +1,660 @@
+"""akd30 strateji kitabı → canlı sinyal üreticisi (18.11.2026, Bilal: "kitabın hepsini sayfaya sök, sinyal olarak").
+Sözleşme (tek kaynak): C:/dev/_notlar/akd30/strateji_1811/KITAP_SINYAL_SOZLESME.md ; kurallar STRATEJI_KITABI.md.
+Gölge: Telegram YOK, yalnız sayfa (PANO/kitap.json ≤ 8 KB, portal yükünde `kitap`) + karne. Hüküm ≥ 20 gün. LLM yok.
+
+Sinyaller (yalnız <= t verisi):
+  L1-L4 gün sonu (≥ 18:10, ertesi gün geçerli): son AKD anlık görüntüsünden günlük pay = kurum net TL / hisse işlem TL
+        (seri/seri100 satırı [kurum, net lot, net TL], seri_hacim = kümülatif işlem TL; bt1511_gunluk pay tanımının canlı karşılığı).
+  G1 PS (bt1511_sinyal.gun_sinyal aynen; t sonrası NaN maskeli) + kosmus (son 60 dk ham fiyat ≥ +%1).
+  G2 MDS metaemir alım başlangıcı (bt1511_algo.tespit X=0,10: 20 dk penceresinde ≥14 artı dakika, pay ≥ %10, boşluk yok;
+        bölüm sonu nedensel: önceki bölüm t'ye kadar bitmediyse yeni başlangıç sayılmaz). Yalnız 1 dk veri (BIST30): tanım dakika sayar.
+  G3 önceki işlem gününün L1 listesindeki hisse, fiyat gün açılışının ≥ %0,5 altında (fib: null; Z6 bandı çok günlü 5m OHLC ister).
+Aynı hisse + aynı kod 60 dk içinde tekrar etmez. 17.11 tamamen ve 16.11 12:40-14:43 karne/geçmiş dışı.
+Arşiv: TAKAS_KOK/data/raw/akd30_kitap/<GUN>.json (sinyal + sonuç). Canlı: akd30_canli her tur tur(an) (hata fırlatmaz).
+Kullanım: python akd30_kitap.py --gun G [--an HH:MM] [--yaz]   |   python akd30_kitap.py --geri G1 G2 ...
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bt1511_sinyal as BS   # noqa: E402  (gun_sinyal: PS tanımı)
+
+KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
+ANLIK = KOK / "data/raw/anlik"
+PANO = KOK / "data/raw/akd30_pano"
+ARSIV = KOK / "data/raw/akd30_kitap"
+N = 1100
+LISTE_AN = "18:10"
+SURUM = 1
+BUTCE = 8000
+HARIC_GUN = {"2026-11-17"}
+HARIC_ARALIK = {"2026-11-16": (12 * 60 + 40, 14 * 60 + 43)}
+TERS_L = ("IYM", "GRM", "AYX")
+UFUK = {"G1": 60, "G2": 15, "G3": 60}
+YON = {"L1": 1, "L2": -1, "L3": 1, "L4": -1, "G1": -1, "G2": -1, "G3": 1}
+KURAL = [  # kod, ad, tur, yon, kanit, eylem
+    ("L1", "BofA listesi", "gunsonu", "long", "g", "Yarın uzun açacaksan: bunlar (hisse seçimi, endeks değil). Boy: tam / yarım"),
+    ("L2", "Ters akış alıcı, BofA satıcı", "gunsonu", "short", "s", "Zayıf: uzun açma"),
+    ("L3", "BofA satış serisi bitti", "gunsonu", "long", "s", "Satış serisi bitti: kısa varsa kapat"),
+    ("L4", "Bilanço tepki günü", "gunsonu", "short", "s", "Bilanço günü: açılıştan kapanışa kısa eğilim"),
+    ("G1", "Patlama sönümü (PS)", "gunici", "short", "g", "Koşmuş: uzundaysan kâr al (60 dk)"),
+    ("G2", "Midas metaemir alımı", "gunici", "short", "s", "Midas topluyor: 15 dk bekle"),
+    ("G3", "Liste giriş anı", "gunici", "long", "s", "Listede, giriş anı yaklaşıyor (zamanlama; yön endeksten)"),
+]
+KAPALI = [
+    "Kart A: süpürme + robot short (7 yeni günde −0,24R)",
+    "Kart C: liste + Fib birlikte (11 gün +0,14R, z 1,7; liste dışından farksız)",
+    "PS kısa kartı (yapı stopu dar; 70 hissede −0,32R)",
+    "BofA satıcı short",
+    "Fraktal süpürme × BofA",
+    "\"Dip süpürüldü döner\" (70 hissede 60 dk −17 bp)",
+]
+SABIT = "Gün içi kartların kazancı çoğunlukla endeksin o günkü yönü (beta)"
+SINIR = {"L1": 12, "L2": 8, "L3": 8, "L4": 8}
+
+_C: dict = {}        # gun -> {"seri": {stem: (imza, veri)}, "hac": .., "s100": ..}
+_FC: dict = {}       # gun -> (imza, f)
+_DURUM = {"son": None}
+
+
+# ---------------------------------------------------------------- yardımcılar
+def _oku(yol: Path):
+    try:
+        return json.loads(yol.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _yaz(yol: Path, d) -> int:
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    m = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+    tmp = yol.with_suffix(".tmp")
+    tmp.write_text(m, encoding="utf-8")
+    tmp.replace(yol)
+    return len(m.encode("utf-8"))
+
+
+def _dk(s: str) -> int:
+    s = s.replace(":", "")
+    return int(s[:2]) * 60 + int(s[2:4])
+
+
+def _an(d: int) -> str:
+    return f"{d // 60:02d}:{d % 60:02d}"
+
+
+def _r(v, n=0):
+    if v is None or not np.isfinite(v):
+        return None
+    return int(round(v)) if n == 0 else round(float(v), n)
+
+
+def islem_gunleri() -> list[str]:
+    out = []
+    for p in ANLIK.iterdir() if ANLIK.exists() else []:
+        try:
+            g = dt.date.fromisoformat(p.name)
+        except ValueError:
+            continue
+        if g.weekday() < 5 and (p / "fiyat_1dk.json").exists():
+            out.append(p.name)
+    return sorted(out)
+
+
+def _onceki(gun: str, gunler: list[str]) -> str | None:
+    on = [g for g in gunler if g < gun]
+    return on[-1] if on else None
+
+
+def _sonraki(gun: str, gunler: list[str], n: int = 1) -> str | None:
+    s = [g for g in gunler if g > gun]
+    return s[n - 1] if len(s) >= n else None
+
+
+def _haric_mi(gun: str, m: int, h: int) -> bool:
+    if gun in HARIC_GUN:
+        return True
+    a = HARIC_ARALIK.get(gun)
+    return bool(a) and m <= a[1] and m + 1 + h >= a[0]
+
+
+# ---------------------------------------------------------------- veri (artımlı önbellek; dosya imzası değişmedikçe tekrar okunmaz)
+def _klasor(kl: Path, d: dict, son_dk: int, donustur) -> None:
+    if not kl.exists():
+        return
+    with os.scandir(kl) as it:
+        for e in it:
+            if not e.name.endswith(".json"):
+                continue
+            stem = e.name[:-5]
+            try:
+                if _dk(stem) > son_dk:
+                    continue
+                st = e.stat()
+            except (OSError, ValueError):
+                continue
+            im = (st.st_mtime_ns, st.st_size)
+            if stem in d and d[stem][0] == im:
+                continue
+            j = _oku(Path(e.path))
+            if j is not None:   # yarım yazılmış dosya: sonraki turda tekrar
+                d[stem] = (im, donustur(j))
+
+
+def _d_seri(j):
+    return {hs: {r[0]: (r[1], r[2] if len(r) > 2 else 0) for r in rows} for hs, rows in j.items() if rows}
+
+
+def _d_s100(j):
+    return {"seri": _d_seri(j.get("seri") or {}), "hacim": j.get("hacim") or {}}
+
+
+def gun_veri(gun: str, son_dk: int = 1099) -> dict:
+    c = _C.setdefault(gun, {"seri": {}, "hac": {}, "s100": {}})
+    for g in sorted(_C)[:-2]:   # bellek: en çok 2 gün
+        _C.pop(g, None)
+    g = ANLIK / gun
+    _klasor(g / "seri", c["seri"], son_dk, _d_seri)
+    _klasor(g / "seri_hacim", c["hac"], son_dk, lambda j: j)
+    _klasor(g / "seri100", c["s100"], son_dk, _d_s100)
+    # hisse başına görüntü sözlüğü {hs: {stem: (dk, işlem TL, MDS lot, satırlar)}}; yalnız imzası değişen dosya yeniden işlenir
+    bir = c.setdefault("bir", {}); s1 = c.setdefault("s1", {}); s5 = c.setdefault("s5", {})
+    for stem, (im, j) in c["seri"].items():
+        h = c["hac"].get(stem)
+        if not h or bir.get(("1", stem)) == (im, h[0]):
+            continue
+        bir[("1", stem)] = (im, h[0]); m = _dk(stem)
+        for hs, rows in j.items():
+            hac = h[1].get(hs)
+            if hac:
+                s1.setdefault(hs, {})[stem] = (m, float(hac), rows.get("MDS", (0, 0))[0], rows)
+    for stem, (im, j) in c["s100"].items():
+        if bir.get(("5", stem)) == im:
+            continue
+        bir[("5", stem)] = im; m = _dk(stem)
+        for hs, rows in j["seri"].items():
+            hac = j["hacim"].get(hs)
+            if hac:
+                s5.setdefault(hs, {})[stem] = (m, float(hac), rows.get("MDS", (0, 0))[0], rows)
+    return c
+
+
+def fiyat(gun: str, bugun: str | None = None) -> dict:
+    if gun == (bugun or dt.date.today().isoformat()):
+        try:
+            import akd30_alarm as A
+            f = A.fiyat_dosya(gun).get("f")
+            if f:
+                return f
+        except Exception:  # noqa: BLE001
+            pass
+    yol = ANLIK / gun / "fiyat_1dk.json"
+    try:
+        st = yol.stat()
+    except OSError:
+        return {}
+    im = (st.st_mtime_ns, st.st_size)
+    if gun not in _FC or _FC[gun][0] != im:
+        _FC[gun] = (im, (_oku(yol) or {}).get("f", {}) or {})
+        for k in [x for x in sorted(_FC) if x != gun][:-5]:   # 19.11: istenen gün silinmez (eski gün KeyError veriyordu)
+            _FC.pop(k, None)
+    return _FC[gun][1]
+
+
+def _vek(d: dict, son_dk: int) -> np.ndarray:
+    """dakika vektörü, ileri doldurulmuş, son_dk sonrası NaN (look-ahead yok)."""
+    v = np.full(N, np.nan)
+    son = min(son_dk, 1090)
+    for k, x in d.items():
+        m = int(k[:2]) * 60 + int(k[-2:])
+        if m <= son and x is not None:
+            v[m] = x
+    ix = np.where(np.isfinite(v), np.arange(N), -1)
+    ix = np.maximum.accumulate(ix)
+    out = np.where(ix >= 0, v[np.clip(ix, 0, None)], np.nan)
+    out[son + 1:] = np.nan
+    return out
+
+
+def _acilis(d: dict, son_dk: int) -> float | None:
+    ks = sorted((_dk(k), x) for k, x in d.items() if 595 <= _dk(k) <= min(son_dk, 630) and x)
+    return float(ks[0][1]) if ks else None
+
+
+def _kapanis(d: dict, son_dk: int = 1090) -> float | None:
+    ks = sorted((_dk(k), x) for k, x in d.items() if _dk(k) <= min(son_dk, 1090) and x)
+    return float(ks[-1][1]) if ks else None
+
+
+def anlik_seriler(gun: str, son_dk: int) -> list[dict]:
+    """gun_oku mantığı (hacim monoton süzgeci, BIST30 1 dk öncelikli, seri100 5 dk), yalnız <= son_dk dosyaları.
+    Fark (nedensellik): gün sonu '>= 30 görüntü' süzgeci yok (gün içinde geleceği bilmek olurdu); en az 3 görüntü."""
+    c = gun_veri(gun, son_dk)
+    fj = fiyat(gun)
+    X = _vek(fj.get("XU030", {}), son_dk)
+    out = []
+    for hs in sorted(set(c["s1"]) | set(c["s5"])):
+        step = 1 if hs in c["s1"] else 5
+        sn = [v for v in (c["s1"] if step == 1 else c["s5"])[hs].values() if v[0] <= son_dk]
+        if hs not in fj or len(sn) < 3:
+            continue
+        sn.sort(key=lambda s: s[0])
+        h = np.array([s[1] for s in sn])
+        keep = h >= np.r_[0.0, np.maximum.accumulate(h)[:-1]]   # gun_oku hacim monoton süzgeci (vektör)
+        sel = [s for s, k in zip(sn, keep) if k]
+        t = np.array([s[0] for s in sel]); tol = 3 if step == 1 else 7
+        m = np.arange(N); j = np.searchsorted(t, m, side="right") - 1
+        ok = (j >= 0) & (m - t[np.clip(j, 0, None)] <= tol) & (m <= son_dk)
+        # PS kuralı kurum payı kullanmaz (gun_sinyal'de MLB/ters yalnız ED/bağlam için); G2 için yalnız MDS lotu yeterli
+        L = np.full((1, N), np.nan, dtype=np.float32); L[0, ok] = np.array([s[2] for s in sel], dtype=float)[j[ok]]
+        Hd = np.full(N, np.nan); Hd[ok] = h[keep][j[ok]]
+        out.append({"hs": hs, "gun": gun, "step": step, "kur": ["MDS"], "L": L, "H": Hd,
+                    "P": _vek(fj[hs], son_dk), "X": X, "son": (sel[-1][0], sel[-1][3], sel[-1][1])})
+    return out
+
+
+# ---------------------------------------------------------------- gün içi sinyaller
+def _sonuc(e: np.ndarray, m: int, h: int, yon: int) -> float | None:
+    j = min(m + 1 + h, 1090)
+    if m + 1 >= N or not (np.isfinite(e[j]) and np.isfinite(e[m + 1])):
+        return None
+    return float(yon * (e[j] - e[m + 1]) * 1e4)
+
+
+def _tekil(olay: list[dict]) -> list[dict]:
+    son, out = {}, []
+    for o in sorted(olay, key=lambda o: (o["an"], o["k"], o["hs"])):
+        key = (o["k"], o["hs"]); m = _dk(o["an"])
+        if key in son and m - son[key] < 60:
+            continue
+        son[key] = m; out.append(o)
+    return out
+
+
+def g1(sd: list[dict], son_dk: int, gun: str) -> list[dict]:
+    out = []
+    E = {s["hs"]: s for s in sd}
+    for r in BS.gun_sinyal(sd):
+        if r["kural"] != "PS":
+            continue
+        m = _dk(r["saat"])
+        if m > son_dk:
+            continue
+        s = E[r["hs"]]; P = s["P"]
+        with np.errstate(all="ignore"):
+            e = np.log(P) - np.log(s["X"])
+        b = max(m - 60, 600)
+        while b < m and not np.isfinite(P[b]):
+            b += 1
+        kos = bool(np.isfinite(P[b]) and P[b] > 0 and P[m] / P[b] - 1 >= 0.01)
+        o = {"k": "G1", "hs": r["hs"], "an": r["saat"], "p15": round(r["son15_bp"] / 100, 2), "vr": round(r["hacim_hizi"], 1),
+             "kosmus": kos}
+        if m + 61 <= son_dk:
+            o["fz_bp"] = _r(_sonuc(e, m, 60, -1))
+        if _haric_mi(gun, m, 60):
+            o["haric"] = 1
+        out.append(o)
+    return out
+
+
+def g2(sd: list[dict], son_dk: int, gun: str, X: float = 0.10, lo: int = 620, hi: int = 1050) -> list[dict]:
+    out = []
+    for s in sd:
+        if s["step"] != 1 or "MDS" not in s["kur"]:
+            continue
+        L = s["L"][s["kur"].index("MDS")].astype(float); Hh = s["H"]; P = s["P"]
+        F = np.full(N, np.nan); F[1:] = L[1:] - L[:-1]
+        cp = np.cumsum(np.nan_to_num(F > 0)); cb = np.cumsum(np.isnan(F))
+        t = np.arange(21, N)
+        np_ = cp[t] - cp[t - 20]; nb_ = cb[t] - cb[t - 20]
+        with np.errstate(all="ignore"):
+            net = L[t] - L[t - 20]; h20 = Hh[t] - Hh[t - 20]
+            sh = np.where(h20 > 0, net * P[t] / np.where(h20 > 0, h20, np.nan), np.nan)
+            C = (np_ >= 14) & (sh >= X) & (nb_ == 0)
+        Cp = np.zeros_like(C); Cp[1:] = C[:-1]
+        D10 = np.full(N, np.nan); D10[10:] = L[10:] - L[:-10]
+        with np.errstate(all="ignore"):
+            e = np.log(P) - np.log(s["X"])
+        bit = -1
+        for ti in np.flatnonzero(C & ~Cp):
+            tm = int(t[ti])
+            if tm < lo or tm > hi or tm > son_dk or tm < bit:
+                continue
+            row = D10[tm + 1:min(1091, son_dk + 1)]
+            with np.errstate(invalid="ignore"):
+                w = np.flatnonzero(~(row > 0))
+            if len(w):
+                bit = tm + 1 + int(w[0])
+                if not np.isfinite(D10[bit]):   # tespit: veri boşluğu → gün sonuna dek sürer; canlı kenarda (t) → sürüyor
+                    bit = 1091 if bit < son_dk else 10 ** 6
+            else:
+                bit = 10 ** 6   # sürüyor (t'ye kadar bitmedi)
+            o = {"k": "G2", "hs": s["hs"], "an": _an(tm), "dk": int(min(bit, son_dk + 1, 1091) - (tm - 20))}
+            if tm + 16 <= son_dk:
+                o["fz_bp"] = _r(_sonuc(e, tm, 15, -1))
+            if _haric_mi(gun, tm, 15):
+                o["haric"] = 1
+            out.append(o)
+    return out
+
+
+def g3(gun: str, son_dk: int, liste_l1: list[str]) -> list[dict]:
+    if not liste_l1:
+        return []
+    fj = fiyat(gun)
+    X = _vek(fj.get("XU030", {}), son_dk)
+    out = []
+    for hs in liste_l1:
+        d = fj.get(hs)
+        if not d:
+            continue
+        ac = _acilis(d, son_dk)
+        if not ac:
+            continue
+        P = _vek(d, son_dk)
+        with np.errstate(all="ignore"):
+            e = np.log(P) - np.log(X)
+        for m in range(605, min(1050, son_dk) + 1, 5):
+            if np.isfinite(P[m]) and P[m] <= ac * 0.995:
+                o = {"k": "G3", "hs": hs, "an": _an(m), "acilis_fark": round((P[m] / ac - 1) * 100, 2), "fib": None}
+                if m + 61 <= son_dk:
+                    o["fz_bp"] = _r(_sonuc(e, m, 60, 1))
+                if son_dk >= 1090:
+                    o["fz_kap_bp"] = _r(_sonuc(e, m, 1090 - m - 1, 1))
+                if _haric_mi(gun, m, 60):
+                    o["haric"] = 1
+                out.append(o)
+    return out
+
+
+# ---------------------------------------------------------------- gün sonu listeleri
+def _son_pay(sd: list[dict]) -> dict:
+    """{hs: (mlb, ters)}: son AKD görüntüsünde net TL / kümülatif işlem TL."""
+    out = {}
+    for s in sd:
+        m, rows, hac = s["son"]
+        if hac <= 0:
+            continue
+        mlb = rows.get("MLB", (0, 0))[1] / hac
+        ters = sum(rows.get(k, (0, 0))[1] for k in TERS_L) / hac
+        out[s["hs"]] = (float(mlb), float(ters))
+    return out
+
+
+def _bilanco_yarin(gun: str) -> list[tuple[str, str]]:
+    try:
+        import pandas as pd
+        import firsat_gunluk as fg
+        g = pd.Timestamp(gun)
+        yarin = g + pd.offsets.BDay(1)
+        tak = pd.bdate_range(g - pd.Timedelta(days=10), g + pd.Timedelta(days=12))
+        out = []
+        for h, _, z in fg.bilanco_olaylar():
+            if fg.tepki_gunu(z, tak) == yarin:
+                out.append((h, f"bilanço {z:%d.%m %H:%M}"))
+        return sorted(set(out))
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def listeler(gun: str, pay: dict, xu_bp: int | None, gunler: list[str]) -> dict:
+    boy = "tam" if (xu_bp is not None and xu_bp < 0) else "yarım"
+    L1 = sorted(([h, m, t] for h, (m, t) in pay.items() if m >= 0.02 and t < 0.02), key=lambda x: -x[1])
+    L2 = sorted(([h, m, t] for h, (m, t) in pay.items() if t >= 0.02 and m <= -0.02), key=lambda x: -x[2])
+    # L3: önceki geçerli günlerde (17.11 hariç) üst üste MLB pay ≤ −%1, bugün > −%1
+    gecmis = [g for g in gunler if g < gun and g not in HARIC_GUN][::-1][:12]
+    hist = []
+    for g in gecmis:
+        a = _oku(ARSIV / f"{g}.json") or {}
+        hist.append(a.get("mlb") or _mlb_ham(g))
+    L3 = []
+    for h, (m, _) in pay.items():
+        if m <= -0.01:
+            continue
+        k = 0
+        for hm in hist:
+            v = hm.get(h)
+            if v is None or v > -0.01:
+                break
+            k += 1
+        if k >= 3:
+            L3.append([h, k])
+    L3.sort(key=lambda x: -x[1])
+    L4 = _bilanco_yarin(gun)
+    return {"an": None, "boy": boy, "xu030_gun_bp": xu_bp,
+            "L1": [{"k": "L1", "hs": h, "mlb": round(m * 100, 1), "ters": round(t * 100, 1), "boy": boy} for h, m, t in L1],
+            "L2": [{"k": "L2", "hs": h, "mlb": round(m * 100, 1), "ters": round(t * 100, 1)} for h, m, t in L2],
+            "L3": [{"k": "L3", "hs": h, "seri": k} for h, k in L3],
+            "L4": [{"k": "L4", "hs": h, "not": n} for h, n in L4]}
+
+
+def _mlb_ham(gun: str) -> dict:
+    """Arşivi olmayan geçmiş gün: yalnız son seri/seri100/seri_hacim dosyası (kümülatif; 3 dosya)."""
+    g = ANLIK / gun
+    out = {}
+    try:
+        def son(kl):
+            fs = sorted(p for p in (g / kl).glob("*.json") if _dk(p.stem) <= 1099)
+            for p in fs[::-1]:
+                j = _oku(p)
+                if j:
+                    return p.stem, j
+            return None, None
+        st, s30 = son("seri"); _, hv = son("seri_hacim"); _, s100 = son("seri100")
+        for src, hac in (((s100 or {}).get("seri") or {}, (s100 or {}).get("hacim") or {}), (s30 or {}, hv or {})):
+            for hs, rows in src.items():
+                h = hac.get(hs)
+                if rows and h:
+                    d = {r[0]: r[2] for r in rows if len(r) > 2}
+                    out[hs] = round(d.get("MLB", 0) / float(h), 4)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+# ---------------------------------------------------------------- gün hesabı + sonuç doldurma
+def hesapla(gun: str, an: str) -> dict:
+    son_dk = _dk(an)
+    gunler = islem_gunleri()
+    fj = fiyat(gun)
+    xu = fj.get("XU030", {})
+    ac, sk = _acilis(xu, son_dk), _kapanis(xu, son_dk)
+    xu_bp = _r((sk / ac - 1) * 1e4) if ac and sk else None
+    onc = _onceki(gun, gunler)
+    dun = (_oku(ARSIV / f"{onc}.json") or {}) if onc else {}
+    l1_dun = [x["hs"] for x in ((dun.get("liste") or {}).get("L1") or [])]
+    sd = anlik_seriler(gun, son_dk)
+    gi = _tekil(g1(sd, son_dk, gun) + g2(sd, son_dk, gun) + g3(gun, son_dk, l1_dun))
+    a = {"gun": gun, "surum": SURUM, "an": an, "xu030_gun_bp": xu_bp, "liste_dun": onc if dun.get("liste") else None,
+         "gunici": gi, "liste": None, "mlb": None}
+    if an >= LISTE_AN:
+        pay = _son_pay(sd)
+        a["mlb"] = {h: round(m, 4) for h, (m, _) in pay.items()}
+        a["liste"] = listeler(gun, pay, xu_bp, gunler)
+        a["liste"]["an"] = an
+    return a
+
+
+def _oc(fj: dict, hs: str) -> float | None:
+    d = fj.get(hs)
+    if not d:
+        return None
+    o, c = _acilis(d, 1090), _kapanis(d, 1090)
+    return (c / o - 1) if o and c else None
+
+
+def sonuc_doldur(bugun: str, an: str) -> int:
+    """Liste öğelerinin sonucunu sonraki günlerin verisinden doldurur (yalnız sonuç günü kapandıysa). Dolan öğe sayısı."""
+    gunler = islem_gunleri()
+    n = 0
+    for p in sorted(ARSIV.glob("*.json")) if ARSIV.exists() else []:
+        a = _oku(p)
+        if not a or not a.get("liste") or a["gun"] >= bugun:
+            continue
+        D = a["gun"]; deg = False
+        for kod in ("L1", "L2", "L3", "L4"):
+            for x in a["liste"].get(kod) or []:
+                if "fz_bp" in x or x.get("haric"):
+                    continue
+                if kod == "L3":
+                    s = _sonraki(D, gunler, 5)
+                    if not s or s > bugun or (s == bugun and an < LISTE_AN):
+                        continue
+                    f0, f1 = fiyat(D, bugun), fiyat(s, bugun)
+                    c0, c1 = _kapanis(f0.get(x["hs"], {})), _kapanis(f1.get(x["hs"], {}))
+                    x0, x1 = _kapanis(f0.get("XU030", {})), _kapanis(f1.get("XU030", {}))
+                    if not (c0 and c1 and x0 and x1):
+                        continue
+                    x["fz_bp"] = _r(YON[kod] * ((c1 / c0 - 1) - (x1 / x0 - 1)) * 1e4); x["sonuc_gun"] = s
+                    deg = True; n += 1
+                    continue
+                s = _sonraki(D, gunler, 1)
+                if not s or s > bugun or (s == bugun and an < LISTE_AN):
+                    continue
+                if s in HARIC_GUN:
+                    x["haric"] = 1; x["sonuc_gun"] = s; deg = True
+                    continue
+                f1 = fiyat(s, bugun)
+                r, rx = _oc(f1, x["hs"]), _oc(f1, "XU030")
+                if r is None or rx is None:
+                    continue
+                x["fz_bp"] = _r(YON[kod] * (r - rx) * 1e4); x["sonuc_gun"] = s
+                if kod == "L1":
+                    ev = [v for h in (a.get("mlb") or {}) if h != "XU030" for v in [_oc(f1, h)] if v is not None]
+                    if ev:
+                        x["fz_evren_bp"] = _r((r - float(np.mean(ev))) * 1e4)
+                deg = True; n += 1
+        if deg:
+            _yaz(p, a)
+    return n
+
+
+# ---------------------------------------------------------------- karne + görünüm
+def karne() -> dict:
+    v = {k: [] for k, *_ in KURAL}
+    for p in sorted(ARSIV.glob("*.json")) if ARSIV.exists() else []:
+        a = _oku(p)
+        if not a or a.get("gun") in HARIC_GUN:
+            continue
+        for o in a.get("gunici") or []:
+            if o.get("fz_bp") is not None and not o.get("haric") and o["k"] in v:
+                v[o["k"]].append((a["gun"], o["fz_bp"], None))
+        for kod in ("L1", "L2", "L3", "L4"):
+            for x in ((a.get("liste") or {}).get(kod) or []):
+                if x.get("fz_bp") is not None and not x.get("haric"):
+                    v[kod].append((a["gun"], x["fz_bp"], x.get("fz_evren_bp")))
+    out = {}
+    for k, r in v.items():
+        gun = len({g for g, *_ in r})
+        fz = [f for _, f, _ in r]
+        ev = [e for *_, e in r if e is not None]
+        d = {"n": len(r), "gun": gun, "isabet": round(float(np.mean(np.array(fz) > 0)), 2) if fz else None,
+             "fz_bp": _r(float(np.mean(fz))) if fz else None}
+        if k == "L1":
+            d["fz_evren_bp"] = _r(float(np.mean(ev))) if ev else None
+        d["durum"] = "izleme" if gun < 20 else ("tutuyor" if (d["fz_bp"] or 0) > 0 else "tutmuyor")
+        out[k] = d
+    return out
+
+
+def _yuzde(bp) -> str:
+    return "?" if bp is None else f"{'−' if bp < 0 else '+'}{abs(bp) / 100:.2f}%".replace(".", ",")
+
+
+def gorunum(gun: str, an: str, a: dict) -> dict:
+    gunler = islem_gunleri()
+    if a.get("liste"):
+        lst, kaynak = a["liste"], gun
+    else:
+        onc = _onceki(gun, gunler)
+        lst = ((_oku(ARSIV / f"{onc}.json") or {}).get("liste") if onc else None)
+        kaynak = onc if lst else None
+    xu = a.get("xu030_gun_bp")
+    boy = "tam" if (xu is not None and xu < 0) else "yarım"
+    zaman = "bugün" if an < LISTE_AN else "bugün (kapanış)"
+    rejim = {"xu030_gun_bp": xu, "boy": boy, "metin": f"XU030 {zaman} {_yuzde(xu)} → yarın liste {boy} boy", "sabit": SABIT}
+    yarin = []
+    for kod in ("L1", "L2", "L3", "L4"):
+        for x in ((lst or {}).get(kod) or [])[:SINIR[kod]]:
+            yarin.append({k: v for k, v in x.items() if k not in ("fz_bp", "fz_evren_bp", "sonuc_gun", "haric")})
+    gi = [{k: v for k, v in o.items() if k not in ("fz_bp", "fz_kap_bp", "haric")} for o in (a.get("gunici") or [])][-40:]
+    kr = karne()
+    kurallar = [{"k": k, "ad": ad, "tur": tur_, "yon": yon, "kanit": kn, "eylem": ey, "karne": kr[k]}
+                for k, ad, tur_, yon, kn, ey in KURAL]
+    d = {"gun": gun, "saat": an, "surum": SURUM, "rejim": rejim, "yarin": yarin, "liste_kaynak_gun": kaynak,
+         "gunici": gi, "kurallar": kurallar, "kapali": KAPALI}
+    while len(json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > BUTCE and (d["gunici"] or d["yarin"]):
+        if d["gunici"]:
+            d["gunici"] = d["gunici"][5:]
+        else:
+            d["yarin"] = d["yarin"][:-2]
+    return d
+
+
+# ---------------------------------------------------------------- canlı tur + elle kip
+def calis(gun: str, an: str, yaz_kitap: bool = True) -> tuple[dict, int]:
+    a = hesapla(gun, an)
+    _yaz(ARSIV / f"{gun}.json", a)
+    if an >= LISTE_AN:
+        sonuc_doldur(gun, an)
+    b = _yaz(PANO / "kitap.json", gorunum(gun, an, a)) if yaz_kitap else 0
+    return a, b
+
+
+def tur(an: str, gun: str | None = None) -> str:
+    """akd30_canli her turda çağırır; ≥ 4 dk arayla (18:10 sonrası her tur) hesaplar. Hata fırlatmaz."""
+    t0 = time.perf_counter()
+    try:
+        gun = gun or dt.date.today().isoformat()
+        if an < "10:00" or gun in HARIC_GUN:
+            return "kitap -"
+        m = _dk(an); son = _DURUM["son"]
+        if son and son[0] == gun and (m - son[1] < 4 and an < LISTE_AN or m == son[1]):
+            return "kitap -"
+        _DURUM["son"] = (gun, m)
+        a, b = calis(gun, an)
+        ms = (time.perf_counter() - t0) * 1000
+        return f"kitap {ms:.0f} ms {len(a['gunici'])} olay {b} B" + (" liste" if a.get("liste") else "")
+    except Exception as e:  # noqa: BLE001
+        return f"kitap {type(e).__name__}: {str(e)[:80]}"
+
+
+def main(arg: list[str]) -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    if "--geri" in arg:
+        gs = [g for g in arg[arg.index("--geri") + 1:] if not g.startswith("--")]
+        for g in sorted(gs):
+            if g in HARIC_GUN:
+                print(g, "hariç (17.11 kuralı)"); continue
+            t0 = time.perf_counter()
+            a = hesapla(g, "18:15")
+            _yaz(ARSIV / f"{g}.json", a)
+            n = sonuc_doldur(g, "18:15")
+            L = a.get("liste") or {}
+            print(g, f"{time.perf_counter() - t0:.1f} sn", "olay", len(a["gunici"]),
+                  "liste", {k: len(L.get(k) or []) for k in ("L1", "L2", "L3", "L4")}, "dolan", n, flush=True)
+        print(json.dumps(karne(), ensure_ascii=False))
+        return
+    gun = arg[arg.index("--gun") + 1] if "--gun" in arg else dt.date.today().isoformat()
+    an = arg[arg.index("--an") + 1] if "--an" in arg else (dt.datetime.now().strftime("%H:%M")
+                                                            if gun == dt.date.today().isoformat() else "18:15")
+    t0 = time.perf_counter()
+    if "--yaz" in arg:
+        a, b = calis(gun, an)
+        print(f"{gun} {an}: {(time.perf_counter() - t0) * 1000:.0f} ms, {len(a['gunici'])} olay, kitap.json {b} B")
+    else:
+        a = hesapla(gun, an)
+        print(f"{gun} {an}: {(time.perf_counter() - t0) * 1000:.0f} ms (yazılmadı)")
+    print(json.dumps(gorunum(gun, an, a), ensure_ascii=False)[:2500])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

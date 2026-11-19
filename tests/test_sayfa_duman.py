@@ -54,6 +54,11 @@ def _yonlendir(route, request):
         return route.fulfill(status=200, body=govde, headers={"content-type": "application/json; charset=utf-8", "etag": "duman"})
     if yol.startswith("/api/"):
         return route.fulfill(status=404, body='{"hata":"yerel"}', headers={"content-type": "application/json"})
+    if yol in ("/arsiv/akd30/anlik.json", "/arsiv/akd30/anlik_ozet.json"):
+        # 19.11 (tur 7, A6): test hermetik olmalı. Canlı PORTAL'daki gün sonu anlık arşivi fikstürden daha yeniyse sayfa onu
+        # seçip "AKD <gün> · kapanış" damgası basıyordu → test fikstür saatini bulamayıp 3/3 kırmızı. Seans verisinin tek
+        # kaynağı fikstür API'si; bu iki yol 404 (akşam dosyaları akd/izleme vb. eskisi gibi verilir).
+        return route.fulfill(status=404, body="yok")
     if yol == "/akd30.js" and os.environ.get("AKD30_DUMAN_JS"):
         return route.fulfill(status=200, body=Path(os.environ["AKD30_DUMAN_JS"]).read_bytes(),
                              headers={"content-type": "text/javascript; charset=utf-8"})

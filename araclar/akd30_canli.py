@@ -378,6 +378,12 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     except Exception as e:  # noqa: BLE001
         am += f" | strateji {type(e).__name__}"
     b = _dmg("strateji", b)
+    try:   # strateji kitabı sinyalleri (18.11, akd30_kitap.py): L1-L4 gün sonu, G1-G3 gün içi → kitap.json; gölge, Telegram yok
+        import akd30_kitap
+        am += " | " + akd30_kitap.tur(an)
+    except Exception as e:  # noqa: BLE001
+        am += f" | kitap {type(e).__name__}"
+    b = _dmg("kitap", b)
     try:   # yakın izleme (04.11): dakika dakika kurum akışı + pencere + ivme + alarm → portal "yakin"; hata döngüyü durdurmaz
         import akd30_yakin
         am += " | " + akd30_yakin.tur(an)
