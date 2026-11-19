@@ -132,8 +132,21 @@ def beklenen_yon(a: dict) -> int | None:
 _LOG_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) \[(\w+)\] (\S+) (\S+) (\S*) \| (.*)$")
 
 
+def _kural(a: dict) -> str:
+    t = a.get("ta")
+    return str(t.get("kural") or "") if isinstance(t, dict) else ""
+
+
 def _anahtar(a: dict) -> tuple:
-    return (a.get("an"), a.get("tip"), a.get("hisse"), a.get("kurum") or "")
+    # 19.11 (tur 7, A4): aynı dakikada aynı hisse/kurumda iki TA kuralı (ör. K1 + K4/K8) AYRI alarmdır → kural anahtarda
+    # (eskiden biri ötekini eziyordu; 19.11'de 3 K1 düştü). Log satırı kural taşımaz: onun eşleşmesi ilk dört alanla
+    # yapılır (`_kuralsiz_var`, log'daki yakin kontrolü, olay eşleşmesindeki kuralsız eş), yoksa ikiz sayılırdı.
+    return (a.get("an"), a.get("tip"), a.get("hisse"), a.get("kurum") or "", _kural(a))
+
+
+def _kuralsiz_var(kay: dict, k: tuple) -> bool:
+    """Kural taşımayan satır (log/replay) aynı dakikadaki herhangi bir kuralın eşi sayılır."""
+    return k in kay or (not k[4] and any(x[:4] == k[:4] for x in kay))
 
 
 def _log_satirlari(gun: str) -> list[tuple]:
@@ -199,7 +212,7 @@ def alarmlari_oku(gun: str, replay: bool = False) -> tuple[list[dict], list[str]
             import akd30_alarm
             m = akd30_alarm.replay(gun)
             for a in m.alarmlar:
-                if _anahtar(a) not in kay:
+                if not _kuralsiz_var(kay, _anahtar(a)):
                     kay[_anahtar(a)] = dict(a, rp=_rp(a, loglar, 1), kyn="replay")
             kaynak.append(f"replay ({len(m.alarmlar)})")
         except Exception as e:  # noqa: BLE001
@@ -209,7 +222,7 @@ def alarmlari_oku(gun: str, replay: bool = False) -> tuple[list[dict], list[str]
         for an, onem, tip, hisse, kurum, mesaj, rp in loglar:
             a = {"id": f"{gun}-log-{tip}-{hisse}-{kurum}-{an}", "an": an, "tip": tip, "hisse": hisse,
                  "kurum": kurum, "onem": onem, "mesaj": mesaj, "tepe_tl": None, "rp": int(rp), "kyn": "log"}
-            yakin = any(k[1:] == _anahtar(a)[1:] and abs(dk(k[0]) - dk(an)) <= 3 for k in kay)   # G5: yeniden başlatmada
+            yakin = any(k[1:4] == _anahtar(a)[1:4] and abs(dk(k[0]) - dk(an)) <= 3 for k in kay)   # G5: yeniden başlatmada
             if tip == "faz_degisimi":   # replay aynı alarmı ±1-3 dk kaydırıp üretebiliyor (02.11 PGSUS 12:28/12:29) → tekrar sayma
                 y = "t" if "toplama" in mesaj else "d" if "dağıtım" in mesaj else ""
                 a["id"] = f"{gun}-faz-{hisse}-{y}-{an}" if y else a["id"]   # beklenen_yon id'den okur
@@ -232,6 +245,8 @@ def alarmlari_oku(gun: str, replay: bool = False) -> tuple[list[dict], list[str]
     for a in _olay_alarmlari(gun):
         k = _anahtar(a)
         var = kay.get(k)
+        if var is None and k[4]:   # 19.11: log satırı aynı alarmı kuralsız kurar → kuralsız eşiyle eşleş (eski davranış)
+            var = kay.get(k[:4] + ("",))
         if var is None:
             kay[k] = dict(a, rp=_rp(a, loglar, 1), kyn=KYN_OLAY)
             n += 1
@@ -492,7 +507,8 @@ def ozet(sonuclar: list[dict]) -> dict:
     _ak = lambda r: (r.get("an"), r.get("tip"), r.get("hisse"), r.get("kurum") or "")  # noqa: E731
     olay_ak = {_ak(r) for r in sonuclar if r.get("kyn") == KYN_OLAY}
     # çifti olan anahtarda yükü taşıyan (olay) satır temsil eder -> aynı alarm iki kez sayılmaz
-    uretilen = [r for r in sonuclar if r.get("kyn") == KYN_OLAY or _ak(r) not in olay_ak]
+    # 19.11: kural taşıyan görünen satırın olay eşi birleştirmede düşer → olay eşine yalnız KURALSIZ satır devredilir
+    uretilen = [r for r in sonuclar if r.get("kyn") == KYN_OLAY or _kural(r) or _ak(r) not in olay_ak]
     for u in map(str, UFUK):
         tk: dict[str, list] = {}
         tipler: dict[str, list] = {}
