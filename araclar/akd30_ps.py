@@ -197,6 +197,8 @@ def kayit_yaz(r: dict) -> None:
                 eski[j["gun"]] = s
     for sat in r["gun_tablo"]:
         g = sat["gun"]
+        if g != r["bugun"] and g in eski:   # 22.11: on kayit yalniz ekleme; gecmis gunun dondurulmus satiri (bugun_karne/kumulatif) ezilmez
+            continue
         k = karne([x for x in r["bugun_sinyaller"] if x["gun"] == g], r["ayar"]["maliyet_bp"]) if g == r["bugun"] else None
         eski[g] = json.dumps({"gun": g, "surum": r["surum"], "uretim": r["uretim"], "gun_satir": sat,
                               "bugun_karne": k, "kumulatif_golge": r["golge"] if g == r["bugun"] else None},
