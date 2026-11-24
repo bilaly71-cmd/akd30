@@ -74,6 +74,41 @@ def seri_dosya(kls: Path, t: int) -> dict:
     return {h: {k: net for k, _lot, net in v} for h, v in d.items()}
 
 
+def fiyat_gun(anlik_gun: Path, hisseler: list) -> list:
+    """K6 (24.11.2026): hisse başına [hacim-ağırlıklı gün ort., düşük, yüksek, kapanış] (TL) ya da None.
+    Kaynak fiyat_1dk.json (dakikalık fiyat) + seri_hacim (kümülatif işlem TL): VWAP = Σ(Δhacim x o anın fiyatı)/Σ Δhacim.
+    Hacim adımı yoksa/sıfırsa VWAP yerine kapanış."""
+    fp = anlik_gun / "fiyat_1dk.json"
+    if not fp.exists():
+        return [None] * len(hisseler)
+    f = _oku(fp).get("f", {})
+    hd = anlik_gun / "seri_hacim"
+    hs = sorted((int(p.stem[:2]) * 60 + int(p.stem[2:4]), p) for p in hd.glob("*.json") if len(p.stem) == 4 and p.stem.isdigit()) if hd.is_dir() else []
+    hv = [(t, _oku(p)) for t, p in hs if t >= SERI_ALT]
+    out = []
+    for h in hisseler:
+        ser = sorted((dk(t), v) for t, v in (f.get(h) or {}).items() if v)
+        if not ser:
+            out.append(None)
+            continue
+        fy = [v for _t, v in ser]
+
+        def px_at(m, ser=ser):
+            return next((v for t, v in reversed(ser) if t <= m), ser[0][1])
+        num = den = onc = 0.0
+        for t, d in hv:
+            c = d.get(h)
+            if c is None:
+                continue
+            dh = c - onc
+            if dh > 0:
+                num += dh * px_at(t)
+                den += dh
+            onc = max(onc, c)
+        out.append([round(num / den if den > 0 else fy[-1], 3), min(fy), max(fy), fy[-1]])
+    return out
+
+
 def kur(kok: Path = KOK) -> dict:
     kok = Path(kok)
     anlik = kok / "data" / "raw" / "anlik"
@@ -115,7 +150,9 @@ def kur(kok: Path = KOK) -> dict:
                     pr.append([(mn(veri[g][1][s].get(h, {}).get(k, 0)) if veri[g][1][s] is not None else None) for s in SAATLER])
                 cift.append([hi[h], ki[k], pr])
     hacim = [[round(veri[g][2].get(h, 0) / 1e6) for g in gunler] for h in hisseler]
-    return {"v": SURUM, "uretim": dt.datetime.now().strftime("%Y-%m-%dT%H:%M"), "gunler": gunler, "son": gunler[-1],
+    px = [fiyat_gun(anlik / g, hisseler) for g in gunler]              # [gün][hisse]
+    px = [[px[g][i] for g in range(n)] for i in range(len(hisseler))]  # [hisse][gün] (hacimle aynı eksen); K6 eki, eski okuyucular yoksayar
+    return {"v": SURUM, "px": px, "uretim": dt.datetime.now().strftime("%Y-%m-%dT%H:%M"), "gunler": gunler, "son": gunler[-1],
             "h": hisseler, "k": kurumlar, "ka": [_ad(k) for k in kurumlar], "kt": [tur(k) for k in kurumlar],
             "hacim": hacim, "net": net, "prof": {"saatler": SAATLER, "c": cift}, "n": n}
 
