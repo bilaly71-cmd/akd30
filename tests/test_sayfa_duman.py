@@ -16,6 +16,7 @@ Başka JS dosyasıyla denemek (ör. kırık sürümü kanıtlamak): ortam deği�
 """
 from __future__ import annotations
 
+import datetime as dt
 import gzip
 import json
 import mimetypes
@@ -62,6 +63,18 @@ def _gun_kaydir() -> None:
 
 
 _gun_kaydir()
+
+
+def _saat_sabitle(ctx) -> None:
+    """24.11 (K5): gün kaydırma tek başına yetmedi. Sayfa 'şimdi'yi tarayıcı saatinden alır; gerçek saat fikstür günü
+    + seans saati değilse (bugün 24.11 ≠ kaydırılmış gün, ya da akşam/hafta sonu) sayfa 'seans dışı · N iş günü önce'
+    dalına girer ve AKD <SAAT> damgası hiç yazılmaz → test sayfa sağlamken kırmızı. Çözüm: tarayıcı saatini fikstürün
+    kendi anına (TSİ = UTC+3) sabitle; zamanlayıcılar gerçek akar (bekleme/yoklama bozulmaz). Test takvimden ve saatten
+    bağımsızdır, her zaman 'o günün seansı' senaryosunu sınar."""
+    veri = json.loads(HAFIF)
+    gun, saat = veri["gun"], veri["saat"]
+    anlik = dt.datetime.fromisoformat(f"{gun}T{saat}:00+03:00")
+    ctx.clock.set_fixed_time(anlik)
 
 
 def _yonlendir(route, request):
@@ -115,6 +128,7 @@ def test_sayfa_seans_verisiyle_hatasiz_cizer(tarayici, ad, yol, gen, duzen):
     try:
         if duzen:
             ctx.add_init_script(f"try{{localStorage.setItem('akd30-duzen',{json.dumps(duzen)})}}catch(e){{}}")
+        _saat_sabitle(ctx)
         ctx.route("**/*", _yonlendir)
         sayfa = ctx.new_page()
         sayfa.set_default_timeout(20_000)
