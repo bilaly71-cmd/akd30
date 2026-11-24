@@ -44,6 +44,26 @@ AGIR = _fikstur("sayfa_seans_agir.json.gz")
 SAAT = json.loads(HAFIF)["saat"]
 
 
+def _gun_kaydir() -> None:
+    """24.11 (yayın 5 saat durdu): fikstür günü (18.11) PORTAL akşam arşivindeki son günden ESKİ kalınca sayfa doğru
+    davranıp akşam verisini seçiyor ("AKD <gün> · kapanış") → test sayfa sağlamken 3/3 kırmızı. Sayfa kuralı:
+    anlik gün >= akd.json son gün. Fikstürün seans gününü arşivin son gününe taşırız (yalnız o tarih dizesi; geçmiş
+    günler aynen kalır) → test takvimden bağımsız, her zaman 'son günün seansı' senaryosunu sınar."""
+    global HAFIF, AGIR
+    eski = json.loads(HAFIF)["gun"]
+    try:
+        akd = json.loads((PUBLIC / "arsiv/akd30/akd.json").read_text(encoding="utf-8"))
+        son = max((str(r.get("gun")) for r in akd if isinstance(r, dict) and r.get("gun")), default=eski)
+    except (OSError, ValueError):
+        return
+    if son > eski:
+        HAFIF = HAFIF.replace(eski.encode(), son.encode())
+        AGIR = AGIR.replace(eski.encode(), son.encode())
+
+
+_gun_kaydir()
+
+
 def _yonlendir(route, request):
     u = urlparse(request.url)
     if u.netloc != "portal.test":
