@@ -353,10 +353,14 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         seri[k] = [[s["kurum"], s["net_lot"], round(s["net_tl"])] for s in sat]
         hacim[k] = round(sum(s["hacim"] for s in sat) / 2)   # akd30_anlik ile aynı tanım
     an = dt.datetime.now().strftime("%H:%M")
-    sd = _gun_dir() / "seri"; sd.mkdir(exist_ok=True)
-    (sd / f"{an.replace(':', '')}.json").write_text(json.dumps(seri, separators=(",", ":")), encoding="utf-8")
-    hd = _gun_dir() / "seri_hacim"; hd.mkdir(exist_ok=True)
-    (hd / f"{an.replace(':', '')}.json").write_text(json.dumps(hacim, separators=(",", ":")), encoding="utf-8")
+    # 26.11: çekim tamamen boşsa (ağ/DNS kopması, 26.11 17:30 "0/30") seri/<HHMM>.json "{}" YAZILMAZ: boş an, kümülatif
+    # okuyan tüketicilerde (aralık özeti, film, hikâye) bir sonraki dakikaya günün tüm netini taşıyordu. Eksik dakika ise
+    # zaten olağan (profil devri her 20 dk'da 2 dk boşluk bırakır), tüketiciler onu tanır.
+    if seri:
+        sd = _gun_dir() / "seri"; sd.mkdir(exist_ok=True)
+        (sd / f"{an.replace(':', '')}.json").write_text(json.dumps(seri, separators=(",", ":")), encoding="utf-8")
+        hd = _gun_dir() / "seri_hacim"; hd.mkdir(exist_ok=True)
+        (hd / f"{an.replace(':', '')}.json").write_text(json.dumps(hacim, separators=(",", ":")), encoding="utf-8")
     akd30_anlik.main(kodlar, gun)
     b = _dmg("anlik", b)
     if onceki and onceki[0] < an:
@@ -426,7 +430,7 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     b = _dmg("kurum_dk", b)
     print(f"[{an}] {len(seri)}/{len(kodlar)} hisse, {time.time() - t:.1f} sn" + (f" | sorun: {' '.join(hata)}" if hata else "")
           + ("" if ok else f" | {pm}") + am + _adim_ozet(time.time() - t, an, gun), flush=True)
-    return an, seri
+    return (an, seri) if seri or not onceki else onceki   # 26.11: boş çekim önceki dolu anı silmesin
 
 
 TA_PY = "C:/dev/teknik analiz/.venv/Scripts/python.exe"   # numpy + tamotor (TV) burada
@@ -595,6 +599,9 @@ if __name__ == "__main__":
         i = arg.index("--aralik"); aralik = float(arg[i + 1]); del arg[i:i + 2]
     if "--bitis" in arg:
         i = arg.index("--bitis"); bitis = dt.time.fromisoformat(arg[i + 1]); del arg[i:i + 2]
+    if any(a.startswith("-") for a in arg):   # 26.11: "--help" kod sanılıp anlik.json'u boşaltıyordu; bilinmeyen bayrak = dokunmadan çık
+        sys.exit("kullanım: akd30_canli.py [--aralik DK] [--bitis SS:DD] [KOD ...]  (bilinmeyen: "
+                 + " ".join(a for a in arg if a.startswith("-")) + ")")
     try:
         main([a.upper() for a in arg] or akd30_anlik.BIST30, aralik, bitis)
     except GirisYok as e:
