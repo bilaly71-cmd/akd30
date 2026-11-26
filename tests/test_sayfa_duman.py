@@ -156,3 +156,29 @@ def test_sayfa_seans_verisiyle_hatasiz_cizer(tarayici, ad, yol, gen, duzen):
             assert n > 0, "klasik: piyasa bölümü satır çizmedi"
     finally:
         ctx.close()
+
+
+def test_gece_seans_kapali_hatasiz_ve_durust(tarayici):
+    """26.11 (Bilal 23:46'da bakıyordu): kapı yalnız seans içini sınıyordu, gece dalı hiç koşmuyordu; kartta
+    'anlık · 23:46' ve alt başlıkta 'Dakikada bir yenilenir' yazıyordu. Fikstür günü 23:50 TSİ (seans kapalı):
+    JS hatası yok, alt başlık 'Seans kapalı' der, fiyat notunda 'anlık ·' damgası yok."""
+    veri = json.loads(HAFIF)
+    ctx = tarayici.new_context(viewport={"width": 390, "height": 900}, device_scale_factor=1)
+    try:
+        ctx.clock.set_fixed_time(dt.datetime.fromisoformat(f"{veri['gun']}T23:50:00+03:00"))
+        ctx.route("**/*", _yonlendir)
+        sayfa = ctx.new_page()
+        sayfa.set_default_timeout(20_000)
+        hatalar: list[str] = []
+        sayfa.on("pageerror", lambda e: hatalar.append(str(e)))
+        sayfa.goto(TABAN + "/akd30-klasik", wait_until="domcontentloaded")
+        sayfa.wait_for_timeout(4_000)
+        bolum = sayfa.evaluate("window.AKD30_BOLUM_HATA ? [...window.AKD30_BOLUM_HATA] : []")
+        alt = sayfa.evaluate("document.querySelector('.giris .alt-baslik')?.textContent || ''")
+        fyn = sayfa.evaluate("[...document.querySelectorAll('.a3-fyn')].map((e) => e.textContent).join('|')")
+        assert not hatalar, f"gece: sayfa JS hatası atıyor: {hatalar[:3]}"
+        assert not bolum, f"gece: yalıtılmış bölüm hatası: {bolum}"
+        assert "Seans kapalı" in alt, f"gece: alt başlık seansı açık sanıyor: {alt!r}"
+        assert "anlık ·" not in fyn, f"gece: fiyat notu 'anlık' diyor: {fyn[:200]!r}"
+    finally:
+        ctx.close()
