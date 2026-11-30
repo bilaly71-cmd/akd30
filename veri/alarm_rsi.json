@@ -1,6 +1,6 @@
 {
- "surum": 1,
- "tarih": "2026-11-30 19:06",
+ "surum": 2,
+ "tarih": "2026-11-30 21:02",
  "n_alarm": 1103,
  "gunler": [
   "2026-11-02",
@@ -1183,7 +1183,7 @@
      }
     }
    },
-   "tur": "tavan"
+   "tur": "ufuk"
   },
   {
    "genom": {
@@ -1230,7 +1230,7 @@
      }
     }
    },
-   "tur": "ozellik_cikar"
+   "tur": "tavan"
   },
   {
    "genom": {
@@ -1244,6 +1244,53 @@
     ],
     "K": 20,
     "tavan": 25,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 15,
+    "t": 0.9,
+    "oran": 0.53,
+    "yari": [
+     7.8,
+     -0.3
+    ],
+    "not": {
+     "A": {
+      "n": 204,
+      "fz_bp": 3.0,
+      "isabet": 55
+     },
+     "B": {
+      "n": 220,
+      "fz_bp": -1.5,
+      "isabet": 50
+     },
+     "C": {
+      "n": 235,
+      "fz_bp": 0.3,
+      "isabet": 54
+     },
+     "D": {
+      "n": 222,
+      "fz_bp": -2.1,
+      "isabet": 50
+     }
+    }
+   },
+   "tur": "tavan"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "kurum",
+     "saat",
+     "es",
+     "ilk",
+     "yon"
+    ],
+    "K": 20,
+    "tavan": 10,
     "ufuk": "15"
    },
    "sonuc": {
@@ -1654,69 +1701,31 @@
     }
    },
    "tur": "K"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "trend",
-     "es",
-     "ilk",
-     "yon"
-    ],
-    "K": 40,
-    "tavan": 15,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 15,
-    "t": 0.66,
-    "oran": 0.53,
-    "yari": [
-     5.0,
-     0.9
-    ],
-    "not": {
-     "A": {
-      "n": 226,
-      "fz_bp": 2.1,
-      "isabet": 54
-     },
-     "B": {
-      "n": 168,
-      "fz_bp": -3.0,
-      "isabet": 49
-     },
-     "C": {
-      "n": 272,
-      "fz_bp": 1.1,
-      "isabet": 55
-     },
-     "D": {
-      "n": 215,
-      "fz_bp": -1.7,
-      "isabet": 49
-     }
-    }
-   },
-   "tur": "ufuk"
   }
  ],
  "agirlik": {
-  "ozellik_ekle": 0.9,
-  "ozellik_cikar": 0.797,
-  "K": 0.717,
-  "tavan": 1.215,
-  "ufuk": 0.984
+  "ozellik_ekle": 0.81,
+  "ozellik_cikar": 0.523,
+  "K": 0.645,
+  "tavan": 0.886,
+  "ufuk": 0.717
  },
- "deneme": 25,
- "kapi_t": 2.85,
- "olay": [],
+ "deneme": 52,
+ "kapi_t": 2.93,
+ "olay": [
+  "30.11 elle: on30/konum 12 genom (KOVALAMA_KAYIT_3011), en iyi konum+saat 15dk t 1.45 < kapi"
+ ],
  "soy": [
   {
    "tarih": "2026-11-30 19:06",
+   "n": 1103,
+   "gun": 20,
+   "en_iyi_t": 0.93,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-11-30 21:02",
    "n": 1103,
    "gun": 20,
    "en_iyi_t": 0.93,

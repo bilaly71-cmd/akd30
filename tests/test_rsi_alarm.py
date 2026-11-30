@@ -99,3 +99,13 @@ def test_ozet_ve_gunluk(tmp_path, monkeypatch):
     assert R.gunluk(json.loads((tmp_path / "alarm_rsi.json").read_text(encoding="utf-8"))["tarih"][:10]) == "arsi: bugün koştu"
     o = R.ozet()
     assert o["_birim"]["satis_alisa|MLB"]["g"] == 7 and "metin" in o["_rsi"]
+
+
+def test_kosu_gelecegi_gormez():
+    """on30/konum yalnız alarm anı ve öncesinden: an sonrası fiyat değişince özellik aynı kalmalı (30.11)."""
+    f = {f"H{i}": {f"10:{m:02d}": 100 + m * (i % 3) for m in range(0, 60)} for i in range(12)}
+    a = R._kosu(f, "H1", "10:40", 1)
+    g = {h: {k: (v * 2 if k > "10:40" else v) for k, v in s.items()} for h, s in f.items()}
+    assert a == R._kosu(g, "H1", "10:40", 1) and a["on30"] is not None and a["konum"] == 1.0
+    assert R._kosu(f, "H1", "10:40", -1)["konum"] == 0.0 and R._kosu(f, "YOK", "10:40", 1)["on30"] is None
+    assert R.ozellik({"on30": None}, "on30") == "yok" and R.ozellik({"konum": 0.9}, "konum") == "yuk"

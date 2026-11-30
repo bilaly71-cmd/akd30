@@ -36,17 +36,20 @@ AKD = Path(__file__).resolve().parents[1]
 KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
 KARNE = KOK / "data/raw/akd30_karne"
 CIKTI = AKD / "veri/alarm_rsi.json"
+ANLIK = KOK / "data/raw/anlik"   # <GUN>/fiyat_1dk.json: on30/konum (30.11 2. nesil, KOVALAMA_KAYIT_3011)
 HARIC_GUN = {"2026-11-17"}
 HARIC_ARALIK = {"2026-11-16": ("12:40", "14:43")}
 SON_AN = "18:00"
 UFUKLAR = ("15", "30", "60")
 TOP_KURUM = ("MLB", "IYM", "YKR", "AKM", "GRM", "TBY")
-OZELLIK = ("birim", "kurum", "saat", "trend", "es", "ilk", "yon")
+OZELLIK = ("birim", "kurum", "saat", "trend", "es", "ilk", "yon", "on30", "konum")
+ON30_ESIK = (-14.0, 22.0)   # bp, ön kayıt tercilleri (30.11, 1.013 alarm) sabit: sonradan oynanmaz
+KONUM_ESIK = (0.25, 0.70)
 KIRP = 60.0           # bp; tek alarm ortalamayı sürüklemesin
 ILK_GUN = 5           # yürüyen pencere: ilk 5 gün yalnız eğitim
 KAPI_T, KAPI_ORAN, KAPI_GUN = 2.5, 0.60, 10
 MUT_TUR = ("ozellik_ekle", "ozellik_cikar", "K", "tavan", "ufuk")
-SURUM = 1
+SURUM = 2
 
 
 # ------------------------------------------------------------------ veri
@@ -61,6 +64,42 @@ def _birim(tip: str, aid: str, kurum: str | None) -> str:
     return f"{tip}|{kurum or ''}"
 
 
+def _fiyat(g: str) -> dict:
+    """fiyat_1dk.json 'f' ({hisse: {HH:MM: fiyat}}); yoksa {} (özellikler 'yok' olur)."""
+    p = ANLIK / g / "fiyat_1dk.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("f") or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _at(seri: dict, m: int, tol: int = 3):
+    for k in range(tol + 1):
+        v = seri.get(f"{(m - k) // 60:02d}:{(m - k) % 60:02d}")
+        if v:
+            return v
+    return None
+
+
+def _kosu(f: dict, h: str | None, an: str, y: int) -> dict:
+    """Alarm ÖNCESİ (an dahil, sonrası yok): on30 = yönlü son 30 dk hisse − BIST30 eşit ağırlık (bp);
+    konum = yönlü gün içi konum 0..1 (1 = alarm yönünde günün ucunda)."""
+    seri = f.get(h) if h else None
+    if not seri:
+        return {"on30": None, "konum": None}
+    m = _dk(an)
+    p1, p0 = _at(seri, m), _at(seri, m - 30)
+    rs = [b / a - 1 for k, sr in f.items() if not k.startswith("X")
+          for a, b in [(_at(sr, m - 30), _at(sr, m))] if a and b]
+    on30 = round(1e4 * y * ((p1 / p0 - 1) - st.mean(rs)), 1) if p1 and p0 and len(rs) >= 10 else None
+    pre = [v for k, v in seri.items() if k <= an and v]
+    kon = None
+    if p1 and len(pre) >= 5 and max(pre) > min(pre):
+        kon = (p1 - min(pre)) / (max(pre) - min(pre))
+        kon = round(kon if y > 0 else 1 - kon, 3)
+    return {"on30": on30, "konum": kon}
+
+
 def satirlar(arsiv: Path | None = None) -> list[dict]:
     """Karne arşivinden puanlanabilir, görünen nüfus alarmları (yönlü fazla bp)."""
     out = []
@@ -73,6 +112,7 @@ def satirlar(arsiv: Path | None = None) -> list[dict]:
         if g in HARIC_GUN:
             continue
         ha = HARIC_ARALIK.get(g)
+        fy = _fiyat(g)
         for s in d.get("sonuclar") or []:
             y = {"yukari": 1, "asagi": -1}.get(s.get("yon"))
             an = str(s.get("an") or "")[:5]
@@ -82,6 +122,7 @@ def satirlar(arsiv: Path | None = None) -> list[dict]:
                 continue
             r = {"g": g, "an": an, "tip": s.get("tip") or "?", "kurum": s.get("kurum"), "yon": y, "trend": s.get("trend"),
                  "ilk": bool(s.get("ilk")), "es": s.get("es"), "birim": _birim(s.get("tip") or "?", s.get("id", ""), s.get("kurum"))}
+            r.update(_kosu(fy, s.get("hisse"), an, y))
             for u in UFUKLAR:
                 v = (s.get("u") or {}).get(u) or {}
                 ok = v.get("durum") in ("tamam", "son_fiyat") and v.get("fazla") is not None
@@ -107,6 +148,10 @@ def ozellik(r: dict, f: str) -> str:
         return str(r["ilk"])
     if f == "yon":
         return str(r["yon"])
+    if f in ("on30", "konum"):
+        v = r.get(f)
+        a, b = ON30_ESIK if f == "on30" else KONUM_ESIK
+        return "yok" if v is None else "dus" if v < a else "orta" if v < b else "yuk"
     raise KeyError(f)
 
 
