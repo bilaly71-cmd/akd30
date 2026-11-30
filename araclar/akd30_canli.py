@@ -507,6 +507,11 @@ def karne_tur(an: str) -> str:
             m += " | " + akd30_gunsonu.tur()
         except Exception as e:  # noqa: BLE001
             m += f" | gün sonu {type(e).__name__}"
+        try:   # 30.11 alarm RSI motoru: birim karnesi + not şampiyonu, günde bir kez (~6 sn). Alarm kuralına dokunmaz.
+            import akd30_rsi_alarm
+            m += " | " + akd30_rsi_alarm.gunluk()
+        except Exception as e:  # noqa: BLE001
+            m += f" | arsi {type(e).__name__}"
     return m
 
 

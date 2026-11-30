@@ -34,6 +34,7 @@ KISA_MAX = 90
 OLAY_MAX = 60
 UFUK = "30"             # karne ufku (+30 dk; gun_sonu ve sayfa karnesiyle aynı)
 KANIT_GUN, KANIT_ISABET, MALIYET_BP = 20, 70.0, 20.0
+HARIC_GUN = {"2026-11-17"}
 
 # tip ailesi: yalnız aynı tarafa işaret eden kurum akışı alarmları birleşir (dönüş kademeleri + ani akış)
 AILE = {"alis_satisa": "akis", "satis_alisa": "akis", "ani_alis": "akis", "ani_satis": "akis",
@@ -268,6 +269,8 @@ def tip_karne(arsiv: Path | None = None) -> dict:
         if not d or not d.get("sonuclar"):
             continue
         g = d.get("gun") or p.stem
+        if g in HARIC_GUN:   # 30.11: 17.11 tamamen karne dışı (KARAR); önceden n_gun'a giriyordu
+            continue
         for r in d["sonuclar"]:
             t = tip.setdefault(r.get("tip") or "?", {"gun": {}, "fz": [], "ham": 0})
             t["ham"] += 1
@@ -308,7 +311,7 @@ def tip_karne_onbellekli() -> dict:
 
 def alanlar(gun: str, alarmlar: list[dict] | None) -> dict:
     """Portal hafif gövdesine eklenecek üç anahtar. Hata fırlatmaz: sorunlu alan None (sayfa sessizce gizler)."""
-    out: dict = {"gunun_olayi": None, "olaylar": None, "tip_karne": None}
+    out: dict = {"gunun_olayi": None, "olaylar": None, "tip_karne": None, "arsi": None}
     try:
         out["gunun_olayi"] = gunun_olayi(gun)
     except Exception:  # noqa: BLE001
@@ -319,6 +322,11 @@ def alanlar(gun: str, alarmlar: list[dict] | None) -> dict:
         pass
     try:
         out["tip_karne"] = tip_karne_onbellekli()
+    except Exception:  # noqa: BLE001
+        pass
+    try:   # 30.11 alarm RSI motoru: birim karnesi (tip × kural × kurum, gün kümeli) + not şampiyonu durumu (≤ 4 KB)
+        import akd30_rsi_alarm
+        out["arsi"] = akd30_rsi_alarm.ozet()
     except Exception:  # noqa: BLE001
         pass
     return out

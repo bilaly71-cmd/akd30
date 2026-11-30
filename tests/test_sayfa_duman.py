@@ -45,6 +45,36 @@ AGIR = _fikstur("sayfa_seans_agir.json.gz")
 SAAT = json.loads(HAFIF)["saat"]
 
 
+def _arsi_ekle() -> None:
+    """30.11: fikstür (18.11) `arsi` alanından önce kaydedildi → birim karnesi çipi (alarm RSI motoru) hiç çizilmezdi.
+    Fikstürdeki her alarmın birimine yapay bir satır eklenir; biri 'ters' (uyarı rengi + ders satırı dalı)."""
+    global HAFIF
+    d = json.loads(HAFIF)
+    if d.get("arsi"):
+        return
+    al = d.get("alarmlar") or []
+    if al:   # varsayılan süzgeç (VARS_TIP) TA alarmlarını gizler → görünen tipte bir alarm (ani_alis) eklenir
+        x = {k: v for k, v in al[0].items() if k != "ta"}
+        x.update(tip="ani_alis", kurum="MLB", kurum_adi="BofA", id=str(x.get("id", "x")) + "-duman-ani")
+        al.insert(0, x)
+        d["alarmlar"] = al
+        an = str(x.get("an") or "")[:5]
+        if isinstance(d.get("olaylar"), list):   # sayfa olay satırıyla çizer; olayı olmayan alarm satır olmaz
+            d["olaylar"].insert(0, {"id": "duman-ani", "hisse": x.get("hisse"), "kurum": "MLB", "tip": "ani_alis", "tipler": ["ani_alis"],
+                                    "taraf": "alis", "ilk": an, "son": an, "say": 1, "kisa": f"BofA · {x.get('hisse')}: ani alım"})
+    b = {}
+    for i, a in enumerate(al):
+        t = str(a.get("tip") or "")
+        k = t + "|" + (str(a.get("id", "")).split("-")[4] if t in ("ta", "ta_akd") and len(str(a.get("id", "")).split("-")) > 4 else (a.get("kurum") or ""))
+        b.setdefault(k, {"n": 40, "g": 12, "fz": -3.5 if i % 2 else 4.2, "is": 52, "t": -2.4 if i % 2 else 0.8,
+                         "e": "ters" if i % 2 else "belirsiz", "d": "Fiyat çoğunlukla alarmın tersine gitti.", "u": "30"})
+    d["arsi"] = {"_birim": b, "_rsi": {"sampiyon": False, "metin": "Kalite notu henüz kendini kanıtlamadı."}}
+    HAFIF = json.dumps(d, ensure_ascii=False).encode("utf-8")
+
+
+_arsi_ekle()
+
+
 def _gun_kaydir() -> None:
     """24.11 (yayın 5 saat durdu): fikstür günü (18.11) PORTAL akşam arşivindeki son günden ESKİ kalınca sayfa doğru
     davranıp akşam verisini seçiyor ("AKD <gün> · kapanış") → test sayfa sağlamken 3/3 kırmızı. Sayfa kuralı:
@@ -154,6 +184,8 @@ def test_sayfa_seans_verisiyle_hatasiz_cizer(tarayici, ad, yol, gen, duzen):
         if ad == "klasik_masaustu":
             n = sayfa.evaluate("document.querySelectorAll('#piyasa .a3-pk').length")
             assert n > 0, "klasik: piyasa bölümü satır çizmedi"
+        bk = sayfa.evaluate("[...document.querySelectorAll('#alarmlar .a3-tk')].map((e) => e.textContent).join('|') + ' ## ' + (document.querySelector('#alarmlar')?.textContent || 'YOK').slice(0, 200)")
+        assert "bu tür" in bk, f"{ad}: alarm satırında birim karnesi (RSI) çipi yok: {bk[:120]}"
     finally:
         ctx.close()
 
