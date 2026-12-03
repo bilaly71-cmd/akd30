@@ -42,14 +42,16 @@ HARIC_ARALIK = {"2026-11-16": ("12:40", "14:43")}
 SON_AN = "18:00"
 UFUKLAR = ("15", "30", "60")
 TOP_KURUM = ("MLB", "IYM", "YKR", "AKM", "GRM", "TBY")
-OZELLIK = ("birim", "kurum", "saat", "trend", "es", "ilk", "yon", "on30", "konum")
+OZELLIK = ("birim", "kurum", "saat", "trend", "es", "ilk", "yon", "on30", "konum", "xu")
+XU_ESIK = 5.0        # bp, ön kayıt 03.12 (sinyal_0312): XU030 açılış→alarm anı yönü × alarm yönü; |x|<5 = düz
+XU_DOSYA = AKD / "veri/alarm_teknik.jsonl"   # sinyal_f1.alarm_teknik (kapanış turunda yenilenir)
 ON30_ESIK = (-14.0, 22.0)   # bp, ön kayıt tercilleri (30.11, 1.013 alarm) sabit: sonradan oynanmaz
 KONUM_ESIK = (0.25, 0.70)
 KIRP = 60.0           # bp; tek alarm ortalamayı sürüklemesin
 ILK_GUN = 5           # yürüyen pencere: ilk 5 gün yalnız eğitim
 KAPI_T, KAPI_ORAN, KAPI_GUN = 2.5, 0.60, 10
 MUT_TUR = ("ozellik_ekle", "ozellik_cikar", "K", "tavan", "ufuk")
-SURUM = 2
+SURUM = 3   # 03.12: xu (F1/F3: kazanç endeks günü yönünden; alarm endekse karşıyken ters iz)
 
 
 # ------------------------------------------------------------------ veri
@@ -100,9 +102,24 @@ def _kosu(f: dict, h: str | None, an: str, y: int) -> dict:
     return {"on30": on30, "konum": kon}
 
 
+def _xu_harita() -> dict:
+    """{alarm id: XU030 açılış→alarm anı getirisi × alarm yönü (bp)}; dosya yoksa boş (özellik 'yok' olur)."""
+    h = {}
+    try:
+        for ln in XU_DOSYA.read_text(encoding="utf-8").splitlines():
+            r = json.loads(ln)
+            t = r.get("teknik") or {}
+            if t.get("r_acilis") is not None and t.get("rs_acilis") is not None:
+                h[r["id"]] = (t["r_acilis"] - t["rs_acilis"]) * r["yon"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return h
+
+
 def satirlar(arsiv: Path | None = None) -> list[dict]:
     """Karne arşivinden puanlanabilir, görünen nüfus alarmları (yönlü fazla bp)."""
     out = []
+    xh = _xu_harita()
     for p in sorted((arsiv or KARNE).glob("*.json")):
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -123,6 +140,7 @@ def satirlar(arsiv: Path | None = None) -> list[dict]:
             r = {"g": g, "an": an, "tip": s.get("tip") or "?", "kurum": s.get("kurum"), "yon": y, "trend": s.get("trend"),
                  "ilk": bool(s.get("ilk")), "es": s.get("es"), "birim": _birim(s.get("tip") or "?", s.get("id", ""), s.get("kurum"))}
             r.update(_kosu(fy, s.get("hisse"), an, y))
+            r["xu"] = xh.get(s.get("id"))
             for u in UFUKLAR:
                 v = (s.get("u") or {}).get(u) or {}
                 ok = v.get("durum") in ("tamam", "son_fiyat") and v.get("fazla") is not None
@@ -148,6 +166,9 @@ def ozellik(r: dict, f: str) -> str:
         return str(r["ilk"])
     if f == "yon":
         return str(r["yon"])
+    if f == "xu":
+        v = r.get("xu")
+        return "yok" if v is None else "ayni" if v > XU_ESIK else "ters" if v < -XU_ESIK else "duz"
     if f in ("on30", "konum"):
         v = r.get(f)
         a, b = ON30_ESIK if f == "on30" else KONUM_ESIK
@@ -422,6 +443,13 @@ def gunluk(bugun: str | None = None) -> str:
     bugun = bugun or dt.date.today().isoformat()
     if str(onceki().get("tarih", ""))[:10] == bugun:
         return "arsi: bugün koştu"
+    try:   # 03.12: xu özelliğinin kaynağı (alarm anı teknik/akış) bugünle yenilenir; hata → eski dosya, özellik 'yok'
+        import sinyal_f1
+        import sinyal_lab
+        sinyal_lab.panel.cache_clear()
+        sinyal_f1.alarm_teknik(sinyal_lab.panel())
+    except Exception:  # noqa: BLE001
+        pass
     d = calistir(yaz=True)
     en = (d.get("adaylar") or [{}])[0].get("sonuc") or {}
     return f"arsi: {d['n_alarm']} alarm, deneme {d['deneme']}, şampiyon {'var' if d['sampiyon'] else 'yok'}, en iyi t {en.get('t')}"
