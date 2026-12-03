@@ -1,0 +1,8985 @@
+{
+ "tarih": "2026-12-03",
+ "deneme": 216,
+ "dagilim": {
+  "varyant": 216,
+  "net_arti": 0,
+  "brut_arti": 43,
+  "net_max": -7.9,
+  "net_medyan": -10.4
+ },
+ "kapi_t": 3.084,
+ "bayat_dk": 30,
+ "kesif": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-16",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20",
+  "2026-11-23",
+  "2026-11-24",
+  "2026-11-25"
+ ],
+ "kasa": [
+  "2026-11-26",
+  "2026-11-27",
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02"
+ ],
+ "aday": "MSA w5 %20 s3",
+ "aday_ozet": {
+  "brut": {
+   "n": 81,
+   "gun": 15,
+   "net_bp": -7.9,
+   "medyan": -10.0,
+   "t_gun": -1.91,
+   "isabet": 22,
+   "pf": 0.47,
+   "y1": -9.1,
+   "y2": -6.6,
+   "stres_bp": -17.9,
+   "gun_arti": 3
+  },
+  "fazla": {
+   "n": 81,
+   "gun": 15,
+   "net_bp": -8.0,
+   "medyan": -10.6,
+   "t_gun": -2.38,
+   "isabet": 22,
+   "pf": 0.45,
+   "y1": -8.2,
+   "y2": -7.6,
+   "stres_bp": -18.0,
+   "gun_arti": 4
+  },
+  "sure": 5.3,
+  "mae": -9.7,
+  "mfe": 14.0,
+  "cikis": {
+   "akis": 59,
+   "stop": 20,
+   "iz": 0,
+   "zaman": 2
+  }
+ },
+ "ikiz": {
+  "n": 81,
+  "fark_bp": 2.4,
+  "ikiz_net_bp": -10.3,
+  "t_gun": 1.52
+ },
+ "ust5_ikiz": {
+  "MSA w5 %20 iz": {
+   "n": 80,
+   "fark_bp": 2.9,
+   "ikiz_net_bp": -13.6,
+   "t_gun": 0.49
+  },
+  "MSA w3 %20 s3": {
+   "n": 141,
+   "fark_bp": 1.4,
+   "ikiz_net_bp": -9.2,
+   "t_gun": -0.31
+  },
+  "MSA w3 %20 iz": {
+   "n": 132,
+   "fark_bp": -0.6,
+   "ikiz_net_bp": -8.2,
+   "t_gun": -0.97
+  },
+  "MSA w8 %10 s3": {
+   "n": 100,
+   "fark_bp": -1.4,
+   "ikiz_net_bp": -9.3,
+   "t_gun": -0.62
+  },
+  "MSA w3 %20 s2": {
+   "n": 146,
+   "fark_bp": 3.7,
+   "ikiz_net_bp": -12.4,
+   "t_gun": 0.31
+  }
+ },
+ "gec": {
+  "GEC MSA w20 s3": {
+   "brut": {
+    "n": 15,
+    "gun": 10,
+    "net_bp": -12.9,
+    "medyan": -14.9,
+    "t_gun": -1.01,
+    "isabet": 13,
+    "pf": 0.31,
+    "y1": -10.9,
+    "y2": -14.8,
+    "stres_bp": -22.9,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 15,
+    "gun": 10,
+    "net_bp": -7.4,
+    "medyan": -11.0,
+    "t_gun": -0.58,
+    "isabet": 27,
+    "pf": 0.54,
+    "y1": -2.6,
+    "y2": -11.6,
+    "stres_bp": -17.4,
+    "gun_arti": 3
+   },
+   "sure": 7.4,
+   "mae": -11.4,
+   "mfe": 11.2,
+   "cikis": {
+    "akis": 10,
+    "stop": 4,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "GEC MLB w20 s3": {
+   "brut": {
+    "n": 2283,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -12.48,
+    "isabet": 24,
+    "pf": 0.33,
+    "y1": -9.9,
+    "y2": -9.6,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2283,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.7,
+    "t_gun": -15.63,
+    "isabet": 19,
+    "pf": 0.24,
+    "y1": -9.7,
+    "y2": -9.9,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 5.4,
+   "mae": -9.7,
+   "mfe": 13.0,
+   "cikis": {
+    "akis": 1775,
+    "stop": 492,
+    "iz": 0,
+    "zaman": 16
+   }
+  },
+  "GEC HSY w20 s3": {
+   "brut": {
+    "n": 136,
+    "gun": 16,
+    "net_bp": -15.9,
+    "medyan": -19.2,
+    "t_gun": -3.83,
+    "isabet": 27,
+    "pf": 0.22,
+    "y1": -18.2,
+    "y2": -13.9,
+    "stres_bp": -25.9,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 136,
+    "gun": 16,
+    "net_bp": -14.5,
+    "medyan": -14.3,
+    "t_gun": -4.39,
+    "isabet": 21,
+    "pf": 0.17,
+    "y1": -16.9,
+    "y2": -12.4,
+    "stres_bp": -24.5,
+    "gun_arti": 1
+   },
+   "sure": 10.2,
+   "mae": -15.4,
+   "mfe": 16.5,
+   "cikis": {
+    "akis": 74,
+    "stop": 57,
+    "iz": 0,
+    "zaman": 5
+   }
+  },
+  "GEC YKR w20 s3": {
+   "brut": {
+    "n": 1777,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -12.76,
+    "isabet": 23,
+    "pf": 0.27,
+    "y1": -11.1,
+    "y2": -10.0,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1777,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.3,
+    "t_gun": -17.83,
+    "isabet": 19,
+    "pf": 0.2,
+    "y1": -11.0,
+    "y2": -9.9,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -9.4,
+   "mfe": 10.6,
+   "cikis": {
+    "akis": 1431,
+    "stop": 337,
+    "iz": 0,
+    "zaman": 9
+   }
+  },
+  "GEC AKM w20 s3": {
+   "brut": {
+    "n": 1344,
+    "gun": 17,
+    "net_bp": -9.3,
+    "medyan": -10.0,
+    "t_gun": -16.56,
+    "isabet": 26,
+    "pf": 0.37,
+    "y1": -8.9,
+    "y2": -9.8,
+    "stres_bp": -19.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1344,
+    "gun": 17,
+    "net_bp": -9.6,
+    "medyan": -10.9,
+    "t_gun": -15.51,
+    "isabet": 21,
+    "pf": 0.28,
+    "y1": -9.1,
+    "y2": -10.4,
+    "stres_bp": -19.6,
+    "gun_arti": 0
+   },
+   "sure": 6.6,
+   "mae": -10.2,
+   "mfe": 13.7,
+   "cikis": {
+    "akis": 955,
+    "stop": 368,
+    "iz": 0,
+    "zaman": 21
+   }
+  },
+  "GEC IYM w20 s3": {
+   "brut": {
+    "n": 1290,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -15.41,
+    "isabet": 24,
+    "pf": 0.27,
+    "y1": -10.4,
+    "y2": -10.3,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1290,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.7,
+    "t_gun": -22.1,
+    "isabet": 17,
+    "pf": 0.19,
+    "y1": -10.4,
+    "y2": -10.2,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 4.3,
+   "mae": -9.3,
+   "mfe": 10.0,
+   "cikis": {
+    "akis": 983,
+    "stop": 298,
+    "iz": 0,
+    "zaman": 9
+   }
+  },
+  "GEC GRM w20 s3": {
+   "brut": {
+    "n": 399,
+    "gun": 17,
+    "net_bp": -11.5,
+    "medyan": -10.0,
+    "t_gun": -7.95,
+    "isabet": 25,
+    "pf": 0.25,
+    "y1": -8.8,
+    "y2": -15.1,
+    "stres_bp": -21.5,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 399,
+    "gun": 17,
+    "net_bp": -12.0,
+    "medyan": -11.7,
+    "t_gun": -9.5,
+    "isabet": 17,
+    "pf": 0.17,
+    "y1": -10.8,
+    "y2": -13.5,
+    "stres_bp": -22.0,
+    "gun_arti": 0
+   },
+   "sure": 4.1,
+   "mae": -10.7,
+   "mfe": 9.7,
+   "cikis": {
+    "akis": 298,
+    "stop": 100,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "GEC MDS w20 s3": {
+   "brut": {
+    "n": 287,
+    "gun": 17,
+    "net_bp": -12.0,
+    "medyan": -10.0,
+    "t_gun": -8.32,
+    "isabet": 18,
+    "pf": 0.14,
+    "y1": -11.7,
+    "y2": -12.6,
+    "stres_bp": -22.0,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 287,
+    "gun": 17,
+    "net_bp": -12.4,
+    "medyan": -12.2,
+    "t_gun": -7.82,
+    "isabet": 14,
+    "pf": 0.1,
+    "y1": -11.7,
+    "y2": -13.5,
+    "stres_bp": -22.4,
+    "gun_arti": 1
+   },
+   "sure": 3.1,
+   "mae": -8.2,
+   "mfe": 6.6,
+   "cikis": {
+    "akis": 221,
+    "stop": 66,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GEC YAB w20 s3": {
+   "brut": {
+    "n": 2403,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -14.4,
+    "isabet": 24,
+    "pf": 0.32,
+    "y1": -10.2,
+    "y2": -9.9,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2403,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.9,
+    "t_gun": -16.97,
+    "isabet": 20,
+    "pf": 0.24,
+    "y1": -9.9,
+    "y2": -10.1,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 5.6,
+   "mae": -9.9,
+   "mfe": 13.2,
+   "cikis": {
+    "akis": 1839,
+    "stop": 542,
+    "iz": 0,
+    "zaman": 22
+   }
+  }
+ },
+ "plato": {
+  "w4": {
+   "brut": {
+    "n": 148,
+    "gun": 17,
+    "net_bp": -6.3,
+    "medyan": -10.0,
+    "t_gun": -1.18,
+    "isabet": 26,
+    "pf": 0.53,
+    "y1": -8.6,
+    "y2": -3.6,
+    "stres_bp": -16.3,
+    "gun_arti": 7
+   },
+   "fazla": {
+    "n": 148,
+    "gun": 17,
+    "net_bp": -7.8,
+    "medyan": -12.2,
+    "t_gun": -2.22,
+    "isabet": 21,
+    "pf": 0.44,
+    "y1": -10.4,
+    "y2": -4.7,
+    "stres_bp": -17.8,
+    "gun_arti": 5
+   },
+   "sure": 4.8,
+   "mae": -8.4,
+   "mfe": 15.7,
+   "cikis": {
+    "akis": 115,
+    "stop": 30,
+    "iz": 0,
+    "zaman": 3
+   }
+  },
+  "w6": {
+   "brut": {
+    "n": 51,
+    "gun": 14,
+    "net_bp": -7.9,
+    "medyan": -10.0,
+    "t_gun": -0.9,
+    "isabet": 27,
+    "pf": 0.5,
+    "y1": -4.9,
+    "y2": -11.3,
+    "stres_bp": -17.9,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 51,
+    "gun": 14,
+    "net_bp": -8.9,
+    "medyan": -11.0,
+    "t_gun": -1.87,
+    "isabet": 27,
+    "pf": 0.45,
+    "y1": -6.4,
+    "y2": -11.7,
+    "stres_bp": -18.9,
+    "gun_arti": 4
+   },
+   "sure": 5.7,
+   "mae": -9.7,
+   "mfe": 16.0,
+   "cikis": {
+    "akis": 38,
+    "stop": 12,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "esik%15.0": {
+   "brut": {
+    "n": 114,
+    "gun": 16,
+    "net_bp": -7.2,
+    "medyan": -10.0,
+    "t_gun": -1.2,
+    "isabet": 26,
+    "pf": 0.51,
+    "y1": -9.9,
+    "y2": -3.0,
+    "stres_bp": -17.2,
+    "gun_arti": 4
+   },
+   "fazla": {
+    "n": 114,
+    "gun": 16,
+    "net_bp": -8.0,
+    "medyan": -11.3,
+    "t_gun": -1.13,
+    "isabet": 25,
+    "pf": 0.47,
+    "y1": -11.9,
+    "y2": -2.2,
+    "stres_bp": -18.0,
+    "gun_arti": 6
+   },
+   "sure": 5.2,
+   "mae": -10.2,
+   "mfe": 15.1,
+   "cikis": {
+    "akis": 86,
+    "stop": 26,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "esik%25.0": {
+   "brut": {
+    "n": 61,
+    "gun": 14,
+    "net_bp": -8.7,
+    "medyan": -10.0,
+    "t_gun": -1.85,
+    "isabet": 20,
+    "pf": 0.46,
+    "y1": -9.2,
+    "y2": -8.1,
+    "stres_bp": -18.7,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 61,
+    "gun": 14,
+    "net_bp": -7.6,
+    "medyan": -9.4,
+    "t_gun": -1.9,
+    "isabet": 26,
+    "pf": 0.49,
+    "y1": -7.3,
+    "y2": -8.0,
+    "stres_bp": -17.6,
+    "gun_arti": 5
+   },
+   "sure": 5.7,
+   "mae": -10.2,
+   "mfe": 14.1,
+   "cikis": {
+    "akis": 43,
+    "stop": 17,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "s2": {
+   "brut": {
+    "n": 85,
+    "gun": 15,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -3.46,
+    "isabet": 19,
+    "pf": 0.33,
+    "y1": -10.3,
+    "y2": -9.3,
+    "stres_bp": -19.8,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 85,
+    "gun": 15,
+    "net_bp": -8.9,
+    "medyan": -9.6,
+    "t_gun": -2.96,
+    "isabet": 18,
+    "pf": 0.36,
+    "y1": -8.8,
+    "y2": -9.1,
+    "stres_bp": -18.9,
+    "gun_arti": 4
+   },
+   "sure": 3.8,
+   "mae": -8.3,
+   "mfe": 11.1,
+   "cikis": {
+    "akis": 68,
+    "stop": 16,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "s4": {
+   "brut": {
+    "n": 80,
+    "gun": 15,
+    "net_bp": -9.0,
+    "medyan": -10.0,
+    "t_gun": -2.24,
+    "isabet": 19,
+    "pf": 0.42,
+    "y1": -8.7,
+    "y2": -9.4,
+    "stres_bp": -19.0,
+    "gun_arti": 4
+   },
+   "fazla": {
+    "n": 80,
+    "gun": 15,
+    "net_bp": -9.0,
+    "medyan": -10.9,
+    "t_gun": -2.71,
+    "isabet": 21,
+    "pf": 0.41,
+    "y1": -7.7,
+    "y2": -10.4,
+    "stres_bp": -19.0,
+    "gun_arti": 3
+   },
+   "sure": 6.2,
+   "mae": -9.9,
+   "mfe": 15.0,
+   "cikis": {
+    "akis": 57,
+    "stop": 21,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "stop1.875": {
+   "brut": {
+    "n": 81,
+    "gun": 15,
+    "net_bp": -8.1,
+    "medyan": -10.0,
+    "t_gun": -1.88,
+    "isabet": 21,
+    "pf": 0.46,
+    "y1": -8.6,
+    "y2": -7.5,
+    "stres_bp": -18.1,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 81,
+    "gun": 15,
+    "net_bp": -8.0,
+    "medyan": -11.3,
+    "t_gun": -2.34,
+    "isabet": 22,
+    "pf": 0.45,
+    "y1": -7.9,
+    "y2": -8.1,
+    "stres_bp": -18.0,
+    "gun_arti": 4
+   },
+   "sure": 5.2,
+   "mae": -9.3,
+   "mfe": 13.8,
+   "cikis": {
+    "akis": 56,
+    "stop": 23,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "stop3.125": {
+   "brut": {
+    "n": 81,
+    "gun": 15,
+    "net_bp": -6.7,
+    "medyan": -10.0,
+    "t_gun": -1.65,
+    "isabet": 23,
+    "pf": 0.51,
+    "y1": -8.2,
+    "y2": -5.0,
+    "stres_bp": -16.7,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 81,
+    "gun": 15,
+    "net_bp": -6.7,
+    "medyan": -10.6,
+    "t_gun": -2.12,
+    "isabet": 23,
+    "pf": 0.5,
+    "y1": -7.9,
+    "y2": -5.4,
+    "stres_bp": -16.7,
+    "gun_arti": 3
+   },
+   "sure": 5.7,
+   "mae": -9.9,
+   "mfe": 14.3,
+   "cikis": {
+    "akis": 65,
+    "stop": 14,
+    "iz": 0,
+    "zaman": 2
+   }
+  }
+ },
+ "g1": {
+  "ornek": 400,
+  "uyum": 400,
+  "olayli": 95,
+  "gecti": true
+ },
+ "yogunluk_ilk3": null,
+ "kapi": {
+  "G1 gelecek görme yok (canli_tespit = backtest, m sonrası çöp)": true,
+  "G2 ikiz farkı > 0 ve t ≥ 2": false,
+  "G3 t_gün ≥ 3.08, n ≥ 30, gün ≥ 10": false,
+  "G4 net > 0 ve stres ≥ 0": false,
+  "G5 deneme yazıldı": true,
+  "G6 iki yarı > 0, ilk 3 hisse < %50, fazla > 0": false,
+  "G8 plato (komşuların hepsi net > 0)": false
+ },
+ "ilk_x": "G2 ikiz farkı > 0 ve t ≥ 2",
+ "kasa_ozet": null,
+ "hukum": "RED",
+ "saat": {
+  "10": {
+   "n": 3
+  },
+  "11": {
+   "n": 12,
+   "gun": 8,
+   "net_bp": -12.0,
+   "medyan": -10.0,
+   "t_gun": -0.83,
+   "isabet": 25,
+   "pf": 0.28,
+   "y1": -17.4,
+   "y2": -4.4,
+   "stres_bp": -22.0,
+   "gun_arti": 2
+  },
+  "12": {
+   "n": 3
+  },
+  "13": {
+   "n": 10,
+   "gun": 6,
+   "net_bp": -15.7,
+   "medyan": -10.0,
+   "t_gun": -1.64,
+   "isabet": 40,
+   "pf": 0.12,
+   "y1": -14.1,
+   "y2": -17.2,
+   "stres_bp": -25.7,
+   "gun_arti": 1
+  },
+  "14": {
+   "n": 21,
+   "gun": 8,
+   "net_bp": -12.6,
+   "medyan": -10.0,
+   "t_gun": -3.56,
+   "isabet": 14,
+   "pf": 0.32,
+   "y1": -12.4,
+   "y2": -12.7,
+   "stres_bp": -22.6,
+   "gun_arti": 1
+  },
+  "15": {
+   "n": 11,
+   "gun": 7,
+   "net_bp": -21.2,
+   "medyan": -15.2,
+   "t_gun": -2.85,
+   "isabet": 0,
+   "pf": 0.0,
+   "y1": -27.6,
+   "y2": -15.9,
+   "stres_bp": -31.2,
+   "gun_arti": 0
+  },
+  "16": {
+   "n": 13,
+   "gun": 6,
+   "net_bp": -4.1,
+   "medyan": -10.0,
+   "t_gun": 0.19,
+   "isabet": 23,
+   "pf": 0.59,
+   "y1": -10.6,
+   "y2": 6.3,
+   "stres_bp": -14.1,
+   "gun_arti": 1
+  },
+  "17": {
+   "n": 8,
+   "gun": 6,
+   "net_bp": -6.4,
+   "medyan": -7.4,
+   "t_gun": -3.58,
+   "isabet": 0,
+   "pf": 0.0,
+   "y1": -10.0,
+   "y2": -2.8,
+   "stres_bp": -16.4,
+   "gun_arti": 0
+  }
+ },
+ "kurum_en": {
+  "MLB": "MLB w8 %20 iz",
+  "HSY": "HSY w5 %20 iz",
+  "MSA": "MSA w5 %20 s3",
+  "YKR": "YKR w8 %20 iz",
+  "AKM": "AKM w8 %20 iz",
+  "IYM": "IYM w8 %20 iz",
+  "IYM-TERS": "IYM-TERS w8 %20 iz",
+  "GRM": "GRM w8 %20 iz",
+  "GRM-TERS": "GRM-TERS w8 %20 iz",
+  "MDS": "MDS w8 %20 iz",
+  "MDS-TERS": "MDS-TERS w8 %20 iz",
+  "YAB": "YAB w8 %20 iz"
+ },
+ "otopsi": {
+  "once_dk": {
+   "kazanan": 7.0,
+   "kaybeden": 7,
+   "spearman_net": 0.168
+  },
+  "once_bp": {
+   "kazanan": -6.86,
+   "kaybeden": -5.16,
+   "spearman_net": -0.119
+  },
+  "meta_dk": {
+   "kazanan": 11.0,
+   "kaybeden": 12,
+   "spearman_net": -0.098
+  },
+  "bitmis": {
+   "kazanan": 0.86,
+   "kaybeden": 0.88,
+   "spearman_net": 0.236
+  },
+  "kalan_bp": {
+   "kazanan": 13.71,
+   "kaybeden": 0.0,
+   "spearman_net": 0.744
+  },
+  "oyn1": {
+   "kazanan": 9.04,
+   "kaybeden": 5.6,
+   "spearman_net": 0.062
+  },
+  "pay": {
+   "kazanan": 0.24,
+   "kaybeden": 0.23,
+   "spearman_net": 0.052
+  },
+  "sure": {
+   "kazanan": 4.0,
+   "kaybeden": 3,
+   "spearman_net": 0.104
+  },
+  "mfe": {
+   "kazanan": 28.54,
+   "kaybeden": 0.0,
+   "spearman_net": 0.676
+  },
+  "mae": {
+   "kazanan": 0.0,
+   "kaybeden": -5.9,
+   "spearman_net": 0.737
+  }
+ },
+ "bitmis_kova": {
+  "-9-0.25": {
+   "n": 5,
+   "gun": 5,
+   "net_bp": -10.7,
+   "medyan": -30.1,
+   "t_gun": -0.22,
+   "isabet": 20,
+   "pf": 0.76,
+   "y1": 82.0,
+   "y2": -72.5,
+   "stres_bp": -20.7,
+   "gun_arti": 1
+  },
+  "0.25-0.5": {
+   "n": 13,
+   "gun": 8,
+   "net_bp": -14.8,
+   "medyan": -10.0,
+   "t_gun": -1.22,
+   "isabet": 8,
+   "pf": 0.16,
+   "y1": -22.6,
+   "y2": -2.4,
+   "stres_bp": -24.8,
+   "gun_arti": 1
+  },
+  "0.5-0.75": {
+   "n": 12,
+   "gun": 7,
+   "net_bp": -10.9,
+   "medyan": -10.0,
+   "t_gun": -1.49,
+   "isabet": 17,
+   "pf": 0.44,
+   "y1": -10.6,
+   "y2": -11.0,
+   "stres_bp": -20.9,
+   "gun_arti": 1
+  },
+  "0.75-9": {
+   "n": 51,
+   "gun": 13,
+   "net_bp": -5.2,
+   "medyan": -10.0,
+   "t_gun": -1.27,
+   "isabet": 27,
+   "pf": 0.49,
+   "y1": -11.4,
+   "y2": 2.4,
+   "stres_bp": -15.2,
+   "gun_arti": 3
+  }
+ },
+ "varyantlar": {
+  "MLB w3 %10 s2": {
+   "brut": {
+    "n": 14060,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -41.34,
+    "isabet": 22,
+    "pf": 0.25,
+    "y1": -10.1,
+    "y2": -9.9,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 14060,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.2,
+    "t_gun": -66.38,
+    "isabet": 17,
+    "pf": 0.18,
+    "y1": -9.7,
+    "y2": -10.0,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -7.9,
+   "mfe": 9.3,
+   "cikis": {
+    "akis": 11906,
+    "stop": 2122,
+    "iz": 0,
+    "zaman": 32
+   }
+  },
+  "MLB w3 %10 s3": {
+   "brut": {
+    "n": 12839,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -31.28,
+    "isabet": 24,
+    "pf": 0.3,
+    "y1": -10.1,
+    "y2": -10.0,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 12839,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.6,
+    "t_gun": -52.84,
+    "isabet": 20,
+    "pf": 0.23,
+    "y1": -9.7,
+    "y2": -10.0,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 4.8,
+   "mae": -9.5,
+   "mfe": 11.7,
+   "cikis": {
+    "akis": 10151,
+    "stop": 2636,
+    "iz": 0,
+    "zaman": 52
+   }
+  },
+  "MLB w3 %10 iz": {
+   "brut": {
+    "n": 8636,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -10.0,
+    "t_gun": -23.75,
+    "isabet": 29,
+    "pf": 0.43,
+    "y1": -10.4,
+    "y2": -11.5,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 8636,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -13.4,
+    "t_gun": -30.32,
+    "isabet": 24,
+    "pf": 0.32,
+    "y1": -10.2,
+    "y2": -11.8,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -14.9,
+   "mfe": 24.4,
+   "cikis": {
+    "akis": 0,
+    "stop": 3847,
+    "iz": 4551,
+    "zaman": 238
+   }
+  },
+  "MLB w3 %20 s2": {
+   "brut": {
+    "n": 9260,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -34.8,
+    "isabet": 22,
+    "pf": 0.25,
+    "y1": -10.2,
+    "y2": -10.0,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 9260,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.3,
+    "t_gun": -53.14,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -9.6,
+    "y2": -10.0,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -8.2,
+   "mfe": 9.7,
+   "cikis": {
+    "akis": 7729,
+    "stop": 1505,
+    "iz": 0,
+    "zaman": 26
+   }
+  },
+  "MLB w3 %20 s3": {
+   "brut": {
+    "n": 8638,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -23.31,
+    "isabet": 24,
+    "pf": 0.31,
+    "y1": -10.2,
+    "y2": -9.9,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 8638,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.7,
+    "t_gun": -33.99,
+    "isabet": 20,
+    "pf": 0.24,
+    "y1": -9.7,
+    "y2": -9.9,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 5.2,
+   "mae": -9.8,
+   "mfe": 12.3,
+   "cikis": {
+    "akis": 6705,
+    "stop": 1890,
+    "iz": 0,
+    "zaman": 43
+   }
+  },
+  "MLB w3 %20 iz": {
+   "brut": {
+    "n": 6614,
+    "gun": 17,
+    "net_bp": -11.3,
+    "medyan": -15.5,
+    "t_gun": -17.75,
+    "isabet": 28,
+    "pf": 0.41,
+    "y1": -11.0,
+    "y2": -11.8,
+    "stres_bp": -21.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6614,
+    "gun": 17,
+    "net_bp": -11.1,
+    "medyan": -13.7,
+    "t_gun": -24.69,
+    "isabet": 24,
+    "pf": 0.32,
+    "y1": -10.6,
+    "y2": -11.8,
+    "stres_bp": -21.1,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -15.0,
+   "mfe": 23.9,
+   "cikis": {
+    "akis": 0,
+    "stop": 3043,
+    "iz": 3385,
+    "zaman": 186
+   }
+  },
+  "MLB w5 %10 s2": {
+   "brut": {
+    "n": 11455,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -36.96,
+    "isabet": 22,
+    "pf": 0.25,
+    "y1": -10.0,
+    "y2": -10.0,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 11455,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.3,
+    "t_gun": -54.35,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -9.7,
+    "y2": -10.0,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -8.0,
+   "mfe": 9.5,
+   "cikis": {
+    "akis": 9669,
+    "stop": 1760,
+    "iz": 0,
+    "zaman": 26
+   }
+  },
+  "MLB w5 %10 s3": {
+   "brut": {
+    "n": 10711,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -30.36,
+    "isabet": 24,
+    "pf": 0.31,
+    "y1": -9.8,
+    "y2": -10.1,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 10711,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.6,
+    "t_gun": -43.97,
+    "isabet": 20,
+    "pf": 0.23,
+    "y1": -9.6,
+    "y2": -10.0,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 4.8,
+   "mae": -9.5,
+   "mfe": 11.9,
+   "cikis": {
+    "akis": 8475,
+    "stop": 2194,
+    "iz": 0,
+    "zaman": 42
+   }
+  },
+  "MLB w5 %10 iz": {
+   "brut": {
+    "n": 7684,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -16.55,
+    "isabet": 29,
+    "pf": 0.45,
+    "y1": -10.0,
+    "y2": -10.9,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7684,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -13.1,
+    "t_gun": -23.33,
+    "isabet": 25,
+    "pf": 0.35,
+    "y1": -9.8,
+    "y2": -11.2,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 11.9,
+   "mae": -14.9,
+   "mfe": 24.8,
+   "cikis": {
+    "akis": 0,
+    "stop": 3446,
+    "iz": 3999,
+    "zaman": 239
+   }
+  },
+  "MLB w5 %20 s2": {
+   "brut": {
+    "n": 6772,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -31.11,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -9.6,
+    "y2": -10.2,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6772,
+    "gun": 17,
+    "net_bp": -9.6,
+    "medyan": -10.0,
+    "t_gun": -48.13,
+    "isabet": 18,
+    "pf": 0.2,
+    "y1": -9.3,
+    "y2": -10.0,
+    "stres_bp": -19.6,
+    "gun_arti": 0
+   },
+   "sure": 3.8,
+   "mae": -8.1,
+   "mfe": 9.9,
+   "cikis": {
+    "akis": 5659,
+    "stop": 1094,
+    "iz": 0,
+    "zaman": 19
+   }
+  },
+  "MLB w5 %20 s3": {
+   "brut": {
+    "n": 6358,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -23.69,
+    "isabet": 25,
+    "pf": 0.32,
+    "y1": -9.6,
+    "y2": -10.2,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6358,
+    "gun": 17,
+    "net_bp": -9.6,
+    "medyan": -10.3,
+    "t_gun": -34.88,
+    "isabet": 21,
+    "pf": 0.24,
+    "y1": -9.3,
+    "y2": -10.0,
+    "stres_bp": -19.6,
+    "gun_arti": 0
+   },
+   "sure": 5.3,
+   "mae": -9.8,
+   "mfe": 12.6,
+   "cikis": {
+    "akis": 4912,
+    "stop": 1412,
+    "iz": 0,
+    "zaman": 34
+   }
+  },
+  "MLB w5 %20 iz": {
+   "brut": {
+    "n": 5237,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -14.3,
+    "t_gun": -15.93,
+    "isabet": 28,
+    "pf": 0.43,
+    "y1": -10.3,
+    "y2": -11.4,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5237,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -13.2,
+    "t_gun": -21.56,
+    "isabet": 24,
+    "pf": 0.33,
+    "y1": -10.2,
+    "y2": -11.7,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -14.8,
+   "mfe": 24.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 2366,
+    "iz": 2712,
+    "zaman": 159
+   }
+  },
+  "MLB w8 %10 s2": {
+   "brut": {
+    "n": 7212,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.0,
+    "t_gun": -26.83,
+    "isabet": 22,
+    "pf": 0.27,
+    "y1": -9.6,
+    "y2": -9.7,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7212,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.0,
+    "t_gun": -46.55,
+    "isabet": 18,
+    "pf": 0.2,
+    "y1": -9.4,
+    "y2": -9.7,
+    "stres_bp": -19.5,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -7.9,
+   "mfe": 9.9,
+   "cikis": {
+    "akis": 6128,
+    "stop": 1061,
+    "iz": 0,
+    "zaman": 23
+   }
+  },
+  "MLB w8 %10 s3": {
+   "brut": {
+    "n": 6773,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -22.48,
+    "isabet": 24,
+    "pf": 0.32,
+    "y1": -9.8,
+    "y2": -9.7,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6773,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.2,
+    "t_gun": -32.46,
+    "isabet": 21,
+    "pf": 0.24,
+    "y1": -9.4,
+    "y2": -9.7,
+    "stres_bp": -19.5,
+    "gun_arti": 0
+   },
+   "sure": 5.0,
+   "mae": -9.4,
+   "mfe": 12.3,
+   "cikis": {
+    "akis": 5383,
+    "stop": 1356,
+    "iz": 0,
+    "zaman": 34
+   }
+  },
+  "MLB w8 %10 iz": {
+   "brut": {
+    "n": 5401,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -13.17,
+    "isabet": 29,
+    "pf": 0.46,
+    "y1": -9.6,
+    "y2": -10.9,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5401,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -13.0,
+    "t_gun": -18.25,
+    "isabet": 26,
+    "pf": 0.36,
+    "y1": -9.6,
+    "y2": -11.2,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 11.9,
+   "mae": -14.8,
+   "mfe": 25.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 2370,
+    "iz": 2873,
+    "zaman": 158
+   }
+  },
+  "MLB w8 %20 s2": {
+   "brut": {
+    "n": 3877,
+    "gun": 17,
+    "net_bp": -9.4,
+    "medyan": -10.0,
+    "t_gun": -19.7,
+    "isabet": 23,
+    "pf": 0.29,
+    "y1": -9.4,
+    "y2": -9.5,
+    "stres_bp": -19.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3877,
+    "gun": 17,
+    "net_bp": -9.4,
+    "medyan": -10.0,
+    "t_gun": -33.62,
+    "isabet": 18,
+    "pf": 0.21,
+    "y1": -9.1,
+    "y2": -9.9,
+    "stres_bp": -19.4,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -8.0,
+   "mfe": 10.4,
+   "cikis": {
+    "akis": 3235,
+    "stop": 629,
+    "iz": 0,
+    "zaman": 13
+   }
+  },
+  "MLB w8 %20 s3": {
+   "brut": {
+    "n": 3616,
+    "gun": 17,
+    "net_bp": -9.2,
+    "medyan": -10.0,
+    "t_gun": -16.6,
+    "isabet": 26,
+    "pf": 0.36,
+    "y1": -9.2,
+    "y2": -9.0,
+    "stres_bp": -19.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3616,
+    "gun": 17,
+    "net_bp": -9.3,
+    "medyan": -10.3,
+    "t_gun": -29.03,
+    "isabet": 21,
+    "pf": 0.26,
+    "y1": -9.0,
+    "y2": -9.6,
+    "stres_bp": -19.3,
+    "gun_arti": 0
+   },
+   "sure": 5.6,
+   "mae": -9.6,
+   "mfe": 13.3,
+   "cikis": {
+    "akis": 2818,
+    "stop": 778,
+    "iz": 0,
+    "zaman": 20
+   }
+  },
+  "MLB w8 %20 iz": {
+   "brut": {
+    "n": 3260,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -11.82,
+    "isabet": 28,
+    "pf": 0.43,
+    "y1": -10.4,
+    "y2": -10.7,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3260,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -13.2,
+    "t_gun": -15.1,
+    "isabet": 25,
+    "pf": 0.33,
+    "y1": -9.9,
+    "y2": -11.5,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 11.5,
+   "mae": -14.3,
+   "mfe": 24.2,
+   "cikis": {
+    "akis": 0,
+    "stop": 1436,
+    "iz": 1738,
+    "zaman": 86
+   }
+  },
+  "HSY w3 %10 s2": {
+   "brut": {
+    "n": 803,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -6.72,
+    "isabet": 25,
+    "pf": 0.31,
+    "y1": -10.3,
+    "y2": -9.8,
+    "stres_bp": -20.0,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 803,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -11.6,
+    "t_gun": -7.76,
+    "isabet": 19,
+    "pf": 0.23,
+    "y1": -11.0,
+    "y2": -10.0,
+    "stres_bp": -20.5,
+    "gun_arti": 1
+   },
+   "sure": 5.2,
+   "mae": -9.9,
+   "mfe": 12.2,
+   "cikis": {
+    "akis": 586,
+    "stop": 207,
+    "iz": 0,
+    "zaman": 10
+   }
+  },
+  "HSY w3 %10 s3": {
+   "brut": {
+    "n": 714,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -5.84,
+    "isabet": 30,
+    "pf": 0.39,
+    "y1": -9.8,
+    "y2": -9.9,
+    "stres_bp": -19.8,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 714,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -12.1,
+    "t_gun": -5.52,
+    "isabet": 22,
+    "pf": 0.31,
+    "y1": -10.4,
+    "y2": -9.9,
+    "stres_bp": -20.1,
+    "gun_arti": 1
+   },
+   "sure": 7.8,
+   "mae": -12.1,
+   "mfe": 16.1,
+   "cikis": {
+    "akis": 461,
+    "stop": 235,
+    "iz": 0,
+    "zaman": 18
+   }
+  },
+  "HSY w3 %10 iz": {
+   "brut": {
+    "n": 704,
+    "gun": 17,
+    "net_bp": -11.6,
+    "medyan": -10.0,
+    "t_gun": -6.27,
+    "isabet": 28,
+    "pf": 0.4,
+    "y1": -9.9,
+    "y2": -13.0,
+    "stres_bp": -21.6,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 704,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -14.5,
+    "t_gun": -7.42,
+    "isabet": 22,
+    "pf": 0.33,
+    "y1": -10.2,
+    "y2": -12.4,
+    "stres_bp": -21.4,
+    "gun_arti": 2
+   },
+   "sure": 10.7,
+   "mae": -14.8,
+   "mfe": 23.8,
+   "cikis": {
+    "akis": 0,
+    "stop": 321,
+    "iz": 367,
+    "zaman": 16
+   }
+  },
+  "HSY w3 %20 s2": {
+   "brut": {
+    "n": 418,
+    "gun": 17,
+    "net_bp": -11.1,
+    "medyan": -10.0,
+    "t_gun": -6.75,
+    "isabet": 26,
+    "pf": 0.27,
+    "y1": -11.3,
+    "y2": -10.9,
+    "stres_bp": -21.1,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 418,
+    "gun": 17,
+    "net_bp": -11.3,
+    "medyan": -11.8,
+    "t_gun": -7.57,
+    "isabet": 21,
+    "pf": 0.21,
+    "y1": -11.7,
+    "y2": -10.9,
+    "stres_bp": -21.3,
+    "gun_arti": 1
+   },
+   "sure": 5.1,
+   "mae": -10.7,
+   "mfe": 12.1,
+   "cikis": {
+    "akis": 301,
+    "stop": 113,
+    "iz": 0,
+    "zaman": 4
+   }
+  },
+  "HSY w3 %20 s3": {
+   "brut": {
+    "n": 390,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -10.0,
+    "t_gun": -5.47,
+    "isabet": 30,
+    "pf": 0.31,
+    "y1": -11.3,
+    "y2": -11.5,
+    "stres_bp": -21.4,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 390,
+    "gun": 17,
+    "net_bp": -11.2,
+    "medyan": -12.0,
+    "t_gun": -5.98,
+    "isabet": 22,
+    "pf": 0.28,
+    "y1": -11.3,
+    "y2": -11.1,
+    "stres_bp": -21.2,
+    "gun_arti": 2
+   },
+   "sure": 7.3,
+   "mae": -12.9,
+   "mfe": 15.4,
+   "cikis": {
+    "akis": 257,
+    "stop": 127,
+    "iz": 0,
+    "zaman": 6
+   }
+  },
+  "HSY w3 %20 iz": {
+   "brut": {
+    "n": 385,
+    "gun": 17,
+    "net_bp": -13.1,
+    "medyan": -17.1,
+    "t_gun": -5.68,
+    "isabet": 28,
+    "pf": 0.35,
+    "y1": -13.3,
+    "y2": -12.9,
+    "stres_bp": -23.1,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 385,
+    "gun": 17,
+    "net_bp": -12.7,
+    "medyan": -14.8,
+    "t_gun": -6.88,
+    "isabet": 24,
+    "pf": 0.3,
+    "y1": -13.0,
+    "y2": -12.3,
+    "stres_bp": -22.7,
+    "gun_arti": 1
+   },
+   "sure": 11.2,
+   "mae": -16.1,
+   "mfe": 23.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 178,
+    "iz": 200,
+    "zaman": 7
+   }
+  },
+  "HSY w5 %10 s2": {
+   "brut": {
+    "n": 644,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -6.81,
+    "isabet": 25,
+    "pf": 0.3,
+    "y1": -10.0,
+    "y2": -10.7,
+    "stres_bp": -20.4,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 644,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -11.6,
+    "t_gun": -8.03,
+    "isabet": 20,
+    "pf": 0.22,
+    "y1": -10.4,
+    "y2": -10.9,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "sure": 5.0,
+   "mae": -9.9,
+   "mfe": 11.8,
+   "cikis": {
+    "akis": 463,
+    "stop": 172,
+    "iz": 0,
+    "zaman": 9
+   }
+  },
+  "HSY w5 %10 s3": {
+   "brut": {
+    "n": 566,
+    "gun": 17,
+    "net_bp": -9.3,
+    "medyan": -10.0,
+    "t_gun": -5.74,
+    "isabet": 30,
+    "pf": 0.41,
+    "y1": -8.4,
+    "y2": -10.0,
+    "stres_bp": -19.3,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 566,
+    "gun": 17,
+    "net_bp": -9.6,
+    "medyan": -11.5,
+    "t_gun": -5.63,
+    "isabet": 25,
+    "pf": 0.31,
+    "y1": -8.8,
+    "y2": -10.2,
+    "stres_bp": -19.6,
+    "gun_arti": 2
+   },
+   "sure": 8.0,
+   "mae": -11.7,
+   "mfe": 16.4,
+   "cikis": {
+    "akis": 367,
+    "stop": 184,
+    "iz": 0,
+    "zaman": 15
+   }
+  },
+  "HSY w5 %10 iz": {
+   "brut": {
+    "n": 570,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -5.97,
+    "isabet": 29,
+    "pf": 0.44,
+    "y1": -7.0,
+    "y2": -13.2,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 570,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -13.9,
+    "t_gun": -7.37,
+    "isabet": 23,
+    "pf": 0.35,
+    "y1": -8.7,
+    "y2": -12.1,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 11.3,
+   "mae": -14.6,
+   "mfe": 24.8,
+   "cikis": {
+    "akis": 0,
+    "stop": 256,
+    "iz": 298,
+    "zaman": 16
+   }
+  },
+  "HSY w5 %20 s2": {
+   "brut": {
+    "n": 288,
+    "gun": 17,
+    "net_bp": -11.0,
+    "medyan": -10.0,
+    "t_gun": -6.39,
+    "isabet": 23,
+    "pf": 0.29,
+    "y1": -8.2,
+    "y2": -13.5,
+    "stres_bp": -21.0,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 288,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -12.3,
+    "t_gun": -6.63,
+    "isabet": 19,
+    "pf": 0.23,
+    "y1": -9.5,
+    "y2": -13.0,
+    "stres_bp": -21.4,
+    "gun_arti": 1
+   },
+   "sure": 5.4,
+   "mae": -10.5,
+   "mfe": 12.7,
+   "cikis": {
+    "akis": 202,
+    "stop": 82,
+    "iz": 0,
+    "zaman": 4
+   }
+  },
+  "HSY w5 %20 s3": {
+   "brut": {
+    "n": 270,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -10.0,
+    "t_gun": -5.08,
+    "isabet": 27,
+    "pf": 0.33,
+    "y1": -7.0,
+    "y2": -15.1,
+    "stres_bp": -21.4,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 270,
+    "gun": 17,
+    "net_bp": -11.3,
+    "medyan": -11.7,
+    "t_gun": -5.15,
+    "isabet": 23,
+    "pf": 0.28,
+    "y1": -8.4,
+    "y2": -13.8,
+    "stres_bp": -21.3,
+    "gun_arti": 3
+   },
+   "sure": 7.6,
+   "mae": -12.5,
+   "mfe": 15.9,
+   "cikis": {
+    "akis": 175,
+    "stop": 90,
+    "iz": 0,
+    "zaman": 5
+   }
+  },
+  "HSY w5 %20 iz": {
+   "brut": {
+    "n": 275,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -16.5,
+    "t_gun": -3.24,
+    "isabet": 29,
+    "pf": 0.49,
+    "y1": -2.1,
+    "y2": -16.9,
+    "stres_bp": -19.9,
+    "gun_arti": 4
+   },
+   "fazla": {
+    "n": 275,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -14.7,
+    "t_gun": -4.25,
+    "isabet": 23,
+    "pf": 0.39,
+    "y1": -5.4,
+    "y2": -14.8,
+    "stres_bp": -20.4,
+    "gun_arti": 1
+   },
+   "sure": 10.9,
+   "mae": -15.4,
+   "mfe": 26.2,
+   "cikis": {
+    "akis": 0,
+    "stop": 127,
+    "iz": 144,
+    "zaman": 4
+   }
+  },
+  "HSY w8 %10 s2": {
+   "brut": {
+    "n": 411,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -5.58,
+    "isabet": 27,
+    "pf": 0.33,
+    "y1": -9.3,
+    "y2": -10.2,
+    "stres_bp": -19.8,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 411,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -11.2,
+    "t_gun": -6.41,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -10.2,
+    "y2": -9.7,
+    "stres_bp": -19.9,
+    "gun_arti": 1
+   },
+   "sure": 5.8,
+   "mae": -10.0,
+   "mfe": 13.0,
+   "cikis": {
+    "akis": 291,
+    "stop": 112,
+    "iz": 0,
+    "zaman": 8
+   }
+  },
+  "HSY w8 %10 s3": {
+   "brut": {
+    "n": 354,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.0,
+    "t_gun": -4.6,
+    "isabet": 30,
+    "pf": 0.42,
+    "y1": -8.8,
+    "y2": -10.0,
+    "stres_bp": -19.5,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 354,
+    "gun": 17,
+    "net_bp": -8.9,
+    "medyan": -11.7,
+    "t_gun": -4.26,
+    "isabet": 29,
+    "pf": 0.37,
+    "y1": -8.6,
+    "y2": -9.1,
+    "stres_bp": -18.9,
+    "gun_arti": 3
+   },
+   "sure": 9.1,
+   "mae": -12.4,
+   "mfe": 18.0,
+   "cikis": {
+    "akis": 219,
+    "stop": 124,
+    "iz": 0,
+    "zaman": 11
+   }
+  },
+  "HSY w8 %10 iz": {
+   "brut": {
+    "n": 364,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -4.63,
+    "isabet": 29,
+    "pf": 0.46,
+    "y1": -6.9,
+    "y2": -12.7,
+    "stres_bp": -20.1,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 364,
+    "gun": 17,
+    "net_bp": -9.1,
+    "medyan": -11.8,
+    "t_gun": -6.72,
+    "isabet": 27,
+    "pf": 0.42,
+    "y1": -6.6,
+    "y2": -11.1,
+    "stres_bp": -19.1,
+    "gun_arti": 2
+   },
+   "sure": 11.5,
+   "mae": -14.8,
+   "mfe": 25.1,
+   "cikis": {
+    "akis": 0,
+    "stop": 165,
+    "iz": 187,
+    "zaman": 12
+   }
+  },
+  "HSY w8 %20 s2": {
+   "brut": {
+    "n": 172,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.0,
+    "t_gun": -4.16,
+    "isabet": 28,
+    "pf": 0.39,
+    "y1": -7.0,
+    "y2": -11.9,
+    "stres_bp": -19.5,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 172,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -11.7,
+    "t_gun": -3.69,
+    "isabet": 24,
+    "pf": 0.3,
+    "y1": -8.9,
+    "y2": -11.5,
+    "stres_bp": -20.2,
+    "gun_arti": 2
+   },
+   "sure": 6.0,
+   "mae": -11.2,
+   "mfe": 15.5,
+   "cikis": {
+    "akis": 115,
+    "stop": 55,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "HSY w8 %20 s3": {
+   "brut": {
+    "n": 158,
+    "gun": 17,
+    "net_bp": -13.0,
+    "medyan": -18.9,
+    "t_gun": -4.42,
+    "isabet": 26,
+    "pf": 0.32,
+    "y1": -10.3,
+    "y2": -15.4,
+    "stres_bp": -23.0,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 158,
+    "gun": 17,
+    "net_bp": -11.8,
+    "medyan": -13.5,
+    "t_gun": -3.62,
+    "isabet": 27,
+    "pf": 0.3,
+    "y1": -10.9,
+    "y2": -12.7,
+    "stres_bp": -21.8,
+    "gun_arti": 2
+   },
+   "sure": 8.0,
+   "mae": -14.5,
+   "mfe": 18.8,
+   "cikis": {
+    "akis": 90,
+    "stop": 66,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "HSY w8 %20 iz": {
+   "brut": {
+    "n": 166,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -16.8,
+    "t_gun": -3.86,
+    "isabet": 29,
+    "pf": 0.48,
+    "y1": -4.1,
+    "y2": -15.9,
+    "stres_bp": -20.1,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 166,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -14.7,
+    "t_gun": -5.09,
+    "isabet": 25,
+    "pf": 0.38,
+    "y1": -6.4,
+    "y2": -14.7,
+    "stres_bp": -20.6,
+    "gun_arti": 1
+   },
+   "sure": 10.5,
+   "mae": -14.9,
+   "mfe": 26.1,
+   "cikis": {
+    "akis": 0,
+    "stop": 78,
+    "iz": 85,
+    "zaman": 3
+   }
+  },
+  "MSA w3 %10 s2": {
+   "brut": {
+    "n": 361,
+    "gun": 17,
+    "net_bp": -8.7,
+    "medyan": -10.0,
+    "t_gun": -4.2,
+    "isabet": 23,
+    "pf": 0.33,
+    "y1": -8.2,
+    "y2": -9.2,
+    "stres_bp": -18.7,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 361,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.6,
+    "t_gun": -4.65,
+    "isabet": 17,
+    "pf": 0.27,
+    "y1": -9.3,
+    "y2": -9.7,
+    "stres_bp": -19.5,
+    "gun_arti": 1
+   },
+   "sure": 3.0,
+   "mae": -7.5,
+   "mfe": 10.1,
+   "cikis": {
+    "akis": 309,
+    "stop": 51,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w3 %10 s3": {
+   "brut": {
+    "n": 350,
+    "gun": 17,
+    "net_bp": -8.7,
+    "medyan": -10.0,
+    "t_gun": -4.11,
+    "isabet": 26,
+    "pf": 0.39,
+    "y1": -8.9,
+    "y2": -8.5,
+    "stres_bp": -18.7,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 350,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -11.6,
+    "t_gun": -4.83,
+    "isabet": 22,
+    "pf": 0.31,
+    "y1": -10.5,
+    "y2": -9.1,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 4.1,
+   "mae": -9.3,
+   "mfe": 12.6,
+   "cikis": {
+    "akis": 279,
+    "stop": 70,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w3 %10 iz": {
+   "brut": {
+    "n": 317,
+    "gun": 17,
+    "net_bp": -9.3,
+    "medyan": -10.0,
+    "t_gun": -3.13,
+    "isabet": 30,
+    "pf": 0.54,
+    "y1": -8.0,
+    "y2": -10.9,
+    "stres_bp": -19.3,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 317,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -14.0,
+    "t_gun": -3.2,
+    "isabet": 27,
+    "pf": 0.47,
+    "y1": -9.3,
+    "y2": -10.4,
+    "stres_bp": -19.8,
+    "gun_arti": 2
+   },
+   "sure": 12.1,
+   "mae": -16.5,
+   "mfe": 29.4,
+   "cikis": {
+    "akis": 0,
+    "stop": 142,
+    "iz": 166,
+    "zaman": 9
+   }
+  },
+  "MSA w3 %20 s2": {
+   "brut": {
+    "n": 146,
+    "gun": 17,
+    "net_bp": -8.7,
+    "medyan": -10.0,
+    "t_gun": -2.64,
+    "isabet": 23,
+    "pf": 0.37,
+    "y1": -6.7,
+    "y2": -11.7,
+    "stres_bp": -18.7,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 146,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -12.0,
+    "t_gun": -2.97,
+    "isabet": 16,
+    "pf": 0.3,
+    "y1": -8.5,
+    "y2": -13.0,
+    "stres_bp": -20.2,
+    "gun_arti": 2
+   },
+   "sure": 3.8,
+   "mae": -7.9,
+   "mfe": 11.9,
+   "cikis": {
+    "akis": 124,
+    "stop": 21,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w3 %20 s3": {
+   "brut": {
+    "n": 141,
+    "gun": 17,
+    "net_bp": -7.9,
+    "medyan": -10.0,
+    "t_gun": -2.28,
+    "isabet": 26,
+    "pf": 0.45,
+    "y1": -7.1,
+    "y2": -9.0,
+    "stres_bp": -17.9,
+    "gun_arti": 4
+   },
+   "fazla": {
+    "n": 141,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -11.9,
+    "t_gun": -2.56,
+    "isabet": 21,
+    "pf": 0.32,
+    "y1": -9.8,
+    "y2": -10.5,
+    "stres_bp": -20.1,
+    "gun_arti": 3
+   },
+   "sure": 5.0,
+   "mae": -9.2,
+   "mfe": 14.9,
+   "cikis": {
+    "akis": 111,
+    "stop": 29,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w3 %20 iz": {
+   "brut": {
+    "n": 132,
+    "gun": 17,
+    "net_bp": -8.8,
+    "medyan": -10.0,
+    "t_gun": -2.29,
+    "isabet": 22,
+    "pf": 0.53,
+    "y1": -11.6,
+    "y2": -4.8,
+    "stres_bp": -18.8,
+    "gun_arti": 4
+   },
+   "fazla": {
+    "n": 132,
+    "gun": 17,
+    "net_bp": -7.8,
+    "medyan": -12.9,
+    "t_gun": -1.75,
+    "isabet": 23,
+    "pf": 0.53,
+    "y1": -9.7,
+    "y2": -5.1,
+    "stres_bp": -17.8,
+    "gun_arti": 5
+   },
+   "sure": 11.4,
+   "mae": -13.8,
+   "mfe": 26.9,
+   "cikis": {
+    "akis": 0,
+    "stop": 60,
+    "iz": 68,
+    "zaman": 4
+   }
+  },
+  "MSA w5 %10 s2": {
+   "brut": {
+    "n": 211,
+    "gun": 17,
+    "net_bp": -8.7,
+    "medyan": -10.0,
+    "t_gun": -4.27,
+    "isabet": 22,
+    "pf": 0.34,
+    "y1": -9.7,
+    "y2": -7.5,
+    "stres_bp": -18.7,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 211,
+    "gun": 17,
+    "net_bp": -9.3,
+    "medyan": -10.4,
+    "t_gun": -3.98,
+    "isabet": 20,
+    "pf": 0.29,
+    "y1": -11.5,
+    "y2": -6.9,
+    "stres_bp": -19.3,
+    "gun_arti": 4
+   },
+   "sure": 3.3,
+   "mae": -7.6,
+   "mfe": 10.5,
+   "cikis": {
+    "akis": 180,
+    "stop": 30,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w5 %10 s3": {
+   "brut": {
+    "n": 200,
+    "gun": 17,
+    "net_bp": -8.8,
+    "medyan": -10.0,
+    "t_gun": -3.05,
+    "isabet": 25,
+    "pf": 0.4,
+    "y1": -10.9,
+    "y2": -6.6,
+    "stres_bp": -18.8,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 200,
+    "gun": 17,
+    "net_bp": -9.2,
+    "medyan": -10.5,
+    "t_gun": -3.11,
+    "isabet": 24,
+    "pf": 0.37,
+    "y1": -12.3,
+    "y2": -5.9,
+    "stres_bp": -19.2,
+    "gun_arti": 3
+   },
+   "sure": 4.7,
+   "mae": -9.8,
+   "mfe": 13.3,
+   "cikis": {
+    "akis": 158,
+    "stop": 40,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "MSA w5 %10 iz": {
+   "brut": {
+    "n": 193,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.0,
+    "t_gun": -2.78,
+    "isabet": 25,
+    "pf": 0.46,
+    "y1": -12.2,
+    "y2": -8.9,
+    "stres_bp": -20.6,
+    "gun_arti": 5
+   },
+   "fazla": {
+    "n": 193,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -14.8,
+    "t_gun": -2.36,
+    "isabet": 25,
+    "pf": 0.44,
+    "y1": -12.8,
+    "y2": -7.5,
+    "stres_bp": -20.2,
+    "gun_arti": 4
+   },
+   "sure": 11.3,
+   "mae": -15.5,
+   "mfe": 26.5,
+   "cikis": {
+    "akis": 0,
+    "stop": 85,
+    "iz": 101,
+    "zaman": 7
+   }
+  },
+  "MSA w5 %20 s2": {
+   "brut": {
+    "n": 85,
+    "gun": 15,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -3.46,
+    "isabet": 19,
+    "pf": 0.33,
+    "y1": -10.3,
+    "y2": -9.3,
+    "stres_bp": -19.8,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 85,
+    "gun": 15,
+    "net_bp": -8.9,
+    "medyan": -9.6,
+    "t_gun": -2.96,
+    "isabet": 18,
+    "pf": 0.36,
+    "y1": -8.8,
+    "y2": -9.1,
+    "stres_bp": -18.9,
+    "gun_arti": 4
+   },
+   "sure": 3.8,
+   "mae": -8.3,
+   "mfe": 11.1,
+   "cikis": {
+    "akis": 68,
+    "stop": 16,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w5 %20 s3": {
+   "brut": {
+    "n": 81,
+    "gun": 15,
+    "net_bp": -7.9,
+    "medyan": -10.0,
+    "t_gun": -1.91,
+    "isabet": 22,
+    "pf": 0.47,
+    "y1": -9.1,
+    "y2": -6.6,
+    "stres_bp": -17.9,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 81,
+    "gun": 15,
+    "net_bp": -8.0,
+    "medyan": -10.6,
+    "t_gun": -2.38,
+    "isabet": 22,
+    "pf": 0.45,
+    "y1": -8.2,
+    "y2": -7.6,
+    "stres_bp": -18.0,
+    "gun_arti": 4
+   },
+   "sure": 5.3,
+   "mae": -9.7,
+   "mfe": 14.0,
+   "cikis": {
+    "akis": 59,
+    "stop": 20,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "MSA w5 %20 iz": {
+   "brut": {
+    "n": 80,
+    "gun": 15,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -2.24,
+    "isabet": 18,
+    "pf": 0.5,
+    "y1": -13.4,
+    "y2": -7.8,
+    "stres_bp": -20.7,
+    "gun_arti": 4
+   },
+   "fazla": {
+    "n": 80,
+    "gun": 15,
+    "net_bp": -10.4,
+    "medyan": -14.7,
+    "t_gun": -2.86,
+    "isabet": 19,
+    "pf": 0.46,
+    "y1": -11.5,
+    "y2": -9.2,
+    "stres_bp": -20.4,
+    "gun_arti": 2
+   },
+   "sure": 11,
+   "mae": -15.5,
+   "mfe": 26.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 38,
+    "iz": 39,
+    "zaman": 3
+   }
+  },
+  "MSA w8 %10 s2": {
+   "brut": {
+    "n": 106,
+    "gun": 16,
+    "net_bp": -12.2,
+    "medyan": -10.0,
+    "t_gun": -3.91,
+    "isabet": 16,
+    "pf": 0.24,
+    "y1": -10.2,
+    "y2": -14.7,
+    "stres_bp": -22.2,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 106,
+    "gun": 16,
+    "net_bp": -12.9,
+    "medyan": -10.6,
+    "t_gun": -5.26,
+    "isabet": 16,
+    "pf": 0.17,
+    "y1": -12.0,
+    "y2": -14.0,
+    "stres_bp": -22.9,
+    "gun_arti": 2
+   },
+   "sure": 3.5,
+   "mae": -9.9,
+   "mfe": 9.0,
+   "cikis": {
+    "akis": 88,
+    "stop": 17,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w8 %10 s3": {
+   "brut": {
+    "n": 100,
+    "gun": 16,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -2.51,
+    "isabet": 24,
+    "pf": 0.36,
+    "y1": -10.9,
+    "y2": -10.6,
+    "stres_bp": -20.7,
+    "gun_arti": 4
+   },
+   "fazla": {
+    "n": 100,
+    "gun": 16,
+    "net_bp": -11.0,
+    "medyan": -12.5,
+    "t_gun": -2.85,
+    "isabet": 21,
+    "pf": 0.33,
+    "y1": -12.1,
+    "y2": -9.7,
+    "stres_bp": -21.0,
+    "gun_arti": 5
+   },
+   "sure": 5.1,
+   "mae": -11.9,
+   "mfe": 13.1,
+   "cikis": {
+    "akis": 76,
+    "stop": 23,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w8 %10 iz": {
+   "brut": {
+    "n": 96,
+    "gun": 16,
+    "net_bp": -16.5,
+    "medyan": -16.1,
+    "t_gun": -4.5,
+    "isabet": 18,
+    "pf": 0.27,
+    "y1": -15.1,
+    "y2": -18.1,
+    "stres_bp": -26.5,
+    "gun_arti": 2
+   },
+   "fazla": {
+    "n": 96,
+    "gun": 16,
+    "net_bp": -15.6,
+    "medyan": -15.5,
+    "t_gun": -4.36,
+    "isabet": 21,
+    "pf": 0.27,
+    "y1": -15.0,
+    "y2": -16.2,
+    "stres_bp": -25.6,
+    "gun_arti": 3
+   },
+   "sure": 10.9,
+   "mae": -17.0,
+   "mfe": 22.5,
+   "cikis": {
+    "akis": 0,
+    "stop": 42,
+    "iz": 49,
+    "zaman": 5
+   }
+  },
+  "MSA w8 %20 s2": {
+   "brut": {
+    "n": 40,
+    "gun": 13,
+    "net_bp": -18.9,
+    "medyan": -10.0,
+    "t_gun": -5.01,
+    "isabet": 8,
+    "pf": 0.08,
+    "y1": -16.7,
+    "y2": -20.5,
+    "stres_bp": -28.9,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 40,
+    "gun": 13,
+    "net_bp": -19.2,
+    "medyan": -14.1,
+    "t_gun": -5.25,
+    "isabet": 8,
+    "pf": 0.07,
+    "y1": -17.8,
+    "y2": -20.2,
+    "stres_bp": -29.2,
+    "gun_arti": 0
+   },
+   "sure": 3.9,
+   "mae": -12.7,
+   "mfe": 6.2,
+   "cikis": {
+    "akis": 31,
+    "stop": 9,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MSA w8 %20 s3": {
+   "brut": {
+    "n": 40,
+    "gun": 13,
+    "net_bp": -16.3,
+    "medyan": -10.0,
+    "t_gun": -3.28,
+    "isabet": 15,
+    "pf": 0.18,
+    "y1": -12.7,
+    "y2": -19.0,
+    "stres_bp": -26.3,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 40,
+    "gun": 13,
+    "net_bp": -16.6,
+    "medyan": -13.4,
+    "t_gun": -3.78,
+    "isabet": 12,
+    "pf": 0.19,
+    "y1": -12.5,
+    "y2": -19.5,
+    "stres_bp": -26.6,
+    "gun_arti": 2
+   },
+   "sure": 5.7,
+   "mae": -13.5,
+   "mfe": 8.9,
+   "cikis": {
+    "akis": 29,
+    "stop": 10,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MSA w8 %20 iz": {
+   "brut": {
+    "n": 38,
+    "gun": 13,
+    "net_bp": -23.1,
+    "medyan": -20.7,
+    "t_gun": -3.85,
+    "isabet": 8,
+    "pf": 0.12,
+    "y1": -19.4,
+    "y2": -25.5,
+    "stres_bp": -33.1,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 38,
+    "gun": 13,
+    "net_bp": -22.2,
+    "medyan": -18.1,
+    "t_gun": -4.12,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -19.5,
+    "y2": -24.0,
+    "stres_bp": -32.2,
+    "gun_arti": 1
+   },
+   "sure": 12.1,
+   "mae": -20.3,
+   "mfe": 17.4,
+   "cikis": {
+    "akis": 0,
+    "stop": 20,
+    "iz": 15,
+    "zaman": 3
+   }
+  },
+  "YKR w3 %10 s2": {
+   "brut": {
+    "n": 16000,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -61.57,
+    "isabet": 20,
+    "pf": 0.22,
+    "y1": -10.1,
+    "y2": -10.2,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 16000,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.2,
+    "t_gun": -76.7,
+    "isabet": 15,
+    "pf": 0.14,
+    "y1": -10.2,
+    "y2": -10.0,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 2.8,
+   "mae": -7.2,
+   "mfe": 8.0,
+   "cikis": {
+    "akis": 13934,
+    "stop": 2052,
+    "iz": 0,
+    "zaman": 14
+   }
+  },
+  "YKR w3 %10 s3": {
+   "brut": {
+    "n": 14824,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -55.5,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -10.3,
+    "y2": -10.1,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 14824,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.4,
+    "t_gun": -63.47,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -10.3,
+    "y2": -10.0,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 3.8,
+   "mae": -8.6,
+   "mfe": 9.8,
+   "cikis": {
+    "akis": 12248,
+    "stop": 2546,
+    "iz": 0,
+    "zaman": 30
+   }
+  },
+  "YKR w3 %10 iz": {
+   "brut": {
+    "n": 9143,
+    "gun": 17,
+    "net_bp": -11.7,
+    "medyan": -15.3,
+    "t_gun": -28.73,
+    "isabet": 27,
+    "pf": 0.4,
+    "y1": -11.3,
+    "y2": -12.0,
+    "stres_bp": -21.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 9143,
+    "gun": 17,
+    "net_bp": -12.0,
+    "medyan": -14.2,
+    "t_gun": -44.2,
+    "isabet": 22,
+    "pf": 0.29,
+    "y1": -11.8,
+    "y2": -12.2,
+    "stres_bp": -22.0,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -15.2,
+   "mfe": 24.1,
+   "cikis": {
+    "akis": 0,
+    "stop": 4169,
+    "iz": 4741,
+    "zaman": 233
+   }
+  },
+  "YKR w3 %20 s2": {
+   "brut": {
+    "n": 10787,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -48.45,
+    "isabet": 20,
+    "pf": 0.21,
+    "y1": -10.3,
+    "y2": -10.0,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 10787,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.2,
+    "t_gun": -48.05,
+    "isabet": 15,
+    "pf": 0.14,
+    "y1": -10.4,
+    "y2": -9.9,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "sure": 2.9,
+   "mae": -7.2,
+   "mfe": 8.1,
+   "cikis": {
+    "akis": 9347,
+    "stop": 1430,
+    "iz": 0,
+    "zaman": 10
+   }
+  },
+  "YKR w3 %20 s3": {
+   "brut": {
+    "n": 10219,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -47.02,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -10.5,
+    "y2": -9.8,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 10219,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.4,
+    "t_gun": -50.43,
+    "isabet": 18,
+    "pf": 0.17,
+    "y1": -10.5,
+    "y2": -9.8,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "sure": 3.9,
+   "mae": -8.6,
+   "mfe": 10.0,
+   "cikis": {
+    "akis": 8378,
+    "stop": 1823,
+    "iz": 0,
+    "zaman": 18
+   }
+  },
+  "YKR w3 %20 iz": {
+   "brut": {
+    "n": 7161,
+    "gun": 17,
+    "net_bp": -11.9,
+    "medyan": -15.2,
+    "t_gun": -24.45,
+    "isabet": 27,
+    "pf": 0.38,
+    "y1": -12.1,
+    "y2": -11.7,
+    "stres_bp": -21.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7161,
+    "gun": 17,
+    "net_bp": -12.2,
+    "medyan": -14.1,
+    "t_gun": -40.44,
+    "isabet": 22,
+    "pf": 0.27,
+    "y1": -12.2,
+    "y2": -12.1,
+    "stres_bp": -22.2,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -14.9,
+   "mfe": 23.5,
+   "cikis": {
+    "akis": 0,
+    "stop": 3257,
+    "iz": 3744,
+    "zaman": 160
+   }
+  },
+  "YKR w5 %10 s2": {
+   "brut": {
+    "n": 13222,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -58.59,
+    "isabet": 20,
+    "pf": 0.22,
+    "y1": -10.1,
+    "y2": -9.9,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 13222,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.1,
+    "t_gun": -71.99,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -10.2,
+    "y2": -9.8,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 2.8,
+   "mae": -7.0,
+   "mfe": 8.1,
+   "cikis": {
+    "akis": 11495,
+    "stop": 1715,
+    "iz": 0,
+    "zaman": 12
+   }
+  },
+  "YKR w5 %10 s3": {
+   "brut": {
+    "n": 12591,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -51.28,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -10.3,
+    "y2": -9.8,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 12591,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.3,
+    "t_gun": -56.86,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -10.2,
+    "y2": -9.8,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -8.3,
+   "mfe": 9.8,
+   "cikis": {
+    "akis": 10408,
+    "stop": 2157,
+    "iz": 0,
+    "zaman": 26
+   }
+  },
+  "YKR w5 %10 iz": {
+   "brut": {
+    "n": 8365,
+    "gun": 17,
+    "net_bp": -11.5,
+    "medyan": -10.0,
+    "t_gun": -30.49,
+    "isabet": 28,
+    "pf": 0.4,
+    "y1": -11.5,
+    "y2": -11.4,
+    "stres_bp": -21.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 8365,
+    "gun": 17,
+    "net_bp": -11.7,
+    "medyan": -14.0,
+    "t_gun": -38.11,
+    "isabet": 23,
+    "pf": 0.29,
+    "y1": -11.8,
+    "y2": -11.7,
+    "stres_bp": -21.7,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -14.9,
+   "mfe": 24.2,
+   "cikis": {
+    "akis": 0,
+    "stop": 3769,
+    "iz": 4374,
+    "zaman": 222
+   }
+  },
+  "YKR w5 %20 s2": {
+   "brut": {
+    "n": 7541,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -44.81,
+    "isabet": 19,
+    "pf": 0.21,
+    "y1": -10.3,
+    "y2": -9.8,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7541,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.1,
+    "t_gun": -42.53,
+    "isabet": 15,
+    "pf": 0.14,
+    "y1": -10.4,
+    "y2": -9.7,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 2.9,
+   "mae": -7.0,
+   "mfe": 8.0,
+   "cikis": {
+    "akis": 6538,
+    "stop": 996,
+    "iz": 0,
+    "zaman": 7
+   }
+  },
+  "YKR w5 %20 s3": {
+   "brut": {
+    "n": 7243,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -38.23,
+    "isabet": 23,
+    "pf": 0.25,
+    "y1": -10.7,
+    "y2": -9.8,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7243,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.3,
+    "t_gun": -36.17,
+    "isabet": 17,
+    "pf": 0.17,
+    "y1": -10.6,
+    "y2": -9.7,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "sure": 3.9,
+   "mae": -8.4,
+   "mfe": 9.8,
+   "cikis": {
+    "akis": 5931,
+    "stop": 1299,
+    "iz": 0,
+    "zaman": 13
+   }
+  },
+  "YKR w5 %20 iz": {
+   "brut": {
+    "n": 5677,
+    "gun": 17,
+    "net_bp": -11.8,
+    "medyan": -10.0,
+    "t_gun": -26.41,
+    "isabet": 27,
+    "pf": 0.37,
+    "y1": -12.4,
+    "y2": -11.2,
+    "stres_bp": -21.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5677,
+    "gun": 17,
+    "net_bp": -11.8,
+    "medyan": -13.8,
+    "t_gun": -27.92,
+    "isabet": 22,
+    "pf": 0.28,
+    "y1": -12.2,
+    "y2": -11.4,
+    "stres_bp": -21.8,
+    "gun_arti": 0
+   },
+   "sure": 11.5,
+   "mae": -14.5,
+   "mfe": 23.2,
+   "cikis": {
+    "akis": 0,
+    "stop": 2565,
+    "iz": 2988,
+    "zaman": 124
+   }
+  },
+  "YKR w8 %10 s2": {
+   "brut": {
+    "n": 7597,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -38.91,
+    "isabet": 20,
+    "pf": 0.22,
+    "y1": -10.4,
+    "y2": -10.2,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7597,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.3,
+    "t_gun": -41.42,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -10.4,
+    "y2": -10.0,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "sure": 2.9,
+   "mae": -7.4,
+   "mfe": 8.1,
+   "cikis": {
+    "akis": 6534,
+    "stop": 1054,
+    "iz": 0,
+    "zaman": 9
+   }
+  },
+  "YKR w8 %10 s3": {
+   "brut": {
+    "n": 7238,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -38.78,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -10.5,
+    "y2": -9.9,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7238,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.4,
+    "t_gun": -39.74,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -10.3,
+    "y2": -9.8,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -8.6,
+   "mfe": 9.8,
+   "cikis": {
+    "akis": 5946,
+    "stop": 1276,
+    "iz": 0,
+    "zaman": 16
+   }
+  },
+  "YKR w8 %10 iz": {
+   "brut": {
+    "n": 5588,
+    "gun": 17,
+    "net_bp": -12.0,
+    "medyan": -14.3,
+    "t_gun": -26.55,
+    "isabet": 28,
+    "pf": 0.39,
+    "y1": -11.9,
+    "y2": -12.0,
+    "stres_bp": -22.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5588,
+    "gun": 17,
+    "net_bp": -11.7,
+    "medyan": -13.6,
+    "t_gun": -29.91,
+    "isabet": 23,
+    "pf": 0.3,
+    "y1": -11.7,
+    "y2": -11.7,
+    "stres_bp": -21.7,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -15.4,
+   "mfe": 24.1,
+   "cikis": {
+    "akis": 0,
+    "stop": 2565,
+    "iz": 2889,
+    "zaman": 134
+   }
+  },
+  "YKR w8 %20 s2": {
+   "brut": {
+    "n": 3641,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -24.78,
+    "isabet": 20,
+    "pf": 0.21,
+    "y1": -11.1,
+    "y2": -9.9,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3641,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.3,
+    "t_gun": -26.05,
+    "isabet": 15,
+    "pf": 0.14,
+    "y1": -11.0,
+    "y2": -10.1,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 3.0,
+   "mae": -7.5,
+   "mfe": 8.1,
+   "cikis": {
+    "akis": 3121,
+    "stop": 517,
+    "iz": 0,
+    "zaman": 3
+   }
+  },
+  "YKR w8 %20 s3": {
+   "brut": {
+    "n": 3479,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.0,
+    "t_gun": -23.04,
+    "isabet": 22,
+    "pf": 0.25,
+    "y1": -11.5,
+    "y2": -9.6,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3479,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.3,
+    "t_gun": -23.66,
+    "isabet": 16,
+    "pf": 0.17,
+    "y1": -11.2,
+    "y2": -9.9,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -8.9,
+   "mfe": 9.9,
+   "cikis": {
+    "akis": 2832,
+    "stop": 643,
+    "iz": 0,
+    "zaman": 4
+   }
+  },
+  "YKR w8 %20 iz": {
+   "brut": {
+    "n": 3046,
+    "gun": 17,
+    "net_bp": -12.6,
+    "medyan": -10.0,
+    "t_gun": -17.37,
+    "isabet": 27,
+    "pf": 0.35,
+    "y1": -13.4,
+    "y2": -11.7,
+    "stres_bp": -22.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3046,
+    "gun": 17,
+    "net_bp": -12.3,
+    "medyan": -13.3,
+    "t_gun": -20.23,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -12.6,
+    "y2": -11.9,
+    "stres_bp": -22.3,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -15.2,
+   "mfe": 23.1,
+   "cikis": {
+    "akis": 0,
+    "stop": 1393,
+    "iz": 1589,
+    "zaman": 64
+   }
+  },
+  "AKM w3 %10 s2": {
+   "brut": {
+    "n": 9142,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.0,
+    "t_gun": -36.69,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -9.9,
+    "y2": -9.5,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 9142,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.3,
+    "t_gun": -67.07,
+    "isabet": 17,
+    "pf": 0.19,
+    "y1": -9.8,
+    "y2": -9.9,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 3.6,
+   "mae": -7.9,
+   "mfe": 9.1,
+   "cikis": {
+    "akis": 7473,
+    "stop": 1628,
+    "iz": 0,
+    "zaman": 41
+   }
+  },
+  "AKM w3 %10 s3": {
+   "brut": {
+    "n": 8527,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -29.84,
+    "isabet": 25,
+    "pf": 0.32,
+    "y1": -9.9,
+    "y2": -9.6,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 8527,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.6,
+    "t_gun": -47.9,
+    "isabet": 19,
+    "pf": 0.23,
+    "y1": -9.8,
+    "y2": -10.0,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 4.8,
+   "mae": -9.6,
+   "mfe": 11.4,
+   "cikis": {
+    "akis": 6448,
+    "stop": 2024,
+    "iz": 0,
+    "zaman": 55
+   }
+  },
+  "AKM w3 %10 iz": {
+   "brut": {
+    "n": 6569,
+    "gun": 17,
+    "net_bp": -11.3,
+    "medyan": -14.8,
+    "t_gun": -24.15,
+    "isabet": 27,
+    "pf": 0.41,
+    "y1": -10.7,
+    "y2": -12.1,
+    "stres_bp": -21.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6569,
+    "gun": 17,
+    "net_bp": -11.5,
+    "medyan": -14.2,
+    "t_gun": -32.11,
+    "isabet": 22,
+    "pf": 0.31,
+    "y1": -11.0,
+    "y2": -12.0,
+    "stres_bp": -21.5,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -15.0,
+   "mfe": 23.8,
+   "cikis": {
+    "akis": 0,
+    "stop": 3003,
+    "iz": 3377,
+    "zaman": 189
+   }
+  },
+  "AKM w3 %20 s2": {
+   "brut": {
+    "n": 4245,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -25.63,
+    "isabet": 23,
+    "pf": 0.27,
+    "y1": -10.3,
+    "y2": -9.4,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4245,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.4,
+    "t_gun": -43.39,
+    "isabet": 17,
+    "pf": 0.2,
+    "y1": -9.9,
+    "y2": -9.7,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -8.4,
+   "mfe": 9.8,
+   "cikis": {
+    "akis": 3331,
+    "stop": 886,
+    "iz": 0,
+    "zaman": 28
+   }
+  },
+  "AKM w3 %20 s3": {
+   "brut": {
+    "n": 4044,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -17.09,
+    "isabet": 26,
+    "pf": 0.33,
+    "y1": -10.4,
+    "y2": -9.3,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4044,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -11.1,
+    "t_gun": -26.45,
+    "isabet": 20,
+    "pf": 0.24,
+    "y1": -10.0,
+    "y2": -9.6,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 5.5,
+   "mae": -10.1,
+   "mfe": 12.2,
+   "cikis": {
+    "akis": 2907,
+    "stop": 1102,
+    "iz": 0,
+    "zaman": 35
+   }
+  },
+  "AKM w3 %20 iz": {
+   "brut": {
+    "n": 3606,
+    "gun": 17,
+    "net_bp": -11.9,
+    "medyan": -15.9,
+    "t_gun": -18.78,
+    "isabet": 25,
+    "pf": 0.38,
+    "y1": -11.9,
+    "y2": -12.0,
+    "stres_bp": -21.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3606,
+    "gun": 17,
+    "net_bp": -12.1,
+    "medyan": -14.4,
+    "t_gun": -21.89,
+    "isabet": 21,
+    "pf": 0.28,
+    "y1": -11.6,
+    "y2": -12.8,
+    "stres_bp": -22.1,
+    "gun_arti": 0
+   },
+   "sure": 11.4,
+   "mae": -14.7,
+   "mfe": 22.6,
+   "cikis": {
+    "akis": 0,
+    "stop": 1679,
+    "iz": 1822,
+    "zaman": 105
+   }
+  },
+  "AKM w5 %10 s2": {
+   "brut": {
+    "n": 7013,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.0,
+    "t_gun": -36.84,
+    "isabet": 22,
+    "pf": 0.27,
+    "y1": -9.6,
+    "y2": -9.9,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7013,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.3,
+    "t_gun": -52.85,
+    "isabet": 16,
+    "pf": 0.19,
+    "y1": -9.5,
+    "y2": -10.1,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -7.9,
+   "mfe": 9.3,
+   "cikis": {
+    "akis": 5718,
+    "stop": 1261,
+    "iz": 0,
+    "zaman": 34
+   }
+  },
+  "AKM w5 %10 s3": {
+   "brut": {
+    "n": 6578,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.0,
+    "t_gun": -31.14,
+    "isabet": 25,
+    "pf": 0.32,
+    "y1": -9.3,
+    "y2": -10.1,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6578,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.6,
+    "t_gun": -37.68,
+    "isabet": 19,
+    "pf": 0.24,
+    "y1": -9.3,
+    "y2": -10.2,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "sure": 5.0,
+   "mae": -9.5,
+   "mfe": 11.6,
+   "cikis": {
+    "akis": 4967,
+    "stop": 1564,
+    "iz": 0,
+    "zaman": 47
+   }
+  },
+  "AKM w5 %10 iz": {
+   "brut": {
+    "n": 5418,
+    "gun": 17,
+    "net_bp": -11.5,
+    "medyan": -15.4,
+    "t_gun": -22.3,
+    "isabet": 27,
+    "pf": 0.4,
+    "y1": -10.7,
+    "y2": -12.5,
+    "stres_bp": -21.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5418,
+    "gun": 17,
+    "net_bp": -11.6,
+    "medyan": -13.9,
+    "t_gun": -26.32,
+    "isabet": 22,
+    "pf": 0.3,
+    "y1": -11.0,
+    "y2": -12.3,
+    "stres_bp": -21.6,
+    "gun_arti": 0
+   },
+   "sure": 11.5,
+   "mae": -14.6,
+   "mfe": 23.4,
+   "cikis": {
+    "akis": 0,
+    "stop": 2493,
+    "iz": 2779,
+    "zaman": 146
+   }
+  },
+  "AKM w5 %20 s2": {
+   "brut": {
+    "n": 2795,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -28.78,
+    "isabet": 21,
+    "pf": 0.26,
+    "y1": -10.4,
+    "y2": -9.9,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2795,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.4,
+    "t_gun": -33.9,
+    "isabet": 17,
+    "pf": 0.2,
+    "y1": -9.9,
+    "y2": -10.1,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 4.2,
+   "mae": -8.5,
+   "mfe": 9.9,
+   "cikis": {
+    "akis": 2169,
+    "stop": 605,
+    "iz": 0,
+    "zaman": 21
+   }
+  },
+  "AKM w5 %20 s3": {
+   "brut": {
+    "n": 2659,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -24.72,
+    "isabet": 25,
+    "pf": 0.32,
+    "y1": -10.6,
+    "y2": -9.7,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2659,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -11.2,
+    "t_gun": -25.8,
+    "isabet": 19,
+    "pf": 0.24,
+    "y1": -10.2,
+    "y2": -9.8,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 5.7,
+   "mae": -10.2,
+   "mfe": 12.3,
+   "cikis": {
+    "akis": 1874,
+    "stop": 755,
+    "iz": 0,
+    "zaman": 30
+   }
+  },
+  "AKM w5 %20 iz": {
+   "brut": {
+    "n": 2482,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -16.6,
+    "t_gun": -15.36,
+    "isabet": 26,
+    "pf": 0.4,
+    "y1": -11.6,
+    "y2": -11.2,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2482,
+    "gun": 17,
+    "net_bp": -11.1,
+    "medyan": -14.3,
+    "t_gun": -15.83,
+    "isabet": 22,
+    "pf": 0.32,
+    "y1": -10.8,
+    "y2": -11.6,
+    "stres_bp": -21.1,
+    "gun_arti": 0
+   },
+   "sure": 11.1,
+   "mae": -14.4,
+   "mfe": 22.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 1170,
+    "iz": 1229,
+    "zaman": 83
+   }
+  },
+  "AKM w8 %10 s2": {
+   "brut": {
+    "n": 4254,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -32.12,
+    "isabet": 22,
+    "pf": 0.27,
+    "y1": -9.3,
+    "y2": -10.7,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4254,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.6,
+    "t_gun": -36.35,
+    "isabet": 17,
+    "pf": 0.2,
+    "y1": -9.1,
+    "y2": -10.6,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -8.2,
+   "mfe": 9.7,
+   "cikis": {
+    "akis": 3405,
+    "stop": 816,
+    "iz": 0,
+    "zaman": 33
+   }
+  },
+  "AKM w8 %10 s3": {
+   "brut": {
+    "n": 3963,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -26.55,
+    "isabet": 25,
+    "pf": 0.31,
+    "y1": -9.3,
+    "y2": -11.1,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3963,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.8,
+    "t_gun": -28.98,
+    "isabet": 19,
+    "pf": 0.24,
+    "y1": -9.0,
+    "y2": -10.8,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 5.4,
+   "mae": -9.8,
+   "mfe": 12.0,
+   "cikis": {
+    "akis": 2925,
+    "stop": 998,
+    "iz": 0,
+    "zaman": 40
+   }
+  },
+  "AKM w8 %10 iz": {
+   "brut": {
+    "n": 3468,
+    "gun": 17,
+    "net_bp": -11.3,
+    "medyan": -15.0,
+    "t_gun": -20.36,
+    "isabet": 27,
+    "pf": 0.4,
+    "y1": -10.1,
+    "y2": -13.0,
+    "stres_bp": -21.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3468,
+    "gun": 17,
+    "net_bp": -11.3,
+    "medyan": -14.3,
+    "t_gun": -17.55,
+    "isabet": 22,
+    "pf": 0.31,
+    "y1": -10.2,
+    "y2": -12.8,
+    "stres_bp": -21.3,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -14.6,
+   "mfe": 23.2,
+   "cikis": {
+    "akis": 0,
+    "stop": 1589,
+    "iz": 1760,
+    "zaman": 119
+   }
+  },
+  "AKM w8 %20 s2": {
+   "brut": {
+    "n": 1477,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -19.5,
+    "isabet": 23,
+    "pf": 0.28,
+    "y1": -10.7,
+    "y2": -9.1,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1477,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.7,
+    "t_gun": -19.63,
+    "isabet": 17,
+    "pf": 0.22,
+    "y1": -10.0,
+    "y2": -10.0,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 4.6,
+   "mae": -9.0,
+   "mfe": 10.3,
+   "cikis": {
+    "akis": 1128,
+    "stop": 337,
+    "iz": 0,
+    "zaman": 12
+   }
+  },
+  "AKM w8 %20 s3": {
+   "brut": {
+    "n": 1396,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -18.9,
+    "isabet": 25,
+    "pf": 0.32,
+    "y1": -11.0,
+    "y2": -9.4,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1396,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -11.1,
+    "t_gun": -17.46,
+    "isabet": 20,
+    "pf": 0.23,
+    "y1": -10.2,
+    "y2": -10.5,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 6.1,
+   "mae": -10.5,
+   "mfe": 12.8,
+   "cikis": {
+    "akis": 973,
+    "stop": 405,
+    "iz": 0,
+    "zaman": 18
+   }
+  },
+  "AKM w8 %20 iz": {
+   "brut": {
+    "n": 1337,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -14.9,
+    "t_gun": -11.07,
+    "isabet": 27,
+    "pf": 0.44,
+    "y1": -10.3,
+    "y2": -10.4,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1337,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -14.5,
+    "t_gun": -9.5,
+    "isabet": 22,
+    "pf": 0.36,
+    "y1": -9.6,
+    "y2": -11.9,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 11.3,
+   "mae": -14.2,
+   "mfe": 23.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 609,
+    "iz": 683,
+    "zaman": 45
+   }
+  },
+  "IYM w3 %10 s2": {
+   "brut": {
+    "n": 9897,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -51.97,
+    "isabet": 22,
+    "pf": 0.22,
+    "y1": -10.3,
+    "y2": -10.2,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 9897,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.3,
+    "t_gun": -72.94,
+    "isabet": 15,
+    "pf": 0.16,
+    "y1": -10.5,
+    "y2": -10.6,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 3.0,
+   "mae": -7.9,
+   "mfe": 8.1,
+   "cikis": {
+    "akis": 8325,
+    "stop": 1550,
+    "iz": 0,
+    "zaman": 22
+   }
+  },
+  "IYM-TERS w3 %10 s2": {
+   "brut": {
+    "n": 9829,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -49.1,
+    "isabet": 20,
+    "pf": 0.22,
+    "y1": -10.4,
+    "y2": -10.5,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 9829,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.3,
+    "t_gun": -54.21,
+    "isabet": 17,
+    "pf": 0.17,
+    "y1": -10.1,
+    "y2": -10.2,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 3.1,
+   "mae": -7.7,
+   "mfe": 8.7,
+   "cikis": {
+    "akis": 8360,
+    "stop": 1444,
+    "iz": 0,
+    "zaman": 25
+   }
+  },
+  "IYM w3 %10 s3": {
+   "brut": {
+    "n": 9405,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -43.74,
+    "isabet": 25,
+    "pf": 0.26,
+    "y1": -10.4,
+    "y2": -10.5,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 9405,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.7,
+    "t_gun": -57.54,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -10.6,
+    "y2": -11.0,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -9.5,
+   "mfe": 10.0,
+   "cikis": {
+    "akis": 7393,
+    "stop": 1983,
+    "iz": 0,
+    "zaman": 29
+   }
+  },
+  "IYM-TERS w3 %10 s3": {
+   "brut": {
+    "n": 9289,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -43.4,
+    "isabet": 23,
+    "pf": 0.27,
+    "y1": -10.4,
+    "y2": -10.6,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 9289,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.3,
+    "t_gun": -42.7,
+    "isabet": 19,
+    "pf": 0.21,
+    "y1": -10.1,
+    "y2": -10.1,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 4.2,
+   "mae": -9.2,
+   "mfe": 10.8,
+   "cikis": {
+    "akis": 7405,
+    "stop": 1852,
+    "iz": 0,
+    "zaman": 32
+   }
+  },
+  "IYM w3 %10 iz": {
+   "brut": {
+    "n": 6718,
+    "gun": 17,
+    "net_bp": -12.0,
+    "medyan": -15.5,
+    "t_gun": -27.83,
+    "isabet": 27,
+    "pf": 0.38,
+    "y1": -11.8,
+    "y2": -12.2,
+    "stres_bp": -22.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6718,
+    "gun": 17,
+    "net_bp": -12.6,
+    "medyan": -14.7,
+    "t_gun": -32.62,
+    "isabet": 21,
+    "pf": 0.27,
+    "y1": -12.2,
+    "y2": -13.0,
+    "stres_bp": -22.6,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -15.2,
+   "mfe": 23.6,
+   "cikis": {
+    "akis": 0,
+    "stop": 3062,
+    "iz": 3429,
+    "zaman": 227
+   }
+  },
+  "IYM-TERS w3 %10 iz": {
+   "brut": {
+    "n": 6617,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -10.0,
+    "t_gun": -15.41,
+    "isabet": 28,
+    "pf": 0.41,
+    "y1": -10.9,
+    "y2": -12.0,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6617,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -13.6,
+    "t_gun": -20.22,
+    "isabet": 24,
+    "pf": 0.31,
+    "y1": -10.9,
+    "y2": -11.9,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -15.2,
+   "mfe": 24.4,
+   "cikis": {
+    "akis": 0,
+    "stop": 2955,
+    "iz": 3462,
+    "zaman": 200
+   }
+  },
+  "IYM w3 %20 s2": {
+   "brut": {
+    "n": 4862,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -30.92,
+    "isabet": 22,
+    "pf": 0.22,
+    "y1": -10.6,
+    "y2": -10.3,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4862,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.5,
+    "t_gun": -44.0,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -10.9,
+    "y2": -10.7,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 3.2,
+   "mae": -8.3,
+   "mfe": 8.4,
+   "cikis": {
+    "akis": 4002,
+    "stop": 843,
+    "iz": 0,
+    "zaman": 17
+   }
+  },
+  "IYM-TERS w3 %20 s2": {
+   "brut": {
+    "n": 4834,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -29.17,
+    "isabet": 20,
+    "pf": 0.21,
+    "y1": -10.7,
+    "y2": -10.8,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4834,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.3,
+    "t_gun": -34.49,
+    "isabet": 16,
+    "pf": 0.16,
+    "y1": -10.3,
+    "y2": -10.4,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 3.3,
+   "mae": -7.9,
+   "mfe": 8.9,
+   "cikis": {
+    "akis": 4038,
+    "stop": 774,
+    "iz": 0,
+    "zaman": 22
+   }
+  },
+  "IYM w3 %20 s3": {
+   "brut": {
+    "n": 4682,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.0,
+    "t_gun": -26.29,
+    "isabet": 25,
+    "pf": 0.27,
+    "y1": -10.8,
+    "y2": -10.4,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4682,
+    "gun": 17,
+    "net_bp": -11.0,
+    "medyan": -10.7,
+    "t_gun": -37.42,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -11.0,
+    "y2": -11.0,
+    "stres_bp": -21.0,
+    "gun_arti": 0
+   },
+   "sure": 4.3,
+   "mae": -9.9,
+   "mfe": 10.5,
+   "cikis": {
+    "akis": 3579,
+    "stop": 1079,
+    "iz": 0,
+    "zaman": 24
+   }
+  },
+  "IYM-TERS w3 %20 s3": {
+   "brut": {
+    "n": 4647,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.0,
+    "t_gun": -25.87,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -10.7,
+    "y2": -10.9,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4647,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.4,
+    "t_gun": -29.43,
+    "isabet": 19,
+    "pf": 0.2,
+    "y1": -10.4,
+    "y2": -10.3,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 4.5,
+   "mae": -9.5,
+   "mfe": 11.1,
+   "cikis": {
+    "akis": 3607,
+    "stop": 1012,
+    "iz": 0,
+    "zaman": 28
+   }
+  },
+  "IYM w3 %20 iz": {
+   "brut": {
+    "n": 3877,
+    "gun": 17,
+    "net_bp": -12.1,
+    "medyan": -10.0,
+    "t_gun": -21.16,
+    "isabet": 27,
+    "pf": 0.37,
+    "y1": -12.5,
+    "y2": -11.6,
+    "stres_bp": -22.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3877,
+    "gun": 17,
+    "net_bp": -12.9,
+    "medyan": -14.7,
+    "t_gun": -27.1,
+    "isabet": 21,
+    "pf": 0.25,
+    "y1": -13.0,
+    "y2": -12.8,
+    "stres_bp": -22.9,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -14.9,
+   "mfe": 23.1,
+   "cikis": {
+    "akis": 0,
+    "stop": 1743,
+    "iz": 2000,
+    "zaman": 134
+   }
+  },
+  "IYM-TERS w3 %20 iz": {
+   "brut": {
+    "n": 3847,
+    "gun": 17,
+    "net_bp": -11.5,
+    "medyan": -10.0,
+    "t_gun": -11.18,
+    "isabet": 27,
+    "pf": 0.4,
+    "y1": -10.6,
+    "y2": -12.4,
+    "stres_bp": -21.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3847,
+    "gun": 17,
+    "net_bp": -11.5,
+    "medyan": -13.8,
+    "t_gun": -15.13,
+    "isabet": 22,
+    "pf": 0.3,
+    "y1": -11.0,
+    "y2": -12.0,
+    "stres_bp": -21.5,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -14.8,
+   "mfe": 23.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 1726,
+    "iz": 1993,
+    "zaman": 128
+   }
+  },
+  "IYM w5 %10 s2": {
+   "brut": {
+    "n": 7586,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -45.83,
+    "isabet": 22,
+    "pf": 0.22,
+    "y1": -10.3,
+    "y2": -10.3,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7586,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.3,
+    "t_gun": -57.94,
+    "isabet": 15,
+    "pf": 0.15,
+    "y1": -10.6,
+    "y2": -10.7,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "sure": 3.0,
+   "mae": -8.0,
+   "mfe": 8.1,
+   "cikis": {
+    "akis": 6362,
+    "stop": 1204,
+    "iz": 0,
+    "zaman": 20
+   }
+  },
+  "IYM-TERS w5 %10 s2": {
+   "brut": {
+    "n": 7553,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -48.34,
+    "isabet": 20,
+    "pf": 0.22,
+    "y1": -10.4,
+    "y2": -10.5,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7553,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.3,
+    "t_gun": -63.57,
+    "isabet": 17,
+    "pf": 0.16,
+    "y1": -10.1,
+    "y2": -10.2,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "sure": 3.1,
+   "mae": -7.7,
+   "mfe": 8.7,
+   "cikis": {
+    "akis": 6414,
+    "stop": 1118,
+    "iz": 0,
+    "zaman": 21
+   }
+  },
+  "IYM w5 %10 s3": {
+   "brut": {
+    "n": 7270,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -44.02,
+    "isabet": 25,
+    "pf": 0.26,
+    "y1": -10.4,
+    "y2": -10.5,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7270,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.7,
+    "t_gun": -49.3,
+    "isabet": 17,
+    "pf": 0.17,
+    "y1": -10.7,
+    "y2": -11.0,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 3.9,
+   "mae": -9.4,
+   "mfe": 9.9,
+   "cikis": {
+    "akis": 5726,
+    "stop": 1517,
+    "iz": 0,
+    "zaman": 27
+   }
+  },
+  "IYM-TERS w5 %10 s3": {
+   "brut": {
+    "n": 7212,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -53.38,
+    "isabet": 23,
+    "pf": 0.27,
+    "y1": -10.4,
+    "y2": -10.5,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7212,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.4,
+    "t_gun": -49.1,
+    "isabet": 19,
+    "pf": 0.2,
+    "y1": -10.2,
+    "y2": -10.1,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "sure": 4.1,
+   "mae": -9.2,
+   "mfe": 10.7,
+   "cikis": {
+    "akis": 5749,
+    "stop": 1433,
+    "iz": 0,
+    "zaman": 30
+   }
+  },
+  "IYM w5 %10 iz": {
+   "brut": {
+    "n": 5562,
+    "gun": 17,
+    "net_bp": -11.7,
+    "medyan": -15.2,
+    "t_gun": -18.88,
+    "isabet": 28,
+    "pf": 0.4,
+    "y1": -11.7,
+    "y2": -11.8,
+    "stres_bp": -21.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5562,
+    "gun": 17,
+    "net_bp": -12.5,
+    "medyan": -14.7,
+    "t_gun": -27.61,
+    "isabet": 22,
+    "pf": 0.28,
+    "y1": -12.1,
+    "y2": -13.0,
+    "stres_bp": -22.5,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -15.3,
+   "mfe": 23.9,
+   "cikis": {
+    "akis": 0,
+    "stop": 2529,
+    "iz": 2818,
+    "zaman": 215
+   }
+  },
+  "IYM-TERS w5 %10 iz": {
+   "brut": {
+    "n": 5539,
+    "gun": 17,
+    "net_bp": -11.9,
+    "medyan": -10.0,
+    "t_gun": -21.86,
+    "isabet": 27,
+    "pf": 0.39,
+    "y1": -11.3,
+    "y2": -12.4,
+    "stres_bp": -21.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5539,
+    "gun": 17,
+    "net_bp": -11.6,
+    "medyan": -13.4,
+    "t_gun": -32.23,
+    "isabet": 23,
+    "pf": 0.3,
+    "y1": -11.4,
+    "y2": -11.9,
+    "stres_bp": -21.6,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -15.3,
+   "mfe": 24.1,
+   "cikis": {
+    "akis": 0,
+    "stop": 2491,
+    "iz": 2867,
+    "zaman": 181
+   }
+  },
+  "IYM w5 %20 s2": {
+   "brut": {
+    "n": 3296,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -28.04,
+    "isabet": 22,
+    "pf": 0.23,
+    "y1": -10.1,
+    "y2": -10.2,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3296,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.5,
+    "t_gun": -45.57,
+    "isabet": 15,
+    "pf": 0.16,
+    "y1": -10.6,
+    "y2": -10.7,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 3.3,
+   "mae": -8.0,
+   "mfe": 8.6,
+   "cikis": {
+    "akis": 2704,
+    "stop": 581,
+    "iz": 0,
+    "zaman": 11
+   }
+  },
+  "IYM-TERS w5 %20 s2": {
+   "brut": {
+    "n": 3288,
+    "gun": 17,
+    "net_bp": -11.0,
+    "medyan": -10.0,
+    "t_gun": -26.23,
+    "isabet": 20,
+    "pf": 0.2,
+    "y1": -11.2,
+    "y2": -10.9,
+    "stres_bp": -21.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3288,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.2,
+    "t_gun": -38.48,
+    "isabet": 16,
+    "pf": 0.14,
+    "y1": -10.7,
+    "y2": -10.6,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 3.4,
+   "mae": -8.0,
+   "mfe": 8.7,
+   "cikis": {
+    "akis": 2739,
+    "stop": 533,
+    "iz": 0,
+    "zaman": 16
+   }
+  },
+  "IYM w5 %20 s3": {
+   "brut": {
+    "n": 3185,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -26.25,
+    "isabet": 25,
+    "pf": 0.27,
+    "y1": -10.5,
+    "y2": -10.2,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3185,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.7,
+    "t_gun": -35.91,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -11.0,
+    "y2": -10.6,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 4.3,
+   "mae": -9.6,
+   "mfe": 10.6,
+   "cikis": {
+    "akis": 2429,
+    "stop": 740,
+    "iz": 0,
+    "zaman": 16
+   }
+  },
+  "IYM-TERS w5 %20 s3": {
+   "brut": {
+    "n": 3175,
+    "gun": 17,
+    "net_bp": -11.1,
+    "medyan": -10.0,
+    "t_gun": -33.63,
+    "isabet": 23,
+    "pf": 0.25,
+    "y1": -11.1,
+    "y2": -11.1,
+    "stres_bp": -21.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3175,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.6,
+    "t_gun": -41.63,
+    "isabet": 19,
+    "pf": 0.19,
+    "y1": -10.6,
+    "y2": -10.7,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "sure": 4.5,
+   "mae": -9.6,
+   "mfe": 10.8,
+   "cikis": {
+    "akis": 2438,
+    "stop": 715,
+    "iz": 0,
+    "zaman": 22
+   }
+  },
+  "IYM w5 %20 iz": {
+   "brut": {
+    "n": 2763,
+    "gun": 17,
+    "net_bp": -11.9,
+    "medyan": -14.9,
+    "t_gun": -17.84,
+    "isabet": 27,
+    "pf": 0.38,
+    "y1": -12.6,
+    "y2": -11.2,
+    "stres_bp": -21.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2763,
+    "gun": 17,
+    "net_bp": -12.7,
+    "medyan": -14.7,
+    "t_gun": -25.9,
+    "isabet": 21,
+    "pf": 0.26,
+    "y1": -13.1,
+    "y2": -12.2,
+    "stres_bp": -22.7,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -14.8,
+   "mfe": 22.9,
+   "cikis": {
+    "akis": 0,
+    "stop": 1260,
+    "iz": 1406,
+    "zaman": 97
+   }
+  },
+  "IYM-TERS w5 %20 iz": {
+   "brut": {
+    "n": 2758,
+    "gun": 17,
+    "net_bp": -12.3,
+    "medyan": -12.0,
+    "t_gun": -16.76,
+    "isabet": 26,
+    "pf": 0.36,
+    "y1": -12.1,
+    "y2": -12.6,
+    "stres_bp": -22.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2758,
+    "gun": 17,
+    "net_bp": -12.0,
+    "medyan": -13.8,
+    "t_gun": -21.07,
+    "isabet": 23,
+    "pf": 0.28,
+    "y1": -11.7,
+    "y2": -12.2,
+    "stres_bp": -22.0,
+    "gun_arti": 0
+   },
+   "sure": 11.5,
+   "mae": -14.9,
+   "mfe": 22.6,
+   "cikis": {
+    "akis": 0,
+    "stop": 1259,
+    "iz": 1414,
+    "zaman": 85
+   }
+  },
+  "IYM w8 %10 s2": {
+   "brut": {
+    "n": 4536,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -25.6,
+    "isabet": 21,
+    "pf": 0.23,
+    "y1": -9.9,
+    "y2": -10.0,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4536,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.3,
+    "t_gun": -40.41,
+    "isabet": 15,
+    "pf": 0.16,
+    "y1": -10.1,
+    "y2": -10.4,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "sure": 3.0,
+   "mae": -7.7,
+   "mfe": 8.3,
+   "cikis": {
+    "akis": 3824,
+    "stop": 698,
+    "iz": 0,
+    "zaman": 14
+   }
+  },
+  "IYM-TERS w8 %10 s2": {
+   "brut": {
+    "n": 4518,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.0,
+    "t_gun": -27.16,
+    "isabet": 20,
+    "pf": 0.2,
+    "y1": -10.7,
+    "y2": -10.9,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4518,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.4,
+    "t_gun": -35.37,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -10.5,
+    "y2": -10.6,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 3.1,
+   "mae": -7.8,
+   "mfe": 8.4,
+   "cikis": {
+    "akis": 3810,
+    "stop": 691,
+    "iz": 0,
+    "zaman": 17
+   }
+  },
+  "IYM w8 %10 s3": {
+   "brut": {
+    "n": 4344,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -22.89,
+    "isabet": 25,
+    "pf": 0.27,
+    "y1": -10.1,
+    "y2": -10.3,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4344,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.5,
+    "t_gun": -36.01,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -10.2,
+    "y2": -10.5,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -9.2,
+   "mfe": 10.1,
+   "cikis": {
+    "akis": 3417,
+    "stop": 907,
+    "iz": 0,
+    "zaman": 20
+   }
+  },
+  "IYM-TERS w8 %10 s3": {
+   "brut": {
+    "n": 4313,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -23.99,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -10.5,
+    "y2": -11.0,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4313,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.7,
+    "t_gun": -31.92,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -10.5,
+    "y2": -10.7,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 4.2,
+   "mae": -9.2,
+   "mfe": 10.4,
+   "cikis": {
+    "akis": 3427,
+    "stop": 863,
+    "iz": 0,
+    "zaman": 23
+   }
+  },
+  "IYM w8 %10 iz": {
+   "brut": {
+    "n": 3625,
+    "gun": 17,
+    "net_bp": -12.1,
+    "medyan": -15.5,
+    "t_gun": -16.84,
+    "isabet": 27,
+    "pf": 0.38,
+    "y1": -12.0,
+    "y2": -12.1,
+    "stres_bp": -22.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3625,
+    "gun": 17,
+    "net_bp": -12.4,
+    "medyan": -14.4,
+    "t_gun": -26.26,
+    "isabet": 22,
+    "pf": 0.28,
+    "y1": -12.4,
+    "y2": -12.4,
+    "stres_bp": -22.4,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -15.3,
+   "mfe": 23.4,
+   "cikis": {
+    "akis": 0,
+    "stop": 1665,
+    "iz": 1825,
+    "zaman": 135
+   }
+  },
+  "IYM-TERS w8 %10 iz": {
+   "brut": {
+    "n": 3585,
+    "gun": 17,
+    "net_bp": -11.5,
+    "medyan": -14.9,
+    "t_gun": -12.81,
+    "isabet": 28,
+    "pf": 0.4,
+    "y1": -10.1,
+    "y2": -13.1,
+    "stres_bp": -21.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3585,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -13.6,
+    "t_gun": -16.21,
+    "isabet": 23,
+    "pf": 0.31,
+    "y1": -10.3,
+    "y2": -12.6,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -15.0,
+   "mfe": 24.2,
+   "cikis": {
+    "akis": 0,
+    "stop": 1618,
+    "iz": 1850,
+    "zaman": 117
+   }
+  },
+  "IYM w8 %20 s2": {
+   "brut": {
+    "n": 1802,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -18.24,
+    "isabet": 21,
+    "pf": 0.24,
+    "y1": -9.8,
+    "y2": -10.3,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1802,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.4,
+    "t_gun": -30.89,
+    "isabet": 15,
+    "pf": 0.17,
+    "y1": -10.1,
+    "y2": -10.9,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 3.4,
+   "mae": -7.8,
+   "mfe": 8.6,
+   "cikis": {
+    "akis": 1475,
+    "stop": 318,
+    "iz": 0,
+    "zaman": 9
+   }
+  },
+  "IYM-TERS w8 %20 s2": {
+   "brut": {
+    "n": 1790,
+    "gun": 17,
+    "net_bp": -11.1,
+    "medyan": -10.0,
+    "t_gun": -21.58,
+    "isabet": 20,
+    "pf": 0.19,
+    "y1": -11.2,
+    "y2": -11.0,
+    "stres_bp": -21.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1790,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.4,
+    "t_gun": -33.32,
+    "isabet": 16,
+    "pf": 0.14,
+    "y1": -11.0,
+    "y2": -10.6,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -7.8,
+   "mfe": 8.5,
+   "cikis": {
+    "akis": 1490,
+    "stop": 288,
+    "iz": 0,
+    "zaman": 12
+   }
+  },
+  "IYM w8 %20 s3": {
+   "brut": {
+    "n": 1728,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -16.58,
+    "isabet": 24,
+    "pf": 0.26,
+    "y1": -10.5,
+    "y2": -10.6,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1728,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.7,
+    "t_gun": -29.36,
+    "isabet": 17,
+    "pf": 0.18,
+    "y1": -10.7,
+    "y2": -10.9,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 4.4,
+   "mae": -9.4,
+   "mfe": 10.5,
+   "cikis": {
+    "akis": 1314,
+    "stop": 402,
+    "iz": 0,
+    "zaman": 12
+   }
+  },
+  "IYM-TERS w8 %20 s3": {
+   "brut": {
+    "n": 1708,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -21.72,
+    "isabet": 24,
+    "pf": 0.26,
+    "y1": -10.2,
+    "y2": -11.2,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1708,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.8,
+    "t_gun": -31.73,
+    "isabet": 19,
+    "pf": 0.19,
+    "y1": -10.3,
+    "y2": -10.8,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 4.7,
+   "mae": -9.2,
+   "mfe": 10.9,
+   "cikis": {
+    "akis": 1322,
+    "stop": 370,
+    "iz": 0,
+    "zaman": 16
+   }
+  },
+  "IYM w8 %20 iz": {
+   "brut": {
+    "n": 1550,
+    "gun": 17,
+    "net_bp": -13.0,
+    "medyan": -15.4,
+    "t_gun": -11.47,
+    "isabet": 26,
+    "pf": 0.32,
+    "y1": -13.1,
+    "y2": -12.9,
+    "stres_bp": -23.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1550,
+    "gun": 17,
+    "net_bp": -13.6,
+    "medyan": -15.2,
+    "t_gun": -21.72,
+    "isabet": 20,
+    "pf": 0.23,
+    "y1": -13.9,
+    "y2": -13.1,
+    "stres_bp": -23.6,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -14.8,
+   "mfe": 21.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 707,
+    "iz": 774,
+    "zaman": 69
+   }
+  },
+  "IYM-TERS w8 %20 iz": {
+   "brut": {
+    "n": 1542,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -10.0,
+    "t_gun": -9.81,
+    "isabet": 27,
+    "pf": 0.39,
+    "y1": -10.3,
+    "y2": -12.6,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1542,
+    "gun": 17,
+    "net_bp": -11.0,
+    "medyan": -13.4,
+    "t_gun": -12.68,
+    "isabet": 24,
+    "pf": 0.31,
+    "y1": -10.0,
+    "y2": -12.2,
+    "stres_bp": -21.0,
+    "gun_arti": 0
+   },
+   "sure": 11.5,
+   "mae": -14.4,
+   "mfe": 23.2,
+   "cikis": {
+    "akis": 0,
+    "stop": 693,
+    "iz": 782,
+    "zaman": 67
+   }
+  },
+  "GRM w3 %10 s2": {
+   "brut": {
+    "n": 3774,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -21.11,
+    "isabet": 21,
+    "pf": 0.21,
+    "y1": -9.6,
+    "y2": -11.0,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3774,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.3,
+    "t_gun": -23.98,
+    "isabet": 15,
+    "pf": 0.15,
+    "y1": -10.0,
+    "y2": -11.0,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 2.5,
+   "mae": -7.3,
+   "mfe": 7.6,
+   "cikis": {
+    "akis": 3270,
+    "stop": 503,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "GRM-TERS w3 %10 s2": {
+   "brut": {
+    "n": 3756,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -24.05,
+    "isabet": 19,
+    "pf": 0.2,
+    "y1": -10.9,
+    "y2": -9.9,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3756,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.2,
+    "t_gun": -25.22,
+    "isabet": 15,
+    "pf": 0.16,
+    "y1": -10.5,
+    "y2": -10.0,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 2.6,
+   "mae": -7.3,
+   "mfe": 7.8,
+   "cikis": {
+    "akis": 3284,
+    "stop": 471,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "GRM w3 %10 s3": {
+   "brut": {
+    "n": 3657,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -21.32,
+    "isabet": 24,
+    "pf": 0.26,
+    "y1": -9.5,
+    "y2": -11.3,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3657,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.5,
+    "t_gun": -24.53,
+    "isabet": 19,
+    "pf": 0.18,
+    "y1": -9.9,
+    "y2": -11.3,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -9.1,
+   "mfe": 9.5,
+   "cikis": {
+    "akis": 2963,
+    "stop": 690,
+    "iz": 0,
+    "zaman": 4
+   }
+  },
+  "GRM-TERS w3 %10 s3": {
+   "brut": {
+    "n": 3603,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.0,
+    "t_gun": -29.34,
+    "isabet": 21,
+    "pf": 0.24,
+    "y1": -11.3,
+    "y2": -10.1,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3603,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.7,
+    "t_gun": -32.05,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -10.9,
+    "y2": -10.1,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -8.8,
+   "mfe": 10.1,
+   "cikis": {
+    "akis": 2970,
+    "stop": 631,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM w3 %10 iz": {
+   "brut": {
+    "n": 3007,
+    "gun": 17,
+    "net_bp": -12.7,
+    "medyan": -10.0,
+    "t_gun": -15.87,
+    "isabet": 27,
+    "pf": 0.37,
+    "y1": -11.4,
+    "y2": -14.5,
+    "stres_bp": -22.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3007,
+    "gun": 17,
+    "net_bp": -13.4,
+    "medyan": -14.7,
+    "t_gun": -27.23,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -12.5,
+    "y2": -14.5,
+    "stres_bp": -23.4,
+    "gun_arti": 0
+   },
+   "sure": 12.0,
+   "mae": -16.1,
+   "mfe": 24.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 1356,
+    "iz": 1575,
+    "zaman": 76
+   }
+  },
+  "GRM-TERS w3 %10 iz": {
+   "brut": {
+    "n": 2934,
+    "gun": 17,
+    "net_bp": -12.8,
+    "medyan": -15.9,
+    "t_gun": -15.41,
+    "isabet": 26,
+    "pf": 0.36,
+    "y1": -13.7,
+    "y2": -11.5,
+    "stres_bp": -22.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2934,
+    "gun": 17,
+    "net_bp": -11.9,
+    "medyan": -14.3,
+    "t_gun": -20.15,
+    "isabet": 23,
+    "pf": 0.3,
+    "y1": -12.3,
+    "y2": -11.2,
+    "stres_bp": -21.9,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -15.7,
+   "mfe": 24.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 1359,
+    "iz": 1485,
+    "zaman": 90
+   }
+  },
+  "GRM w3 %20 s2": {
+   "brut": {
+    "n": 1910,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -16.28,
+    "isabet": 20,
+    "pf": 0.2,
+    "y1": -10.2,
+    "y2": -11.4,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1910,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -10.6,
+    "t_gun": -17.77,
+    "isabet": 15,
+    "pf": 0.15,
+    "y1": -10.6,
+    "y2": -11.4,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "sure": 2.7,
+   "mae": -8.0,
+   "mfe": 7.7,
+   "cikis": {
+    "akis": 1622,
+    "stop": 288,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GRM-TERS w3 %20 s2": {
+   "brut": {
+    "n": 1907,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -16.94,
+    "isabet": 20,
+    "pf": 0.24,
+    "y1": -10.2,
+    "y2": -9.4,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1907,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -9.9,
+    "t_gun": -16.67,
+    "isabet": 16,
+    "pf": 0.19,
+    "y1": -9.8,
+    "y2": -9.8,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 2.8,
+   "mae": -7.3,
+   "mfe": 8.6,
+   "cikis": {
+    "akis": 1656,
+    "stop": 251,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GRM w3 %20 s3": {
+   "brut": {
+    "n": 1867,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -14.2,
+    "isabet": 24,
+    "pf": 0.26,
+    "y1": -9.9,
+    "y2": -11.8,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1867,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -10.8,
+    "t_gun": -15.5,
+    "isabet": 19,
+    "pf": 0.19,
+    "y1": -10.4,
+    "y2": -11.5,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -9.7,
+   "mfe": 9.4,
+   "cikis": {
+    "akis": 1476,
+    "stop": 389,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM-TERS w3 %20 s3": {
+   "brut": {
+    "n": 1847,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -15.94,
+    "isabet": 23,
+    "pf": 0.28,
+    "y1": -10.8,
+    "y2": -9.1,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1847,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.6,
+    "t_gun": -17.33,
+    "isabet": 19,
+    "pf": 0.21,
+    "y1": -10.4,
+    "y2": -9.7,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -8.7,
+   "mfe": 11.0,
+   "cikis": {
+    "akis": 1514,
+    "stop": 332,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "GRM w3 %20 iz": {
+   "brut": {
+    "n": 1652,
+    "gun": 17,
+    "net_bp": -11.6,
+    "medyan": -10.0,
+    "t_gun": -10.26,
+    "isabet": 28,
+    "pf": 0.4,
+    "y1": -9.9,
+    "y2": -13.9,
+    "stres_bp": -21.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1652,
+    "gun": 17,
+    "net_bp": -12.9,
+    "medyan": -14.0,
+    "t_gun": -18.11,
+    "isabet": 22,
+    "pf": 0.27,
+    "y1": -12.3,
+    "y2": -13.6,
+    "stres_bp": -22.9,
+    "gun_arti": 0
+   },
+   "sure": 12.2,
+   "mae": -15.7,
+   "mfe": 24.8,
+   "cikis": {
+    "akis": 0,
+    "stop": 726,
+    "iz": 882,
+    "zaman": 44
+   }
+  },
+  "GRM-TERS w3 %20 iz": {
+   "brut": {
+    "n": 1638,
+    "gun": 17,
+    "net_bp": -13.6,
+    "medyan": -15.4,
+    "t_gun": -10.82,
+    "isabet": 26,
+    "pf": 0.32,
+    "y1": -15.1,
+    "y2": -11.6,
+    "stres_bp": -23.6,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 1638,
+    "gun": 17,
+    "net_bp": -12.5,
+    "medyan": -13.7,
+    "t_gun": -17.17,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -12.9,
+    "y2": -12.1,
+    "stres_bp": -22.5,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -15.6,
+   "mfe": 23.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 751,
+    "iz": 843,
+    "zaman": 44
+   }
+  },
+  "GRM w5 %10 s2": {
+   "brut": {
+    "n": 2833,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -21.91,
+    "isabet": 20,
+    "pf": 0.21,
+    "y1": -9.6,
+    "y2": -11.2,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2833,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.6,
+    "t_gun": -27.75,
+    "isabet": 15,
+    "pf": 0.15,
+    "y1": -10.2,
+    "y2": -10.9,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 2.5,
+   "mae": -7.3,
+   "mfe": 7.5,
+   "cikis": {
+    "akis": 2433,
+    "stop": 398,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM-TERS w5 %10 s2": {
+   "brut": {
+    "n": 2829,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.0,
+    "t_gun": -24.42,
+    "isabet": 19,
+    "pf": 0.19,
+    "y1": -10.9,
+    "y2": -10.2,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2829,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -28.0,
+    "isabet": 15,
+    "pf": 0.15,
+    "y1": -10.2,
+    "y2": -10.3,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 2.6,
+   "mae": -7.2,
+   "mfe": 7.7,
+   "cikis": {
+    "akis": 2484,
+    "stop": 343,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM w5 %10 s3": {
+   "brut": {
+    "n": 2731,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -20.13,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -9.6,
+    "y2": -11.5,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2731,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.7,
+    "t_gun": -21.62,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -10.2,
+    "y2": -11.3,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "sure": 3.4,
+   "mae": -9.0,
+   "mfe": 9.3,
+   "cikis": {
+    "akis": 2193,
+    "stop": 534,
+    "iz": 0,
+    "zaman": 4
+   }
+  },
+  "GRM-TERS w5 %10 s3": {
+   "brut": {
+    "n": 2708,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.0,
+    "t_gun": -22.35,
+    "isabet": 22,
+    "pf": 0.24,
+    "y1": -11.2,
+    "y2": -10.2,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2708,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.3,
+    "t_gun": -24.25,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -10.6,
+    "y2": -10.1,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -8.7,
+   "mfe": 10.0,
+   "cikis": {
+    "akis": 2247,
+    "stop": 459,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM w5 %10 iz": {
+   "brut": {
+    "n": 2327,
+    "gun": 17,
+    "net_bp": -11.9,
+    "medyan": -14.0,
+    "t_gun": -13.42,
+    "isabet": 28,
+    "pf": 0.4,
+    "y1": -10.3,
+    "y2": -14.0,
+    "stres_bp": -21.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2327,
+    "gun": 17,
+    "net_bp": -12.9,
+    "medyan": -14.3,
+    "t_gun": -28.26,
+    "isabet": 22,
+    "pf": 0.27,
+    "y1": -12.3,
+    "y2": -13.8,
+    "stres_bp": -22.9,
+    "gun_arti": 0
+   },
+   "sure": 12.1,
+   "mae": -15.9,
+   "mfe": 24.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 1055,
+    "iz": 1208,
+    "zaman": 64
+   }
+  },
+  "GRM-TERS w5 %10 iz": {
+   "brut": {
+    "n": 2319,
+    "gun": 17,
+    "net_bp": -12.7,
+    "medyan": -15.2,
+    "t_gun": -14.19,
+    "isabet": 26,
+    "pf": 0.36,
+    "y1": -13.7,
+    "y2": -11.5,
+    "stres_bp": -22.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2319,
+    "gun": 17,
+    "net_bp": -11.7,
+    "medyan": -13.4,
+    "t_gun": -18.96,
+    "isabet": 24,
+    "pf": 0.3,
+    "y1": -12.0,
+    "y2": -11.4,
+    "stres_bp": -21.7,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -15.5,
+   "mfe": 24.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 1049,
+    "iz": 1197,
+    "zaman": 73
+   }
+  },
+  "GRM w5 %20 s2": {
+   "brut": {
+    "n": 1248,
+    "gun": 17,
+    "net_bp": -11.0,
+    "medyan": -10.0,
+    "t_gun": -13.56,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -10.0,
+    "y2": -12.4,
+    "stres_bp": -21.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1248,
+    "gun": 17,
+    "net_bp": -11.2,
+    "medyan": -10.7,
+    "t_gun": -15.54,
+    "isabet": 13,
+    "pf": 0.14,
+    "y1": -10.5,
+    "y2": -12.1,
+    "stres_bp": -21.2,
+    "gun_arti": 0
+   },
+   "sure": 2.7,
+   "mae": -7.7,
+   "mfe": 7.3,
+   "cikis": {
+    "akis": 1058,
+    "stop": 190,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GRM-TERS w5 %20 s2": {
+   "brut": {
+    "n": 1239,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -11.5,
+    "isabet": 21,
+    "pf": 0.23,
+    "y1": -10.6,
+    "y2": -8.7,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1239,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.1,
+    "t_gun": -13.85,
+    "isabet": 15,
+    "pf": 0.18,
+    "y1": -10.1,
+    "y2": -9.4,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 2.8,
+   "mae": -6.9,
+   "mfe": 8.4,
+   "cikis": {
+    "akis": 1092,
+    "stop": 147,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GRM w5 %20 s3": {
+   "brut": {
+    "n": 1207,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.0,
+    "t_gun": -14.63,
+    "isabet": 23,
+    "pf": 0.25,
+    "y1": -9.7,
+    "y2": -12.4,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1207,
+    "gun": 17,
+    "net_bp": -11.1,
+    "medyan": -10.9,
+    "t_gun": -14.25,
+    "isabet": 17,
+    "pf": 0.18,
+    "y1": -10.3,
+    "y2": -12.1,
+    "stres_bp": -21.1,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -9.4,
+   "mfe": 9.1,
+   "cikis": {
+    "akis": 949,
+    "stop": 256,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM-TERS w5 %20 s3": {
+   "brut": {
+    "n": 1192,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -15.08,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -11.2,
+    "y2": -9.2,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1192,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.3,
+    "t_gun": -14.53,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -10.9,
+    "y2": -9.5,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -8.5,
+   "mfe": 10.6,
+   "cikis": {
+    "akis": 984,
+    "stop": 208,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GRM w5 %20 iz": {
+   "brut": {
+    "n": 1108,
+    "gun": 17,
+    "net_bp": -12.5,
+    "medyan": -15.1,
+    "t_gun": -11.18,
+    "isabet": 27,
+    "pf": 0.37,
+    "y1": -10.8,
+    "y2": -14.7,
+    "stres_bp": -22.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1108,
+    "gun": 17,
+    "net_bp": -12.8,
+    "medyan": -14.0,
+    "t_gun": -16.23,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -12.2,
+    "y2": -13.7,
+    "stres_bp": -22.8,
+    "gun_arti": 0
+   },
+   "sure": 12.3,
+   "mae": -15.7,
+   "mfe": 23.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 505,
+    "iz": 571,
+    "zaman": 32
+   }
+  },
+  "GRM-TERS w5 %20 iz": {
+   "brut": {
+    "n": 1098,
+    "gun": 17,
+    "net_bp": -13.1,
+    "medyan": -14.2,
+    "t_gun": -14.28,
+    "isabet": 26,
+    "pf": 0.34,
+    "y1": -13.7,
+    "y2": -12.3,
+    "stres_bp": -23.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1098,
+    "gun": 17,
+    "net_bp": -12.5,
+    "medyan": -13.6,
+    "t_gun": -21.81,
+    "isabet": 24,
+    "pf": 0.27,
+    "y1": -12.2,
+    "y2": -12.8,
+    "stres_bp": -22.5,
+    "gun_arti": 0
+   },
+   "sure": 12.1,
+   "mae": -15.4,
+   "mfe": 23.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 486,
+    "iz": 581,
+    "zaman": 31
+   }
+  },
+  "GRM w8 %10 s2": {
+   "brut": {
+    "n": 1628,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -17.75,
+    "isabet": 20,
+    "pf": 0.21,
+    "y1": -9.5,
+    "y2": -11.1,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1628,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.5,
+    "t_gun": -22.44,
+    "isabet": 14,
+    "pf": 0.15,
+    "y1": -10.1,
+    "y2": -10.8,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 2.6,
+   "mae": -7.3,
+   "mfe": 7.5,
+   "cikis": {
+    "akis": 1421,
+    "stop": 205,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM-TERS w8 %10 s2": {
+   "brut": {
+    "n": 1625,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -10.0,
+    "t_gun": -19.68,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -11.1,
+    "y2": -10.6,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1625,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.1,
+    "t_gun": -23.88,
+    "isabet": 13,
+    "pf": 0.14,
+    "y1": -10.4,
+    "y2": -10.8,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 2.7,
+   "mae": -7.3,
+   "mfe": 7.7,
+   "cikis": {
+    "akis": 1419,
+    "stop": 204,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM w8 %10 s3": {
+   "brut": {
+    "n": 1569,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -17.32,
+    "isabet": 22,
+    "pf": 0.24,
+    "y1": -9.7,
+    "y2": -11.5,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1569,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.8,
+    "t_gun": -19.13,
+    "isabet": 16,
+    "pf": 0.17,
+    "y1": -10.4,
+    "y2": -11.3,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -8.8,
+   "mfe": 8.9,
+   "cikis": {
+    "akis": 1290,
+    "stop": 275,
+    "iz": 0,
+    "zaman": 4
+   }
+  },
+  "GRM-TERS w8 %10 s3": {
+   "brut": {
+    "n": 1551,
+    "gun": 17,
+    "net_bp": -11.1,
+    "medyan": -10.0,
+    "t_gun": -20.51,
+    "isabet": 21,
+    "pf": 0.21,
+    "y1": -11.5,
+    "y2": -10.6,
+    "stres_bp": -21.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1551,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -10.2,
+    "t_gun": -23.83,
+    "isabet": 16,
+    "pf": 0.16,
+    "y1": -10.8,
+    "y2": -10.7,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 3.8,
+   "mae": -8.5,
+   "mfe": 9.8,
+   "cikis": {
+    "akis": 1286,
+    "stop": 263,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "GRM w8 %10 iz": {
+   "brut": {
+    "n": 1387,
+    "gun": 17,
+    "net_bp": -13.0,
+    "medyan": -10.0,
+    "t_gun": -14.6,
+    "isabet": 27,
+    "pf": 0.36,
+    "y1": -11.7,
+    "y2": -14.6,
+    "stres_bp": -23.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1387,
+    "gun": 17,
+    "net_bp": -13.6,
+    "medyan": -14.2,
+    "t_gun": -16.81,
+    "isabet": 21,
+    "pf": 0.25,
+    "y1": -12.8,
+    "y2": -14.5,
+    "stres_bp": -23.6,
+    "gun_arti": 0
+   },
+   "sure": 12.3,
+   "mae": -16.0,
+   "mfe": 24.0,
+   "cikis": {
+    "akis": 0,
+    "stop": 616,
+    "iz": 738,
+    "zaman": 33
+   }
+  },
+  "GRM-TERS w8 %10 iz": {
+   "brut": {
+    "n": 1343,
+    "gun": 17,
+    "net_bp": -12.7,
+    "medyan": -15.0,
+    "t_gun": -16.53,
+    "isabet": 26,
+    "pf": 0.36,
+    "y1": -12.8,
+    "y2": -12.6,
+    "stres_bp": -22.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1343,
+    "gun": 17,
+    "net_bp": -12.6,
+    "medyan": -14.0,
+    "t_gun": -20.27,
+    "isabet": 23,
+    "pf": 0.28,
+    "y1": -12.5,
+    "y2": -12.7,
+    "stres_bp": -22.6,
+    "gun_arti": 0
+   },
+   "sure": 12.1,
+   "mae": -15.4,
+   "mfe": 24.0,
+   "cikis": {
+    "akis": 0,
+    "stop": 603,
+    "iz": 700,
+    "zaman": 40
+   }
+  },
+  "GRM w8 %20 s2": {
+   "brut": {
+    "n": 633,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -15.78,
+    "isabet": 21,
+    "pf": 0.24,
+    "y1": -8.7,
+    "y2": -12.3,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 633,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.7,
+    "t_gun": -15.35,
+    "isabet": 15,
+    "pf": 0.19,
+    "y1": -9.3,
+    "y2": -11.8,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 2.8,
+   "mae": -7.5,
+   "mfe": 8.3,
+   "cikis": {
+    "akis": 543,
+    "stop": 90,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GRM-TERS w8 %20 s2": {
+   "brut": {
+    "n": 628,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -10.0,
+    "t_gun": -17.56,
+    "isabet": 18,
+    "pf": 0.17,
+    "y1": -12.0,
+    "y2": -10.4,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 628,
+    "gun": 17,
+    "net_bp": -11.2,
+    "medyan": -10.1,
+    "t_gun": -18.98,
+    "isabet": 13,
+    "pf": 0.13,
+    "y1": -11.3,
+    "y2": -11.1,
+    "stres_bp": -21.2,
+    "gun_arti": 0
+   },
+   "sure": 2.9,
+   "mae": -7.9,
+   "mfe": 7.9,
+   "cikis": {
+    "akis": 542,
+    "stop": 86,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GRM w8 %20 s3": {
+   "brut": {
+    "n": 605,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.0,
+    "t_gun": -12.35,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -8.9,
+    "y2": -13.1,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 605,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -11.0,
+    "t_gun": -11.86,
+    "isabet": 19,
+    "pf": 0.2,
+    "y1": -9.6,
+    "y2": -12.6,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "sure": 3.8,
+   "mae": -9.2,
+   "mfe": 9.4,
+   "cikis": {
+    "akis": 481,
+    "stop": 123,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "GRM-TERS w8 %20 s3": {
+   "brut": {
+    "n": 598,
+    "gun": 17,
+    "net_bp": -12.1,
+    "medyan": -10.0,
+    "t_gun": -15.89,
+    "isabet": 19,
+    "pf": 0.18,
+    "y1": -13.3,
+    "y2": -10.3,
+    "stres_bp": -22.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 598,
+    "gun": 17,
+    "net_bp": -11.8,
+    "medyan": -10.4,
+    "t_gun": -16.9,
+    "isabet": 15,
+    "pf": 0.12,
+    "y1": -12.5,
+    "y2": -10.9,
+    "stres_bp": -21.8,
+    "gun_arti": 0
+   },
+   "sure": 4.0,
+   "mae": -8.8,
+   "mfe": 9.9,
+   "cikis": {
+    "akis": 491,
+    "stop": 107,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "GRM w8 %20 iz": {
+   "brut": {
+    "n": 569,
+    "gun": 17,
+    "net_bp": -12.6,
+    "medyan": -16.2,
+    "t_gun": -8.59,
+    "isabet": 27,
+    "pf": 0.37,
+    "y1": -11.3,
+    "y2": -14.4,
+    "stres_bp": -22.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 569,
+    "gun": 17,
+    "net_bp": -13.2,
+    "medyan": -14.3,
+    "t_gun": -9.26,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -11.7,
+    "y2": -15.2,
+    "stres_bp": -23.2,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -15.7,
+   "mfe": 23.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 258,
+    "iz": 297,
+    "zaman": 14
+   }
+  },
+  "GRM-TERS w8 %20 iz": {
+   "brut": {
+    "n": 559,
+    "gun": 17,
+    "net_bp": -14.8,
+    "medyan": -10.0,
+    "t_gun": -9.61,
+    "isabet": 25,
+    "pf": 0.3,
+    "y1": -14.8,
+    "y2": -14.6,
+    "stres_bp": -24.8,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 559,
+    "gun": 17,
+    "net_bp": -13.4,
+    "medyan": -13.5,
+    "t_gun": -12.9,
+    "isabet": 23,
+    "pf": 0.25,
+    "y1": -13.7,
+    "y2": -13.1,
+    "stres_bp": -23.4,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -16.0,
+   "mfe": 23.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 255,
+    "iz": 296,
+    "zaman": 8
+   }
+  },
+  "MDS w3 %10 s2": {
+   "brut": {
+    "n": 5595,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -36.38,
+    "isabet": 19,
+    "pf": 0.17,
+    "y1": -10.7,
+    "y2": -10.3,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5595,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.4,
+    "t_gun": -46.45,
+    "isabet": 13,
+    "pf": 0.12,
+    "y1": -10.7,
+    "y2": -10.3,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 2.4,
+   "mae": -6.9,
+   "mfe": 6.6,
+   "cikis": {
+    "akis": 4839,
+    "stop": 755,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MDS-TERS w3 %10 s2": {
+   "brut": {
+    "n": 5542,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -35.89,
+    "isabet": 19,
+    "pf": 0.21,
+    "y1": -9.6,
+    "y2": -10.1,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5542,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.1,
+    "t_gun": -44.17,
+    "isabet": 15,
+    "pf": 0.15,
+    "y1": -9.6,
+    "y2": -10.2,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 2.6,
+   "mae": -6.5,
+   "mfe": 7.5,
+   "cikis": {
+    "akis": 4871,
+    "stop": 671,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS w3 %10 s3": {
+   "brut": {
+    "n": 5460,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.0,
+    "t_gun": -37.72,
+    "isabet": 23,
+    "pf": 0.21,
+    "y1": -10.7,
+    "y2": -10.4,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5460,
+    "gun": 17,
+    "net_bp": -10.7,
+    "medyan": -10.7,
+    "t_gun": -45.43,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -10.9,
+    "y2": -10.4,
+    "stres_bp": -20.7,
+    "gun_arti": 0
+   },
+   "sure": 3.2,
+   "mae": -8.3,
+   "mfe": 8.3,
+   "cikis": {
+    "akis": 4452,
+    "stop": 1006,
+    "iz": 0,
+    "zaman": 2
+   }
+  },
+  "MDS-TERS w3 %10 s3": {
+   "brut": {
+    "n": 5372,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -30.57,
+    "isabet": 21,
+    "pf": 0.26,
+    "y1": -9.8,
+    "y2": -10.2,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5372,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.2,
+    "t_gun": -39.15,
+    "isabet": 17,
+    "pf": 0.18,
+    "y1": -9.5,
+    "y2": -10.4,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -7.9,
+   "mfe": 9.4,
+   "cikis": {
+    "akis": 4474,
+    "stop": 897,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MDS w3 %10 iz": {
+   "brut": {
+    "n": 4139,
+    "gun": 17,
+    "net_bp": -12.9,
+    "medyan": -15.9,
+    "t_gun": -17.2,
+    "isabet": 25,
+    "pf": 0.35,
+    "y1": -13.0,
+    "y2": -12.7,
+    "stres_bp": -22.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4139,
+    "gun": 17,
+    "net_bp": -13.1,
+    "medyan": -14.6,
+    "t_gun": -32.17,
+    "isabet": 19,
+    "pf": 0.25,
+    "y1": -13.5,
+    "y2": -12.6,
+    "stres_bp": -23.1,
+    "gun_arti": 0
+   },
+   "sure": 11.5,
+   "mae": -15.2,
+   "mfe": 22.5,
+   "cikis": {
+    "akis": 0,
+    "stop": 1938,
+    "iz": 2103,
+    "zaman": 98
+   }
+  },
+  "MDS-TERS w3 %10 iz": {
+   "brut": {
+    "n": 4090,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -14.2,
+    "t_gun": -11.16,
+    "isabet": 28,
+    "pf": 0.39,
+    "y1": -10.0,
+    "y2": -13.0,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4090,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -13.7,
+    "t_gun": -17.46,
+    "isabet": 23,
+    "pf": 0.3,
+    "y1": -9.8,
+    "y2": -13.1,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "sure": 11.7,
+   "mae": -14.5,
+   "mfe": 23.8,
+   "cikis": {
+    "akis": 0,
+    "stop": 1875,
+    "iz": 2118,
+    "zaman": 97
+   }
+  },
+  "MDS w3 %20 s2": {
+   "brut": {
+    "n": 2060,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -31.31,
+    "isabet": 19,
+    "pf": 0.17,
+    "y1": -10.1,
+    "y2": -10.6,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2060,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.3,
+    "t_gun": -38.08,
+    "isabet": 13,
+    "pf": 0.11,
+    "y1": -10.3,
+    "y2": -10.6,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 2.5,
+   "mae": -6.6,
+   "mfe": 6.5,
+   "cikis": {
+    "akis": 1778,
+    "stop": 282,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w3 %20 s2": {
+   "brut": {
+    "n": 2051,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -31.09,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -10.1,
+    "y2": -10.0,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2051,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.1,
+    "t_gun": -33.78,
+    "isabet": 13,
+    "pf": 0.13,
+    "y1": -9.9,
+    "y2": -10.1,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 2.6,
+   "mae": -6.3,
+   "mfe": 7.1,
+   "cikis": {
+    "akis": 1781,
+    "stop": 270,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS w3 %20 s3": {
+   "brut": {
+    "n": 2029,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -27.14,
+    "isabet": 23,
+    "pf": 0.22,
+    "y1": -9.8,
+    "y2": -10.6,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2029,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.4,
+    "t_gun": -32.32,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -10.2,
+    "y2": -10.4,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 3.4,
+   "mae": -7.9,
+   "mfe": 8.4,
+   "cikis": {
+    "akis": 1647,
+    "stop": 382,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w3 %20 s3": {
+   "brut": {
+    "n": 2015,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -26.15,
+    "isabet": 21,
+    "pf": 0.22,
+    "y1": -10.7,
+    "y2": -10.1,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 2015,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.5,
+    "t_gun": -32.37,
+    "isabet": 15,
+    "pf": 0.15,
+    "y1": -10.2,
+    "y2": -10.6,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 3.7,
+   "mae": -7.8,
+   "mfe": 8.9,
+   "cikis": {
+    "akis": 1659,
+    "stop": 356,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS w3 %20 iz": {
+   "brut": {
+    "n": 1745,
+    "gun": 17,
+    "net_bp": -12.6,
+    "medyan": -15.1,
+    "t_gun": -16.15,
+    "isabet": 25,
+    "pf": 0.33,
+    "y1": -11.9,
+    "y2": -13.4,
+    "stres_bp": -22.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1745,
+    "gun": 17,
+    "net_bp": -13.1,
+    "medyan": -14.0,
+    "t_gun": -22.98,
+    "isabet": 19,
+    "pf": 0.22,
+    "y1": -12.8,
+    "y2": -13.4,
+    "stres_bp": -23.1,
+    "gun_arti": 0
+   },
+   "sure": 11.5,
+   "mae": -14.4,
+   "mfe": 21.5,
+   "cikis": {
+    "akis": 0,
+    "stop": 793,
+    "iz": 913,
+    "zaman": 39
+   }
+  },
+  "MDS-TERS w3 %20 iz": {
+   "brut": {
+    "n": 1758,
+    "gun": 17,
+    "net_bp": -11.8,
+    "medyan": -15.9,
+    "t_gun": -10.54,
+    "isabet": 25,
+    "pf": 0.36,
+    "y1": -10.9,
+    "y2": -12.7,
+    "stres_bp": -21.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1758,
+    "gun": 17,
+    "net_bp": -11.6,
+    "medyan": -14.1,
+    "t_gun": -15.47,
+    "isabet": 21,
+    "pf": 0.28,
+    "y1": -10.6,
+    "y2": -12.7,
+    "stres_bp": -21.6,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -13.8,
+   "mfe": 22.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 818,
+    "iz": 905,
+    "zaman": 35
+   }
+  },
+  "MDS w5 %10 s2": {
+   "brut": {
+    "n": 3834,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -33.46,
+    "isabet": 19,
+    "pf": 0.18,
+    "y1": -10.0,
+    "y2": -10.5,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3834,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.3,
+    "t_gun": -47.69,
+    "isabet": 13,
+    "pf": 0.13,
+    "y1": -10.1,
+    "y2": -10.4,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "sure": 2.4,
+   "mae": -6.6,
+   "mfe": 6.6,
+   "cikis": {
+    "akis": 3330,
+    "stop": 504,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w5 %10 s2": {
+   "brut": {
+    "n": 3801,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -30.93,
+    "isabet": 19,
+    "pf": 0.21,
+    "y1": -9.9,
+    "y2": -9.8,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3801,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -9.9,
+    "t_gun": -48.26,
+    "isabet": 14,
+    "pf": 0.15,
+    "y1": -9.8,
+    "y2": -10.0,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 2.5,
+   "mae": -6.4,
+   "mfe": 7.4,
+   "cikis": {
+    "akis": 3323,
+    "stop": 478,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS w5 %10 s3": {
+   "brut": {
+    "n": 3720,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -32.25,
+    "isabet": 22,
+    "pf": 0.22,
+    "y1": -10.0,
+    "y2": -10.7,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3720,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.7,
+    "t_gun": -44.07,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -10.3,
+    "y2": -10.5,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 3.2,
+   "mae": -8.0,
+   "mfe": 8.0,
+   "cikis": {
+    "akis": 3058,
+    "stop": 662,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w5 %10 s3": {
+   "brut": {
+    "n": 3666,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -26.06,
+    "isabet": 21,
+    "pf": 0.25,
+    "y1": -10.3,
+    "y2": -9.7,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3666,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -9.9,
+    "t_gun": -37.72,
+    "isabet": 16,
+    "pf": 0.17,
+    "y1": -9.9,
+    "y2": -10.1,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -7.7,
+   "mfe": 9.2,
+   "cikis": {
+    "akis": 3060,
+    "stop": 605,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MDS w5 %10 iz": {
+   "brut": {
+    "n": 3045,
+    "gun": 17,
+    "net_bp": -12.4,
+    "medyan": -15.2,
+    "t_gun": -17.47,
+    "isabet": 25,
+    "pf": 0.35,
+    "y1": -12.0,
+    "y2": -12.9,
+    "stres_bp": -22.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3045,
+    "gun": 17,
+    "net_bp": -12.8,
+    "medyan": -14.1,
+    "t_gun": -26.81,
+    "isabet": 20,
+    "pf": 0.25,
+    "y1": -12.7,
+    "y2": -12.9,
+    "stres_bp": -22.8,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -14.6,
+   "mfe": 22.4,
+   "cikis": {
+    "akis": 0,
+    "stop": 1397,
+    "iz": 1586,
+    "zaman": 62
+   }
+  },
+  "MDS-TERS w5 %10 iz": {
+   "brut": {
+    "n": 3007,
+    "gun": 17,
+    "net_bp": -12.2,
+    "medyan": -15.9,
+    "t_gun": -17.06,
+    "isabet": 27,
+    "pf": 0.36,
+    "y1": -11.9,
+    "y2": -12.6,
+    "stres_bp": -22.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3007,
+    "gun": 17,
+    "net_bp": -11.7,
+    "medyan": -13.6,
+    "t_gun": -24.12,
+    "isabet": 22,
+    "pf": 0.29,
+    "y1": -11.2,
+    "y2": -12.3,
+    "stres_bp": -21.7,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -14.6,
+   "mfe": 22.9,
+   "cikis": {
+    "akis": 0,
+    "stop": 1407,
+    "iz": 1539,
+    "zaman": 61
+   }
+  },
+  "MDS w5 %20 s2": {
+   "brut": {
+    "n": 1138,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -19.58,
+    "isabet": 18,
+    "pf": 0.17,
+    "y1": -10.1,
+    "y2": -10.9,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1138,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.4,
+    "t_gun": -23.88,
+    "isabet": 11,
+    "pf": 0.12,
+    "y1": -9.8,
+    "y2": -11.1,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 2.4,
+   "mae": -6.8,
+   "mfe": 6.4,
+   "cikis": {
+    "akis": 981,
+    "stop": 157,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w5 %20 s2": {
+   "brut": {
+    "n": 1130,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -21.09,
+    "isabet": 18,
+    "pf": 0.2,
+    "y1": -10.2,
+    "y2": -9.6,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1130,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -24.62,
+    "isabet": 13,
+    "pf": 0.15,
+    "y1": -10.2,
+    "y2": -9.5,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 2.5,
+   "mae": -6.2,
+   "mfe": 7.3,
+   "cikis": {
+    "akis": 975,
+    "stop": 155,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS w5 %20 s3": {
+   "brut": {
+    "n": 1113,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -14.98,
+    "isabet": 20,
+    "pf": 0.2,
+    "y1": -9.6,
+    "y2": -11.5,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1113,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.5,
+    "t_gun": -18.38,
+    "isabet": 14,
+    "pf": 0.15,
+    "y1": -9.4,
+    "y2": -11.2,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 3.3,
+   "mae": -8.1,
+   "mfe": 7.8,
+   "cikis": {
+    "akis": 898,
+    "stop": 215,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w5 %20 s3": {
+   "brut": {
+    "n": 1109,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -16.58,
+    "isabet": 20,
+    "pf": 0.24,
+    "y1": -10.9,
+    "y2": -9.1,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1109,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.2,
+    "t_gun": -21.54,
+    "isabet": 16,
+    "pf": 0.16,
+    "y1": -10.7,
+    "y2": -9.5,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -7.3,
+   "mfe": 9.1,
+   "cikis": {
+    "akis": 916,
+    "stop": 192,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MDS w5 %20 iz": {
+   "brut": {
+    "n": 1007,
+    "gun": 17,
+    "net_bp": -13.0,
+    "medyan": -14.1,
+    "t_gun": -9.58,
+    "isabet": 23,
+    "pf": 0.31,
+    "y1": -11.1,
+    "y2": -15.1,
+    "stres_bp": -23.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1007,
+    "gun": 17,
+    "net_bp": -13.3,
+    "medyan": -13.8,
+    "t_gun": -16.62,
+    "isabet": 19,
+    "pf": 0.2,
+    "y1": -12.5,
+    "y2": -14.2,
+    "stres_bp": -23.3,
+    "gun_arti": 0
+   },
+   "sure": 11.4,
+   "mae": -14.5,
+   "mfe": 20.7,
+   "cikis": {
+    "akis": 0,
+    "stop": 468,
+    "iz": 522,
+    "zaman": 17
+   }
+  },
+  "MDS-TERS w5 %20 iz": {
+   "brut": {
+    "n": 1015,
+    "gun": 17,
+    "net_bp": -12.7,
+    "medyan": -10.0,
+    "t_gun": -12.29,
+    "isabet": 25,
+    "pf": 0.32,
+    "y1": -12.3,
+    "y2": -13.1,
+    "stres_bp": -22.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1015,
+    "gun": 17,
+    "net_bp": -11.7,
+    "medyan": -13.5,
+    "t_gun": -12.58,
+    "isabet": 23,
+    "pf": 0.26,
+    "y1": -10.8,
+    "y2": -12.6,
+    "stres_bp": -21.7,
+    "gun_arti": 0
+   },
+   "sure": 11.3,
+   "mae": -13.5,
+   "mfe": 21.6,
+   "cikis": {
+    "akis": 0,
+    "stop": 467,
+    "iz": 534,
+    "zaman": 14
+   }
+  },
+  "MDS w8 %10 s2": {
+   "brut": {
+    "n": 1851,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -26.08,
+    "isabet": 19,
+    "pf": 0.17,
+    "y1": -10.1,
+    "y2": -10.2,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1851,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.2,
+    "t_gun": -28.31,
+    "isabet": 14,
+    "pf": 0.13,
+    "y1": -9.8,
+    "y2": -10.3,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 2.5,
+   "mae": -6.4,
+   "mfe": 6.5,
+   "cikis": {
+    "akis": 1604,
+    "stop": 247,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w8 %10 s2": {
+   "brut": {
+    "n": 1833,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -25.34,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -10.1,
+    "y2": -10.5,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1833,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.1,
+    "t_gun": -27.96,
+    "isabet": 14,
+    "pf": 0.12,
+    "y1": -10.3,
+    "y2": -10.4,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "sure": 2.6,
+   "mae": -6.4,
+   "mfe": 7.0,
+   "cikis": {
+    "akis": 1611,
+    "stop": 222,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS w8 %10 s3": {
+   "brut": {
+    "n": 1788,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -23.78,
+    "isabet": 22,
+    "pf": 0.2,
+    "y1": -9.9,
+    "y2": -10.8,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1788,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.4,
+    "t_gun": -25.49,
+    "isabet": 16,
+    "pf": 0.15,
+    "y1": -9.8,
+    "y2": -10.5,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "sure": 3.2,
+   "mae": -7.6,
+   "mfe": 7.7,
+   "cikis": {
+    "akis": 1475,
+    "stop": 313,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w8 %10 s3": {
+   "brut": {
+    "n": 1767,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.0,
+    "t_gun": -29.83,
+    "isabet": 21,
+    "pf": 0.21,
+    "y1": -10.5,
+    "y2": -10.1,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1767,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -10.1,
+    "t_gun": -32.01,
+    "isabet": 15,
+    "pf": 0.15,
+    "y1": -10.4,
+    "y2": -10.3,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -7.4,
+   "mfe": 8.6,
+   "cikis": {
+    "akis": 1486,
+    "stop": 280,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MDS w8 %10 iz": {
+   "brut": {
+    "n": 1540,
+    "gun": 17,
+    "net_bp": -12.7,
+    "medyan": -15.3,
+    "t_gun": -11.21,
+    "isabet": 25,
+    "pf": 0.34,
+    "y1": -12.3,
+    "y2": -13.2,
+    "stres_bp": -22.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1540,
+    "gun": 17,
+    "net_bp": -13.0,
+    "medyan": -14.2,
+    "t_gun": -16.06,
+    "isabet": 20,
+    "pf": 0.23,
+    "y1": -12.9,
+    "y2": -13.1,
+    "stres_bp": -23.0,
+    "gun_arti": 0
+   },
+   "sure": 12.0,
+   "mae": -14.7,
+   "mfe": 21.6,
+   "cikis": {
+    "akis": 0,
+    "stop": 715,
+    "iz": 782,
+    "zaman": 43
+   }
+  },
+  "MDS-TERS w8 %10 iz": {
+   "brut": {
+    "n": 1535,
+    "gun": 17,
+    "net_bp": -12.1,
+    "medyan": -16.0,
+    "t_gun": -11.03,
+    "isabet": 26,
+    "pf": 0.35,
+    "y1": -11.1,
+    "y2": -13.4,
+    "stres_bp": -22.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 1535,
+    "gun": 17,
+    "net_bp": -11.4,
+    "medyan": -13.4,
+    "t_gun": -15.44,
+    "isabet": 23,
+    "pf": 0.28,
+    "y1": -10.4,
+    "y2": -12.6,
+    "stres_bp": -21.4,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -14.0,
+   "mfe": 22.0,
+   "cikis": {
+    "akis": 0,
+    "stop": 715,
+    "iz": 783,
+    "zaman": 37
+   }
+  },
+  "MDS w8 %20 s2": {
+   "brut": {
+    "n": 423,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -8.19,
+    "isabet": 18,
+    "pf": 0.18,
+    "y1": -9.7,
+    "y2": -10.4,
+    "stres_bp": -20.0,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 423,
+    "gun": 17,
+    "net_bp": -11.0,
+    "medyan": -10.6,
+    "t_gun": -12.57,
+    "isabet": 12,
+    "pf": 0.11,
+    "y1": -9.9,
+    "y2": -12.0,
+    "stres_bp": -21.0,
+    "gun_arti": 0
+   },
+   "sure": 2.5,
+   "mae": -6.2,
+   "mfe": 6.9,
+   "cikis": {
+    "akis": 368,
+    "stop": 55,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w8 %20 s2": {
+   "brut": {
+    "n": 423,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -10.65,
+    "isabet": 15,
+    "pf": 0.19,
+    "y1": -10.5,
+    "y2": -10.3,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 423,
+    "gun": 17,
+    "net_bp": -9.6,
+    "medyan": -9.7,
+    "t_gun": -12.04,
+    "isabet": 15,
+    "pf": 0.16,
+    "y1": -10.0,
+    "y2": -9.1,
+    "stres_bp": -19.6,
+    "gun_arti": 0
+   },
+   "sure": 2.5,
+   "mae": -6.4,
+   "mfe": 6.8,
+   "cikis": {
+    "akis": 369,
+    "stop": 54,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS w8 %20 s3": {
+   "brut": {
+    "n": 415,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.0,
+    "t_gun": -9.27,
+    "isabet": 19,
+    "pf": 0.2,
+    "y1": -10.0,
+    "y2": -11.1,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 415,
+    "gun": 17,
+    "net_bp": -11.0,
+    "medyan": -10.5,
+    "t_gun": -13.63,
+    "isabet": 14,
+    "pf": 0.14,
+    "y1": -10.2,
+    "y2": -11.8,
+    "stres_bp": -21.0,
+    "gun_arti": 0
+   },
+   "sure": 3.3,
+   "mae": -7.8,
+   "mfe": 8.3,
+   "cikis": {
+    "akis": 342,
+    "stop": 73,
+    "iz": 0,
+    "zaman": 0
+   }
+  },
+  "MDS-TERS w8 %20 s3": {
+   "brut": {
+    "n": 416,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -10.59,
+    "isabet": 21,
+    "pf": 0.25,
+    "y1": -10.4,
+    "y2": -9.3,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 416,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.1,
+    "t_gun": -11.32,
+    "isabet": 17,
+    "pf": 0.19,
+    "y1": -9.9,
+    "y2": -9.1,
+    "stres_bp": -19.5,
+    "gun_arti": 0
+   },
+   "sure": 3.5,
+   "mae": -7.6,
+   "mfe": 8.6,
+   "cikis": {
+    "akis": 349,
+    "stop": 66,
+    "iz": 0,
+    "zaman": 1
+   }
+  },
+  "MDS w8 %20 iz": {
+   "brut": {
+    "n": 390,
+    "gun": 17,
+    "net_bp": -13.8,
+    "medyan": -15.4,
+    "t_gun": -7.22,
+    "isabet": 22,
+    "pf": 0.28,
+    "y1": -12.8,
+    "y2": -14.7,
+    "stres_bp": -23.8,
+    "gun_arti": 1
+   },
+   "fazla": {
+    "n": 390,
+    "gun": 17,
+    "net_bp": -13.9,
+    "medyan": -15.5,
+    "t_gun": -10.91,
+    "isabet": 18,
+    "pf": 0.21,
+    "y1": -12.8,
+    "y2": -14.9,
+    "stres_bp": -23.9,
+    "gun_arti": 0
+   },
+   "sure": 12.3,
+   "mae": -14.8,
+   "mfe": 20.0,
+   "cikis": {
+    "akis": 0,
+    "stop": 178,
+    "iz": 199,
+    "zaman": 13
+   }
+  },
+  "MDS-TERS w8 %20 iz": {
+   "brut": {
+    "n": 387,
+    "gun": 17,
+    "net_bp": -11.8,
+    "medyan": -10.0,
+    "t_gun": -3.33,
+    "isabet": 24,
+    "pf": 0.36,
+    "y1": -9.4,
+    "y2": -14.2,
+    "stres_bp": -21.8,
+    "gun_arti": 3
+   },
+   "fazla": {
+    "n": 387,
+    "gun": 17,
+    "net_bp": -11.2,
+    "medyan": -11.8,
+    "t_gun": -4.82,
+    "isabet": 25,
+    "pf": 0.3,
+    "y1": -9.2,
+    "y2": -13.2,
+    "stres_bp": -21.2,
+    "gun_arti": 2
+   },
+   "sure": 11.9,
+   "mae": -13.8,
+   "mfe": 22.0,
+   "cikis": {
+    "akis": 0,
+    "stop": 175,
+    "iz": 202,
+    "zaman": 10
+   }
+  },
+  "YAB w3 %10 s2": {
+   "brut": {
+    "n": 14537,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -43.52,
+    "isabet": 22,
+    "pf": 0.25,
+    "y1": -10.1,
+    "y2": -9.9,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 14537,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.3,
+    "t_gun": -57.26,
+    "isabet": 17,
+    "pf": 0.18,
+    "y1": -9.7,
+    "y2": -10.0,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 3.6,
+   "mae": -8.0,
+   "mfe": 9.5,
+   "cikis": {
+    "akis": 12236,
+    "stop": 2259,
+    "iz": 0,
+    "zaman": 42
+   }
+  },
+  "YAB w3 %10 s3": {
+   "brut": {
+    "n": 13170,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -31.46,
+    "isabet": 24,
+    "pf": 0.31,
+    "y1": -10.0,
+    "y2": -9.9,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 13170,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.6,
+    "t_gun": -46.34,
+    "isabet": 20,
+    "pf": 0.23,
+    "y1": -9.7,
+    "y2": -10.0,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 5.0,
+   "mae": -9.6,
+   "mfe": 12.0,
+   "cikis": {
+    "akis": 10329,
+    "stop": 2774,
+    "iz": 0,
+    "zaman": 67
+   }
+  },
+  "YAB w3 %10 iz": {
+   "brut": {
+    "n": 8914,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -10.0,
+    "t_gun": -21.92,
+    "isabet": 29,
+    "pf": 0.43,
+    "y1": -10.2,
+    "y2": -11.6,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 8914,
+    "gun": 17,
+    "net_bp": -10.9,
+    "medyan": -13.4,
+    "t_gun": -27.23,
+    "isabet": 24,
+    "pf": 0.33,
+    "y1": -10.1,
+    "y2": -11.8,
+    "stres_bp": -20.9,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -15.0,
+   "mfe": 24.5,
+   "cikis": {
+    "akis": 0,
+    "stop": 3971,
+    "iz": 4694,
+    "zaman": 249
+   }
+  },
+  "YAB w3 %20 s2": {
+   "brut": {
+    "n": 9610,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -34.4,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -10.3,
+    "y2": -10.0,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 9610,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.4,
+    "t_gun": -42.72,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -9.7,
+    "y2": -10.0,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 3.8,
+   "mae": -8.3,
+   "mfe": 9.8,
+   "cikis": {
+    "akis": 7973,
+    "stop": 1606,
+    "iz": 0,
+    "zaman": 31
+   }
+  },
+  "YAB w3 %20 s3": {
+   "brut": {
+    "n": 8921,
+    "gun": 17,
+    "net_bp": -10.1,
+    "medyan": -10.0,
+    "t_gun": -23.96,
+    "isabet": 24,
+    "pf": 0.32,
+    "y1": -10.3,
+    "y2": -9.8,
+    "stres_bp": -20.1,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 8921,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.7,
+    "t_gun": -31.39,
+    "isabet": 20,
+    "pf": 0.24,
+    "y1": -9.8,
+    "y2": -9.9,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "sure": 5.2,
+   "mae": -9.9,
+   "mfe": 12.4,
+   "cikis": {
+    "akis": 6882,
+    "stop": 1989,
+    "iz": 0,
+    "zaman": 50
+   }
+  },
+  "YAB w3 %20 iz": {
+   "brut": {
+    "n": 6822,
+    "gun": 17,
+    "net_bp": -11.3,
+    "medyan": -15.3,
+    "t_gun": -18.22,
+    "isabet": 28,
+    "pf": 0.42,
+    "y1": -11.1,
+    "y2": -11.5,
+    "stres_bp": -21.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6822,
+    "gun": 17,
+    "net_bp": -11.1,
+    "medyan": -13.7,
+    "t_gun": -24.6,
+    "isabet": 24,
+    "pf": 0.32,
+    "y1": -10.7,
+    "y2": -11.7,
+    "stres_bp": -21.1,
+    "gun_arti": 0
+   },
+   "sure": 11.6,
+   "mae": -15.1,
+   "mfe": 23.9,
+   "cikis": {
+    "akis": 0,
+    "stop": 3132,
+    "iz": 3496,
+    "zaman": 194
+   }
+  },
+  "YAB w5 %10 s2": {
+   "brut": {
+    "n": 11900,
+    "gun": 17,
+    "net_bp": -10.0,
+    "medyan": -10.0,
+    "t_gun": -40.42,
+    "isabet": 22,
+    "pf": 0.26,
+    "y1": -10.0,
+    "y2": -10.0,
+    "stres_bp": -20.0,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 11900,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.4,
+    "t_gun": -51.05,
+    "isabet": 18,
+    "pf": 0.19,
+    "y1": -9.8,
+    "y2": -9.9,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "sure": 3.6,
+   "mae": -8.1,
+   "mfe": 9.6,
+   "cikis": {
+    "akis": 9984,
+    "stop": 1881,
+    "iz": 0,
+    "zaman": 35
+   }
+  },
+  "YAB w5 %10 s3": {
+   "brut": {
+    "n": 11020,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -33.11,
+    "isabet": 24,
+    "pf": 0.31,
+    "y1": -9.8,
+    "y2": -10.0,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 11020,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.6,
+    "t_gun": -43.28,
+    "isabet": 20,
+    "pf": 0.24,
+    "y1": -9.6,
+    "y2": -9.9,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "sure": 5.0,
+   "mae": -9.6,
+   "mfe": 12.1,
+   "cikis": {
+    "akis": 8653,
+    "stop": 2310,
+    "iz": 0,
+    "zaman": 57
+   }
+  },
+  "YAB w5 %10 iz": {
+   "brut": {
+    "n": 7919,
+    "gun": 17,
+    "net_bp": -10.4,
+    "medyan": -10.0,
+    "t_gun": -17.39,
+    "isabet": 28,
+    "pf": 0.45,
+    "y1": -9.9,
+    "y2": -11.1,
+    "stres_bp": -20.4,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7919,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -13.2,
+    "t_gun": -24.46,
+    "isabet": 24,
+    "pf": 0.35,
+    "y1": -9.8,
+    "y2": -11.3,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "sure": 11.9,
+   "mae": -14.9,
+   "mfe": 24.8,
+   "cikis": {
+    "akis": 0,
+    "stop": 3561,
+    "iz": 4108,
+    "zaman": 250
+   }
+  },
+  "YAB w5 %20 s2": {
+   "brut": {
+    "n": 7047,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -32.34,
+    "isabet": 22,
+    "pf": 0.27,
+    "y1": -9.6,
+    "y2": -10.2,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7047,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.1,
+    "t_gun": -44.8,
+    "isabet": 18,
+    "pf": 0.2,
+    "y1": -9.3,
+    "y2": -10.1,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "sure": 3.9,
+   "mae": -8.2,
+   "mfe": 10.1,
+   "cikis": {
+    "akis": 5847,
+    "stop": 1176,
+    "iz": 0,
+    "zaman": 24
+   }
+  },
+  "YAB w5 %20 s3": {
+   "brut": {
+    "n": 6596,
+    "gun": 17,
+    "net_bp": -9.9,
+    "medyan": -10.0,
+    "t_gun": -25.28,
+    "isabet": 25,
+    "pf": 0.32,
+    "y1": -9.5,
+    "y2": -10.3,
+    "stres_bp": -19.9,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 6596,
+    "gun": 17,
+    "net_bp": -9.6,
+    "medyan": -10.3,
+    "t_gun": -35.32,
+    "isabet": 21,
+    "pf": 0.25,
+    "y1": -9.2,
+    "y2": -10.1,
+    "stres_bp": -19.6,
+    "gun_arti": 0
+   },
+   "sure": 5.4,
+   "mae": -9.9,
+   "mfe": 12.8,
+   "cikis": {
+    "akis": 5060,
+    "stop": 1495,
+    "iz": 0,
+    "zaman": 41
+   }
+  },
+  "YAB w5 %20 iz": {
+   "brut": {
+    "n": 5423,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -10.0,
+    "t_gun": -16.03,
+    "isabet": 28,
+    "pf": 0.44,
+    "y1": -9.9,
+    "y2": -11.5,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5423,
+    "gun": 17,
+    "net_bp": -10.8,
+    "medyan": -13.2,
+    "t_gun": -21.8,
+    "isabet": 24,
+    "pf": 0.34,
+    "y1": -10.0,
+    "y2": -11.8,
+    "stres_bp": -20.8,
+    "gun_arti": 0
+   },
+   "sure": 11.8,
+   "mae": -14.8,
+   "mfe": 24.4,
+   "cikis": {
+    "akis": 0,
+    "stop": 2443,
+    "iz": 2817,
+    "zaman": 163
+   }
+  },
+  "YAB w8 %10 s2": {
+   "brut": {
+    "n": 7543,
+    "gun": 17,
+    "net_bp": -9.7,
+    "medyan": -10.0,
+    "t_gun": -32.67,
+    "isabet": 23,
+    "pf": 0.28,
+    "y1": -9.6,
+    "y2": -9.8,
+    "stres_bp": -19.7,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7543,
+    "gun": 17,
+    "net_bp": -9.6,
+    "medyan": -10.1,
+    "t_gun": -51.48,
+    "isabet": 18,
+    "pf": 0.2,
+    "y1": -9.4,
+    "y2": -9.7,
+    "stres_bp": -19.6,
+    "gun_arti": 0
+   },
+   "sure": 3.8,
+   "mae": -8.0,
+   "mfe": 10.1,
+   "cikis": {
+    "akis": 6350,
+    "stop": 1161,
+    "iz": 0,
+    "zaman": 32
+   }
+  },
+  "YAB w8 %10 s3": {
+   "brut": {
+    "n": 7025,
+    "gun": 17,
+    "net_bp": -9.8,
+    "medyan": -10.0,
+    "t_gun": -25.49,
+    "isabet": 25,
+    "pf": 0.32,
+    "y1": -9.8,
+    "y2": -9.8,
+    "stres_bp": -19.8,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 7025,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.3,
+    "t_gun": -33.9,
+    "isabet": 21,
+    "pf": 0.25,
+    "y1": -9.4,
+    "y2": -9.7,
+    "stres_bp": -19.5,
+    "gun_arti": 0
+   },
+   "sure": 5.2,
+   "mae": -9.6,
+   "mfe": 12.5,
+   "cikis": {
+    "akis": 5517,
+    "stop": 1463,
+    "iz": 0,
+    "zaman": 45
+   }
+  },
+  "YAB w8 %10 iz": {
+   "brut": {
+    "n": 5615,
+    "gun": 17,
+    "net_bp": -10.2,
+    "medyan": -10.0,
+    "t_gun": -14.78,
+    "isabet": 29,
+    "pf": 0.46,
+    "y1": -9.5,
+    "y2": -11.1,
+    "stres_bp": -20.2,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 5615,
+    "gun": 17,
+    "net_bp": -10.3,
+    "medyan": -12.9,
+    "t_gun": -20.28,
+    "isabet": 26,
+    "pf": 0.36,
+    "y1": -9.5,
+    "y2": -11.4,
+    "stres_bp": -20.3,
+    "gun_arti": 0
+   },
+   "sure": 11.9,
+   "mae": -14.7,
+   "mfe": 25.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 2455,
+    "iz": 2995,
+    "zaman": 165
+   }
+  },
+  "YAB w8 %20 s2": {
+   "brut": {
+    "n": 4054,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.0,
+    "t_gun": -21.56,
+    "isabet": 23,
+    "pf": 0.29,
+    "y1": -9.3,
+    "y2": -9.6,
+    "stres_bp": -19.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 4054,
+    "gun": 17,
+    "net_bp": -9.5,
+    "medyan": -10.1,
+    "t_gun": -38.91,
+    "isabet": 19,
+    "pf": 0.21,
+    "y1": -9.2,
+    "y2": -10.0,
+    "stres_bp": -19.5,
+    "gun_arti": 0
+   },
+   "sure": 4.1,
+   "mae": -8.1,
+   "mfe": 10.6,
+   "cikis": {
+    "akis": 3357,
+    "stop": 682,
+    "iz": 0,
+    "zaman": 15
+   }
+  },
+  "YAB w8 %20 s3": {
+   "brut": {
+    "n": 3777,
+    "gun": 17,
+    "net_bp": -9.3,
+    "medyan": -10.0,
+    "t_gun": -18.48,
+    "isabet": 26,
+    "pf": 0.36,
+    "y1": -9.2,
+    "y2": -9.4,
+    "stres_bp": -19.3,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3777,
+    "gun": 17,
+    "net_bp": -9.4,
+    "medyan": -10.3,
+    "t_gun": -32.27,
+    "isabet": 21,
+    "pf": 0.26,
+    "y1": -9.1,
+    "y2": -9.8,
+    "stres_bp": -19.4,
+    "gun_arti": 0
+   },
+   "sure": 5.7,
+   "mae": -9.8,
+   "mfe": 13.5,
+   "cikis": {
+    "akis": 2914,
+    "stop": 840,
+    "iz": 0,
+    "zaman": 23
+   }
+  },
+  "YAB w8 %20 iz": {
+   "brut": {
+    "n": 3403,
+    "gun": 17,
+    "net_bp": -10.5,
+    "medyan": -10.0,
+    "t_gun": -12.81,
+    "isabet": 28,
+    "pf": 0.43,
+    "y1": -10.2,
+    "y2": -11.0,
+    "stres_bp": -20.5,
+    "gun_arti": 0
+   },
+   "fazla": {
+    "n": 3403,
+    "gun": 17,
+    "net_bp": -10.6,
+    "medyan": -13.2,
+    "t_gun": -16.35,
+    "isabet": 25,
+    "pf": 0.33,
+    "y1": -9.7,
+    "y2": -11.8,
+    "stres_bp": -20.6,
+    "gun_arti": 0
+   },
+   "sure": 11.5,
+   "mae": -14.3,
+   "mfe": 24.3,
+   "cikis": {
+    "akis": 0,
+    "stop": 1498,
+    "iz": 1813,
+    "zaman": 92
+   }
+  }
+ },
+ "sira_ilk15": [
+  "MSA w5 %20 s3",
+  "MSA w5 %20 iz",
+  "MSA w3 %20 s3",
+  "MSA w3 %20 iz",
+  "MSA w8 %10 s3",
+  "MSA w3 %20 s2",
+  "MSA w5 %10 iz",
+  "MSA w5 %10 s3",
+  "MSA w3 %10 iz",
+  "HSY w5 %20 iz",
+  "MSA w8 %20 s3",
+  "MDS-TERS w8 %20 iz",
+  "MSA w5 %20 s2",
+  "MSA w8 %20 iz",
+  "HSY w8 %20 iz"
+ ],
+ "sure_sn": 121
+}

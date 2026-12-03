@@ -1,0 +1,60 @@
+{
+ "surum": 1,
+ "tarih": "2026-12-03",
+ "kaynak": "_notlar/akd30/sinyal_0312 (F1-F5 raporlari, ON_KAYIT.md)",
+ "not": "Hicbir aile kapidan gecmedi (F1-F4 RED, F5 BELIRSIZ) -> hepsi IZLEME: kayda girer, canli karnede puanlanir, bagirmaz. Terfi: ILERI_TEST karti 20 canli islem gunu + kapi.",
+ "aileler": {
+  "F1": {
+   "aktif": true,
+   "tur": "alarm",
+   "hukum": "RED",
+   "ozet": "alarm + acilis araligi teyidi (AL), kesif t 0,68",
+   "yonler": [
+    1
+   ],
+   "pencere_dk": 15,
+   "teyitler": [
+    "orb"
+   ],
+   "en_az": 1,
+   "stop_min_bp": 25,
+   "stop_oyn_kat": 2.5,
+   "hedef_R": 2.0,
+   "ufuk": "kapanis"
+  },
+  "F1T": {
+   "aktif": true,
+   "tur": "alarm",
+   "hukum": "BELIRSIZ",
+   "ozet": "alarmin TERSI, alarm endekse karsiyken; ileri test karti AKD30-ALARM-TERS-0312",
+   "ters": true,
+   "xu": "ters",
+   "pencere_dk": 5,
+   "teyitler": [],
+   "en_az": 0,
+   "stop_min_bp": 40,
+   "stop_oyn_kat": 3.0,
+   "hedef_R": null,
+   "ufuk": "kapanis"
+  },
+  "F2": {
+   "aktif": false,
+   "hukum": "RED",
+   "ozet": "algo erken binme: tespitte akisin %91'i bitmis"
+  },
+  "F3": {
+   "aktif": false,
+   "hukum": "RED",
+   "ozet": "meta skor: IC gercek ama maliyeti gecmiyor, kasada coktu"
+  },
+  "F5": {
+   "aktif": true,
+   "hukum": "BELIRSIZ",
+   "ozet": "XU030 gun ici momentum (son saat), 3 yil kor +0,13, t 1,2-1,5",
+   "an_dk": 1020,
+   "olcum_dk": 960,
+   "esik_bp": 102.1,
+   "stop_bp": 60
+  }
+ }
+}

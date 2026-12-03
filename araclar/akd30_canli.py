@@ -414,6 +414,12 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     except Exception as e:  # noqa: BLE001
         am += f" | firsat {type(e).__name__}"
     b = _dmg("firsat", b)
+    try:   # 03.12 SİNYAL motoru (akd30_sinyal.py): alarm + teknik teyit → AL/SAT (kanıt kapısına göre SİNYAL/İZLEME); portaldan ÖNCE
+        import akd30_sinyal
+        am += " | " + akd30_sinyal.tur(an)
+    except Exception as e:  # noqa: BLE001
+        am += f" | sinyal {type(e).__name__}"
+    b = _dmg("sinyal", b)
     am += karne_tur(an) + profil_tur() + ta_bolge_tur(an)
     b = _dmg("karne_ta", b)
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz

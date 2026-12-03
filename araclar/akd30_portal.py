@@ -348,6 +348,12 @@ def govde_kur() -> dict:
         ek["eylem"] = akd30_eylem.hesapla(anlik, ek.get("kitap"), akd30_eylem.tablo_yukle(), saat)
     except Exception:  # noqa: BLE001
         ek["eylem"] = None
+    try:   # 03.12 SİNYAL motoru (akd30_sinyal.py → smot.json): yalnız bugünün dosyası; hata → yok
+        sm = json.loads((CIKTI / "smot.json").read_text(encoding="utf-8"))
+        if sm.get("gun") == gun:
+            ek["smot"] = sm
+    except (OSError, ValueError):
+        pass
     ek.update(karar_alanlari(gun))   # 15.11 S2: gunun_olayi, olaylar, tip_karne (SOZLESME §5; hata → None)
     # 17.11 (T3-4): sayfanın kendi hesabını yapmaması gereken üç alan. Hiçbiri gövdeyi düşürmez; veri yoksa yazılmaz.
     for ad, deger in (("taz", tazelik(gun, saat)), ("snf", sinif_haritasi(ek.get("tip_karne"), ek.get("strateji"))),
