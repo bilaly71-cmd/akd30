@@ -46,7 +46,7 @@ def ta_bolge_yuk(gun: str | None, n: int = 4) -> dict | None:
             f1 = {}
         out = {}
         for h, v in (b.get("hisseler") or {}).items():
-            seri = f1.get(h) or {}
+            seri = (f1.get("f") or {}).get(h) or {}   # 10.12: dosya {"f": {hisse: {dk: fiyat}}}; eskiden f1.get(h) hep boştu
             p = seri[max(seri)] if seri else v.get("fiyat")
             if not p:
                 continue
@@ -57,6 +57,53 @@ def ta_bolge_yuk(gun: str | None, n: int = 4) -> dict | None:
         return out or None
     except Exception:  # noqa: BLE001
         return None
+
+
+def _dk(s: str) -> int:
+    return int(s[:2]) * 60 + int(s[3:5])
+
+
+def m5_yuk(gun: str | None, kodlar: list[str] | None = None) -> dict | None:
+    """10.12: alarm detay paneli mini grafiği. fiyat_1dk.json (Fintables udf 1 dk, gerçek zamanlı) → 5 dk mum.
+    Anahtar = 1 dk mumun BİTİŞ dakikası ("10:01" = 10:00-10:01) → 5 dk mumun başlangıcı floor((bitiş−1)/5)·5.
+    ohl (akd30_canli 10.12 sonrası) varsa gerçek açılış/tepe/dip; yoksa kapanışlardan (açılış = önceki kapanış, tepe/dip
+    kapanışların uçları; fitil eksik olabilir → "y": 0). Biçim {"adim": 5, "h": {KOD: {"t0": "10:00", "y": 1|0, "b": [[o,h,l,c]|null]}}}.
+    Hata/yok → None (sayfa "grafik verisi yok" der)."""
+    if not gun:
+        return None
+    try:
+        f1 = json.loads((KOK / "data/raw/anlik" / gun / "fiyat_1dk.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    F, OHL = f1.get("f") or {}, f1.get("ohl") or {}
+    out = {}
+    for k in (kodlar if kodlar is not None else list(F)):
+        seri = F.get(k)
+        if not seri:
+            continue
+        ohl = OHL.get(k) or {}
+        bars: dict[int, list] = {}
+        onceki = None
+        for an in sorted(seri):
+            c = seri[an]
+            if c is None:
+                continue
+            b = (_dk(an) - 1) // 5 * 5
+            x = ohl.get(an)
+            o, h, l = (x if isinstance(x, list) and len(x) == 3 and None not in x else (onceki if onceki is not None else c, c, c))
+            h, l = max(h, o, c), min(l, o, c)
+            m = bars.get(b)
+            if m is None:
+                bars[b] = [o, h, l, c]
+            else:
+                m[1], m[2], m[3] = max(m[1], h), min(m[2], l), c
+            onceki = c
+        if not bars:
+            continue
+        t0, t1 = min(bars), max(bars)
+        out[k] = {"t0": f"{t0 // 60:02d}:{t0 % 60:02d}", "y": 1 if ohl else 0,
+                  "b": [[round(v, 4) for v in bars[t]] if t in bars else None for t in range(t0, t1 + 5, 5)]}
+    return {"adim": 5, "h": out} if out else None
 
 
 # 13.11 (U6): canlı gövde hafif + ağır. Ağır = yakin (yakın izleme) + pencere.p (1/5/15/20/30/60 dk kart/ısı/piyasa)
@@ -182,7 +229,7 @@ def dun_satiri(gun: str | None) -> dict | None:
 def bol(d: dict) -> tuple[dict, dict]:
     """Eski biçim gövdeyi (yakin + tam pencere) hafif + ağır olarak böler; girdiyi değiştirmez."""
     hafif = dict(d)
-    agir = {"yakin": hafif.pop("yakin", None), "p": None, "skor": None, "etki": None}
+    agir = {"yakin": hafif.pop("yakin", None), "p": None, "skor": None, "etki": None, "m5": hafif.pop("m5", None)}
     pen = hafif.get("pencere")
     if isinstance(pen, dict):
         pen = dict(pen)
@@ -318,6 +365,10 @@ def govde_kur() -> dict:
     if isinstance(ek.get("firsat"), dict):
         ek["firsat"].pop("sozluk", None)   # 13.11: sayfa okumuyor
     ek["ta_bolge"] = ta_bolge_yuk(gun)   # 08.11: hisse başına fiyata en yakın ≤4 teknik bölge (sayfa şeridi)
+    try:   # 10.12: alarm detay paneli 5 dk mumları (bol() ağıra taşır; sayfa yalnız panel açıkken çeker)
+        ek["m5"] = m5_yuk(gun)
+    except Exception:  # noqa: BLE001
+        ek["m5"] = None
     try:   # G4: alarm karnesi (akd30_karne.py, 5 dk'da bir); son 30 alarm (yük sınırı), özetler tam
         k = json.loads((CIKTI / "alarm_karne.json").read_text(encoding="utf-8"))
         if k.get("gun") != gun:

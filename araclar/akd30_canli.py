@@ -110,7 +110,7 @@ _FIYAT = r"""async ([kodlar, bas, bit, res]) => {
       try { const r = await fetch(url, {headers: h, signal: AbortSignal.timeout(15000)});
             if (!r.ok) { out[k] = r.status; return; }
             const d = await r.json();
-            out[k] = d.s === 'ok' ? {rt: !!d.realtime_price, t: d.t || [], c: d.c || []} : (d.s || 'bos'); }
+            out[k] = d.s === 'ok' ? {rt: !!d.realtime_price, t: d.t || [], c: d.c || [], o: d.o || [], h: d.h || [], l: d.l || []} : (d.s || 'bos'); }
       catch (e) { out[k] = String(e).slice(0, 60); }
     }));
   }
@@ -181,9 +181,14 @@ def fiyat_tur(o: Oturum, kodlar: list[str]) -> str:
             if not d["rt"]:
                 gecikmeli.append(k); continue
             f = kayit["f"].setdefault(k, {})
-            for t, c in zip(d["t"], d["c"]):
+            ohl = kayit.setdefault("ohl", {}).setdefault(k, {})   # 10.12: alarm paneli 5 dk mumu için açılış/tepe/dip (akd30_portal.m5_yuk)
+            O, H, L = d.get("o") or [], d.get("h") or [], d.get("l") or []
+            for i, (t, c) in enumerate(zip(d["t"], d["c"])):
                 if c is not None:
-                    f[dt.datetime.fromtimestamp(t + 60).strftime("%H:%M")] = c   # mum bitişi: o dakikanın sonundaki fiyat
+                    an = dt.datetime.fromtimestamp(t + 60).strftime("%H:%M")   # mum bitişi: o dakikanın sonundaki fiyat
+                    f[an] = c
+                    if i < len(O) and i < len(H) and i < len(L) and None not in (O[i], H[i], L[i]):
+                        ohl[an] = [O[i], H[i], L[i]]
                     yazilan += 1
             if k in tam:
                 _fiyat["tam"].add(k)
