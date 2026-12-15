@@ -763,6 +763,16 @@ def _yuzde(bp) -> str:
     return "?" if bp is None else f"{'−' if bp < 0 else '+'}{abs(bp) / 100:.2f}%".replace(".", ",")
 
 
+def _hk(d: dict) -> dict:
+    """16.12 O7: hüküm alanının (hukum_alan) TÜM DÖNEM değeri + gün-t, kitap.json'a kompakt {"hk": [değer, t]} (t 1 ondalık).
+    Yalnız gösterim (portal kart satırı); hüküm hesabı bunu okumaz. Alan eski birim (fz_bp) ya da ölçülmemişse {} (sayfa eski metin)."""
+    al = d.get("hukum_alan")
+    if al not in HUKUM_ALAN or d.get(al) is None:
+        return {}
+    t = d.get(HUKUM_ALAN[al][1])
+    return {"hk": [float(d[al]), None if t is None else round(float(t), 1)]}
+
+
 def gorunum(gun: str, an: str, a: dict) -> dict:
     gunler = islem_gunleri()
     if a.get("liste"):
@@ -782,8 +792,9 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
     gi = [{k: v for k, v in o.items() if k not in ("fz_bp", "fz_kap_bp", "haric", "p0")} for o in (a.get("gunici") or [])][-40:]
     kr = karne()
     # 16.12 W5: kitap.json karnesine yalnız durum_eski + hukum_alan iner; W5 ayrıntısı (W5_DETAY) BUTCE'yi yemesin (karne() tam)
+    # 16.12 O7 (portal): + kompakt "hk" = hüküm alanının sayısı (sayfa "XU030 + iken tutmuyor" çelişkisini göstermesin; hafif gzip +~60 B)
     kr = {k: {a_: ({b: w for b, w in v.items() if b not in W5_DETAY} if a_ == "oos" and isinstance(v, dict) else v)
-              for a_, v in d.items() if a_ not in W5_DETAY} for k, d in kr.items()}
+              for a_, v in d.items() if a_ not in W5_DETAY} | _hk(d) for k, d in kr.items()}
     # 15.12.2026: ≥20 gün karnede tutmayan kural "bunları al" diye önerilmez; hüküm eylem metnine iner (sayfa vurgular)
     kurallar = [{"k": k, "ad": ad, "tur": tur_, "yon": yon, "kanit": kn, "karne": kr[k],
                  "eylem": (TUTMAZ_EYLEM if kr[k].get("durum") == "tutmuyor" else ey)}

@@ -44,7 +44,17 @@ SON_M = 1090                     # 18:10, izgara sonu
 HIZ = 3.0                        # hacim hizi esigi (x gun ortalamasi)
 ESIK = 0.005                     # son 15 dk fazla getiri esigi (+%0,5)
 TEKRAR = 60                      # ayni hissede tekrar sinyal bekleme (dk)
-MALIYET_BP = 20.0                # tek yon degil, gidis-donus toplam varsayimi (RAPOR §3)
+def _sozlesme_bp(yedek: float = 20.0) -> float:
+    """16.12 O7 (W5 madde 5): gidis-donus maliyet = veri/islem_maliyet.json `stres_bp` en buyugu (bugun 20 bp);
+    akd30_kanit/kurum/olay ile ayni kalip. Dosya yok/bozuk/bos/<=0 -> eski elle sabit 20 bp."""
+    try:
+        v = float(max(json.loads((AKD / "veri/islem_maliyet.json").read_text(encoding="utf-8"))["stres_bp"]))
+        return v if 0 < v < 1e4 else yedek
+    except Exception:  # noqa: BLE001
+        return yedek
+
+
+MALIYET_BP = _sozlesme_bp()      # tek yon degil, gidis-donus toplam (RAPOR §3); sozlesmeden, okunamazsa 20
 HUKUM_GUN = 20                   # bu kadar islem gunu altinda etiket "ipucu"
 BAGIR_ISABET = 0.70              # altinda "bagirmaz"
 

@@ -1,7 +1,7 @@
 {
   "surum": 1,
   "tarih": "2026-12-15",
-  "ne": "AKD30 islem maliyeti sozlesmesi (GELISIM_4x20 D04, tek kaynak). Okuyanlar (16.12 O6 W5): araclar/karne_olcu.py, akd30_kitap.py (karne kayma-net + hukum birimi), sinyal_lab.py + akd30_sinyal.py (yalniz yeni alanlar; karar yolu 10/20 sabit), akd30_karne.py (alarm_karne bp/kayma_net_bp/tG), akd30_kanit/kurum/olay.py (stres_bp en buyugu = 20). Kapsam disi elle 20 bp: akd30_ps.py:47, firsat_gunici.py:21.",
+  "ne": "AKD30 islem maliyeti sozlesmesi (GELISIM_4x20 D04, tek kaynak). Okuyanlar (16.12 O6 W5): araclar/karne_olcu.py, akd30_kitap.py (karne kayma-net + hukum birimi), sinyal_lab.py + akd30_sinyal.py (yalniz yeni alanlar; karar yolu 10/20 sabit), akd30_karne.py (alarm_karne bp/kayma_net_bp/tG), akd30_kanit/kurum/olay.py + 16.12 O7 akd30_ps.py, firsat_gunici.py (stres_bp en buyugu = 20; okunamazsa 20). Elle 20 bp kalmadi.",
   "ad_cakismasi": "takas-analiz/data/raw/akd30_pano/maliyet.json bu dosya DEGIL: kurumlarin ortalama maliyeti (kurum, net_lot, maliyet, uzaklik_pct). Ona dokunulmaz.",
   "komisyon_bp": 0.0,
   "komisyon_kaynak": "Bilal 10.11 20:31 'komisyon bedava'; 03.12 08:51 'maliyet 0, komisyonsuz gibi dusun' (GELISIM_4x20_ayrinti.md:794)",

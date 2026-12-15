@@ -94,6 +94,25 @@ def test_gorunum_p0_sizmaz_w5_ayrintisi_inmez(arsiv, monkeypatch):
     assert ak.karne()["G1"]["gp_bp"] == 5.0             # karne() tam kalır
 
 
+def test_gorunum_hk_hukum_alani_sayisi(arsiv, monkeypatch):
+    """16.12 O7: kitap.json kartına kompakt hk = [hüküm alanı tüm dönem değeri, gün-t 1 ondalık]; eski birimde (fz_bp) hk yok."""
+    G = _gunler(2)
+    arsiv(G, lambda i: [{"k": "G1", "hs": "AAA", "an": "11:00", "fz_bp": 5, "p0": 40.0}],
+          lambda i: {"L1": [{"k": "L1", "hs": "BBB", "mlb": 3.0, "ters": 0.0, "boy": "tam", "p0": 12.5}]})
+    monkeypatch.setattr(ak, "_sozlesme", lambda: S)
+    tam = ak.karne()
+    d = ak.gorunum(G[-1], "18:15", json.loads((ak.ARSIV / f"{G[-1]}.json").read_text(encoding="utf-8")))
+    k = {r["k"]: r["karne"] for r in d["kurallar"]}
+    g1 = tam["G1"]
+    t = g1.get(ak.HUKUM_ALAN["gp_bp"][1])
+    assert k["G1"]["hk"] == [g1["gp_bp"], None if t is None else round(t, 1)]
+    for kod, c in k.items():                             # hk yalnız hüküm alanı ölçülmüşse; durum/hüküm aynen
+        assert ("hk" in c) == (c["hukum_alan"] in ak.HUKUM_ALAN and tam[kod].get(c["hukum_alan"]) is not None)
+        assert c["durum"] == tam[kod]["durum"]
+    assert ak._hk({"hukum_alan": "fz_bp", "fz_bp": 3}) == {}
+    assert ak._hk({"hukum_alan": "kayma_net_gp_bp", "kayma_net_gp_bp": -3.6, "t_kn": -0.204}) == {"hk": [-3.6, -0.2]}
+
+
 # ---------------------------------------------------------------- 2) _seri W5 alanları
 @w5
 def test_seri_w5_alanlari_elle_hesap():

@@ -18,7 +18,17 @@ import firsat_dakika as fd  # noqa: E402
 AKD = Path(__file__).resolve().parents[1]
 CIKTI = AKD / "veri/firsat_gunici.json"
 HEDEF, STOP, H, ADIM, W = 0.006, 0.004, 60, 5, 15
-MALIYET = 0.002
+def _sozlesme_bp(yedek: float = 20.0) -> float:
+    """16.12 O7 (W5 madde 5): gidis-donus maliyet = veri/islem_maliyet.json `stres_bp` en buyugu (bugun 20 bp);
+    akd30_kanit/kurum/olay ile ayni kalip. Dosya yok/bozuk/bos/<=0 -> eski elle sabit 20 bp."""
+    try:
+        v = float(max(json.loads((AKD / "veri/islem_maliyet.json").read_text(encoding="utf-8"))["stres_bp"]))
+        return v if 0 < v < 1e4 else yedek
+    except Exception:  # noqa: BLE001
+        return yedek
+
+
+MALIYET = _sozlesme_bp() / 1e4   # gidis-donus %0,2 (20 bp, sozlesmeden; okunamazsa 20)
 KANIT_MIN_GUN = 5
 
 
