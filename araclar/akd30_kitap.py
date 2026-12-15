@@ -1,6 +1,6 @@
 """akd30 strateji kitabı → canlı sinyal üreticisi (18.11.2026, Bilal: "kitabın hepsini sayfaya sök, sinyal olarak").
 Sözleşme (tek kaynak): C:/dev/_notlar/akd30/strateji_1811/KITAP_SINYAL_SOZLESME.md ; kurallar STRATEJI_KITABI.md.
-Gölge: Telegram YOK, yalnız sayfa (PANO/kitap.json ≤ 8 KB, portal yükünde `kitap`) + karne. Hüküm ≥ 20 gün. LLM yok.
+Gölge: Telegram YOK, yalnız sayfa (PANO/kitap.json ≤ 8 KB, portal yükünde `kitap`) + karne. Hüküm ≥ 20 gün; "tutuyor" yalnız keşif sonrası gün-t ≥ 3 (hukum()). LLM yok.
 
 Sinyaller (yalnız <= t verisi):
   L1-L4 gün sonu (≥ 18:10, ertesi gün geçerli): son AKD anlık görüntüsünden günlük pay = kurum net TL / hisse işlem TL
@@ -60,6 +60,16 @@ KAPALI = [
 SABIT = "Gün içi kartların kazancı çoğunlukla endeksin o günkü yönü (beta)"
 SINIR = {"L1": 12, "L2": 8, "L3": 8, "L4": 8}
 TUTMAZ_EYLEM = "Karnede tutmuyor: işlem listesi değil, yalnız izle"
+# 15.12.2026 (GELISIM_4x20 D01/D02, hakem O3): karne hükmü. GUN_MIN gün altı "izleme". Asimetrik kapı: tüm dönem ya da
+# (≥ GUN_MIN gün) keşif sonrası net ≤ 0 → "tutmuyor" (keşif günleri yalnız yukarı şişirir, olumsuz hüküm güvenli);
+# "tutuyor" yalnız keşif sonrası seriden: ≥ GUN_MIN gün, net > 0 VE gün-t ≥ KAPI_T; arası "belirsiz".
+# gün-t = gün ortalamaları üzerinden t (aynı günün olayları tek gözlem). KAPI_T 3: sıfır etkide 20 günde yanlış "tutuyor" ≈ %0,4 (df 19).
+GUN_MIN = 20
+KAPI_T = 3.0
+# Keşif bitişi sonuca bakmadan, belgelenmiş doğum tarihinden (sonrası örneklem dışı): G1 = PS keşfi 02-13.11 dakika verisi
+# (_notlar/akd30/backtest_1511/RAPOR.md:6); öteki kurallar kitapla 18.11'de yazıldı (18.11 yeniden sınav, STRATEJI_KITABI.md:3).
+KESIF_BITIS = {"L1": "2026-11-18", "L2": "2026-11-18", "L3": "2026-11-18", "L4": "2026-11-18",
+               "G1": "2026-11-13", "G2": "2026-11-18", "G3": "2026-11-18"}
 
 _C: dict = {}        # gun -> {"seri": {stem: (imza, veri)}, "hac": .., "s100": ..}
 _FC: dict = {}       # gun -> (imza, f)
@@ -554,16 +564,50 @@ def karne() -> dict:
                     v[kod].append((a["gun"], x["fz_bp"], x.get("fz_evren_bp")))
     out = {}
     for k, r in v.items():
-        gun = len({g for g, *_ in r})
-        fz = [f for _, f, _ in r]
-        ev = [e for *_, e in r if e is not None]
-        d = {"n": len(r), "gun": gun, "isabet": round(float(np.mean(np.array(fz) > 0)), 2) if fz else None,
-             "fz_bp": _r(float(np.mean(fz))) if fz else None}
-        if k == "L1":
-            d["fz_evren_bp"] = _r(float(np.mean(ev))) if ev else None
-        d["durum"] = "izleme" if gun < 20 else ("tutuyor" if (d["fz_bp"] or 0) > 0 else "tutmuyor")
+        d = _seri(r, k == "L1")                       # üst alanlar = tüm dönem (eski anlam aynen)
+        kb = KESIF_BITIS.get(k)
+        oos = _seri([x for x in r if x[0] > kb], k == "L1") if kb else d
+        if kb:
+            d["kesif_bitis"] = kb
+            d["oos"] = oos                            # keşif sonrası (örneklem dışı): tüm dönemle yan yana
+        d["durum"] = hukum(d, oos)
         out[k] = d
     return out
+
+
+def _gun_t(gunler: dict) -> float | None:
+    """Gün-t: her günün olay ortalaması tek gözlem; t = ort / (sd / √gün). < 2 gün ya da sd 0 → None."""
+    m = np.array([np.mean(x) for x in gunler.values()], dtype=float)
+    if len(m) < 2:
+        return None
+    sd = float(m.std(ddof=1))
+    return round(float(m.mean()) / (sd / np.sqrt(len(m))), 2) if sd > 0 else None
+
+
+def _seri(r: list, evren: bool) -> dict:
+    """[(gun, fz_bp, fz_evren_bp)] → {n, gun, isabet, fz_bp (olay ortalaması), [fz_evren_bp], t (gün-t)}."""
+    gunler: dict = {}
+    for g, f, _ in r:
+        gunler.setdefault(g, []).append(f)
+    fz = [f for _, f, _ in r]
+    d = {"n": len(r), "gun": len(gunler), "isabet": round(float(np.mean(np.array(fz) > 0)), 2) if fz else None,
+         "fz_bp": _r(float(np.mean(fz))) if fz else None}
+    if evren:
+        ev = [e for *_, e in r if e is not None]
+        d["fz_evren_bp"] = _r(float(np.mean(ev))) if ev else None
+    d["t"] = _gun_t(gunler)
+    return d
+
+
+def hukum(tum: dict, oos: dict) -> str:
+    """D02 asimetrik kapı (sabitler GUN_MIN, KAPI_T üstte). tum: tüm dönem, oos: keşif sonrası seri."""
+    if tum["gun"] < GUN_MIN:
+        return "izleme"
+    if (tum["fz_bp"] or 0) <= 0 or (oos["gun"] >= GUN_MIN and (oos["fz_bp"] or 0) <= 0):
+        return "tutmuyor"
+    if oos["gun"] >= GUN_MIN and (oos["t"] or 0) >= KAPI_T:
+        return "tutuyor"
+    return "belirsiz"
 
 
 def _yuzde(bp) -> str:
@@ -580,7 +624,7 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
         kaynak = onc if lst else None
     xu = a.get("xu030_gun_bp")
     boy = "tam" if (xu is not None and xu < 0) else "yarım"
-    zaman = "bugün" if an < LISTE_AN else "bugün (kapanış)"
+    zaman = "açılıştan" if an < LISTE_AN else "açılıştan kapanışa"   # A15: xu = an/açılış (hesapla), önceki kapanışa göre değil
     rejim = {"xu030_gun_bp": xu, "boy": boy, "metin": f"XU030 {zaman} {_yuzde(xu)} → yarın liste {boy} boy", "sabit": SABIT}
     yarin = []
     for kod in ("L1", "L2", "L3", "L4"):

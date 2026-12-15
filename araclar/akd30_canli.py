@@ -558,6 +558,86 @@ def _uyar(m: str) -> None:
         _log(f"uyarı gönderilemedi: {type(e).__name__}")
 
 
+# A06 (16.12.2026): giriş düşünce (GirisYok) süreç sys.exit ile kapanıyor, görev 5 dk'da bir (PT5M, IgnoreNew) yeniden
+# başlatıp yine düşüyordu: Telegram'a hiçbir şey gitmiyor, gün kör geçiyordu. Düz _uyar 18:15'e dek ~100 mesaj atardı;
+# bu yüzden kalıcı, tarih anahtarlı bayrak: düşüş günde BİR kez, aynı gün ilk başarılı turda "düzeldi" BİR kez.
+GIRIS_BAYRAK = AKD / "veri" / "giris_yok.json"
+_giris = {"kontrol": False}
+
+
+def _bayrak_oku(yol: Path, gun: str) -> dict:
+    try:
+        d = json.loads(yol.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and d.get("gun") == gun:
+            return d
+    except (OSError, ValueError):
+        pass
+    return {"gun": gun, "ilk": None, "son": None, "say": 0, "uyarildi": None, "duzeldi": None}
+
+
+def _bayrak_yaz(yol: Path, d: dict) -> None:
+    try:
+        yol.parent.mkdir(parents=True, exist_ok=True)
+        tmp = yol.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(yol)
+    except OSError as e:   # yazılamazsa uyarı yine gider (kör gün tekrar riskinden kötü); log'a not düşer
+        _log(f"giriş bayrağı yazılamadı: {type(e).__name__}")
+
+
+def giris_yok_uyar(e: BaseException, yol: Path = GIRIS_BAYRAK, simdi: dt.datetime | None = None) -> bool:
+    """GirisYok'ta çağrılır (süreç kapanmadan hemen önce). Bugün ilk kezse Telegram (True), değilse yalnız log (False).
+    Bayrak dosyası her denemeyi sayar (say/son): otopside kaç yeniden başlatmanın düştüğü görünür."""
+    simdi = simdi or dt.datetime.now()
+    an = f"{simdi:%H:%M:%S}"
+    d = _bayrak_oku(yol, simdi.date().isoformat())
+    d["ilk"] = d.get("ilk") or an
+    d["son"], d["say"], d["mesaj"] = an, int(d.get("say") or 0) + 1, str(e)[:200]
+    gonder = not d.get("uyarildi")
+    if gonder:
+        d["uyarildi"], d["duzeldi"] = an, None
+    _bayrak_yaz(yol, d)
+    if gonder:
+        _uyar(f"giriş yok, sayfa güncellenmiyor: {str(e)[:160]} Görev 5 dk'da bir yeniden dener; bu uyarı bugün bir kez.")
+    else:
+        _log(f"giriş yok (bugün {d['say']}. deneme; Telegram {d['uyarildi']}'de gitti, tekrar yok)")
+    return gonder
+
+
+def giris_duzeldi(yol: Path = GIRIS_BAYRAK, simdi: dt.datetime | None = None) -> bool:
+    """Süreçte ilk başarılı turdan sonra bir kez bakar: bugün düşüş uyarısı gitmiş ve 'düzeldi' gitmemişse Telegram (True)."""
+    if _giris["kontrol"]:
+        return False
+    _giris["kontrol"] = True
+    simdi = simdi or dt.datetime.now()
+    d = _bayrak_oku(yol, simdi.date().isoformat())
+    if not d.get("uyarildi") or d.get("duzeldi"):
+        return False
+    d["duzeldi"] = f"{simdi:%H:%M:%S}"
+    _bayrak_yaz(yol, d)
+    _uyar(f"giriş düzeldi, sayfa yeniden güncelleniyor (düşüş {d.get('ilk')}, {d.get('say')} deneme).")
+    return True
+
+
+# A11 (16.12.2026): satır biçimi ([HH:MM:SS] / [HH:MM]) DEĞİŞMEZ: akd30_nabiz.py:61-63 eski satır koruması ve
+# tarama_4x20 ölçüm betikleri (bosluk/imza/logparse) ^\[HH:MM okur. Günü ayırmak için günün ilk sürecinde tek başlık
+# satırı. Döndürme yok: görev `cmd /c ... >> akd30_canli.log 2>&1` dosyayı süreç boyunca açık tutar, Windows'ta açık
+# dosya yeniden adlandırılamaz (deneme 15.12: WinError 32). Kanıt + seçenekler: _notlar/akd30/uygulama_O3/W3_canli.md.
+def gun_basligi(yol: Path = KOK_LOG, simdi: dt.datetime | None = None) -> str | None:
+    """Log'un son yazımı önceki bir güne aitse (ya da log yoksa/boşsa) '[=== YYYY-MM-DD ===]' satırını yazar ve döner.
+    Aynı gün yeniden başlayan süreç (5 dk tekrar) yazmaz. cmd'nin >> açılışı mtime'ı değiştirmez (deneme 15.12)."""
+    simdi = simdi or dt.datetime.now()
+    try:
+        st = yol.stat()
+        if st.st_size and dt.date.fromtimestamp(st.st_mtime) >= simdi.date():
+            return None
+    except OSError:
+        pass
+    s = f"[=== {simdi.date().isoformat()} ===]"
+    print(s, flush=True)
+    return s
+
+
 def _bos_bekle(bitis: dt.time, bos_sn: float = BOS_SN, uyari_dk: float = BEKLE_UYARI_DK) -> bool:
     """Profil başka işteyken bekle; iş bitip profil bos_sn boyunca boş kalınca True. Seans biterse False.
     uyari_dk'yı aşan beklemede bir kez Telegram uyarısı (sessiz kör gün olmasın)."""
@@ -594,6 +674,10 @@ def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
                     baslik_yakala(o)
                     while True:
                         onceki = tur(o, kodlar, onceki)
+                        try:
+                            giris_duzeldi()   # A06: bugün düşüş uyarısı gittiyse bir kez "düzeldi"
+                        except Exception:  # noqa: BLE001
+                            pass
                         if aralik <= 0:
                             return
                         hedef = _sonraki(aralik)
@@ -626,6 +710,14 @@ if __name__ == "__main__":
         sys.exit("kullanım: akd30_canli.py [--aralik DK] [--bitis SS:DD] [KOD ...]  (bilinmeyen: "
                  + " ".join(a for a in arg if a.startswith("-")) + ")")
     try:
+        gun_basligi()   # A11: günün ilk sürecinde tek başlık satırı (satır biçimi aynı)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         main([a.upper() for a in arg] or akd30_anlik.BIST30, aralik, bitis)
     except GirisYok as e:
+        try:
+            giris_yok_uyar(e)   # A06: günde bir kez Telegram (bayrak veri/giris_yok.json)
+        except Exception:  # noqa: BLE001
+            pass
         sys.exit(f"{e}")

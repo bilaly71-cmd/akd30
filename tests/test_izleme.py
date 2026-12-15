@@ -75,9 +75,29 @@ def test_aciga_z_ve_ilk5_yonu():
     li = iz.aciga_liste(ac, "2026-11-07", iz.ilk5_yon(akd, "2026-11-07"))
     assert [r["h"] for r in li] == ["A"] and li[0]["ilk5"] == "satici" and li[0]["z"] > 1
     assert iz.aciga_liste(ac, "2026-11-09", {}) is None   # o gün veri yok → None
+    # açığa verisi var ama ilk-5 yönü yok (akd.json penceresi dışı) → None, boş liste DEĞİL (kalıcı damga olmasın)
+    assert iz.aciga_liste(ac, "2026-11-07", {}) is None
     fg = {"XU030": {"2026-11-07": 100, "2026-11-08": 101}, "A": {"2026-11-07": 10, "2026-11-08": 10.3}}
     assert iz.aciga_sonuc(li, "2026-11-07", "2026-11-08", fg)
     assert li[0]["fz_bp"] == 200.0          # satıcı → +1 × (300 − 100)
+
+
+def test_aciga_yon_arsivden_ve_bos_gun_damgalanmaz(tmp_path):
+    gunler = [f"2026-11-0{i}" for i in range(1, 8)]
+    ac = {h: {g: 0.10 + 0.001 * (i % 2) for i, g in enumerate(gunler)} for h in ("H0", "H1")}
+    ac["H0"]["2026-11-07"] = 0.20
+    for g in gunler:
+        _gun(tmp_path, g, {}, {})
+    # 07: arşivde H0 ilk 5 satıcı ağır (6 satıcı: 6.'sı ilk 5'e girmez), H1 alıcı
+    sat = [{"kurum": f"K{i}", "net_tl": -10.0} for i in range(6)] + [{"kurum": "A", "net_tl": 30.0}]
+    (tmp_path / "2026-11-07" / "hisse_H0.json").write_text(json.dumps({"satirlar": sat}), encoding="utf-8")
+    (tmp_path / "2026-11-07" / "hisse_H1.json").write_text(json.dumps({"satirlar": [{"kurum": "A", "net_tl": 5.0}]}), encoding="utf-8")
+    assert iz.ilk5_yon_arsiv(tmp_path / "2026-11-07") == {"H0": "satici", "H1": "alici"}   # −50+30 < 0
+    s = iz.guncelle([], "2026-11-07", anlik=tmp_path, fg={}, akd=[], ac=ac)
+    S = {x["gun"]: x for x in s}
+    assert [r["h"] for r in S["2026-11-07"]["aciga"]["liste"]] == ["H0"]
+    assert S["2026-11-07"]["aciga"]["liste"][0]["ilk5"] == "satici"
+    assert S["2026-11-06"]["aciga"] is None          # arşivde yön yok → boş liste yazılmaz, sonra doldurulabilir
 
 
 def test_gun_t():

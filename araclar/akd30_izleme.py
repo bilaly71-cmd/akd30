@@ -198,9 +198,28 @@ def ilk5_yon(akd: list, gun: str) -> dict:
     return {h: ("satici" if v < 0 else "alici") for h, v in t.items() if v}
 
 
+def ilk5_yon_arsiv(gun_klasor: Path) -> dict:
+    """akd.json kayan 10 günlük pencerenin dışındaki günler için aynı tanım, günlük arşivden:
+    anlik/<gün>/hisse_<KOD>.json satirlar → ilk 5 alıcı + ilk 5 satıcı net TL toplamı.
+    Örtüşmede (02-15.12) akd.json yönüyle 299/300 aynı (W4/O4 15.12)."""
+    t: dict = {}
+    for p in sorted(Path(gun_klasor).glob("hisse_*.json")):
+        try:
+            s = [r for r in (_oku(p) or {}).get("satirlar") or [] if r.get("net_tl") is not None]
+        except AttributeError:
+            continue
+        al = sorted((r for r in s if r["net_tl"] > 0), key=lambda r: -r["net_tl"])[:5]
+        sa = sorted((r for r in s if r["net_tl"] < 0), key=lambda r: r["net_tl"])[:5]
+        v = sum(r["net_tl"] for r in al + sa)
+        if v:
+            t[p.stem[len("hisse_"):]] = "satici" if v < 0 else "alici"
+    return t
+
+
 def aciga_liste(ac: dict, gun: str, yon: dict) -> list[dict] | None:
-    """O günün z>1 hisseleri (yalnız ≤gun verisi). Gün için açığa verisi yoksa None."""
-    if not any(gun in s for s in ac.values()):
+    """O günün z>1 hisseleri (yalnız ≤gun verisi). Gün için açığa verisi ya da ilk-5 yönü yoksa None
+    (boş liste karnede kalıcı "z>1 yok" damgası olur, var olan gün değişmez; 15.12: 13 gün bu yüzden boş kalacaktı)."""
+    if not yon or not any(gun in s for s in ac.values()):
         return None
     out = []
     for h, s in ac.items():
@@ -289,7 +308,7 @@ def guncelle(satirlar: list[dict], hedef: str, anlik: Path = None, fg: dict = No
                 print("izleme endeks3", g, str(h)[:80])
         if s.get("aciga") is None:
             try:
-                li = aciga_liste(ac, g, ilk5_yon(akd, g))
+                li = aciga_liste(ac, g, ilk5_yon(akd, g) or ilk5_yon_arsiv(anlik / g))
                 if li is not None:
                     s["aciga"] = {"liste": li, "sonuc_gun": None}
             except Exception as h:  # noqa: BLE001
