@@ -340,6 +340,30 @@ def _adim_ozet(toplam: float, an: str, gun: str) -> str:
     return " | YAVAS TUR: " + " · ".join(f"{k} {v:.0f} sn" for k, v in sira[:4] if v >= 1)
 
 
+# B02 (16.12.2026): her tur veri/tur_defteri.jsonl'e TEK satır (eşiksiz) -> p50/p95 kuyruğu, boşluk/devir dakikası, portal
+# başarısı tek komutla (araclar/tur_defteri.py). saglik_tur.jsonl (yalnız >=120 sn) ve log satırı AYNEN kalır. Yazım
+# try/except içinde, tur başına tek append (~ms); hata turu düşürmez. "bas": o olaydan sonraki ilk tur (surec = süreç
+# başı/yeniden başlama, devir = profil başka işe gitti, hata = döngü hatasından 60 sn sonra dönüş).
+TUR_DEFTERI = AKD / "veri" / "tur_defteri.jsonl"
+_defter: dict = {"bas": "surec"}
+
+
+def tur_defteri_yaz(t0: float, sure: float, hisse: int, hata: int, ok: bool, pm: str) -> None:
+    try:
+        sat = {"t": dt.datetime.fromtimestamp(t0).isoformat(timespec="seconds"), "sn": round(sure, 2),
+               "hisse": hisse, "hata": hata, "portal": bool(ok)}
+        if not ok:
+            sat["portal_not"] = str(pm)[:80]
+        bas = _defter.pop("bas", None)
+        if bas:
+            sat["bas"] = bas
+        sat["adim"] = {k: round(v, 1) for k, v in _adim.items() if v >= 0.05}
+        with TUR_DEFTERI.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(sat, ensure_ascii=False, separators=(",", ":")) + "\n")
+    except Exception:  # noqa: BLE001  (defter turu durdurmaz)
+        pass
+
+
 def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[str, dict]:
     t = time.time()
     b = time.monotonic()
@@ -447,6 +471,7 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     b = _dmg("kurum_dk", b)
     print(f"[{an}] {len(seri)}/{len(kodlar)} hisse, {time.time() - t:.1f} sn" + (f" | sorun: {' '.join(hata)}" if hata else "")
           + ("" if ok else f" | {pm}") + am + _adim_ozet(time.time() - t, an, gun), flush=True)
+    tur_defteri_yaz(t, time.time() - t, len(seri), len(hata), ok, pm)   # B02: log satırından sonra, tek JSONL satırı
     return (an, seri) if seri or not onceki else onceki   # 26.11: boş çekim önceki dolu anı silmesin
 
 
@@ -664,6 +689,7 @@ def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
     while dt.datetime.now().time() < bitis:
         if profil_sira.istek_var() or profil_sira.profil_kilitli():
             _log("profil başka işte; o iş bitince devam")
+            _defter.setdefault("bas", "devir")   # B02
             if not _bos_bekle(bitis):
                 break
             _log("profil boş, devam")
@@ -691,10 +717,12 @@ def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
                     profil_sira.tutuyorum(False)
         except Birak:
             _log("başka iş profili istedi: Chrome kapatıldı, bekleniyor")
+            _defter["bas"] = "devir"   # B02
         except GirisYok:
             raise
         except Exception as e:  # noqa: BLE001  (ağ/sayfa hatası tüm günü durdurmasın)
             _log(f"hata: {type(e).__name__}: {str(e)[:200]} | 60 sn sonra yeniden")
+            _defter.setdefault("bas", "hata")   # B02
             time.sleep(60)
     _log("seans bitti, çıkılıyor")
 

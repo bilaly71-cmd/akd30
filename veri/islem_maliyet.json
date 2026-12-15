@@ -1,0 +1,27 @@
+{
+  "surum": 1,
+  "tarih": "2026-12-15",
+  "ne": "AKD30 islem maliyeti sozlesmesi (GELISIM_4x20 D04, tek kaynak). Okuyan: araclar/karne_olcu.py. Canli ureticiler henuz OKUMUYOR (bagla: _notlar/akd30/uygulama_O3/W5_olcu.md).",
+  "ad_cakismasi": "takas-analiz/data/raw/akd30_pano/maliyet.json bu dosya DEGIL: kurumlarin ortalama maliyeti (kurum, net_lot, maliyet, uzaklik_pct). Ona dokunulmaz.",
+  "komisyon_bp": 0.0,
+  "komisyon_kaynak": "Bilal 10.11 20:31 'komisyon bedava'; 03.12 08:51 'maliyet 0, komisyonsuz gibi dusun' (GELISIM_4x20_ayrinti.md:794)",
+  "kayma": {
+    "model": "fiyat_adimi",
+    "gidis_donus_adim": 1.0,
+    "aciklama": "Piyasa emri her tarafta yarim spread oder; spread = 1 fiyat adimi varsayimi -> gidis-donus 1 adim. bp = gidis_donus_adim * adim(fiyat) / fiyat * 1e4. Stop kaymasi ayrica modellenmez; stres satiri ve basabas kayma sutunu bu acigi kapatir.",
+    "dayanak": "varsayim (1 dk veride alis-satis yok); adim tablosu dakika serisindeki en kucuk sifirdan farkli fiyat farkiyla karsilastirilir (karne_olcu.py --adim-denetim)"
+  },
+  "fiyat_adim_tablosu": [[0.0, 0.01], [20.0, 0.02], [50.0, 0.05], [100.0, 0.10], [250.0, 0.25], [500.0, 0.50], [1000.0, 1.00], [2500.0, 2.50]],
+  "fiyat_adim_kaynak": "BIST pay piyasasi fiyat adimi bantlari (alt sinir TL, adim TL); veriyle denetlenir, resmi metinle bu turda dogrulanmadi",
+  "eski_net_bp": 10.0,
+  "eski_net_kaynak": "sinyal_lab.py:32 MALIYET = 10.0 (komisyon + kayma, gidis-donus)",
+  "stres_bp": [0, 5, 10, 15, 20],
+  "bilal_esik_bp": 60.0,
+  "bilal_esik_kaynak": "Bilal 10.11 20:31 '%0.6 stop ve tp minimum' (GELISIM_4x20_ayrinti.md:828)",
+  "eski_tabanlar": {
+    "akd30_kitap.py karne()": "0 bp (brut)",
+    "sinyal_lab.py:32 / akd30_sinyal.py karne()": "10 bp taban, 20 bp stres",
+    "KURALLAR_AYRINTI §4 robot 1H ve alti": "15 bp",
+    "akd30_kanit.py:38, akd30_kurum.py:52, akd30_olay.py:36": "20 bp"
+  }
+}

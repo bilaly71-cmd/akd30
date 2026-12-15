@@ -9,7 +9,10 @@ Geri alma: akd30_canli.tur içindeki 'nabiz' try bloğunu sil; başka yere yazma
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
+import os
+import re
 from pathlib import Path
 
 AKD = Path(__file__).resolve().parent.parent
@@ -23,6 +26,27 @@ PROFIL_VERI_IS_GUNU = 1                         # 16.12 A03: profil veri günü 
 DOSYA_GEC_DK = 8                                # 16.12 A03 (25 -> 8): nabız turun İÇİNDE, yazımlardan SONRA koşar (akd30_canli.tur); bayatlık =
 #   modül 8 dk üst üste yazmadı. Döngü ölü/devirdeyken nabız hiç koşmaz (o durum ayrı iş). 10 seans geriye oynatma: tur aralığı p50 1, p95 3,
 #   max 14 dk; 8 dk eşikte yanlış alarm 0 (25 dk'da da 0). Geri alma: 25.
+
+# 16.12 P2 (W6). 10/29 seans geriye oynatma ve kapsam: _notlar/akd30/uygulama_O3/W6_nabiz_p2.md. Hepsi döngünün İÇİNDE koşar:
+# döngü ölüyken/devirdeyken hiçbiri koşmaz (dış bekçi değil).
+# A04 genel modül imzası: canli.tur her modül hatasını " | <modül> <HataAdı>" diye satıra yazıp yutar. Aynı modül son 30 dk'da kod hatasıyla
+#   >=3 (ağ sınıfı >=10) kez görünürse uyarı. portal ağ hataları B01'in. Geri alma: IMZA_ESIK = AG_ESIK = 10**6.
+IMZA = re.compile(r" \| ([^\W\d]\w*):? ([A-Z][A-Za-z]*(?:Error|Exception|Exit)|HTTP \d{3})\b")
+AG_HATA = frozenset({"URLError", "TimeoutError", "ConnectionError", "ConnectionResetError", "ConnectionRefusedError",
+                     "ConnectionAbortedError", "RemoteDisconnected", "IncompleteRead", "SSLError"})
+IMZA_DK, IMZA_ESIK, AG_ESIK = 30, 3, 10
+# A08 Fintables anahtarı: fintables_dogrudan.TOKEN (C:/dev/PORTAL/bulten/v11/fintables_dogrudan.py:28-29), ömür 168 sa; yalnız alinma +
+#   expires_in okunur. Bitince ta_bolge 5m/15m sessizce Yahoo'ya düşer (tamotor/tvsiz.py:77-84 yalnız loga yazıyordu). Geri alma: ANAHTAR_SA = -1e9.
+ANAHTAR = Path.home() / ".fintables_mcp" / "token.json"
+ANAHTAR_SA = 24
+ANAHTAR_YENILE = r"python C:\dev\PORTAL\bulten\v11\fintables_dogrudan.py giris"
+# B01 site geride: akd30_portal.gonder başarıda veri/portal_son.json'a damga yazar. Seans içinde son başarı > 8 dk önce VE önceki İKİ turun
+#   POST'u da başarısızsa (damga < iki önceki nabız zamanı) uyarı. Tek başarısız tur + devir/ağ boşluğu toparlanma anında uyarı vermesin diye.
+SITE_GEC_DK = 8
+# B03 içerik donması: data/raw/anlik/<GUN>/seri/ son 3 dosya (3 tur, 10:05-18:00) içerikçe özdeşse "icerik_donuk". Durumsuz: dosyaların
+#   kendisi karşılaştırılır, ek durum dosyası yok. Geri alma: DONMA_TUR = 10**6.
+DONMA = (10 * 60 + 5, 18 * 60)
+DONMA_TUR = 3
 
 
 def _tatil() -> set:
@@ -51,8 +75,87 @@ def _oku(p: Path):
         return None
 
 
-def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AKD / "veri", log_son: list[str] | None = None) -> list[dict]:
-    """Bozuk bulunanları döndürür: [{kod, ne, ayrinti}]. Boş liste = sağlıklı."""
+def seri_donuk(sd: Path, n: int = DONMA_TUR) -> list[str] | None:
+    """B03: seri/ klasöründeki son n dosya (HHMM.json, hepsi DONMA penceresinde) içerikçe özdeşse adlarını döndürür."""
+    try:
+        ad = sorted(a for a in os.listdir(sd) if len(a) == 9 and a.endswith(".json") and a[:4].isdigit())[-n:]
+    except OSError:
+        return None
+    if len(ad) < n or not all(DONMA[0] <= int(a[:2]) * 60 + int(a[2:4]) <= DONMA[1] for a in ad):
+        return None
+    ozet = set()
+    for a in ad:
+        try:   # sıralama farkı donmayı gizlemesin: kanonik JSON özeti
+            ozet.add(hashlib.sha1(json.dumps(json.loads((sd / a).read_text(encoding="utf-8")), sort_keys=True).encode()).hexdigest())
+        except (OSError, ValueError):
+            return None
+    return ad if len(ozet) == 1 else None
+
+
+def _log_imza(log_son: list[str], dk: int) -> list[dict]:
+    """A04 + eski kurum_profil imzası. Eski satır (30 dk'dan eski ya da saatsiz satırda genel imza) sayılmaz."""
+    out, say = [], {}
+    for s in log_son:
+        zamanli = s[:1] == "[" and s[3:4] == ":"
+        if zamanli:   # eski satır (kod düzeltilmeden önceki) uyarı vermesin
+            try:
+                if not 0 <= dk - (int(s[1:3]) * 60 + int(s[4:6])) <= IMZA_DK:
+                    continue
+            except ValueError:
+                continue
+        if "kurum_profil: HATA" in s and not out:   # profil günde bir üretilir: tek görülme yeter (15.12'den beri)
+            out.append({"kod": "log_kurum_profil: HATA", "ne": "log'da hata imzası", "ayrinti": "kurum_profil: HATA"})
+        if not zamanli:
+            continue
+        for m in IMZA.finditer(s):
+            mod, hata = m.group(1), m.group(2)
+            ag = hata in AG_HATA
+            if ag and mod == "portal":
+                continue   # portal ağ hatası: A09 bir kez yeniden dener, kalıcısı B01 site_geride
+            k = say.setdefault(mod, [0, 0, "", ""])   # kod hatası, ağ hatası, son kod hatası, son ağ hatası
+            k[1 if ag else 0] += 1
+            k[3 if ag else 2] = hata
+    for mod, (n_kod, n_ag, h_kod, h_ag) in say.items():
+        if n_kod >= IMZA_ESIK or n_ag >= AG_ESIK:
+            h, n = (h_kod, n_kod) if n_kod >= IMZA_ESIK else (h_ag, n_ag)
+            out.append({"kod": f"log_{mod}", "ne": "log'da tekrar eden modül hatası", "ayrinti": f"{mod} {h} ×{n}/{IMZA_DK} dk"})
+    return out
+
+
+def _anahtar(yol: Path, simdi: dt.datetime) -> list[dict]:
+    """A08: Fintables anahtarı bitişe <= ANAHTAR_SA saat ya da okunamıyor."""
+    k = _oku(yol)
+    try:
+        bitis = float(k["alinma"]) + float(k["expires_in"])
+    except (TypeError, KeyError, ValueError):
+        return [{"kod": "fintables_anahtar", "ne": "Fintables anahtarı okunamadı",
+                 "ayrinti": f"{yol} yok/bozuk; 5m/15m bölgeleri Yahoo'ya düşer; yenile: {ANAHTAR_YENILE}"}]
+    kalan = (bitis - simdi.timestamp()) / 3600
+    if kalan > ANAHTAR_SA:
+        return []
+    return [{"kod": "fintables_anahtar", "ne": "Fintables anahtarı " + ("bitiyor" if kalan > 0 else "bitti"),
+             "ayrinti": f"bitiş {dt.datetime.fromtimestamp(bitis):%d.%m %H:%M} ({max(kalan, 0):.0f} sa kaldı); "
+                        f"5m/15m bölgeleri Yahoo'ya düşer; yenile: {ANAHTAR_YENILE}"}]
+
+
+def _site(veri: Path, simdi: dt.datetime, iki_onceki_t: float | None) -> list[dict]:
+    """B01: son başarılı portal POST'u > SITE_GEC_DK önce ve iki önceki nabızdan beri hiç başarı yok."""
+    ps = _oku(veri / "portal_son.json")
+    try:
+        pt = float(ps["t"])
+    except (TypeError, KeyError, ValueError):
+        return []   # damga yok: ilk başarıya kadar bakılamaz (rapor: kapsam)
+    geri = (simdi.timestamp() - pt) / 60
+    if iki_onceki_t is None or pt >= iki_onceki_t or geri <= SITE_GEC_DK:
+        return []
+    return [{"kod": "site_geride", "ne": "site geride (portal yazılamıyor)",
+             "ayrinti": f"son başarılı POST {dt.datetime.fromtimestamp(pt):%H:%M} ({geri:.0f} dk); son iki tur yollayamadı"}]
+
+
+def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AKD / "veri", log_son: list[str] | None = None,
+            anahtar: Path | None = None, iki_onceki_t: float | None = None) -> list[dict]:
+    """Bozuk bulunanları döndürür: [{kod, ne, ayrinti}]. Boş liste = sağlıklı.
+    anahtar: A08 için token yolu (None = bakma). iki_onceki_t: B01 için iki tur önceki nabızın epoch'u (tur verir)."""
     simdi = simdi or dt.datetime.now()
     sorun: list[dict] = []
     seansta = simdi.weekday() < 5 and SEANS[0] <= simdi.time() <= SEANS[1]
@@ -88,22 +191,35 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
                               "ayrinti": f"veri günü {str(pf['tarih'])[:10]} ({fark} işlem günü geride; akd.csv akşam çekimi?)"})
         except ValueError:
             pass
-    for s in log_son or []:   # son 30 dk tekrar eden hata imzası: "kurum_profil: HATA", "sinyal OverflowError" vb.
-        if s[:1] == "[" and s[3:4] == ":":   # eski satır (kod düzeltilmeden önceki) uyarı vermesin
-            try:
-                if not 0 <= dk - (int(s[1:3]) * 60 + int(s[4:6])) <= 30:
-                    continue
-            except ValueError:
-                continue
-        for imza in ("kurum_profil: HATA", "sinyal OverflowError", "sinyal KeyError", "sinyal ValueError"):
-            if imza in s and not any(x["kod"] == f"log_{imza}" for x in sorun):
-                sorun.append({"kod": f"log_{imza}", "ne": "log'da hata imzası", "ayrinti": imza})
+    # 16.12 P2: her kontrol ayrı korunur; biri çökerse diğerleri koşar, çöküş de sessiz kalmaz (nabiz_<ad>)
+    pencere = simdi.weekday() < 5 and DONMA[0] <= dk <= DONMA[1]
+    for ad, f in (("log", lambda: _log_imza(log_son or [], dk)),
+                  ("anahtar", lambda: _anahtar(anahtar, simdi) if anahtar is not None else []),
+                  ("site", lambda: _site(veri, simdi, iki_onceki_t) if seansta else []),
+                  ("seri", lambda: _donuk(pano.parent / "anlik" / simdi.date().isoformat() / "seri") if pencere else [])):
+        try:
+            sorun += f()
+        except Exception as e:  # noqa: BLE001
+            sorun.append({"kod": f"nabiz_{ad}", "ne": "nabız kontrolü çöktü", "ayrinti": f"{ad} {type(e).__name__}"})
     return sorun
 
 
-def tur(an: str, log_yol: Path | None = None, uyar=None, simdi: dt.datetime | None = None, cikti: Path = CIKTI, **kw) -> str:
-    """akd30_canli turu: kontrol et, nabiz.json yaz, yeni sorunu (kod+gün) bir kez uyar. Tek satır özet döner."""
+def _donuk(sd: Path) -> list[dict]:
+    ad = seri_donuk(sd)
+    if not ad:
+        return []
+    return [{"kod": "icerik_donuk", "ne": "AKD verisi donmuş (seri içeriği değişmiyor)",
+             "ayrinti": f"seri {ad[0][:2]}:{ad[0][2:4]}-{ad[-1][:2]}:{ad[-1][2:4]} {len(ad)} tur özdeş; Fintables aynı veriyi mi döndürüyor?"}]
+
+
+def tur(an: str, log_yol: Path | None = None, uyar=None, simdi: dt.datetime | None = None, cikti: Path = CIKTI,
+        anahtar: Path | None = None, **kw) -> str:
+    """akd30_canli turu: kontrol et, nabiz.json yaz, yeni sorunu (kod+gün) bir kez uyar. Tek satır özet döner.
+    nabiz.json 't'/'t0' = bu ve önceki nabızın epoch'u (B01). anahtar verilmezse yalnız gerçek çıktıda (canlı) gerçek token okunur:
+    geçici cikti'li testler makinedeki anahtarın yaşına bağlı kalmasın."""
     simdi = simdi or dt.datetime.now()
+    if anahtar is None and cikti == CIKTI:
+        anahtar = ANAHTAR
     son: list[str] = []
     if log_yol and log_yol.exists():
         try:
@@ -112,8 +228,8 @@ def tur(an: str, log_yol: Path | None = None, uyar=None, simdi: dt.datetime | No
                 son = f.read().decode("utf-8", "replace").splitlines()[-120:]
         except OSError:
             pass
-    sorun = kontrol(simdi, log_son=son, **kw)
     eski = _oku(cikti) or {}
+    sorun = kontrol(simdi, log_son=son, anahtar=anahtar, iki_onceki_t=eski.get("t0"), **kw)
     gun = simdi.date().isoformat()
     uyarildi = set(eski.get("uyarildi", [])) if eski.get("gun") == gun else set()
     for s in sorun:
@@ -121,5 +237,6 @@ def tur(an: str, log_yol: Path | None = None, uyar=None, simdi: dt.datetime | No
             uyarildi.add(s["kod"])
             if uyar:
                 uyar(f"nabız: {s['ne']} ({s['ayrinti']})")
-    cikti.write_text(json.dumps({"gun": gun, "an": an, "sorun": sorun, "uyarildi": sorted(uyarildi)}, ensure_ascii=False), encoding="utf-8")
+    cikti.write_text(json.dumps({"gun": gun, "an": an, "sorun": sorun, "uyarildi": sorted(uyarildi),
+                                 "t": round(simdi.timestamp(), 1), "t0": eski.get("t")}, ensure_ascii=False), encoding="utf-8")
     return f"nabız {'✓' if not sorun else str(len(sorun)) + ' sorun'}"

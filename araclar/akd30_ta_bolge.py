@@ -2,7 +2,10 @@
 
 Kaynak: Efloud sistemi klon.py olguları (Bilal'in TV çizimlerinin kaynağı) + o günün setup kayıtları.
 klon modülü import edilir, yalnız veri + olgular(s) çağrılır; PNG / kilit / görüş / TV JS üretilmez.
-Veri: tamotor (BIST mumları TradingView; TV düşerse tamotor Yahoo'ya düşer, bu durum "veri" alanında yazılır).
+Veri: tamotor. 09.12.2026'dan beri TV askıda (TV_ASKIDA.txt): BIST mumları tamotor/tvsiz.py ile Fintables'tan, Fintables
+çekilemezse Yahoo'dan (~15 dk gecikmeli); TV açılınca yine TradingView. Gerçek kaynak "veri" alanında ve log satırındaki
+[..] etiketinde (A07, 16.12.2026): tv | fintables | yahoo | binance; karışıksa '+' ile (ör. fintables+yahoo = en az bir
+seri Yahoo'ya düştü). Etiket tamotor önbellek kaydının "kaynak" alanından okunur (kaynak_etiket); tamotor değişmez.
 
 Kullanım (venv: "C:\\dev\\teknik analiz\\.venv\\Scripts\\python.exe"; numpy + tamotor orada):
   akd30_ta_bolge.py --tam              1D,1H,15m,5m (seans öncesi, ~1-2 dk)
@@ -38,6 +41,7 @@ KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
 CIKTI = KOK / "data" / "raw" / "akd30_pano" / "ta_bolge.json"
 KLON_DIZIN = Path(r"C:\dev\efloud-kayit\sistem")
 SETUP_DIZIN = Path(r"C:\dev\robot\kayit")
+TV_ASKIDA = Path(r"C:\dev\bin\TV_ASKIDA.txt")   # A07: önbellek kaydında "kaynak" alanı yoksa etiket yedeği (tvsiz şalteri)
 SURUM = 1
 
 BIST30 = ("AEFES AKBNK ASELS ASTOR BIMAS EKGYO ENKAI EREGL FROTO GARAN GUBRF ISCTR KCHOL KRDMD MGROS "
@@ -402,8 +406,53 @@ def klon():
     return _KLON
 
 
+# A07 (16.12.2026): etiket eskiden yalnız önbellek ANAHTARINDAN ("tv") türüyordu -> TV askıdayken de hep "[tv]". tamotor'un
+# "tv" anahtarlı kaydı TV askıdayken tvsiz.py'den gelir ve sözlüğünde gerçek kaynağı yazar ("Fintables (TV askıda)",
+# "Fintables+Yahoo (TV askıda)", "Yahoo (TV askıda)"; TV açıkken "TradingView"). tamotor'a dokunulmaz, yalnız okunur.
+_SIRA = ("tv", "fintables", "binance", "yahoo")
+
+
+def _yahoo_izi() -> bool:
+    """tvsiz bu süreçte "Fintables kullanılamadı; Yahoo'ya düşüldü" dedi mi (tamotor durumunu yalnız okur)."""
+    try:
+        m = sys.modules.get("tamotor.tvsiz")
+        return bool(m and getattr(m, "_FIN", {}).get("uyarildi"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def seri_kaynak(v, askida: bool, yahoo_izi: bool = False) -> str:
+    """Tek önbellek kaydının kaynağı. Son mumların geldiği yer esas: 'Fintables+Yahoo' = Fintables kuyruğu + eski geçmiş
+    Yahoo gövdesi -> fintables. Alan yoksa: TV askıda değil -> tv; askıda -> Yahoo izi varsa yahoo, yoksa fintables."""
+    if v is None:
+        return "yahoo"     # TV/tvsiz çekimi düştü: veri.py bu seriyi Yahoo'dan aldı (BIST ~15 dk gecikmeli)
+    k = str(v.get("kaynak") or "").strip().lower() if isinstance(v, dict) else ""
+    if not k:
+        return ("yahoo" if yahoo_izi else "fintables") if askida else "tv"
+    for ad, onek in (("fintables", "fintables"), ("yahoo", "yahoo"), ("binance", "binance"), ("tv", "tradingview")):
+        if k.startswith(onek):
+            return ad
+    return re.sub(r"[^a-z0-9_]+", "", k.split()[0])[:20] or "bilinmiyor"
+
+
+def kaynak_etiket(cache: dict, askida: bool | None = None, yahoo_izi: bool | None = None) -> str:
+    """tamotor Kaynak.cache -> 'tv' | 'fintables' | 'yahoo' | karışık 'fintables+yahoo' … ("tv" anahtarı hiç yoksa
+    'yahoo': eski davranış, TAMOTOR_KAYNAK=yahoo). Log satırında [..] içinde basılır: yahoo düşüşü gün başına sayılabilir."""
+    if askida is None:
+        try:
+            askida = TV_ASKIDA.exists()
+        except OSError:
+            askida = False
+    if yahoo_izi is None:
+        yahoo_izi = _yahoo_izi()
+    kume = {seri_kaynak(v, askida, yahoo_izi) for k, v in cache.items() if isinstance(k, tuple) and k and k[0] == "tv"}
+    if not kume:
+        return "yahoo"
+    return "+".join(sorted(kume, key=lambda x: (_SIRA.index(x) if x in _SIRA else len(_SIRA), x)))
+
+
 def olgu_al(sem: str, tfler: list[str]) -> tuple[dict, str]:
-    """{tf: olgu} + veri kaynağı ('tv' | 'yahoo'). Yalnız klon.olgular; PNG/kilit/görüş yok."""
+    """{tf: olgu} + gerçek veri kaynağı etiketi (kaynak_etiket). Yalnız klon.olgular; PNG/kilit/görüş yok."""
     K = klon()
     kay = K.V.Kaynak(sem)
     for deneme in range(1 + TV_TEKRAR):
@@ -420,9 +469,7 @@ def olgu_al(sem: str, tfler: list[str]) -> tuple[dict, str]:
         time.sleep(2)
         for k in bos + [k for k in list(kay.cache) if k[0] != "tv"]:
             kay.cache.pop(k, None)
-    tv_bos = any(k[0] == "tv" and v is None for k, v in kay.cache.items())
-    tv_var = any(k[0] == "tv" and v is not None for k, v in kay.cache.items())
-    return D, ("tv" if tv_var and not tv_bos else ("tv+yahoo" if tv_var else "yahoo"))
+    return D, kaynak_etiket(kay.cache)
 
 
 def sembol_isle(sem: str, tfler: list[str], eski: dict | None, setuplar: list, tazelendi: str) -> dict:

@@ -471,6 +471,21 @@ def _js(d: dict) -> bytes:
     return json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
+# 16.12 B01: son BAŞARILI portal POST'unun damgası (veri/portal_son.json; .gitignore). Neden: başarı satırı loga yazılmıyor ve site GET'i
+# yönetici oturumu istiyor (PORTAL src/akd30.js:76-77), PC sırla siteyi okuyamaz; akd30_nabiz "site_geride" bu damgayı okur.
+# pytest altında None: tests/test_portal_yeniden.py gerçek damgayı yazıp gerçek bir kesintiyi örtmesin. Geri alma: iki _damga satırını sil.
+PORTAL_SON = None if "pytest" in __import__("sys").modules else AKD / "veri" / "portal_son.json"
+
+
+def _damga(d: dict, saat: str) -> None:
+    if PORTAL_SON is None:
+        return
+    try:
+        PORTAL_SON.write_text(json.dumps({"t": round(time.time(), 1), "gun": d.get("gun"), "saat": saat}), encoding="utf-8")
+    except OSError:
+        pass   # damga yazılamazsa POST başarısı değişmez
+
+
 def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
     sir = _env("AKD30_YAZ_ANAHTAR")
     if not sir:
@@ -488,10 +503,12 @@ def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
             govde = _js({**hafif, "agir": agir})
             yanit = _post_dene(url, sir, govde, zaman_asimi, t0)
             if "agir" in yanit:
+                _damga(d, saat)
                 return True, f"portal {saat} ({len(govde) // 1024} KB)"   # canlı satırda yalnız hata yazılır
             _ESKI_WORKER["t"] = time.time()   # eski worker 'agir'ı tanımaz (yakin/pencere.p kaybolur) → aynı dakika eski biçimle yeniden
         govde = _js(d)
         _post_dene(url, sir, govde, zaman_asimi, t0)
+        _damga(d, saat)
         return True, f"portal {saat} ({len(govde) // 1024} KB, eski bicim)"
     except urllib.error.HTTPError as e:
         return False, f"portal HTTP {e.code}"
