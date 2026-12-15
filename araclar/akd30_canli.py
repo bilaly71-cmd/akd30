@@ -425,6 +425,12 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     except Exception as e:  # noqa: BLE001
         am += f" | sinyal {type(e).__name__}"
     b = _dmg("sinyal", b)
+    try:   # 15.12 modül nabzı (akd30_nabiz.py): sessiz bozulma (ileri atlayan sinyal durumu, bayat profil, log hata imzası) → veri/nabiz.json + günde bir Telegram
+        import akd30_nabiz
+        nm = akd30_nabiz.tur(an, log_yol=KOK_LOG, uyar=_uyar)
+        am += "" if nm.endswith("✓") else f" | {nm}"
+    except Exception as e:  # noqa: BLE001
+        am += f" | nabız {type(e).__name__}"
     am += karne_tur(an) + profil_tur() + ta_bolge_tur(an)
     b = _dmg("karne_ta", b)
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz
@@ -444,6 +450,7 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     return (an, seri) if seri or not onceki else onceki   # 26.11: boş çekim önceki dolu anı silmesin
 
 
+KOK_LOG = Path(__file__).resolve().parent.parent / "logs" / "akd30_canli.log"
 TA_PY = "C:/dev/teknik analiz/.venv/Scripts/python.exe"   # numpy + tamotor (TV) burada
 _ta = {"is": None, "tam": False, "dilim": None}
 
