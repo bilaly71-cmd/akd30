@@ -199,6 +199,25 @@ def _ac_kap(d: dict | None) -> tuple[int | None, float | None, float | None]:
     return (ac[0][0] if ac else None), (float(ac[0][1]) if ac else None), (float(ks[-1][1]) if ks else None)
 
 
+HAK_ESIK = 0.12   # akd30_kitap.HAK_ESIK ile aynı (BIST ±%10 marj + 2 puan; test_hak_bekcisi eşitliği sınar)
+
+
+def hak_suphe(gun_fiyat: list, c0: float | None) -> tuple[str, float] | None:
+    """akd30_kitap.hak_suphe ile aynı (O8 bedelsiz bekçisi): (D, s] günlerinde gün içi medyan / önceki kapanış ±%12 dışı →
+    (gün, oran). L3 çok günlü ham getirisi bedelsiz/bölünmeyle sahte −%50 gibi yazılmasın diye olay ölçüden çıkar."""
+    onceki = c0
+    for g, d in gun_fiyat:
+        xs = [float(x) for k, x in (d or {}).items() if x and 595 <= _dk(k) <= KAP]
+        if not xs:
+            continue
+        if onceki:
+            q = float(np.median(xs)) / onceki
+            if abs(q - 1) >= HAK_ESIK:
+                return g, round(q, 4)
+        onceki = _ac_kap(d)[2] or onceki
+    return None
+
+
 def _islem_gunleri() -> list[str]:
     return sorted(p.name for p in ANLIK.glob("2026-*") if (p / "fiyat_1dk.json").exists()) if ANLIK.exists() else []
 
@@ -248,6 +267,8 @@ def kitap_olaylari(sab: dict, S: dict) -> dict[str, list]:
                 if k == "L3":
                     _, _, c0 = _ac_kap(fiyat_gun(D).get(x["hs"]))
                     ara = [g for g in gunler if D < g <= (s or "")]
+                    if c0 and hak_suphe([(g, fiyat_gun(g).get(x["hs"])) for g in ara], c0):
+                        continue   # O8: bekçi öncesi dolmuş arşiv olayı da ölçüye girmesin (kitap yeni olayda haric yazar)
                     yol = [c0] if c0 else []
                     for g in ara:
                         Pg = vek(fiyat_gun(g).get(x["hs"]))

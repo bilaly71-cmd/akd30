@@ -41,6 +41,10 @@ SURUM = 1
 BUTCE = 8000
 HARIC_GUN = {"2026-11-17"}
 HARIC_ARALIK = {"2026-11-16": (12 * 60 + 40, 14 * 60 + 43)}
+# O8 bedelsiz bekçisi: BIST pay piyasası günlük fiyat marjı baz fiyatın ±%10'u (baz = önceki kapanış; hak günü düzeltilmiş baz).
+# 16.12 doğrulama: fiyat_1dk 3.131 hisse-gün (02.11-15.12) gün fiyatı/önceki kapanış tam [0,9000, 1,1000]; Fintables BIST100
+# 2024-26 72.689 hisse-gün yalnız 2 aşım (AKCNS 24.03.25, AYGAZ 02.04.25: ikisi de temettü ex günü). ±%12 = marj + 2 puan tampon.
+HAK_ESIK = 0.12
 TERS_L = ("IYM", "GRM", "AYX")
 UFUK = {"G1": 60, "G2": 15, "G3": 60}
 YON = {"L1": 1, "L2": -1, "L3": 1, "L4": -1, "G1": -1, "G2": -1, "G3": 1}
@@ -256,6 +260,26 @@ def _acilis(d: dict, son_dk: int) -> float | None:
 def _kapanis(d: dict, son_dk: int = 1090) -> float | None:
     ks = sorted((_dk(k), x) for k, x in d.items() if _dk(k) <= min(son_dk, 1090) and x)
     return float(ks[-1][1]) if ks else None
+
+
+def hak_suphe(gun_fiyat: list, c0: float | None) -> tuple[str, float] | None:
+    """O8 bedelsiz bekçisi. gun_fiyat = [(gün, {dakika: fiyat}), ...] sırayla (D, s] günleri, c0 = D kapanışı (ham fiyat_1dk).
+    Her gün: gün içi (09:55-18:10) fiyatların medyanı / önceki mevcut kapanış; |oran − 1| ≥ HAK_ESIK → (gün, oran), yoksa None.
+    Medyan: tek hatalı baskı ya da bayat 09:56 ilk fiyatı (MGROS 11.11) tetiklemez. Marj ±%10 olduğundan normal günde imkânsız:
+    oran 0,88 altı = bedelsiz/bölünme/bedelli (ham seride sahte düşüş), 1,12 üstü = sermaye azaltımı/birleşme (sahte yükseliş).
+    Kapsam (Fintables BIST100 2024-26, 49 sermaye artırımı): oranı bilinen 35 bedelsizin 34'ü ≥%100 (oran ≤ 0,55) → her gün yakalanır;
+    %25 altı bedelsiz (CWENE %7,8) yükselen günde kaçabilir (büyük temettü mertebesi). Büyük temettü + taban günü de yakalanabilir (o da hak)."""
+    onceki = c0
+    for g, d in gun_fiyat:
+        xs = [float(x) for k, x in (d or {}).items() if x and 595 <= _dk(k) <= 1090]
+        if not xs:
+            continue
+        if onceki:
+            q = float(np.median(xs)) / onceki
+            if abs(q - 1) >= HAK_ESIK:
+                return g, round(q, 4)
+        onceki = _kapanis(d) or onceki
+    return None
 
 
 def anlik_seriler(gun: str, son_dk: int) -> list[dict]:
@@ -567,6 +591,11 @@ def sonuc_doldur(bugun: str, an: str) -> int:
                     x0, x1 = _kapanis(f0.get("XU030", {})), _kapanis(f1.get("XU030", {}))
                     if not (c0 and c1 and x0 and x1):
                         continue
+                    hk = hak_suphe([(g, fiyat(g, bugun).get(x["hs"]) or {}) for g in gunler if D < g <= s], c0)
+                    if hk:   # O8: pencerede kurumsal işlem boşluğu → ham fiyatla sahte getiri; olay karne dışı, nedeni kayıtlı
+                        x["haric"] = 1; x["haric_neden"] = "hak"; x["hak"] = list(hk); x["sonuc_gun"] = s
+                        deg = True
+                        continue
                     x["fz_bp"] = _r(YON[kod] * ((c1 / c0 - 1) - (x1 / x0 - 1)) * 1e4); x["sonuc_gun"] = s
                     deg = True; n += 1
                     continue
@@ -788,7 +817,7 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
     yarin = []
     for kod in ("L1", "L2", "L3", "L4"):
         for x in ((lst or {}).get(kod) or [])[:SINIR[kod]]:
-            yarin.append({k: v for k, v in x.items() if k not in ("fz_bp", "fz_evren_bp", "sonuc_gun", "haric", "p0")})
+            yarin.append({k: v for k, v in x.items() if k not in ("fz_bp", "fz_evren_bp", "sonuc_gun", "haric", "haric_neden", "hak", "p0")})
     gi = [{k: v for k, v in o.items() if k not in ("fz_bp", "fz_kap_bp", "haric", "p0")} for o in (a.get("gunici") or [])][-40:]
     kr = karne()
     # 16.12 W5: kitap.json karnesine yalnız durum_eski + hukum_alan iner; W5 ayrıntısı (W5_DETAY) BUTCE'yi yemesin (karne() tam)
