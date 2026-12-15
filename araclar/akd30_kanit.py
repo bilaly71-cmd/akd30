@@ -35,7 +35,17 @@ AKD = Path(__file__).resolve().parents[1]   # bu depo (kod)
 KOK = Path(__import__("os").environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))   # veri + takas_radar paketi
 sys.path.insert(0, str(KOK))
 
-MALIYET = 0.002            # gidiş-dönüş %0,2
+def _sozlesme_bp(yedek: float = 20.0) -> float:
+    """16.12 (W5 bağlama 7): gidiş-dönüş maliyet tabanı = veri/islem_maliyet.json `stres_bp` en büyüğü (bugün 20 bp,
+    sözleşmenin stres satırı). Yeni anahtar yok; dosya yok/bozuk/boş liste → eski elle sabit 20 bp."""
+    try:
+        v = float(max(json.loads((AKD / "veri/islem_maliyet.json").read_text(encoding="utf-8"))["stres_bp"]))
+        return v if 0 < v < 1e4 else yedek
+    except Exception:  # noqa: BLE001
+        return yedek
+
+
+MALIYET = _sozlesme_bp() / 1e4   # gidiş-dönüş %0,2 (20 bp, sözleşmeden; okunamazsa 20)
 SERMAYE_ESIK = 0.25        # |günlük| > %25 → hisse-günü dışla
 UFUK = [1, 5, 20]
 FON_UFUK = [20, 40, 60]

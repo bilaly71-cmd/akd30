@@ -3,7 +3,8 @@
 Neden: 03-15.12 sinyal motoru 12 gün "sinyal +0" yazıp çalışır göründü (durum son_m=1080 ileri atlamıştı), kurum
 profili 13 gün her sabah HATA verdi. İkisi de dosya "taze" göründüğü için fark edilmedi: smot.json her dakika yazılıyordu.
 Bu yüzden kontroller ANLAMSAL: durumun saatle uyumu, üretim tarihi, log'da tekrar eden hata imzası.
-Çıktı veri/nabiz.json (8a7f9de'den beri portal gövdesinde `nabiz`, sayfada çip); uyarı kodu başına günde bir Telegram (akd30_canli._uyar).
+Çıktı veri/nabiz.json (8a7f9de'den beri portal gövdesinde `nabiz`, sayfada çip); uyarı kodu başına günde bir Telegram (akd30_canli._uyar;
+gönderilemezse en az UYARI_ARALIK_SN sonraki turda yeniden, günde en çok UYARI_DENEME deneme).
 Geri alma: akd30_canli.tur içindeki 'nabiz' try bloğunu sil; başka yere yazmaz.
 """
 from __future__ import annotations
@@ -47,6 +48,12 @@ SITE_GEC_DK = 8
 #   kendisi karşılaştırılır, ek durum dosyası yok. Geri alma: DONMA_TUR = 10**6.
 DONMA = (10 * 60 + 5, 18 * 60)
 DONMA_TUR = 3
+# O6 W6 (16.12.2026): uyarı yalnız Telegram'a GİTTİYSE 'uyarildi'ya girer; gitmeyen kod sonraki turda yeniden denenir, kod başına
+#   günde en çok UYARI_DENEME başarısız deneme (ağ kesintisinde tur başına mesaj yağmuru olmasın). Geri alma: UYARI_DENEME = 1.
+UYARI_DENEME = 3
+# Denemeler arası en az UYARI_ARALIK_SN (tur p50 1 dk: aralıksız 3 deneme ~3 dk'lık DNS kopmasına sığardı). Aralık dolmadan gelen turda
+#   o kod denenmez, hakkı yanmaz; 3 deneme >= 10 dk'ya yayılır. Geri alma: UYARI_ARALIK_SN = 0.
+UYARI_ARALIK_SN = 300
 
 
 def _tatil() -> set:
@@ -231,12 +238,33 @@ def tur(an: str, log_yol: Path | None = None, uyar=None, simdi: dt.datetime | No
     eski = _oku(cikti) or {}
     sorun = kontrol(simdi, log_son=son, anahtar=anahtar, iki_onceki_t=eski.get("t0"), **kw)
     gun = simdi.date().isoformat()
-    uyarildi = set(eski.get("uyarildi", [])) if eski.get("gun") == gun else set()
+    ayni = eski.get("gun") == gun
+    uyarildi = set(eski.get("uyarildi", [])) if ayni else set()
+    # O6 W6: yalnız GİTMEYEN uyarının [başarısız deneme sayısı, son deneme epoch'u] (kod -> [n, t]), gün anahtarlı; boşsa alan yazılmaz
+    d0 = eski.get("deneme")
+    deneme = {}
+    for k, v in (d0.items() if ayni and isinstance(d0, dict) else ()):
+        if isinstance(v, list) and len(v) == 2 and isinstance(v[0], int) and isinstance(v[1], (int, float)):
+            deneme[k] = [v[0], v[1]]
+    st = round(simdi.timestamp())
+    birakti, gitmedi = [], False
     for s in sorun:
-        if s["kod"] not in uyarildi:
-            uyarildi.add(s["kod"])
-            if uyar:
-                uyar(f"nabız: {s['ne']} ({s['ayrinti']})")
-    cikti.write_text(json.dumps({"gun": gun, "an": an, "sorun": sorun, "uyarildi": sorted(uyarildi),
-                                 "t": round(simdi.timestamp(), 1), "t0": eski.get("t")}, ensure_ascii=False), encoding="utf-8")
-    return f"nabız {'✓' if not sorun else str(len(sorun)) + ' sorun'}"
+        k = s["kod"]
+        n, son_t = deneme.get(k, [0, 0])
+        if k in uyarildi or n >= UYARI_DENEME or gitmedi or (n and st - son_t < UYARI_ARALIK_SN):
+            continue   # bu turda bir gönderim düştüyse kalan kodlar denenmez (sayılmaz): ağ yokken her biri 60 sn'ye dek bekletmesin
+        # uyar False dönerse gitmedi (akd30_canli._uyar); None/True (eski sözleşme, testlerdeki list.append) = gitti
+        if uyar and uyar(f"nabız: {s['ne']} ({s['ayrinti']})") is False:
+            gitmedi = True
+            deneme[k] = [n + 1, st]
+            if n + 1 >= UYARI_DENEME:
+                birakti.append(k)
+            continue
+        uyarildi.add(k)
+    yaz = {"gun": gun, "an": an, "sorun": sorun, "uyarildi": sorted(uyarildi),
+           "t": round(simdi.timestamp(), 1), "t0": eski.get("t")}
+    if deneme:
+        yaz["deneme"] = deneme
+    cikti.write_text(json.dumps(yaz, ensure_ascii=False), encoding="utf-8")
+    ek = f"; uyarı {UYARI_DENEME} denemede gitmedi: {','.join(birakti)}" if birakti else ""
+    return f"nabız {'✓' if not sorun else str(len(sorun)) + ' sorun'}{ek}"

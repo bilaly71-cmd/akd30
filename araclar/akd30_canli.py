@@ -573,20 +573,26 @@ def _sonraki(aralik: float) -> dt.datetime:
     return max(s, dt.datetime.combine(simdi.date(), SEANS_BAS))
 
 
-def _uyar(m: str) -> None:
-    """Loga + Telegram'a bir satır; gönderim hatası döngüyü durdurmaz."""
+def _uyar(m: str) -> bool:
+    """Loga + Telegram'a bir satır; gönderim hatası döngüyü durdurmaz. Gittiyse True, gitmediyse False (16.12 O6 W6: nabız ve
+    A06 bayrağı kodu yalnız gidince 'uyarıldı' sayar). takas_radar.telegram.mesaj başarıda None döner, hatada istisna atar
+    (kurulum yok / Telegram ok=false: RuntimeError; ağ: URLError, TimeoutError): başarı = istisnasız dönüş."""
     _log(m)
     try:
         from takas_radar.telegram import mesaj
-        mesaj(f"AKD30 gün içi döngü: {m}")
+        return mesaj(f"AKD30 gün içi döngü: {m}") is not False
     except Exception as e:  # noqa: BLE001
         _log(f"uyarı gönderilemedi: {type(e).__name__}")
+        return False
 
 
 # A06 (16.12.2026): giriş düşünce (GirisYok) süreç sys.exit ile kapanıyor, görev 5 dk'da bir (PT5M, IgnoreNew) yeniden
 # başlatıp yine düşüyordu: Telegram'a hiçbir şey gitmiyor, gün kör geçiyordu. Düz _uyar 18:15'e dek ~100 mesaj atardı;
 # bu yüzden kalıcı, tarih anahtarlı bayrak: düşüş günde BİR kez, aynı gün ilk başarılı turda "düzeldi" BİR kez.
 GIRIS_BAYRAK = AKD / "veri" / "giris_yok.json"
+# O6 W6: Telegram gönderilemezse (_uyar False) 'uyarildi' geri alınır, sonraki yeniden başlatmada tekrar denenir; bayrakta
+#   'deneme' günde en çok GIRIS_DENEME. Geri alma: GIRIS_DENEME = 1 (eski "günde bir deneme, gitmese de bitti").
+GIRIS_DENEME = 3
 _giris = {"kontrol": False}
 
 
@@ -611,22 +617,29 @@ def _bayrak_yaz(yol: Path, d: dict) -> None:
 
 
 def giris_yok_uyar(e: BaseException, yol: Path = GIRIS_BAYRAK, simdi: dt.datetime | None = None) -> bool:
-    """GirisYok'ta çağrılır (süreç kapanmadan hemen önce). Bugün ilk kezse Telegram (True), değilse yalnız log (False).
-    Bayrak dosyası her denemeyi sayar (say/son): otopside kaç yeniden başlatmanın düştüğü görünür."""
+    """GirisYok'ta çağrılır (süreç kapanmadan hemen önce). Bugün ilk kezse Telegram (gittiyse True), değilse yalnız log (False).
+    Bayrak dosyası her denemeyi sayar (say/son): otopside kaç yeniden başlatmanın düştüğü görünür. Gönderilemezse
+    (_uyar False) 'uyarildi' boş kalır, sonraki yeniden başlatma tekrar dener; 'deneme' günde en çok GIRIS_DENEME."""
     simdi = simdi or dt.datetime.now()
     an = f"{simdi:%H:%M:%S}"
     d = _bayrak_oku(yol, simdi.date().isoformat())
     d["ilk"] = d.get("ilk") or an
     d["son"], d["say"], d["mesaj"] = an, int(d.get("say") or 0) + 1, str(e)[:200]
-    gonder = not d.get("uyarildi")
-    if gonder:
-        d["uyarildi"], d["duzeldi"] = an, None
+    gonder = not d.get("uyarildi") and int(d.get("deneme") or 0) < GIRIS_DENEME
+    if gonder:   # damga gönderimden ÖNCE yazılır: süreç gönderim sırasında ölürse tekrar yağmuru olmasın
+        d["uyarildi"], d["duzeldi"], d["deneme"] = an, None, int(d.get("deneme") or 0) + 1
     _bayrak_yaz(yol, d)
-    if gonder:
-        _uyar(f"giriş yok, sayfa güncellenmiyor: {str(e)[:160]} Görev 5 dk'da bir yeniden dener; bu uyarı bugün bir kez.")
-    else:
-        _log(f"giriş yok (bugün {d['say']}. deneme; Telegram {d['uyarildi']}'de gitti, tekrar yok)")
-    return gonder
+    if not gonder:
+        _log(f"giriş yok (bugün {d['say']}. deneme; Telegram {d['uyarildi']}'de gitti, tekrar yok)" if d.get("uyarildi") else
+             f"giriş yok (bugün {d['say']}. deneme; Telegram {d.get('deneme')} denemede gitmedi, tekrar yok)")
+        return False
+    if _uyar(f"giriş yok, sayfa güncellenmiyor: {str(e)[:160]} Görev 5 dk'da bir yeniden dener; bu uyarı bugün bir kez.") is False:
+        d["uyarildi"] = None
+        _bayrak_yaz(yol, d)
+        _log(f"giriş uyarısı gitmedi ({d['deneme']}/{GIRIS_DENEME}); "
+             + ("sonraki yeniden başlatmada tekrar denenir" if d["deneme"] < GIRIS_DENEME else "bugün tekrar yok"))
+        return False
+    return True
 
 
 def giris_duzeldi(yol: Path = GIRIS_BAYRAK, simdi: dt.datetime | None = None) -> bool:

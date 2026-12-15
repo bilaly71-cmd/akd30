@@ -11,6 +11,8 @@ Veri
 Kurallar (gelecegi gormez): karar dakikasi m'de yalniz <=m veri; giris m+1 dk fiyati (+ maliyet); stop/hedef 1 dk kapanis
 yolunda (1 dk mumda yalniz kapanis var -> stop asimi kapanisla, kayma ayri maliyetle); 18:00 sonrasi giris yok.
 Maliyet: gidis-donus TABAN 10 bp, STRES 20 bp. Istatistik: gun kumeli t (gun ortalamalari uzerinden), iki yari, isabet, PF.
+16.12 W5 (D04 + D10) EK: hisse basi kayma veri/islem_maliyet.json'dan (komisyon + 1 fiyat adimi, giris fiyatina gore;
+sozlesme yoksa eski 10 bp / stres 20 bp); ozet'e naif tN, gun portfoyu gp_bp/tG ve kayma-net kn_* alanlari. Eski alanlar aynen.
 """
 from __future__ import annotations
 
@@ -29,8 +31,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 KOK = Path("C:/dev/takas-analiz/data/raw")
 KARNE = KOK / "akd30_karne"
 TV5 = Path("C:/dev/robot/data/raw/5dk")
-MALIYET = 10.0      # bp gidis-donus (komisyon + kayma), taban
+MALIYET = 10.0      # bp gidis-donus (komisyon + kayma), ESKI taban
 STRES = 20.0
+# 16.12 W5 (D04): MALIYET/STRES KARAR YOLUNDA -> SABIT kalir: sinyal_f1..f5 kapilari (G4 "10 bp sonrasi > 0, 20 bp stres >= 0",
+# G7, G8, hukum RED/BELIRSIZ), islem().R ve ozet() varsayilani; ON_KAYIT sinyal_0312:24,43-45 (F1T hakemi = 10 bp sonrasi t_gun
+# + fazla). Degerleri = islem_maliyet.json eski_net_bp / max(stres_bp) (test_sinyal_w5 denetler). Sozlesmenin hisse basi kaymasi
+# (komisyon + fiyat adimi, giris fiyatindan) yalniz YENI rapor alanlarina girer: kayma_bp, R_kn, ozet tN/gp_bp/tG/kn_*/stres_gp.
+SOZLESME = Path(__file__).resolve().parents[1] / "veri" / "islem_maliyet.json"
+try:   # salt okunur olcu modulu (kayma_bp); yoksa/bozuksa eski 10/20 bp, istisna atmaz (canli dongu durmaz)
+    import karne_olcu as _KO  # noqa: E402
+except Exception:  # noqa: BLE001
+    _KO = None
 ACILIS, KAPANIS, SON_GIRIS = 600, 1080, 1075   # 10:00, 18:00, 17:55
 YABANCI = ("MLB", "DEU", "JPM", "CIT", "HSY", "MSA", "GSI", "BOF")   # yabanci/kurumsal agirlikli araci kodlar (var olan)
 DISLA_GUN = {"2026-11-17"}
@@ -234,6 +245,37 @@ def akis(sd: dict, m: int, pencereler=(5, 15, 30)) -> dict:
     return o
 
 
+# ---------------------------------------------------------------- maliyet sozlesmesi (16.12 W5, D04)
+@functools.lru_cache(maxsize=1)
+def sozlesme() -> dict | None:
+    """veri/islem_maliyet.json. Okunamaz ya da gerekli alan eksikse None (-> eski 10/20 bp). Hata atmaz."""
+    try:
+        S = json.loads(SOZLESME.read_text(encoding="utf-8"))
+        float(S["komisyon_bp"]), float(S["kayma"]["gidis_donus_adim"]), [float(s) for s in S["stres_bp"]]
+        return S if S["fiyat_adim_tablosu"] else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def kayma(fiyat) -> float | None:
+    """Gidis-donus islem maliyeti bp = komisyon + kayma_bp(giris fiyati) (karne_olcu). Sozlesme/olcu modulu yoksa MALIYET (10).
+    Sozlesme var ama fiyat gecersizse None (ozet gunun medyanina degil, tum kayitlarin medyanina dusurur: karne_olcu.olcu gibi)."""
+    S = sozlesme()
+    if S is None or _KO is None:
+        return MALIYET
+    try:
+        k = _KO.kayma_bp(float(fiyat), S) if fiyat is not None else None
+        return None if k is None else float(S["komisyon_bp"]) + float(k)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def stres_listesi() -> list[float]:
+    """Sabit bp stres basamaklari: sozlesmeden (0/5/10/15/20); yoksa eski [MALIYET, STRES]."""
+    S = sozlesme()
+    return [float(s) for s in S["stres_bp"]] if S else [MALIYET, STRES]
+
+
 # ---------------------------------------------------------------- simulasyon
 def islem(sd: dict, m: int, yon: int, stop_bp: float | None = None, hedef_R: float | None = None,
           ufuk: int | str = 60, iz_bp: float | None = None) -> dict | None:
@@ -284,8 +326,11 @@ def islem(sd: dict, m: int, yon: int, stop_bp: float | None = None, hedef_R: flo
             return None
     o = {"brut_bp": brut, "fazla_bp": brut - xr, "mae": dip, "mfe": tepe, "sure": cik_i - m - 1, "neden": neden,
          "giris": float(e)}
+    k = kayma(float(e))
+    o["kayma_bp"] = k                      # 16.12 W5 rapor alani (karar yolu degil)
     if stop_bp:
-        o["R"] = (brut - MALIYET) / stop_bp
+        o["R"] = (brut - MALIYET) / stop_bp                                 # aynen: sinyal_f* G4 'R ort'
+        o["R_kn"] = (brut - (MALIYET if k is None else k)) / stop_bp        # kayma-net R (rapor)
     return o
 
 
@@ -301,6 +346,9 @@ def gun_t(x: list[float], g: list[str]) -> tuple[float, int]:
     return (st.mean(gm) / (s / math.sqrt(len(gm))) if s > 0 else float("nan")), len(gm)
 
 
+OZET_ESKI = ("n", "gun", "net_bp", "medyan", "t_gun", "isabet", "pf", "y1", "y2", "stres_bp", "gun_arti")   # 16.12 oncesi alanlar
+
+
 def ozet(islemler: list[dict], alan: str = "brut_bp", maliyet: float = MALIYET) -> dict:
     """islemler: her biri {'gun', alan, ...}. Net = alan - maliyet. Gun kumeli t, iki yari, isabet, PF, stres."""
     x = [r[alan] - maliyet for r in islemler if r.get(alan) is not None]
@@ -314,11 +362,48 @@ def ozet(islemler: list[dict], alan: str = "brut_bp", maliyet: float = MALIYET) 
     b = [v for v, d in zip(x, g) if d >= yari]
     kaz, kay = sum(v for v in x if v > 0), -sum(v for v in x if v < 0)
     stres = [v - (STRES - maliyet) for v in x]
-    return {"n": len(x), "gun": ng, "net_bp": round(st.mean(x), 1), "medyan": round(st.median(x), 1),
-            "t_gun": round(t, 2) if t == t else None, "isabet": round(100 * sum(v > 0 for v in x) / len(x)),
-            "pf": round(kaz / kay, 2) if kay else None, "y1": round(st.mean(a), 1) if a else None,
-            "y2": round(st.mean(b), 1) if b else None, "stres_bp": round(st.mean(stres), 1),
-            "gun_arti": sum(1 for d in gs if st.mean([v for v, e in zip(x, g) if e == d]) > 0)}
+    o = {"n": len(x), "gun": ng, "net_bp": round(st.mean(x), 1), "medyan": round(st.median(x), 1),
+         "t_gun": round(t, 2) if t == t else None, "isabet": round(100 * sum(v > 0 for v in x) / len(x)),
+         "pf": round(kaz / kay, 2) if kay else None, "y1": round(st.mean(a), 1) if a else None,
+         "y2": round(st.mean(b), 1) if b else None, "stres_bp": round(st.mean(stres), 1),
+         "gun_arti": sum(1 for d in gs if st.mean([v for v, e in zip(x, g) if e == d]) > 0)}
+    # 16.12 W5 EK alanlar (D10 birim + D04 maliyet). Yukaridakiler AYNEN: sinyal_f* kapilari ve F1T hakemi onlari okur.
+    gp = _gun_port(x, g)
+    o.update(tN=_r2(_t(x)), gp_bp=round(st.mean(gp), 1), tG=_r2(_t(gp)))
+    if alan.endswith("_bp"):
+        R = [r for r in islemler if r.get(alan) is not None]
+        ham = [float(r[alan]) for r in R]
+        ks = [r["kayma_bp"] if r.get("kayma_bp") is not None else kayma(r.get("giris")) for r in R]
+        var = [k for k in ks if k is not None]
+        yedek = st.median(var) if var else MALIYET
+        ks = [yedek if k is None else float(k) for k in ks]
+        kn = [h - k for h, k in zip(ham, ks)]
+        kgp, hgp = _gun_port(kn, g), _gun_port(ham, g)
+        o.update(kayma_ort=round(st.mean(ks), 1), kn_bp=round(st.mean(kn), 1), kn_gp_bp=round(st.mean(kgp), 1),
+                 kn_tG=_r2(_t(kgp)), kn_tN=_r2(_t(kn)), kn_isabet=round(100 * sum(v > 0 for v in kn) / len(kn)),
+                 stres_gp=[{"bp": s, "net": round(st.mean(hgp) - s, 1), "tG": _r2(_t([v - s for v in hgp]))}
+                           for s in stres_listesi()])
+    return o
+
+
+def _gun_port(x: list[float], g: list[str]) -> list[float]:
+    """Gun portfoyu (D10): her gunun olaylarinin esit agirlikli ortalamasi, gun sirasiyla (karne_olcu.gun_portfoyu ile ayni)."""
+    by: dict[str, list[float]] = {}
+    for v, d in zip(x, g):
+        by.setdefault(d, []).append(v)
+    return [st.mean(by[d]) for d in sorted(by)]
+
+
+def _t(x: list[float]) -> float | None:
+    """ort / (sd / sqrt n), sd ddof=1 (karne_olcu.t_ort ile ayni). Gun serisinde tG, olay serisinde tN."""
+    if len(x) < 2:
+        return None
+    s = st.stdev(x)
+    return st.mean(x) / (s / math.sqrt(len(x))) if s > 0 else None
+
+
+def _r2(v: float | None) -> float | None:
+    return None if v is None or v != v else round(v, 2)
 
 
 def kapi_t(deneme: int) -> float:

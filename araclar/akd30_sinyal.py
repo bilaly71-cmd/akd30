@@ -8,6 +8,7 @@ Akış (her canlı turda, akd30_canli.tur içinden; hata döngüyü durdurmaz):
      (kayda girer, puanlanır, bağırmaz). Kitaplık kararı: kanıtsız sinyal bağırmaz.
   4. Açık sinyaller takip edilir (stop / hedef / iz / zaman / 18:00), kapanınca veri/sinyal_kayit.jsonl'a yazılır.
   5. Canlı karne (aile × seviye: n, net bp, isabet, gün kümeli t) = ileri test hakemi; çıktı akd30_pano/smot.json → portal gövdesi 'smot'.
+     16.12 W5: her satıra 'manset' (XU030 fazlası kayma-net, gün portföyü, maliyet veri/islem_maliyet.json) eklendi; hakem alanları aynen.
 Gelecek görme yok: karar m'de ≤m veri, giriş m+1 dk fiyatı (kayıtta 'giris' bir sonraki turda doldurulur, ilk fiyat = m+1).
 Elle: python akd30_sinyal.py replay 2026-12-02   (geçmiş günü dakika dakika oynatır; backtest = canlı eşliği)
       python akd30_sinyal.py karne               (canlı karne)
@@ -280,12 +281,26 @@ def takip(s: dict, sd: dict, m: int) -> None:
             return
 
 
+def _kayma(giris) -> float | None:
+    """Sozlesmeden hisse basi gidis-donus kayma bp (sinyal_lab.kayma; sozlesme yoksa 10). Hata -> None: kapanis kaydi yine yazilir."""
+    try:
+        return L.kayma(giris)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def kapat(s: dict, sd: dict, i: int, neden: str) -> None:
     q = _fiyat(sd, i) or s["giris"]
     x = float(sd["X"][i]) if sd["X"][i] == sd["X"][i] else s["x_giris"]
     brut = s["yon"] * 1e4 * (q / s["giris"] - 1)
+    fz = brut - s["yon"] * 1e4 * (x / s["x_giris"] - 1)
+    k = _kayma(s["giris"])
     s.update(durum="kapandi", cikis=q, cikis_m=i, neden_cikis=neden, brut_bp=round(brut, 1),
-             fazla_bp=round(brut - s["yon"] * 1e4 * (x / s["x_giris"] - 1), 1), net_bp=round(brut - L.MALIYET, 1))
+             fazla_bp=round(fz, 1), net_bp=round(brut - L.MALIYET, 1),
+             # 16.12 W5 EK (rapor): net_bp ESKI 10 bp tabaninda kalir (kayit dosyasinda iki anlam karismasin; D07/D05 muhru:
+             # yalniz yeni alan). Ayni (kayma) taban: net_kn_bp = brut - kayma, fazla_kn_bp = XU030 fazlasi - kayma (manset).
+             kayma_bp=None if k is None else round(k, 1), net_kn_bp=None if k is None else round(brut - k, 1),
+             fazla_kn_bp=None if k is None else round(fz - k, 1))
     with KAYIT.open("a", encoding="utf-8") as f:
         f.write(json.dumps({k: v for k, v in s.items() if k not in ("son_i",)}, ensure_ascii=False) + "\n")
 
@@ -374,7 +389,8 @@ def tur(an: str | None = None) -> str:
 
 def _kisa(s: dict) -> dict:
     return {k: s.get(k) for k in ("id", "aile", "hs", "yon", "an", "seviye", "hukum", "giris", "stop_bp", "hedef_R",
-                                   "ufuk", "neden", "anlik_bp", "mfe", "mae", "neden_cikis", "net_bp", "fazla_bp")}
+                                   "ufuk", "neden", "anlik_bp", "mfe", "mae", "neden_cikis", "net_bp", "fazla_bp",
+                                   "fazla_kn_bp", "kayma_bp")}
 
 
 def yaz(d: dict) -> None:
@@ -387,8 +403,24 @@ def yaz(d: dict) -> None:
     CIKTI.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":"), default=float), encoding="utf-8")
 
 
+def manset(v: list[dict]) -> dict | None:
+    """16.12 W5 (D03 + D04 + D10) karne MANŞETİ (yalnız gösterim/rapor): XU030 fazlası kayma-net, gün portföyü ortalaması + tG;
+    ham (kıyassız) kayma-net ikinci satır. Hiçbir karar/kapı/Telegram bunu okumaz. Hata → None (döngü durmaz)."""
+    try:
+        f, b = L.ozet(v, "fazla_bp", 0.0), L.ozet(v, "brut_bp", 0.0)
+        if "kn_gp_bp" not in f:
+            return {"n": f.get("n")}
+        return {"birim": "XU030 fazlası, kayma-net, gün portföyü", "net_bp": f["kn_gp_bp"], "tG": f["kn_tG"],
+                "tN": f["kn_tN"], "n": f["n"], "gun": f["gun"], "isabet": f["kn_isabet"], "kayma_ort": f["kayma_ort"],
+                "ham_bp": b["kn_gp_bp"], "ham_tG": b["kn_tG"]}
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def karne(yol: Path = KAYIT) -> dict:
-    """Canlı (ileri) karne: aile × seviye; net bp (10 bp maliyet sonrası), isabet, gün kümeli t."""
+    """Canlı (ileri) karne: aile × seviye. 'manset' = XU030 fazlası kayma-net (gün portföyü, 16.12 W5; gösterim).
+    Üst düzey alanlar AYNEN eski hakem: net bp (ham, 10 bp maliyet sonrası), isabet, gün kümeli t + 'fazla' (brüt fazla ort);
+    ON_KAYIT sinyal_0312:43-45 F1T terfi hakemi bunları okur (t ≥ 3 ve fazla > 0), değiştirilmez."""
     R = []
     if yol.exists():
         for ln in yol.read_text(encoding="utf-8").splitlines():
@@ -401,7 +433,10 @@ def karne(yol: Path = KAYIT) -> dict:
         if r.get("kaynak") == "replay":
             continue
         out.setdefault(f"{r['aile']}|{r['seviye']}", []).append(r)
-    return {k: L.ozet(v, "brut_bp") | {"fazla": L.ozet(v, "fazla_bp", 0.0).get("net_bp")} for k, v in out.items()}
+    def _hakem(v: list[dict]) -> dict:   # eski alan kümesi birebir (ozet'in 16.12 ek alanları smot.json'a taşınmaz)
+        o = L.ozet(v, "brut_bp")
+        return {a: o[a] for a in L.OZET_ESKI if a in o} | {"fazla": L.ozet(v, "fazla_bp", 0.0).get("net_bp")}
+    return {k: {"manset": manset(v)} | _hakem(v) for k, v in out.items()}
 
 
 # ---------------------------------------------------------------- geçmiş günü oynat (canlı = backtest eşliği)
@@ -434,7 +469,8 @@ if __name__ == "__main__":
             print(f"  {s['an']} {s['aile']} {s['hs']:<6} {'AL ' if s['yon'] > 0 else 'SAT'} {s['seviye']:<7} "
                   f"net {s['net_bp']:+.1f} bp ({s['neden_cikis']}) {s['neden']}")
         if K:
-            print(L.ozet([dict(s) for s in K], "brut_bp"))
+            print("manşet (XU030 fazlası kayma-net, gün portföyü):", manset([dict(s) for s in K]))
+            print("ham (10 bp eski taban):", L.ozet([dict(s) for s in K], "brut_bp"))
     elif a and a[0] == "karne":
         print(json.dumps(karne(), ensure_ascii=False, indent=1))
     elif a and a[0] in ("-h", "--help"):

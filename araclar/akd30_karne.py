@@ -47,6 +47,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -54,6 +55,11 @@ AKD = Path(__file__).resolve().parents[1]   # bu depo (kod)
 KOK = Path(__import__("os").environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))   # veri + takas_radar paketi
 sys.path.insert(0, str(AKD / "araclar"))
 import akd30_anlik  # noqa: E402
+
+try:   # 16.12 (W5 bağlama 6): gün portföyü + kayma ölçüsü tek kaynaktan; yoksa yeni alanlar yazılmaz, karne aynen sürer
+    import karne_olcu as _KO  # noqa: E402
+except Exception:  # noqa: BLE001
+    _KO = None
 
 ANLIK = KOK / "data/raw/anlik"
 PANO = KOK / "data/raw/akd30_pano"
@@ -71,6 +77,54 @@ FIYAT_TOL = 3
 KAPANIS_DK = 18 * 60          # sürekli işlem 18:00'de biter; veri bunu geçtiyse ya da saat 18:15'i geçtiyse gün kapalı
 MIN_N = 20
 SURUM = 1
+SOZLESME = AKD / "veri/islem_maliyet.json"   # D04 maliyet sözleşmesi (karne_olcu.SOZLESME ile aynı dosya)
+_SZ: dict = {}
+
+
+def _sozlesme() -> dict | None:
+    """islem_maliyet.json (mtime önbellekli, 5 dk döngüde her grup için yeniden okunmaz). Okunamazsa None:
+    `kayma_net_bp` yazılmaz, `bp`/`tG` ve eski % alanları aynen."""
+    try:
+        mt = SOZLESME.stat().st_mtime
+        if _SZ.get("mt") != mt:
+            S = json.loads(SOZLESME.read_text(encoding="utf-8"))
+            float(S["komisyon_bp"]), S["kayma"]["gidis_donus_adim"], S["fiyat_adim_tablosu"][0]   # biçim sınaması
+            _SZ.clear()
+            _SZ.update(mt=mt, S=S)
+        return _SZ["S"]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _maliyet_alanlari(fz: list[dict], u: str) -> dict:
+    """16.12 (W5 bağlama 6, karne_olcu.olcu ile aynı tanım): XU030'a göre yönlü fazla getiri, bp, GÜN PORTFÖYÜ birimi.
+    bp = günlerin (gün içi eşit ağırlıklı) ortalaması · kayma_net_bp = aynısı, olay başı (fz − komisyon − kayma)
+    ile; kayma = gidiş-dönüş fiyat adımı, alarm fiyatından (yoksa grubun medyanı) · tG = gün serisi brüt t'si (<2 gün
+    None → yazılmaz). Eski `ort_fazla_yonlu` (% , olay ortalaması) yanında durur, değişmez. Gün: satırın `gun`
+    alanı (çok gün özetinde coklu_ozet yazar), yoksa tek gün. Hata → {} (karne yazımı durmaz)."""
+    if _KO is None or not fz:
+        return {}
+    try:
+        ol = [{"gun": r.get("gun") or "", "fz": (1 if r["yon"] == "yukari" else -1) * float(r["u"][u]["fazla"]) * 100,
+               "fiyat": r.get("fiyat")} for r in fz]
+        gm = list(_KO.gun_portfoyu(ol, "fz").values())
+        o = {"bp": round(sum(gm) / len(gm), 1)}
+        t = _KO.t_ort(gm)
+        if t is not None:
+            o["tG"] = round(t, 2)
+        S = _sozlesme()
+        if S is not None:
+            ks = [_KO.kayma_bp(x["fiyat"], S) if isinstance(x["fiyat"], (int, float)) else None for x in ol]
+            var = [k for k in ks if k is not None]
+            yedek = statistics.median(var) if var else 0.0   # karne_olcu.olcu: eksik kayma = medyan
+            kom = float(S["komisyon_bp"])
+            for x, k in zip(ol, ks):
+                x["kn"] = x["fz"] - kom - (k if k is not None else yedek)
+            kn = list(_KO.gun_portfoyu(ol, "kn").values())
+            o["kayma_net_bp"] = round(sum(kn) / len(kn), 1)
+        return o
+    except Exception:  # noqa: BLE001
+        return {}
 
 YON = {"alis_satisa": -1, "ani_satis": -1, "satis_alisa": 1, "ani_alis": 1}
 # 17.11 (T3-3) eşleme düzeltmesi: ta_akd / ta alarmlarının beklenen yönü alarmın `ta.yon` alanında gelir
@@ -452,6 +506,7 @@ def _ozet_grup(sonuclar: list[dict], u: str) -> dict:
         o["n_fazla"] = len(fz)
         o["isabet_fazla_pct"] = round(100 * sum(1 for r in fz if r["u"][u]["isabet_fazla"]) / len(fz), 1)
         o["ort_fazla_yonlu"] = round(sum(r["u"][u]["fazla"] * yon(r) for r in fz) / len(fz), 3)
+        o.update(_maliyet_alanlari(fz, u))   # 16.12 W5: bp · kayma_net_bp · tG (gün portföyü), % alanları aynen
     o["son_fiyat"] = sum(1 for r in p if r["u"][u]["durum"] == "son_fiyat")
     # C: ters yön isabeti (nötr hariç) + tek yönlü binom
     o["ters"] = np_ - isabet
@@ -559,12 +614,17 @@ def cfar_ozet(sonuclar: list[dict], u: str) -> dict:
 # ---------------------------------------------------------------- ana iş
 _PANO_ALAN = ("n", "isabet", "n_puan", "isabet_pct", "notr", "ort_getiri", "ort_yonlu", "n_fazla", "isabet_fazla_pct",
              "ort_fazla_yonlu", "son_fiyat", "yetersiz", "kontra")
+# 16.12 W5: XU030 fazlası bp, gün portföyü (_maliyet_alanlari). Panoda YALNIZ genel/genel_canli/genel_olay
+# satırlarında (w5=True): hafif gövde 40 KB gzip bütçesinde ~370 B pay vardı, her gruba yazınca +656 B aşıyordu
+# (ölçüm 16.12, 15.12 verisi). Tip/trend/cfar/tip_kurum düzeyi arşivde (data/raw/akd30_karne/<GUN>.json ozet) tam.
+_W5_ALAN = ("bp", "kayma_net_bp", "tG")
 
 
-def _kisa(o: dict, tip: bool = False, es: bool = False) -> dict:
+def _kisa(o: dict, tip: bool = False, es: bool = False, w5: bool = False) -> dict:
     """Portal için grup özeti (yük ölçülü): eski alanlar + kontra; tip düzeyinde p_ters, es=True ise (yalnız 30′)
-    es [ort, ort_y, d, n_d]. ters = n_puan − isabet ve yorum cümlesi arayüzde kurulur; tam ayrıntı + yorum arşivde."""
-    k = {a: o[a] for a in _PANO_ALAN if a in o}
+    es [ort, ort_y, d, n_d]. ters = n_puan − isabet ve yorum cümlesi arayüzde kurulur; tam ayrıntı + yorum arşivde.
+    w5=True: bp / kayma_net_bp / tG eklenir (yalnız genel satırları)."""
+    k = {a: o[a] for a in _PANO_ALAN + (_W5_ALAN if w5 else ()) if a in o}
     if tip:
         if "p_ters" in o:
             k["p_ters"] = o["p_ters"]
@@ -594,7 +654,7 @@ def coklu_ozet() -> dict:
     for p in sorted(ARSIV.glob("*.json")):
         d = _oku(p)
         if d and d.get("sonuclar"):
-            hepsi += d["sonuclar"]
+            hepsi += [dict(r, gun=d["gun"]) for r in d["sonuclar"]]   # 16.12 W5: gün portföyü için gün etiketi (kopya)
             gunler.append(d["gun"])
     return {"gunler": gunler, "n_alarm": len(hepsi), "ozet": ozet(hepsi)}
 
@@ -621,16 +681,17 @@ def guncelle(gun: str | None = None, replay: bool = False) -> str:
                              ({"cfar": r["cfar"]} if r.get("cfar") else {}) |
                              {"u": {u: {k: v for k, v in s.items() if k in ("durum", "getiri", "fazla", "isabet")}
                                     for u, s in r["u"].items()}} for r in sonuclar],
-                "gun_ozet": {u: {"genel": _kisa(o["genel"]), "genel_canli": _kisa(o["genel_canli"]), "n_replay": o["n_replay"],
-                                 "genel_olay": _kisa(o["genel_olay"]), "n_olay": o["n_olay"],
+                "gun_ozet": {u: {"genel": _kisa(o["genel"], w5=True), "genel_canli": _kisa(o["genel_canli"], w5=True),
+                                 "n_replay": o["n_replay"],
+                                 "genel_olay": _kisa(o["genel_olay"], w5=True), "n_olay": o["n_olay"],
                                  "genel_ilk": _kisa(o["genel_ilk"]),
                                  "tip": {t: _kisa(x, True, u == "30") for t, x in o["tip"].items()},
                                  "trend": {t: _kisa(x) for t, x in o["trend"].items()}, "bekliyor": o["bekliyor"],
                                  "cfar": _cfar_kisa(o.get("cfar"))}
                              for u, o in gun_ozet.items()},
                 "cok_gun": {"gunler": cok["gunler"], "n_alarm": cok["n_alarm"],
-                            "ozet": {u: {"genel": _kisa(o["genel"]), "genel_canli": _kisa(o["genel_canli"]),
-                                         "genel_olay": _kisa(o["genel_olay"]), "n_olay": o["n_olay"],
+                            "ozet": {u: {"genel": _kisa(o["genel"], w5=True), "genel_canli": _kisa(o["genel_canli"], w5=True),
+                                         "genel_olay": _kisa(o["genel_olay"], w5=True), "n_olay": o["n_olay"],
                                          "tip": {t: _kisa(x, True, u == "30") for t, x in o["tip"].items()},
                                          "tip_kurum": {t: _kisa(x) for t, x in o["tip_kurum"].items()},
                                          "cfar": _cfar_kisa(o.get("cfar"))}

@@ -33,7 +33,18 @@ PENCERE_DK = 60         # aynı (hisse, kurum, aile, taraf) alarmları: önceki 
 KISA_MAX = 90
 OLAY_MAX = 60
 UFUK = "30"             # karne ufku (+30 dk; gun_sonu ve sayfa karnesiyle aynı)
-KANIT_GUN, KANIT_ISABET, MALIYET_BP = 20, 70.0, 20.0
+def _sozlesme_bp(yedek: float = 20.0) -> float:
+    """16.12 (W5 bağlama 7): gidiş-dönüş maliyet tabanı = veri/islem_maliyet.json `stres_bp` en büyüğü (bugün 20 bp,
+    sözleşmenin stres satırı). Yeni anahtar yok; dosya yok/bozuk/boş liste → eski elle sabit 20 bp."""
+    try:
+        v = float(max(json.loads((AKD / "veri/islem_maliyet.json").read_text(encoding="utf-8"))["stres_bp"]))
+        return v if 0 < v < 1e4 else yedek
+    except Exception:  # noqa: BLE001
+        return yedek
+
+
+KANIT_GUN, KANIT_ISABET = 20, 70.0
+MALIYET_BP = _sozlesme_bp()   # etiket() 'kanıt' eşiği: fazla_bp > 20 (karar sayısı aynı, kaynağı sözleşme; okunamazsa 20)
 HARIC_GUN = {"2026-11-17"}
 
 # tip ailesi: yalnız aynı tarafa işaret eden kurum akışı alarmları birleşir (dönüş kademeleri + ani akış)

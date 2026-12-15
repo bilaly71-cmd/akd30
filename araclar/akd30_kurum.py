@@ -49,7 +49,17 @@ SINIF_YUZDE = (10, 30, 70, 90)         # BigDist < p10 ≤ Dist < p30 ≤ Notr �
 # Blok
 BLOK_PAY, BLOK_ESIT, BLOK_GUN, BLOK_TL = 0.30, 0.10, 20, 5e6   # BLOK_TL: küçük tahtada 1-2 mn TL gürültüsü (RALYH) blok sayılmasın
 SICRAMA = 0.25                         # |günlük getiri| > %25 → sermaye işlemi şüphesi, getiri ölçümünden dışla
-MALIYET_GD = 0.002                     # gidiş-dönüş maliyet varsayımı
+def _sozlesme_bp(yedek: float = 20.0) -> float:
+    """16.12 (W5 bağlama 7): gidiş-dönüş maliyet tabanı = veri/islem_maliyet.json `stres_bp` en büyüğü (bugün 20 bp,
+    sözleşmenin stres satırı). Yeni anahtar yok; dosya yok/bozuk/boş liste → eski elle sabit 20 bp."""
+    try:
+        v = float(max(json.loads((AKD / "veri/islem_maliyet.json").read_text(encoding="utf-8"))["stres_bp"]))
+        return v if 0 < v < 1e4 else yedek
+    except Exception:  # noqa: BLE001
+        return yedek
+
+
+MALIYET_GD = _sozlesme_bp() / 1e4      # gidiş-dönüş maliyet varsayımı (0,002 = 20 bp, sözleşmeden; okunamazsa 20)
 
 _ONBELLEK: dict = {"imza": None, "veri": None}
 
