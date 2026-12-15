@@ -1,14 +1,14 @@
 {
- "surum": 1,
- "tarih": "2026-12-03",
+ "surum": 2,
+ "tarih": "2026-12-15",
  "kaynak": "_notlar/akd30/sinyal_0312 (F1-F5 raporlari, ON_KAYIT.md)",
- "not": "Hicbir aile kapidan gecmedi (F1-F4 RED, F5 BELIRSIZ) -> hepsi IZLEME: kayda girer, canli karnede puanlanir, bagirmaz. Terfi: ILERI_TEST karti 20 canli islem gunu + kapi.",
+ "not": "Hicbir aile kapidan gecmedi (F1-F4 RED, F5 BELIRSIZ) -> hepsi IZLEME: kayda girer, canli karnede puanlanir, bagirmaz. Terfi: ILERI_TEST karti 20 canli islem gunu + kapi. | 15.12: F1 ileri veride de RED (C-AKD30-SINYAL-REPLAY-1512) -> aktif:false.",
  "aileler": {
   "F1": {
-   "aktif": true,
+   "aktif": false,
    "tur": "alarm",
    "hukum": "RED",
-   "ozet": "alarm + acilis araligi teyidi (AL), kesif t 0,68",
+   "ozet": "alarm + acilis araligi teyidi (AL); kesif t 0,68; ileri 03-14.12 replay net -20 bp gun-t -6,2 -> KAPALI (15.12)",
    "yonler": [
     1
    ],
