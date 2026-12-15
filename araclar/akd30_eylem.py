@@ -9,6 +9,7 @@ kurum × pay kovası hücreleri, kopya) · A1_KAYIT.md H1 (ön kayıtlı yön) �
 
 Öncelik (hisse başına ilk eşleşen kazanır):
   1. G1 + kosmus, son 60 dk                → "Kâr al: koşmuş + patlama (60 dk)"                       [#]
+     YALNIZ G1 kitap karnesi "tutuyor" iken (16.12 Bilal: belirsizde susar → hisse alttaki sıraya düşer).
   2. IYM hücresi (🟢/🟡, n ≥ 30, ön kayıtlı yön) → "İş %p alıcı: 5 gün zayıf eğilim" / "İş %p satıcı: 5 gün güçlü eğilim"
   3. MLB yalnız ALIM hücresi                → "BofA %p alıcı: yarın listede (hisse seçimi)"  (MLB satışı bilgi taşımıyor)
   4. G2 Midas metaemir, son 15 dk           → "Midas topluyor: 15 dk bekle"                             [~]
@@ -137,26 +138,39 @@ def _egilim(ad: str, p: float, taraf: str, y: int, ufuk: str) -> str:
     return _kes(f"{ad[:12]} %{_yz(p)} {'alıcı' if taraf == 'al' else 'satıcı'}: {ufuk} {'güçlü' if y > 0 else 'zayıf'} eğilim")
 
 
-_MLB_KAPI: dict = {}
+_KARNE_KAPI: dict = {}
+
+
+def _kitap_durum(kod: str) -> str | None:
+    """Kitap karnesinde kuralın durumu (izleme / belirsiz / tutuyor / tutmuyor). Süreç başına günde bir okunur,
+    tüm kurallar tek okumada; hata → None."""
+    import datetime as _dt
+    g = _dt.date.today().isoformat()
+    if _KARNE_KAPI.get("gun") != g:
+        try:
+            import akd30_kitap
+            _KARNE_KAPI.update(gun=g, v={k: d.get("durum") for k, d in akd30_kitap.karne().items()})
+        except Exception:  # noqa: BLE001
+            _KARNE_KAPI.update(gun=g, v={})
+    return _KARNE_KAPI["v"].get(kod)
 
 
 def mlb_karne_tutmuyor() -> bool:
     """15.12.2026: kitap L1 (BofA listesi) ileri karnesi ≥20 günde 'tutmuyor' ise (28 gün, XU030'a −12 bp, evrene ≈0)
-    "BofA alıcı: yarın listede" notu basılmaz; karne düzelirse kendiliğinden geri gelir. Günde bir okunur, hata → False."""
-    import datetime as _dt
-    g = _dt.date.today().isoformat()
-    if _MLB_KAPI.get("gun") != g:
-        try:
-            import akd30_kitap
-            _MLB_KAPI.update(gun=g, v=akd30_kitap.karne().get("L1", {}).get("durum") == "tutmuyor")
-        except Exception:  # noqa: BLE001
-            _MLB_KAPI.update(gun=g, v=False)
-    return bool(_MLB_KAPI["v"])
+    "BofA alıcı: yarın listede" notu basılmaz; karne düzelirse kendiliğinden geri gelir. Hata → False."""
+    return _kitap_durum("L1") == "tutmuyor"
+
+
+def g1_karne_tutuyor() -> bool:
+    """16.12.2026 Bilal: "G1 notu belirsizde sussun". "Kâr al" notu yalnız G1 kitap karnesi 'tutuyor' iken basılır
+    (keşif sonrası ≥20 gün, gün-t ≥ 3); izleme / belirsiz / tutmuyor ya da karne okunamazsa susar, hisse alttaki
+    kurallara düşer. Karne 'tutuyor'a çıkarsa not kendiliğinden geri gelir."""
+    return _kitap_durum("G1") == "tutuyor"
 
 
 def _not(satirlar: list[dict], g1: bool, g2: bool, tablo) -> tuple[tuple, dict] | None:
     """Tek hissenin notu (öncelik sırası, ilk eşleşen) → (sıra anahtarı, not) ya da None."""
-    if g1:
+    if g1 and g1_karne_tutuyor():
         return (1, 0.0), {"m": G1_M, "k": "#", "y": -1, "kyn": "G1"}
     if g2:   # 19.11 şef: zaman kritik fren (15 dk) günlük ufuklu notun önünde (A7 sırası)
         return (2, 0.0), {"m": G2_M, "k": "~", "y": -1, "kyn": "G2"}

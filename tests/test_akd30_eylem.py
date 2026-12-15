@@ -17,8 +17,18 @@ import akd30_eylem as ae  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def _mlb_karne_acik(monkeypatch):
-    """Kural testleri canlı kitap karnesinden bağımsız: varsayılan L1 karnesi 'tutmuyor' değil."""
+    """Kural testleri canlı kitap karnesinden bağımsız: varsayılan L1 karnesi 'tutmuyor' değil, G1 karnesi 'tutuyor'."""
     monkeypatch.setattr(ae, "mlb_karne_tutmuyor", lambda: False)
+    monkeypatch.setattr(ae, "g1_karne_tutuyor", lambda: True)
+
+
+def test_g1_karnesi_tutmuyorsa_kar_al_susar_alt_siraya_duser(monkeypatch):
+    # 16.12 Bilal: "G1 notu belirsizde sussun" → Kâr al yalnız karne 'tutuyor'da; susunca hisse G2/IYM/... sırasına düşer
+    monkeypatch.setattr(ae, "g1_karne_tutuyor", lambda: False)
+    a = [sat("AAA", "IYM", "alici", 7.0, "İş")]
+    assert tek(a, kit(g1("AAA", "14:30"), g2("AAA", "14:50")))["kyn"] == "G2"
+    assert tek(a, kit(g1("AAA", "14:30")))["kyn"] == "IYM"
+    assert tek([sat("AAA", "YKR", "alici", 3.0)], kit(g1("AAA", "14:30"))) is None
 
 GUN = "2026-11-19"
 

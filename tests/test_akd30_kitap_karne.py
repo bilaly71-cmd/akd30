@@ -106,7 +106,7 @@ def test_l1_kesif_bitisi_18_11_ve_tutmuyor_bofa_notu_kapali(arsiv, monkeypatch):
     assert kr["L1"]["kesif_bitis"] == "2026-11-18"
     assert all(x["oos"]["gun"] < x["gun"] for x in (kr["L1"], kr["G1"]))
     assert kr["L1"]["durum"] == "tutmuyor"
-    monkeypatch.setattr(ae, "_MLB_KAPI", {})
+    monkeypatch.setattr(ae, "_KARNE_KAPI", {})
     assert ae.mlb_karne_tutmuyor() is True
 
 
@@ -114,8 +114,25 @@ def test_l1_belirsizde_bofa_notu_kapisi_eski_davranis(arsiv, monkeypatch):
     # hakem O3: eylem.py:151 `== "tutmuyor"` kalır; yalnız tutmuyor notu kapatır (belirsiz kapatmaz)
     arsiv(lambda i: 5, lambda i: 5, lambda i: 30 if i % 2 else -10)
     assert ak.karne()["L1"]["durum"] == "belirsiz"
-    monkeypatch.setattr(ae, "_MLB_KAPI", {})
+    monkeypatch.setattr(ae, "_KARNE_KAPI", {})
     assert ae.mlb_karne_tutmuyor() is False
+
+
+def test_g1_kar_al_kapisi_yalniz_tutuyorda_acik(arsiv, monkeypatch):
+    # 16.12 Bilal: "G1 notu belirsizde sussun" → eylem.py g1_karne_tutuyor() yalnız 'tutuyor'da True
+    arsiv(lambda i: 50, lambda i: 20 if i % 2 else -10, lambda i: 5)
+    assert ak.karne()["G1"]["durum"] == "belirsiz"
+    monkeypatch.setattr(ae, "_KARNE_KAPI", {})
+    assert ae.g1_karne_tutuyor() is False
+    for p in ak.ARSIV.glob("*.json"):
+        p.unlink()
+    arsiv(lambda i: 50, lambda i: 10 + (i % 3), lambda i: 5)
+    assert ak.karne()["G1"]["durum"] == "tutuyor"
+    monkeypatch.setattr(ae, "_KARNE_KAPI", {})
+    assert ae.g1_karne_tutuyor() is True
+    monkeypatch.setattr(ak, "karne", lambda: 1 / 0)                  # karne okunamazsa not susar
+    monkeypatch.setattr(ae, "_KARNE_KAPI", {})
+    assert ae.g1_karne_tutuyor() is False and ae.mlb_karne_tutmuyor() is False
 
 
 def test_gorunum_tutmaz_eylem_yalniz_tutmuyorda(arsiv):
