@@ -172,3 +172,18 @@ class Guncelle(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBinomTasma(unittest.TestCase):
+    """15.12.2026: math.comb büyük k'de float'a sığmıyordu → profil 02.12'den beri her sabah HATA, bayat kaldı."""
+
+    def test_kucukte_kesin(self):
+        import math
+        ref = lambda n, k, p: sum(math.comb(k, j) * p ** j * (1 - p) ** (k - j) for j in range(n, k + 1))  # noqa: E731
+        for n, k, p in [(3, 10, .2), (7, 7, .5), (40, 100, .3)]:
+            self.assertAlmostEqual(K.binom_ust(n, k, p), ref(n, k, p), places=10)
+
+    def test_buyukte_tasmaz(self):
+        v = K.binom_ust(400, 2000, .15)
+        self.assertTrue(0 < v < 1e-6)
+        self.assertEqual(K.binom_ust(5, 3, .5), 0.0)

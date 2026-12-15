@@ -187,7 +187,15 @@ def binom_ust(n: int, k: int, p: float) -> float:
     """P(X ≥ n | k deneme, p) tek yanlı binom kuyruğu (scipy yok)."""
     if n <= 0:
         return 1.0
-    return float(min(1.0, sum(math.comb(k, j) * p ** j * (1 - p) ** (k - j) for j in range(n, k + 1))))
+    if n > k or p <= 0:
+        return 0.0
+    if p >= 1:
+        return 1.0
+    # 15.12.2026: log uzayında (math.comb büyük k'de float'a sığmıyordu → OverflowError, profil 02.12'den beri bayattı)
+    lp, lq, lk = math.log(p), math.log1p(-p), math.lgamma(k + 1)
+    lt = [lk - math.lgamma(j + 1) - math.lgamma(k - j + 1) + j * lp + (k - j) * lq for j in range(n, k + 1)]
+    m = max(lt)
+    return float(min(1.0, math.exp(m) * sum(math.exp(x - m) for x in lt)))
 
 
 def vurguncu_ozet(ol: pd.DataFrame, n_min: int = ETIKET_N, oran_min: float = ETIKET_ORAN, p_max: float = ETIKET_P) -> tuple[dict, dict, float]:

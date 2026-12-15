@@ -7,3 +7,9 @@ __pycache__/
 veri/**/*.pkl
 veri/**/*.npy
 veri/*.pkl
+
+# gecici / onbellek klasorleri (15.12 tarama)
+_tmp/
+veri/_onbellek/
+veri/_yedek_*/
+veri/_1?gun_1811/

@@ -137,6 +137,23 @@ def _egilim(ad: str, p: float, taraf: str, y: int, ufuk: str) -> str:
     return _kes(f"{ad[:12]} %{_yz(p)} {'alıcı' if taraf == 'al' else 'satıcı'}: {ufuk} {'güçlü' if y > 0 else 'zayıf'} eğilim")
 
 
+_MLB_KAPI: dict = {}
+
+
+def mlb_karne_tutmuyor() -> bool:
+    """15.12.2026: kitap L1 (BofA listesi) ileri karnesi ≥20 günde 'tutmuyor' ise (28 gün, XU030'a −12 bp, evrene ≈0)
+    "BofA alıcı: yarın listede" notu basılmaz; karne düzelirse kendiliğinden geri gelir. Günde bir okunur, hata → False."""
+    import datetime as _dt
+    g = _dt.date.today().isoformat()
+    if _MLB_KAPI.get("gun") != g:
+        try:
+            import akd30_kitap
+            _MLB_KAPI.update(gun=g, v=akd30_kitap.karne().get("L1", {}).get("durum") == "tutmuyor")
+        except Exception:  # noqa: BLE001
+            _MLB_KAPI.update(gun=g, v=False)
+    return bool(_MLB_KAPI["v"])
+
+
 def _not(satirlar: list[dict], g1: bool, g2: bool, tablo) -> tuple[tuple, dict] | None:
     """Tek hissenin notu (öncelik sırası, ilk eşleşen) → (sıra anahtarı, not) ya da None."""
     if g1:
@@ -147,7 +164,7 @@ def _not(satirlar: list[dict], g1: bool, g2: bool, tablo) -> tuple[tuple, dict] 
         kp = _kurum(satirlar, kurum)
         if not kp or (kurum == "MLB" and kp[0] != "al"):   # MLB satışı not üretmez (A1: bilgi taşımıyor)
             continue
-        if kurum == "MLB" and kp[1] < MLB_MIN:   # 19.11 şef: A1 %2-5 kovası ertesi gün +0 (t 0,1) → "yarın listede" yanıltır
+        if kurum == "MLB" and (kp[1] < MLB_MIN or mlb_karne_tutmuyor()):   # 19.11 şef: A1 %2-5 kovası ertesi gün +0 (t 0,1) → "yarın listede" yanıltır
             continue
         h = _hucre_oku(hucre(tablo, kurum, kp[1]), kurum, kp[0])
         if not h:

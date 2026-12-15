@@ -14,6 +14,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "araclar"))
 import akd30_eylem as ae  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def _mlb_karne_acik(monkeypatch):
+    """Kural testleri canlı kitap karnesinden bağımsız: varsayılan L1 karnesi 'tutmuyor' değil."""
+    monkeypatch.setattr(ae, "mlb_karne_tutmuyor", lambda: False)
+
 GUN = "2026-11-19"
 
 
@@ -183,3 +189,9 @@ def test_canli_pano_dosyasi_isaret_tutarli_ve_butce():
         assert len(n["m"]) <= ae.MAKS and n["k"] in ("#", "~") and n["y"] in (-1, 0, 1)
         if n["kyn"] not in ("G1", "G2"):
             assert ("alıcı" if taraf[(hs, n["kyn"])] == "alici" else "satıcı") in n["m"], (hs, n)
+
+
+def test_mlb_notu_karne_tutmuyorsa_basilmaz(monkeypatch):
+    """15.12.2026: kitap L1 ileri karnesi ≥20 günde tutmuyorsa 'BofA alıcı: yarın listede' notu yanıltır → basılmaz."""
+    monkeypatch.setattr(ae, "mlb_karne_tutmuyor", lambda: True)
+    assert tek([sat("AAA", "MLB", "alici", 6.0, "BofA")], kit()) is None

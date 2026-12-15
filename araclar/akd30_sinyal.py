@@ -97,7 +97,9 @@ def canli_panel(gun: str) -> dict:
         t = np.array([s[0] for s in sel])
         Ld, Hd = yogun(t, Lm, np.array([s[2] for s in sel]), 1)
         out[hs] = {"hs": hs, "gun": gun, "step": 1, "kur": kur, "ki": ki, "L": Ld, "H": L._ffill(Hd),
-                   "P": L._ffill(H.ffill_tam(fj[hs])), "X": xmf}
+                   "P": L._ffill(H.ffill_tam(fj[hs])), "X": xmf,
+                   # gerçek son veri dakikası: P gün sonuna kadar ileri doldurulduğu için ondan okunamaz (15.12 hatası)
+                   "son": max((H.dk(k) for k in fj[hs]), default=-1)}
     return out
 
 
@@ -334,6 +336,18 @@ def _endeks_sd(panel: dict) -> dict | None:
     return {"hs": "XU030", "P": X, "X": X}
 
 
+def son_dakika(panel: dict, an: str | None = None) -> int:
+    """Karar verilebilecek son dakika = gerçek veri gelen son dakika (saatle de sınırlı).
+    15.12.2026 düzeltmesi: eskiden ileri doldurulmuş P'den okunuyordu → ilk turda hep 18:00 çıkıyor, motor günü
+    bayat fiyatla 18:00'e kadar 'oynatıp' son_m=1080 yazıyor, sonraki turlar hiçbir dakikayı işlemiyordu
+    (03.12'den beri 0 sinyal)."""
+    son = max((int(sd.get("son", L.KAPANIS)) for sd in panel.values()), default=-1)
+    if an is None:
+        an = dt.datetime.now().strftime("%H:%M")
+    hh, mm = an.split(":")[:2]
+    return min(son, int(hh) * 60 + int(mm) - 1, L.KAPANIS)
+
+
 def tur(an: str | None = None) -> str:
     """Canlı tur (akd30_canli). Son işlenen dakikadan şimdiye kadar her dakika için adım atar."""
     gun = dt.date.today().isoformat()
@@ -344,8 +358,9 @@ def tur(an: str | None = None) -> str:
     if not panel:
         return "sinyal veri yok"
     d = _durum_oku(gun)
-    son = max(int(np.nanmax(np.where(np.isnan(sd["P"][:L.KAPANIS + 1]), -1, np.arange(L.KAPANIS + 1))))
-              for sd in panel.values())
+    son = son_dakika(panel, an)
+    if d.get("son_m", 0) > son:   # 03-15.12 hatasının bıraktığı ileri atlamış durum: günü baştan kur
+        d = {"gun": gun, "acik": [], "kapanan": [], "bekleyen": {}, "gorulen": []}
     bas = max(d.get("son_m", L.ACILIS + 14), L.ACILIS + 14)
     yeni, als = [], alarm_listesi(gun)
     for m in range(bas + 1, son + 1):

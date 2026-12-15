@@ -70,3 +70,32 @@ def test_takip_esit_islem(ornek, m, yon, stop, hR, ufuk):
 def test_kural_yoksa_kapali(monkeypatch, tmp_path):
     monkeypatch.setattr(S, "KURAL", tmp_path / "yok.json")
     assert S.tur() == "sinyal kapalı"
+
+
+def test_son_dakika_ileri_doldurmaya_kanmaz():
+    """15.12.2026 hatası: P gün sonuna kadar ileri dolduruluyor → son dakika hep 18:00 okunuyor, motor ilk turda
+    günü bitirip sonra hiçbir dakikayı işlemiyordu (03-15.12 arası 0 sinyal). Son dakika = gerçek veri, saatle sınırlı."""
+    P = np.full(L.KAPANIS + 11, 1.0)   # ileri doldurulmuş: her dakika dolu
+    panel = {"AAA": {"P": P, "son": 700}, "BBB": {"P": P, "son": 702}}
+    assert S.son_dakika(panel, "13:25") == 702          # gerçek veri 11:42'de bitiyor
+    assert S.son_dakika(panel, "11:00") == 659          # saat veriden gerideyse saat kazanır
+    assert S.son_dakika({"A": {"P": P, "son": 2000}}, "23:00") == L.KAPANIS
+
+
+def test_ileri_atlamis_durum_sifirlanir(monkeypatch, tmp_path):
+    """Hatanın bıraktığı son_m=1080 durumu gün içinde görülürse gün baştan kurulur (motor kör kalmaz)."""
+    import datetime as dt, json
+    gun = dt.date.today().isoformat()
+    monkeypatch.setattr(S, "DURUM", tmp_path / "durum.json")
+    monkeypatch.setattr(S, "CIKTI", tmp_path / "smot.json")
+    monkeypatch.setattr(S, "KAYIT", tmp_path / "kayit.jsonl")
+    (tmp_path / "durum.json").write_text(json.dumps({"gun": gun, "acik": [], "kapanan": [], "bekleyen": {},
+                                                     "gorulen": [], "son_m": 1080}), encoding="utf-8")
+    P = np.full(L.KAPANIS + 11, 1.0)
+    monkeypatch.setattr(S, "canli_panel", lambda g: {"AAA": {"P": P, "X": P, "son": 700}})
+    goruldu = []
+    monkeypatch.setattr(S, "adim", lambda d, panel, m, kr, als: goruldu.append(m) or [])
+    monkeypatch.setattr(S, "alarm_listesi", lambda g: [])
+    S.tur("13:25")
+    assert goruldu and goruldu[0] == L.ACILIS + 15 and goruldu[-1] == 700
+    assert json.loads((tmp_path / "durum.json").read_text(encoding="utf-8"))["son_m"] == 700

@@ -59,6 +59,7 @@ KAPALI = [
 ]
 SABIT = "Gün içi kartların kazancı çoğunlukla endeksin o günkü yönü (beta)"
 SINIR = {"L1": 12, "L2": 8, "L3": 8, "L4": 8}
+TUTMAZ_EYLEM = "Karnede tutmuyor: işlem listesi değil, yalnız izle"
 
 _C: dict = {}        # gun -> {"seri": {stem: (imza, veri)}, "hac": .., "s100": ..}
 _FC: dict = {}       # gun -> (imza, f)
@@ -587,7 +588,9 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
             yarin.append({k: v for k, v in x.items() if k not in ("fz_bp", "fz_evren_bp", "sonuc_gun", "haric")})
     gi = [{k: v for k, v in o.items() if k not in ("fz_bp", "fz_kap_bp", "haric")} for o in (a.get("gunici") or [])][-40:]
     kr = karne()
-    kurallar = [{"k": k, "ad": ad, "tur": tur_, "yon": yon, "kanit": kn, "eylem": ey, "karne": kr[k]}
+    # 15.12.2026: ≥20 gün karnede tutmayan kural "bunları al" diye önerilmez; hüküm eylem metnine iner (sayfa vurgular)
+    kurallar = [{"k": k, "ad": ad, "tur": tur_, "yon": yon, "kanit": kn, "karne": kr[k],
+                 "eylem": (TUTMAZ_EYLEM if kr[k].get("durum") == "tutmuyor" else ey)}
                 for k, ad, tur_, yon, kn, ey in KURAL]
     d = {"gun": gun, "saat": an, "surum": SURUM, "rejim": rejim, "yarin": yarin, "liste_kaynak_gun": kaynak,
          "gunici": gi, "kurallar": kurallar, "kapali": KAPALI}
