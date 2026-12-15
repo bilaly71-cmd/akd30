@@ -405,6 +405,12 @@ def govde_kur() -> dict:
             ek["smot"] = sm
     except (OSError, ValueError):
         pass
+    try:   # 15.12 modül nabzı (akd30_nabiz.py -> veri/nabiz.json): sayfada durum çubuğunda tek çip; hata -> yok
+        nb = json.loads((AKD / "veri" / "nabiz.json").read_text(encoding="utf-8"))
+        if nb.get("gun") == gun:
+            ek["nabiz"] = {"an": nb.get("an"), "sorun": [{"ne": x.get("ne"), "ayrinti": x.get("ayrinti")} for x in nb.get("sorun", [])][:5]}
+    except (OSError, ValueError):
+        pass
     ek.update(karar_alanlari(gun))   # 15.11 S2: gunun_olayi, olaylar, tip_karne (SOZLESME §5; hata → None)
     # 17.11 (T3-4): sayfanın kendi hesabını yapmaması gereken üç alan. Hiçbiri gövdeyi düşürmez; veri yoksa yazılmaz.
     for ad, deger in (("taz", tazelik(gun, saat)), ("snf", sinif_haritasi(ek.get("tip_karne"), ek.get("strateji"))),
