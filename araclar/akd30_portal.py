@@ -323,6 +323,53 @@ def _post(url: str, sir: str, govde: bytes, zaman_asimi: float) -> dict:
             return {}
 
 
+# 16.12 A09: portal POST'una tek kısa yeniden deneme. Neden: 29 seanslık logda 24 ağ hatası (getaddrinfo 19, zaman aşımı 4, SSL EOF 1), her biri
+# sitede bir dakika kaybı. Yalnız ağ hatasında (OSError/URLError; HTTPError = sunucu yanıtı, yeniden denenmez). Hata yolunda portal adımı
+# en çok YENIDEN_TAVAN_SN sürer: ilk deneme 15 sn zaman aşımına düştüyse ikinci deneme yalnız kalan süre kadar, < YENIDEN_EN_AZ_SN kalırsa
+# denenmez (tur bir sonraki dakikayı kaçırmasın). _ESKI_WORKER yeniden denemede değişmez. Sunucu yazıp yanıt düşmüşse bir fazla D1 yazımı
+# olur (~1/gün, önemsiz). Her yeniden deneme canlı loga tek satır + günlük sayaç. Geri alma: gonder'de _post_dene → _post.
+YENIDEN_BEKLE_SN = 2.0
+YENIDEN_ZAMAN_SN = 8.0
+YENIDEN_TAVAN_SN = 20.0
+YENIDEN_EN_AZ_SN = 3.0
+_YENIDEN = {"gun": "", "deneme": 0, "kurtardi": 0}
+_uyu = time.sleep   # testte değiştirilir
+
+
+def _ag_hatasi(e: BaseException) -> bool:
+    return isinstance(e, OSError) and not isinstance(e, urllib.error.HTTPError)
+
+
+def _iz(m: str) -> None:
+    print(f"  portal yeniden {time.strftime('%H:%M')}: {m}", flush=True)   # akd30_canli stdout'u = canlı log
+
+
+def _post_dene(url: str, sir: str, govde: bytes, zaman_asimi: float, t0: float) -> dict:
+    try:
+        return _post(url, sir, govde, zaman_asimi)
+    except Exception as e:
+        if not _ag_hatasi(e):
+            raise
+        gun = time.strftime("%Y-%m-%d")
+        if _YENIDEN["gun"] != gun:
+            _YENIDEN.update(gun=gun, deneme=0, kurtardi=0)
+        gecen = time.monotonic() - t0
+        sure = min(YENIDEN_ZAMAN_SN, YENIDEN_TAVAN_SN - gecen - YENIDEN_BEKLE_SN)
+        if sure < YENIDEN_EN_AZ_SN:
+            _iz(f"denenmedi, ilk deneme {gecen:.0f} sn sürdü ({type(e).__name__})")
+            raise
+        _YENIDEN["deneme"] += 1
+        _uyu(YENIDEN_BEKLE_SN)
+        try:
+            y = _post(url, sir, govde, sure)
+        except Exception as e2:
+            _iz(f"{type(e).__name__} → yine {type(e2).__name__} (bugün {_YENIDEN['kurtardi']}/{_YENIDEN['deneme']} kurtarıldı)")
+            raise
+        _YENIDEN["kurtardi"] += 1
+        _iz(f"{type(e).__name__} → tamam, {time.monotonic() - t0:.1f} sn (bugün {_YENIDEN['kurtardi']}/{_YENIDEN['deneme']} kurtarıldı)")
+        return y
+
+
 def karar_alanlari(gun: str | None) -> dict:
     """15.11 S2 (akd30_olay): hafif gövdeye üç anahtar. Alarm kaynağı alarm_durum.json (günün TÜM alarmları; alarmlar.json
     son 60 ile sınırlı, birleştirme eksik kalırdı). Hiçbir hata gövdeyi düşürmez."""
@@ -434,16 +481,17 @@ def gonder(zaman_asimi: float = 15) -> tuple[bool, str]:
         return False, f"dosya: {type(e).__name__}"
     saat = d.get("saat", "")
     url = _env("AKD30_PORTAL_URL", "https://portal.bilaly71.workers.dev").rstrip("/") + "/api/akd30/anlik"
+    t0 = time.monotonic()   # A09 yeniden deneme bütçesi (iki POST yolu ortak)
     try:
         if time.time() - _ESKI_WORKER["t"] > 300:   # tek POST: worker hafifi ve ağırı ayrı satırlara yazar (13.11: 30→5 dk; yayından önce açılan döngü 30 dk eski biçimde kalıyordu)
             hafif, agir = bol(d)
             govde = _js({**hafif, "agir": agir})
-            yanit = _post(url, sir, govde, zaman_asimi)
+            yanit = _post_dene(url, sir, govde, zaman_asimi, t0)
             if "agir" in yanit:
                 return True, f"portal {saat} ({len(govde) // 1024} KB)"   # canlı satırda yalnız hata yazılır
             _ESKI_WORKER["t"] = time.time()   # eski worker 'agir'ı tanımaz (yakin/pencere.p kaybolur) → aynı dakika eski biçimle yeniden
         govde = _js(d)
-        _post(url, sir, govde, zaman_asimi)
+        _post_dene(url, sir, govde, zaman_asimi, t0)
         return True, f"portal {saat} ({len(govde) // 1024} KB, eski bicim)"
     except urllib.error.HTTPError as e:
         return False, f"portal HTTP {e.code}"

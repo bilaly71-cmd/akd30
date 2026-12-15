@@ -3,7 +3,7 @@
 Neden: 03-15.12 sinyal motoru 12 gün "sinyal +0" yazıp çalışır göründü (durum son_m=1080 ileri atlamıştı), kurum
 profili 13 gün her sabah HATA verdi. İkisi de dosya "taze" göründüğü için fark edilmedi: smot.json her dakika yazılıyordu.
 Bu yüzden kontroller ANLAMSAL: durumun saatle uyumu, üretim tarihi, log'da tekrar eden hata imzası.
-Çıktı veri/nabiz.json (gövdeye bağlı değil, yalnız izleme); uyarı kodu başına günde bir Telegram (akd30_canli._uyar).
+Çıktı veri/nabiz.json (8a7f9de'den beri portal gövdesinde `nabiz`, sayfada çip); uyarı kodu başına günde bir Telegram (akd30_canli._uyar).
 Geri alma: akd30_canli.tur içindeki 'nabiz' try bloğunu sil; başka yere yazmaz.
 """
 from __future__ import annotations
@@ -17,8 +17,31 @@ PANO = Path("C:/dev/takas-analiz/data/raw/akd30_pano")
 CIKTI = AKD / "veri" / "nabiz.json"
 SEANS = (dt.time(10, 20), dt.time(17, 55))      # sinyal motorunun gerçek çalışma penceresi
 SINYAL_GEC_DK = 12                              # son_m şimdiden bu kadar geri kalırsa "durmuş"
-PROFIL_GUN = 4                                  # hafta sonu + 1 gün payı
-DOSYA_GEC_DK = 25                               # profil devri ~3 dk; 20 dk döngü + pay
+PROFIL_GUN = 4                                  # üretim (uretim) yaşı, takvim günü: profil üreticisi ölürse
+PROFIL_VERI_IS_GUNU = 1                         # 16.12 A03: profil veri günü (tarih = akd.csv son günü) bugünden en çok 1 işlem günü geride
+#   (akd.csv akşam 20:30'da D-1'i ekler; seans içinde tarih = D-1 normal). 02-14.12'de akd.csv değişmedi, uretim 4 gün eşiğini bekledi.
+DOSYA_GEC_DK = 8                                # 16.12 A03 (25 -> 8): nabız turun İÇİNDE, yazımlardan SONRA koşar (akd30_canli.tur); bayatlık =
+#   modül 8 dk üst üste yazmadı. Döngü ölü/devirdeyken nabız hiç koşmaz (o durum ayrı iş). 10 seans geriye oynatma: tur aralığı p50 1, p95 3,
+#   max 14 dk; 8 dk eşikte yanlış alarm 0 (25 dk'da da 0). Geri alma: 25.
+
+
+def _tatil() -> set:
+    """BIST resmî tatilleri (akd30_viop.TATIL, 2026-2027); okunamazsa boş küme (tatil ertesi en çok bir yanlış uyarı)."""
+    try:
+        from akd30_viop import TATIL
+        return set(TATIL)
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def is_gunu_fark(eski: dt.date, bugun: dt.date, tatil: set | None = None) -> int:
+    """eski'den sonra bugüne kadar (bugün dahil) kaç işlem günü geçti. Hafta sonu ve resmî tatil sayılmaz."""
+    tatil = _tatil() if tatil is None else tatil
+    n, g = 0, eski + dt.timedelta(days=1)
+    while g <= bugun:
+        n += g.weekday() < 5 and g not in tatil
+        g += dt.timedelta(days=1)
+    return n
 
 
 def _oku(p: Path):
@@ -55,6 +78,14 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
             yas = (simdi - dt.datetime.fromisoformat(pf["uretim"])).days
             if yas > PROFIL_GUN:
                 sorun.append({"kod": "profil_bayat", "ne": "kurum profili bayat", "ayrinti": f"üretim {pf['uretim'][:10]} ({yas} gün)"})
+        except ValueError:
+            pass
+    if seansta and pf and pf.get("tarih"):   # 16.12 A03: veri günü; seans penceresinde (10:20+), ilk turdaki arka plan yeniden üretimi bitmiş olur
+        try:
+            fark = is_gunu_fark(dt.date.fromisoformat(str(pf["tarih"])[:10]), simdi.date())
+            if fark > PROFIL_VERI_IS_GUNU:
+                sorun.append({"kod": "profil_veri_bayat", "ne": "kurum profili verisi eski",
+                              "ayrinti": f"veri günü {str(pf['tarih'])[:10]} ({fark} işlem günü geride; akd.csv akşam çekimi?)"})
         except ValueError:
             pass
     for s in log_son or []:   # son 30 dk tekrar eden hata imzası: "kurum_profil: HATA", "sinyal OverflowError" vb.

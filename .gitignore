@@ -13,3 +13,6 @@ _tmp/
 veri/_onbellek/
 veri/_yedek_*/
 veri/_1?gun_1811/
+# gün içi durum dosyaları (W2/W3 15.12)
+veri/nabiz.json
+veri/giris_yok.json
