@@ -151,6 +151,19 @@ def _anahtar(yol: Path, simdi: dt.datetime) -> list[dict]:
                         f"5m/15m bölgeleri Yahoo'ya düşer; yenile: {ANAHTAR_YENILE}"}]
 
 
+def _acilis(anlik: Path, simdi: dt.datetime) -> list[dict]:
+    """17.12 açılış hacmi kaydı: önceki işlem günü canlı döngü koştu (fiyat_1dk.json var) ama acilis_hacim.json yazılmadı.
+    Fintables 1 dk ~12 işlem günü saklar; elle doldurma o pencerede kayıpsız. Geri alma: ("acilis", ...) satırını sil."""
+    tatil, g = _tatil(), simdi.date() - dt.timedelta(days=1)
+    while g.weekday() >= 5 or g in tatil:
+        g -= dt.timedelta(days=1)
+    gd = anlik / g.isoformat()
+    if not (gd / "fiyat_1dk.json").exists() or (gd / "acilis_hacim.json").exists():
+        return []
+    return [{"kod": "acilis_hacim_eksik", "ne": "açılış hacmi kaydı eksik",
+             "ayrinti": f"{g:%d.%m} yazılmadı (Fintables anahtarı?); doldur: python C:\\dev\\akd30\\araclar\\acilis_hacim.py"}]
+
+
 def _site(veri: Path, simdi: dt.datetime, iki_onceki_t: float | None) -> list[dict]:
     """B01: son başarılı portal POST'u > SITE_GEC_DK önce ve iki önceki nabızdan beri hiç başarı yok."""
     ps = _oku(veri / "portal_son.json")
@@ -210,6 +223,7 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
                   ("anahtar", lambda: _anahtar(anahtar, simdi) if anahtar is not None else []),
                   ("site", lambda: _site(veri, simdi, iki_onceki_t) if seansta else []),
                   ("seri", lambda: _donuk(pano.parent / "anlik" / simdi.date().isoformat() / "seri") if pencere else []),
+                  ("acilis", lambda: _acilis(pano.parent / "anlik", simdi) if seansta else []),
                   ("evren", lambda: [{"kod": "evren_donem", "ne": "BIST30 evreni yeni dönemde doğrulanmadı",
                                       "ayrinti": f"dönem sonu {evren.DONEM_SON}; araclar/evren.py'yi Fintables XU030 ile güncelle"}]
                    if evren.donem_gecti(simdi) else [])):

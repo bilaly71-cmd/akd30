@@ -206,14 +206,21 @@ def telegram(d: dict) -> str:
 
 def tur(gun: str | None = None) -> str:
     """akd30_canli kapanış dalı: üret + yaz + Telegram (bir kez). Hata fırlatmaz."""
+    ek = ""
+    if gun is None:   # 17.12: açılış seansı hacmi günlük kaydı (Fintables 1 dk ~12 işlem günü saklar); ayrı süreç, beklemez
+        try:
+            import acilis_hacim
+            ek = " | " + acilis_hacim.arka_baslat()
+        except Exception as e:  # noqa: BLE001
+            ek = f" | açılış hacmi {type(e).__name__}"
     try:
         d = uret(gun)
         if not d:
-            return "gün sonu: veri yok"
+            return "gün sonu: veri yok" + ek
         yaz(d)
-        return f"gün sonu {len(d['satirlar'])} satır, {telegram(d)}"
+        return f"gün sonu {len(d['satirlar'])} satır, {telegram(d)}" + ek
     except Exception as e:  # noqa: BLE001
-        return f"gün sonu {type(e).__name__}: {str(e)[:80]}"
+        return f"gün sonu {type(e).__name__}: {str(e)[:80]}" + ek
 
 
 if __name__ == "__main__":

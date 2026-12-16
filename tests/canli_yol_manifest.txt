@@ -1,4 +1,5 @@
 # A10a canlı yol manifesti: akd30_canli.py'den geçişli yerel importlar (ad<TAB>kök). Elle değil --yaz ile.
+acilis_hacim	akd30
 akd30_alarm	akd30
 akd30_anlik	akd30
 akd30_canli	akd30
