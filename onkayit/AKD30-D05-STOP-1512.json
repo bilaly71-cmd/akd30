@@ -1,0 +1,57 @@
+{
+  "tur": "hipotez",
+  "surum": 1,
+  "geriye_donuk": true,
+  "birim": "gün portföyü tG (karne_olcu.gun_portfoyu)",
+  "aile": "akd30",
+  "kapi_t": 2.734,
+  "deflated_sharpe": {
+    "N": 42,
+    "beklenen_max_t": 2.209,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında onkayit.dsr(sr_gün, T, N, çarpıklık, basıklık) ile doldurulur"
+  },
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: orijinal ön kayıtta YOK (D12'den önce yazıldı); hüküm anında ikincil olarak raporlanır, hüküm vermez",
+  "kart": "AKD30-D05-STOP-1512",
+  "hipotez": "F1T olaylarında σ√T ölçekli stop (k = 1,0; stop_bp = oyn1·√T, T = girişten 18:00'e dakika, taban yok) mevcut stoptan (max(40, 3,0·oyn1)) yüksek XU030 fazlası verir.",
+  "h0": "fark ≤ 0",
+  "metrik": "olay başına eşli fark d = B − A (kayma-net, XU030 fazlası, bp); gün portföyü tG tek yönlü",
+  "ufuk": "kapanış (18:00)",
+  "stop": "B kolu: 1,0·oyn1·√T (A: max(40, 3,0·oyn1), akd30_sinyal.py:107-110)",
+  "kapi": {
+    "t_min": 3.0,
+    "kural": "D07 ile aynı (KABUL/RED/BELİRSİZ; şişirme bayrağı KABUL'ü engeller)",
+    "asgari": "olaylı gün ≥ 15 ve olay ≥ 30"
+  },
+  "min_gun": 20,
+  "bakislar": [
+    20,
+    40
+  ],
+  "hukum_gunleri": [
+    "2027-01-13",
+    "2027-02-10"
+  ],
+  "guc": {
+    "sdG_bp": null,
+    "sdG_kaynak": "F1T fark sd'si ölçülmedi (ön kayıt Varsayım V3); MDE = tablo × σ_F1T/38,4",
+    "n": 20,
+    "mde_bp": null,
+    "formul": "MDE = 2,8·sdG/√n"
+  },
+  "aile_deneme": 42,
+  "aile_sayim": "defter akd30 sınıfı 15.12.2026 (D05 = 42.)",
+  "baslangic": "2026-12-16",
+  "muhur_tarihi": "2026-12-15 23:29:15 +0300",
+  "muhur_turu": "sha256 (ON_KAYIT_MUHUR.txt)",
+  "kaynak": "C:/dev/_notlar/akd30/ON_KAYIT_D07_D05.md",
+  "kaynak_sha256": "6e8fb922e7e28dcef4e7351f17db65028f74d23aa058fe24c1c0746bee0e98b9",
+  "kaynak_bolum": "§1, §4, §7-§10",
+  "kapi_etkin_t": 3.0
+}

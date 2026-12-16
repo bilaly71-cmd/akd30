@@ -1,0 +1,66 @@
+{
+  "tur": "hipotez",
+  "surum": 1,
+  "geriye_donuk": true,
+  "birim": "gün portföyü tG (karne_olcu.gun_portfoyu)",
+  "aile": "akd30",
+  "kapi_t": 2.716,
+  "deflated_sharpe": {
+    "N": 40,
+    "beklenen_max_t": 2.189,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında onkayit.dsr(sr_gün, T, N, çarpıklık, basıklık) ile doldurulur"
+  },
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: orijinal ön kayıtta YOK (D12'den önce yazıldı); hüküm anında ikincil olarak raporlanır, hüküm vermez",
+  "kart": "AKD30-F5-C12-1512",
+  "hipotez": "F5 tek tanım (canlı kural): 17:00'de XU030 10:00→16:00 |r| ≥ 102,1 bp ise aynı yönde gir, stop 60 bp, 18:00 çık; kayma-net > 0.",
+  "h0": "kayma-net ort ≤ 0",
+  "metrik": "kayma-net 3 bp (komisyon 0) gün getirisi; gün-t (günde ≤ 1 işlem)",
+  "ufuk": "18:00 (kapanış seansı yok)",
+  "stop": "60 bp",
+  "kapi": {
+    "t_min": 2.5,
+    "kural": "Aşama 1 kasa (01.09-02.12, tek bakış): ort > 0 VE t ≥ 1,5 → GEÇTİ; ort > 0, t < 1,5 → ZAYIF; ort ≤ 0 → DÜŞTÜ (RED önerisi). Aşama 2 (13.01 sonrası): kasa + İ20 birleşik t ≥ 2,5 VE İ20 ort > 0 → İLERİ TEST terfi önerisi (Bilal)",
+    "asgari": "kasa 32 sinyal günü; İ20 20 işlem günü"
+  },
+  "min_gun": 20,
+  "kasa": {
+    "pencere": "2026-09-01/2026-12-02",
+    "not": "mühürden önce ama hiç açılmamış holdout (tek bakış): keşif değil"
+  },
+  "pencere_i20": "2026-12-16/2027-01-13",
+  "haric_ek": [
+    "2026-12-03/2026-12-14 replay günleri",
+    "2026-12-15"
+  ],
+  "guc": {
+    "sdG_bp": 50.5,
+    "sdG_kaynak": "keşif sd (C12)",
+    "n": 32,
+    "mde_bp": 25.0,
+    "formul": "MDE = 2,8·sdG/√n"
+  },
+  "aile_deneme": 40,
+  "alt_aile_deneme": {
+    "F5": 13
+  },
+  "aile_sayim": "defter akd30 15.12 (C-AKD30-F5-KASA-1512 = 40.)",
+  "baslangic": "2026-12-16",
+  "muhur_tarihi": "2026-12-15 22:54:57 +0300",
+  "muhur_turu": "git",
+  "kaynak_muhur": {
+    "tur": "git",
+    "repo": "C:/dev/_notlar",
+    "commit": "cc4a55b"
+  },
+  "kaynak": "C:/dev/_notlar/akd30/sinyal_0312/ON_KAYIT.md",
+  "kaynak_bolum": "§C12",
+  "kapi_etkin_t": 2.716,
+  "uyari_kapi": "orijinal kapı t 2.5 < aile kapısı √(2·ln 40) = 2.72; orijinal metin değişmez, hüküm iki kapıyla birlikte yazılır; etkin kapıyı yükseltmek Bilal kararı (D19)"
+}

@@ -1,0 +1,55 @@
+{
+  "tur": "hipotez",
+  "surum": 1,
+  "geriye_donuk": true,
+  "birim": "gün portföyü tG (karne_olcu.gun_portfoyu)",
+  "aile": "akd30",
+  "kapi_t": 2.716,
+  "deflated_sharpe": {
+    "N": 40,
+    "beklenen_max_t": 2.189,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında onkayit.dsr(sr_gün, T, N, çarpıklık, basıklık) ile doldurulur"
+  },
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: orijinal ön kayıtta YOK (D12'den önce yazıldı); hüküm anında ikincil olarak raporlanır, hüküm vermez",
+  "kart": "AKD30-ALARM-TERS-0312",
+  "hipotez": "Alarm yönü XU030'un açılıştan alarm anına yönüne TERS iken alarmın TERSİNE girmek (alarm+1 dk) kapanışa dek pozitif XU030 fazlası verir (F1T).",
+  "h0": "fazla ≤ 0",
+  "metrik": "10 bp sonrası ham + XU030 fazlası (bp), gün kümeli t (karne birimi: kayma-net gün portföyü tG)",
+  "ufuk": "kapanış",
+  "stop": "max(40 bp, 3×oyn1)",
+  "kapi": {
+    "t_min": 3.0,
+    "kural": "20 canlı işlem günü: t ≥ 3 ve fazla > 0 → TERFİ (Bilal kararı); değilse RED",
+    "asgari": "20 canlı işlem günü; replay sayılmaz"
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": null,
+    "sdG_kaynak": "ön kayıtta yok",
+    "n": 20,
+    "mde_bp": null,
+    "formul": "MDE = 2,8·sdG/√n"
+  },
+  "aile_deneme": 40,
+  "aile_sayim": "03.12 sayımı belgede yok; ilk doğrulanabilir mühür anı (15.12) sayımı 40 kullanıldı",
+  "baslangic": "2026-12-16",
+  "baslangic_beyan": "2026-12-15",
+  "baslangic_not": "Belge 03.12 'yalnız ileri veri hüküm verir' diyor ama hash mühürü yok; ilk doğrulanabilir mühür git cc4a55b (15.12 22:54, seans sonrası). Katı kural: karne 16.12'den sayar; 15.12 canlı günü (1 gün) sayılsın mı Bilal kararı.",
+  "muhur_tarihi": "2026-12-03 (belge içi beyan; doğrulanabilir: git cc4a55b 2026-12-15 22:54:57 +0300)",
+  "muhur_turu": "beyan + git",
+  "kaynak_muhur": {
+    "tur": "git",
+    "repo": "C:/dev/_notlar",
+    "commit": "cc4a55b"
+  },
+  "kaynak": "C:/dev/_notlar/akd30/sinyal_0312/ON_KAYIT.md",
+  "kaynak_bolum": "İLERİ TEST KARTLARI (03.12)",
+  "kapi_etkin_t": 3.0
+}

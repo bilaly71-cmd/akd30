@@ -1,0 +1,56 @@
+{
+  "tur": "hipotez",
+  "surum": 1,
+  "geriye_donuk": true,
+  "birim": "gün portföyü tG (karne_olcu.gun_portfoyu)",
+  "aile": "akd30",
+  "kapi_t": 2.716,
+  "deflated_sharpe": {
+    "N": 40,
+    "beklenen_max_t": 2.189,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında onkayit.dsr(sr_gün, T, N, çarpıklık, basıklık) ile doldurulur"
+  },
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: orijinal ön kayıtta YOK (D12'den önce yazıldı); hüküm anında ikincil olarak raporlanır, hüküm vermez",
+  "kart": "AKD30-F5-0312",
+  "hipotez": "XU030 açılış→16:00 |r| ≥ 102,1 bp ise 17:00'de aynı yönde girip kapanışta çıkmak pozitif getiri verir (gün içi momentum, Gao-Han-Li-Zhou 2018).",
+  "h0": "ort ≤ 0",
+  "metrik": "kayma-net (3 bp, VİOP) getiri; işlem = gün",
+  "ufuk": "kapanış (18:00)",
+  "stop": "60 bp (C12 tek tanım)",
+  "kapi": {
+    "t_min": null,
+    "kural": "hüküm 40 sinyal gününde (orijinal kartta t eşiği yazılı değil → aile kapısı uygulanır); C12 ile ikisinden sıkı olan",
+    "asgari": "40 sinyal günü"
+  },
+  "min_gun": 40,
+  "guc": {
+    "sdG_bp": 50.5,
+    "sdG_kaynak": "keşif sd (C12)",
+    "n": 40,
+    "mde_bp": 22.4,
+    "formul": "MDE = 2,8·sdG/√n"
+  },
+  "aile_deneme": 40,
+  "alt_aile_deneme": {
+    "F5": 13
+  },
+  "aile_sayim": "15.12 (ilk doğrulanabilir mühür anı)",
+  "baslangic": "2026-12-16",
+  "muhur_tarihi": "2026-12-03 (belge içi beyan; doğrulanabilir: git cc4a55b 2026-12-15 22:54:57 +0300)",
+  "muhur_turu": "beyan + git",
+  "kaynak_muhur": {
+    "tur": "git",
+    "repo": "C:/dev/_notlar",
+    "commit": "cc4a55b"
+  },
+  "kaynak": "C:/dev/_notlar/akd30/sinyal_0312/ON_KAYIT.md",
+  "kaynak_bolum": "İLERİ TEST KARTLARI (03.12)",
+  "kapi_etkin_t": 2.716
+}

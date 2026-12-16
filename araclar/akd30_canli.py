@@ -398,7 +398,7 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     am = " | " + fiyat_tur(o, kodlar + ([KIYAS] if KIYAS not in kodlar else []))
     b = _dmg("fiyat", b)
     try:   # BIST100 (kurum ucu, 5 dk) + piyasa özeti + alarmlar; hata BIST30 akışını durdurmaz
-        yeni100 = kurum_tur(o, an, gun, seri) if set(kodlar) >= set(akd30_anlik.BIST30) else False
+        yeni100 = kurum_tur(o, an, gun, seri) if yuz_vakti(kodlar) else False   # A12: oturumun ilk turu hafif
         if yeni100:
             am += " | 70 " + fiyat_tur(o, akd30_alarm.diger70())
         am += " | " + akd30_alarm.tur(an, gun, yeni100) + (" | 100✓" if yeni100 else "")
@@ -455,7 +455,9 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         am += "" if nm.endswith("✓") else f" | {nm}"
     except Exception as e:  # noqa: BLE001
         am += f" | nabız {type(e).__name__}"
-    am += karne_tur(an) + profil_tur() + ta_bolge_tur(an)
+    am += karne_tur(an)
+    b = _dmg("karne", b)   # A12 (16.12): karne / gün sonu / arsi ayrı ölçülür (önce karne_ta içindeydi)
+    am += profil_tur() + ta_bolge_tur(an)
     b = _dmg("karne_ta", b)
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz
         ok, pm = akd30_portal.gonder()
@@ -509,8 +511,47 @@ def ta_bolge_tur(an: str) -> str:
         return f" | ta_bolge {type(e).__name__}"
 
 
-_karne = {"ilk": True, "kapanis": False}
+_karne = {"ilk": True, "kapanis": False, "bekleyen": []}
 _profil = {"is": None, "sonuc": None}
+
+# A12 (16.12.2026): ağır adımlar AYNI ana iş parçacığında, ardışık turlara kademelenir (yeni iş parçacığı yok: her çıktı
+# dosyasının tek yazıcısı aynı kalır, yarış doğmaz; Playwright sayfası zaten yalnız bu iş parçacığında kullanılabilir).
+# Ölçü (log, 09-15.12, 5 seans): >60 sn tur 7 (1,4/gün) = 18:10 kapanış bloğu 4 (97-130 sn; 14.12 kırılımı karne_ta 113 sn)
+# + taze oturumun ilk turu 2 (14.12 09:55 88 sn; 15.12 13:30 236 sn = gün içi yeniden başlatma, tüm adımlar 5-13x yavaş)
+# + onun ardından 13:35 97 sn. (1) Kapanış: karne -> sonraki tur gün sonu -> sonraki tur arsi (çıkışta bekleyen biter).
+# (2) Taze oturumun (süreç başı / devir / hata dönüşü) ilk turunda BIST100 kurum ucu (100✓) bir tur sonra.
+_kademe = {"taze": True}
+
+
+def yuz_vakti(kodlar: list[str]) -> bool:
+    """A12: bu turda BIST100 kurum ucu (kurum_tur, 100✓) denensin mi? Taze oturumun ilk turunda hayır: o tur zaten kurum
+    başlığı yakalama (≤20 sn sayfa) + karne ilk + strateji ilk dolum + sinyal telafisi + ta_bolge --tam + profil iş
+    parçacığını taşır. Bir sonraki turda olağan 5 dk kuralıyla çalışır. Yalnız BIST30 kapsayan koşuda."""
+    taze, _kademe["taze"] = _kademe["taze"], False
+    return not taze and set(kodlar) >= set(akd30_anlik.BIST30)
+
+
+def _kapanis_adim(ad: str) -> str:
+    """A12: kapanış bloğunun karneden sonraki adımları; içerik ve hata metni eski bloğun aynısı."""
+    if ad == "gunsonu":   # G5: gün sonu özeti (karneden sonra, bir kez; Telegram günde 1, bayrak dosyası). Hata durdurmaz.
+        try:
+            import akd30_gunsonu
+            return " | " + akd30_gunsonu.tur()
+        except Exception as e:  # noqa: BLE001
+            return f" | gün sonu {type(e).__name__}"
+    try:   # 30.11 alarm RSI motoru: birim karnesi + not şampiyonu, günde bir kez (~6 sn). Alarm kuralına dokunmaz.
+        import akd30_rsi_alarm
+        return " | " + akd30_rsi_alarm.gunluk()
+    except Exception as e:  # noqa: BLE001
+        return f" | arsi {type(e).__name__}"
+
+
+def kapanis_bitir() -> str:
+    """A12: süreç biterken kademede bekleyen kapanış adımlarını sırayla bitirir (18:14'te kapanış -> 18:15 son tur)."""
+    m = ""
+    while _karne["bekleyen"]:
+        m += _kapanis_adim(_karne["bekleyen"].pop(0))
+    return m
 
 
 def profil_tur() -> str:
@@ -533,7 +574,10 @@ def profil_tur() -> str:
 
 
 def karne_tur(an: str) -> str:
-    """G4: alarm karnesi 5 dk'da bir (+ ilk tur) ve seans sonunda (18:10 sonrası ilk tur) bir kez. Hata döngüyü durdurmaz."""
+    """G4: alarm karnesi 5 dk'da bir (+ ilk tur) ve seans sonunda (18:10 sonrası ilk tur) bir kez. Hata döngüyü durdurmaz.
+    A12: kapanış turunda yalnız karne; gün sonu ve arsi sonraki iki turda birer birer (bekleyen varken tur başına tek ağır adım)."""
+    if _karne["bekleyen"]:
+        return _kapanis_adim(_karne["bekleyen"].pop(0))
     kapanis = an >= "18:10" and not _karne["kapanis"]
     if not (_karne["ilk"] or kapanis or int(an[3:5]) % 5 == 0):
         return ""
@@ -544,17 +588,8 @@ def karne_tur(an: str) -> str:
         m = " | " + akd30_karne.guncelle()
     except Exception as e:  # noqa: BLE001
         m = f" | karne {type(e).__name__}: {str(e)[:80]}"
-    if kapanis:   # G5: gün sonu özeti (karneden sonra, bir kez; Telegram günde 1, bayrak dosyası). Hata durdurmaz.
-        try:
-            import akd30_gunsonu
-            m += " | " + akd30_gunsonu.tur()
-        except Exception as e:  # noqa: BLE001
-            m += f" | gün sonu {type(e).__name__}"
-        try:   # 30.11 alarm RSI motoru: birim karnesi + not şampiyonu, günde bir kez (~6 sn). Alarm kuralına dokunmaz.
-            import akd30_rsi_alarm
-            m += " | " + akd30_rsi_alarm.gunluk()
-        except Exception as e:  # noqa: BLE001
-            m += f" | arsi {type(e).__name__}"
+    if kapanis:   # A12: gün sonu (G5) ve arsi sonraki turlarda, bu sırayla (_kapanis_adim)
+        _karne["bekleyen"] = ["gunsonu", "arsi"]
     return m
 
 
@@ -709,6 +744,7 @@ def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
         try:
             with Oturum(True, sira=False) as o:
                 profil_sira.tutuyorum(True)
+                _kademe["taze"] = aralik > 0   # A12: döngüde yeni Chrome oturumunun ilk turu hafif; tek turluk koşuda BIST100 atlanmaz
                 try:
                     baslik_yakala(o)
                     while True:
@@ -762,3 +798,10 @@ if __name__ == "__main__":
         except Exception:  # noqa: BLE001
             pass
         sys.exit(f"{e}")
+    finally:
+        try:   # A12: kapanış kademesinde bekleyen gün sonu / arsi süreç bitmeden biter (sıra aynı)
+            _km = kapanis_bitir()
+            if _km:
+                _log("kapanış kademesi bitirildi" + _km)
+        except Exception:  # noqa: BLE001
+            pass

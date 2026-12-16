@@ -1,0 +1,1087 @@
+{
+ "uretim": "2026-12-16 03:19:07 +0300",
+ "esik_karti": {
+  "kart": "AKD30-BOZUNMA-ESIK-1612",
+  "yol": "C:/dev/akd30/onkayit/bozunma_esik.json",
+  "sha256": "ec12bcc6f46a0f8978930b69659040b4c0aaa907e16629c4f07d09239988420b",
+  "muhur": "2026-12-16 03:17:38 +0300"
+ },
+ "esik": {
+  "t_esik": -2.0,
+  "pencere": 10,
+  "asgari": 6,
+  "k": 0.5,
+  "h": 4.0,
+  "faz1": 10
+ },
+ "birim": "gün portföyü kayma-net XU030 fazlası (bp)",
+ "eylem": "otomatik kapatma YOK; öneri Bilal'e",
+ "kurallar": [
+  {
+   "kural": "G1",
+   "gun_n": 31,
+   "ilk": "2026-11-02",
+   "son_gun": "2026-12-15",
+   "hafta": "2026-W51",
+   "tG10": -2.1152072264066155,
+   "cusum": 3.16247116952678,
+   "h": 4.0,
+   "mu0": 13.748758079308805,
+   "sd0": 28.2738672097413,
+   "bayrak": true,
+   "neden": "tG10 -2.12 ≤ -2.0",
+   "oneri": "Bilal'e öneri: G1 izlemeye alınsın mı?",
+   "gecmis_bayrak_bolumu": 1,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 1,
+   "belirsiz_alarm": 0
+  },
+  {
+   "kural": "G2",
+   "gun_n": 31,
+   "ilk": "2026-11-02",
+   "son_gun": "2026-12-15",
+   "hafta": "2026-W51",
+   "tG10": -0.9003748517436952,
+   "cusum": 0.0,
+   "h": 4.0,
+   "mu0": 1.392762403401127,
+   "sd0": 12.81252010911041,
+   "bayrak": false,
+   "neden": "",
+   "oneri": "",
+   "gecmis_bayrak_bolumu": 1,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 1,
+   "belirsiz_alarm": 0
+  },
+  {
+   "kural": "G3",
+   "gun_n": 29,
+   "ilk": "2026-11-03",
+   "son_gun": "2026-12-15",
+   "hafta": "2026-W51",
+   "tG10": -4.792475941057756,
+   "cusum": 3.8940585301603203,
+   "h": 4.0,
+   "mu0": 0.0,
+   "sd0": 27.56912676608089,
+   "bayrak": true,
+   "neden": "tG10 -4.79 ≤ -2.0",
+   "oneri": "Bilal'e öneri: G3 izlemeye alınsın mı?",
+   "gecmis_bayrak_bolumu": 1,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 1,
+   "belirsiz_alarm": 0
+  },
+  {
+   "kural": "L1",
+   "gun_n": 29,
+   "ilk": "2026-11-02",
+   "son_gun": "2026-12-14",
+   "hafta": "2026-W51",
+   "tG10": -2.277506444570208,
+   "cusum": 2.8460352365248855,
+   "h": 4.0,
+   "mu0": 7.92888553133904,
+   "sd0": 84.26644259102657,
+   "bayrak": true,
+   "neden": "tG10 -2.28 ≤ -2.0",
+   "oneri": "Bilal'e öneri: L1 izlemeye alınsın mı?",
+   "gecmis_bayrak_bolumu": 1,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 0,
+   "belirsiz_alarm": 1
+  },
+  {
+   "kural": "L2",
+   "gun_n": 29,
+   "ilk": "2026-11-02",
+   "son_gun": "2026-12-14",
+   "hafta": "2026-W51",
+   "tG10": 1.3152664222813018,
+   "cusum": 0.0,
+   "h": 4.0,
+   "mu0": 0.0,
+   "sd0": 101.36863114657847,
+   "bayrak": false,
+   "neden": "",
+   "oneri": "",
+   "gecmis_bayrak_bolumu": 0,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 0,
+   "belirsiz_alarm": 0
+  },
+  {
+   "kural": "L3",
+   "gun_n": 23,
+   "ilk": "2026-11-05",
+   "son_gun": "2026-12-08",
+   "hafta": "2026-W50",
+   "tG10": -2.3243842768361476,
+   "cusum": 0.6723021953976838,
+   "h": 4.0,
+   "mu0": 0.0,
+   "sd0": 275.9692796347543,
+   "bayrak": true,
+   "neden": "tG10 -2.32 ≤ -2.0",
+   "oneri": "Bilal'e öneri: L3 izlemeye alınsın mı?",
+   "gecmis_bayrak_bolumu": 2,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 1,
+   "belirsiz_alarm": 1
+  },
+  {
+   "kural": "L4",
+   "gun_n": 6,
+   "ilk": "2026-11-02",
+   "son_gun": "2026-11-09",
+   "hafta": "2026-W46",
+   "tG10": -0.16291258711277568,
+   "cusum": null,
+   "h": 4.0,
+   "mu0": null,
+   "sd0": null,
+   "bayrak": false,
+   "neden": "",
+   "oneri": "",
+   "gecmis_bayrak_bolumu": 0,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 0,
+   "belirsiz_alarm": 0
+  },
+  {
+   "kural": "Alarm 60dk",
+   "gun_n": 31,
+   "ilk": "2026-11-02",
+   "son_gun": "2026-12-15",
+   "hafta": "2026-W51",
+   "tG10": -2.608002975364579,
+   "cusum": 0.15192862668047225,
+   "h": 4.0,
+   "mu0": 0.0,
+   "sd0": 18.005636531052296,
+   "bayrak": true,
+   "neden": "tG10 -2.61 ≤ -2.0",
+   "oneri": "Bilal'e öneri: Alarm 60dk izlemeye alınsın mı?",
+   "gecmis_bayrak_bolumu": 1,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 1,
+   "belirsiz_alarm": 0
+  },
+  {
+   "kural": "F1",
+   "gun_n": 9,
+   "ilk": "2026-12-03",
+   "son_gun": "2026-12-15",
+   "hafta": "2026-W51",
+   "tG10": -5.850953694366377,
+   "cusum": null,
+   "h": 4.0,
+   "mu0": null,
+   "sd0": null,
+   "bayrak": true,
+   "neden": "tG10 -5.85 ≤ -2.0",
+   "oneri": "Bilal'e öneri: F1 izlemeye alınsın mı?",
+   "gecmis_bayrak_bolumu": 1,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 0,
+   "belirsiz_alarm": 1
+  },
+  {
+   "kural": "F1T",
+   "gun_n": 9,
+   "ilk": "2026-12-03",
+   "son_gun": "2026-12-15",
+   "hafta": "2026-W51",
+   "tG10": -0.4029356698617521,
+   "cusum": null,
+   "h": 4.0,
+   "mu0": null,
+   "sd0": null,
+   "bayrak": false,
+   "neden": "",
+   "oneri": "",
+   "gecmis_bayrak_bolumu": 0,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 0,
+   "belirsiz_alarm": 0
+  },
+  {
+   "kural": "F5",
+   "gun_n": 3,
+   "ilk": "2026-12-03",
+   "son_gun": "2026-12-09",
+   "hafta": "2026-W50",
+   "tG10": null,
+   "cusum": null,
+   "h": 4.0,
+   "mu0": null,
+   "sd0": null,
+   "bayrak": false,
+   "neden": "",
+   "oneri": "",
+   "gecmis_bayrak_bolumu": 0,
+   "yanlis_alarm": 0,
+   "dogru_alarm": 0,
+   "belirsiz_alarm": 0
+  }
+ ],
+ "gecmis": {
+  "G1": {
+   "mu0": 13.748758079308805,
+   "sd0": 28.2738672097413,
+   "gun_n": 31,
+   "ilk": "2026-11-02",
+   "son": "2026-12-15",
+   "hafta": [
+    {
+     "hafta": "2026-W45",
+     "gun": "2026-11-06",
+     "hafta_ort": -0.44266997879056047,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W46",
+     "gun": "2026-11-13",
+     "hafta_ort": 27.94018613740817,
+     "tG10": 1.5377235171522037,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W47",
+     "gun": "2026-11-20",
+     "hafta_ort": -9.951268286811084,
+     "tG10": 0.7504544058028805,
+     "cusum": 3.0582198324964724,
+     "cusum_max": 3.0582198324964724,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "hafta_ort": -17.382146489134723,
+     "tG10": -0.9152979390401623,
+     "cusum": 1.9773361419683702,
+     "cusum_max": 4.086127161028289,
+     "bayrak": true,
+     "neden": "CUSUM > 4.0 (2026-11-26)"
+    },
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": -17.680379475452693,
+     "tG10": -2.4998168942665697,
+     "cusum": 5.035319654024531,
+     "cusum_max": 5.035319654024531,
+     "bayrak": true,
+     "neden": "tG10 -2.50 ≤ -2.0; CUSUM > 4.0 (2026-12-04)"
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "hafta_ort": -48.68610598740311,
+     "tG10": -2.6668466418639794,
+     "cusum": 3.6817072148458934,
+     "cusum_max": 4.859383061832106,
+     "bayrak": true,
+     "neden": "tG10 -2.67 ≤ -2.0; CUSUM > 4.0 (2026-12-07)"
+    },
+    {
+     "hafta": "2026-W51",
+     "gun": "2026-12-15",
+     "hafta_ort": 6.9522299723700645,
+     "tG10": -2.1152072264066155,
+     "cusum": 3.16247116952678,
+     "cusum_max": 3.16247116952678,
+     "bayrak": true,
+     "neden": "tG10 -2.12 ≤ -2.0"
+    }
+   ],
+   "bolum": [
+    {
+     "ilk_hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "neden": "CUSUM > 4.0 (2026-11-26)",
+     "ileri_n": 10,
+     "ileri_ort": -33.18324273142791,
+     "hukum": "DOĞRU"
+    }
+   ],
+   "yanlis": 0,
+   "dogru": 1,
+   "belirsiz": 0
+  },
+  "G2": {
+   "mu0": 1.392762403401127,
+   "sd0": 12.81252010911041,
+   "gun_n": 31,
+   "ilk": "2026-11-02",
+   "son": "2026-12-15",
+   "hafta": [
+    {
+     "hafta": "2026-W45",
+     "gun": "2026-11-06",
+     "hafta_ort": 4.5611567231994945,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W46",
+     "gun": "2026-11-13",
+     "hafta_ort": -1.7756319163972414,
+     "tG10": 0.3437498163273986,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W47",
+     "gun": "2026-11-20",
+     "hafta_ort": -12.849031253933546,
+     "tG10": -1.4969173034941297,
+     "cusum": 2.4462115293643043,
+     "cusum_max": 2.4462115293643043,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "hafta_ort": -18.865438468688346,
+     "tG10": -2.0981649486653766,
+     "cusum": 3.4394127334995264,
+     "cusum_max": 5.442518370843791,
+     "bayrak": true,
+     "neden": "tG10 -2.10 ≤ -2.0; CUSUM > 4.0 (2026-11-24)"
+    },
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": -17.09480221552218,
+     "tG10": -2.7536127700709403,
+     "cusum": 1.2452111914435797,
+     "cusum_max": 6.908849582209119,
+     "bayrak": true,
+     "neden": "tG10 -2.75 ≤ -2.0; CUSUM > 4.0 (2026-12-01)"
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "hafta_ort": -3.0681673818408197,
+     "tG10": -1.8140786449203008,
+     "cusum": 0.8719949668866693,
+     "cusum_max": 1.3999947927865841,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W51",
+     "gun": "2026-12-15",
+     "hafta_ort": 6.451541734915539,
+     "tG10": -0.9003748517436952,
+     "cusum": 0.0,
+     "cusum_max": 0.0,
+     "bayrak": false,
+     "neden": ""
+    }
+   ],
+   "bolum": [
+    {
+     "ilk_hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "neden": "tG10 -2.10 ≤ -2.0; CUSUM > 4.0 (2026-11-24)",
+     "ileri_n": 10,
+     "ileri_ort": -10.0814847986815,
+     "hukum": "DOĞRU"
+    }
+   ],
+   "yanlis": 0,
+   "dogru": 1,
+   "belirsiz": 0
+  },
+  "G3": {
+   "mu0": 0.0,
+   "sd0": 27.56912676608089,
+   "gun_n": 29,
+   "ilk": "2026-11-03",
+   "son": "2026-12-15",
+   "hafta": [
+    {
+     "hafta": "2026-W45",
+     "gun": "2026-11-06",
+     "hafta_ort": 8.629404860225787,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W46",
+     "gun": "2026-11-13",
+     "hafta_ort": -32.33163220844257,
+     "tG10": -1.5726294796199765,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W47",
+     "gun": "2026-11-20",
+     "hafta_ort": 1.6853510071873972,
+     "tG10": -2.3613060135949677,
+     "cusum": 0.0,
+     "cusum_max": 0.0,
+     "bayrak": true,
+     "neden": "tG10 -2.36 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "hafta_ort": -23.222102503167623,
+     "tG10": -2.535338461346751,
+     "cusum": 1.7116137192525196,
+     "cusum_max": 1.7116137192525196,
+     "bayrak": true,
+     "neden": "tG10 -2.54 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": -16.073866626428774,
+     "tG10": -3.720993242541327,
+     "cusum": 2.126807001000733,
+     "cusum_max": 2.917664174556423,
+     "bayrak": true,
+     "neden": "tG10 -3.72 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "hafta_ort": -18.34970254196215,
+     "tG10": -4.81758501171821,
+     "cusum": 2.9547510990594232,
+     "cusum_max": 2.9547510990594232,
+     "bayrak": true,
+     "neden": "tG10 -4.82 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W51",
+     "gun": "2026-12-15",
+     "hafta_ort": -26.732506203211653,
+     "tG10": -4.792475941057756,
+     "cusum": 3.8940585301603203,
+     "cusum_max": 3.8940585301603203,
+     "bayrak": true,
+     "neden": "tG10 -4.79 ≤ -2.0"
+    }
+   ],
+   "bolum": [
+    {
+     "ilk_hafta": "2026-W47",
+     "gun": "2026-11-20",
+     "neden": "tG10 -2.36 ≤ -2.0",
+     "ileri_n": 10,
+     "ileri_ort": -19.6479845647982,
+     "hukum": "DOĞRU"
+    }
+   ],
+   "yanlis": 0,
+   "dogru": 1,
+   "belirsiz": 0
+  },
+  "L1": {
+   "mu0": 7.92888553133904,
+   "sd0": 84.26644259102657,
+   "gun_n": 29,
+   "ilk": "2026-11-02",
+   "son": "2026-12-14",
+   "hafta": [
+    {
+     "hafta": "2026-W45",
+     "gun": "2026-11-06",
+     "hafta_ort": 42.36763432900209,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W46",
+     "gun": "2026-11-13",
+     "hafta_ort": -26.50986326632401,
+     "tG10": 0.29754831003695137,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W47",
+     "gun": "2026-11-20",
+     "hafta_ort": -7.288191039617719,
+     "tG10": -0.9288143178815914,
+     "cusum": 0.5164273982758454,
+     "cusum_max": 0.5164273982758454,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "hafta_ort": -32.62899161511844,
+     "tG10": -1.2787544368894654,
+     "cusum": 1.62127162688004,
+     "cusum_max": 1.62127162688004,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": -41.65401048977054,
+     "tG10": -1.672049830304416,
+     "cusum": 2.063302552627794,
+     "cusum_max": 2.220922655136159,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "hafta_ort": -49.7399112296916,
+     "tG10": -2.16262773006142,
+     "cusum": 2.985115256939802,
+     "cusum_max": 3.9651996711793274,
+     "bayrak": true,
+     "neden": "tG10 -2.16 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W51",
+     "gun": "2026-12-14",
+     "hafta_ort": -22.484557208321892,
+     "tG10": -2.277506444570208,
+     "cusum": 2.8460352365248855,
+     "cusum_max": 2.8460352365248855,
+     "bayrak": true,
+     "neden": "tG10 -2.28 ≤ -2.0"
+    }
+   ],
+   "bolum": [
+    {
+     "ilk_hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "neden": "tG10 -2.16 ≤ -2.0",
+     "ileri_n": 1,
+     "ileri_ort": -22.484557208321892,
+     "hukum": "BELİRSİZ"
+    }
+   ],
+   "yanlis": 0,
+   "dogru": 0,
+   "belirsiz": 1
+  },
+  "L2": {
+   "mu0": 0.0,
+   "sd0": 101.36863114657847,
+   "gun_n": 29,
+   "ilk": "2026-11-02",
+   "son": "2026-12-14",
+   "hafta": [
+    {
+     "hafta": "2026-W45",
+     "gun": "2026-11-06",
+     "hafta_ort": -76.07038339490852,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W46",
+     "gun": "2026-11-13",
+     "hafta_ort": 29.034102060385784,
+     "tG10": -0.7336677037025211,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W47",
+     "gun": "2026-11-20",
+     "hafta_ort": -52.300397986787765,
+     "tG10": -0.004895843277402807,
+     "cusum": 0.04782788507309588,
+     "cusum_max": 0.6218163432448338,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "hafta_ort": 9.978591102088753,
+     "tG10": -0.5529390154063422,
+     "cusum": 0.0,
+     "cusum_max": 0.5443316146072419,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": 33.674679212480584,
+     "tG10": 0.6375440060278039,
+     "cusum": 0.0,
+     "cusum_max": 1.054077952524842,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "hafta_ort": 1.1451781032508905,
+     "tG10": 0.48876584113961585,
+     "cusum": 0.14996140555054605,
+     "cusum_max": 0.38460199631027825,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W51",
+     "gun": "2026-12-14",
+     "hafta_ort": 62.39194722703117,
+     "tG10": 1.3152664222813018,
+     "cusum": 0.0,
+     "cusum_max": 0.0,
+     "bayrak": false,
+     "neden": ""
+    }
+   ],
+   "bolum": [],
+   "yanlis": 0,
+   "dogru": 0,
+   "belirsiz": 0
+  },
+  "L3": {
+   "mu0": 0.0,
+   "sd0": 275.9692796347543,
+   "gun_n": 23,
+   "ilk": "2026-11-05",
+   "son": "2026-12-08",
+   "hafta": [
+    {
+     "hafta": "2026-W45",
+     "gun": "2026-11-06",
+     "hafta_ort": -266.5939409174703,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W46",
+     "gun": "2026-11-13",
+     "hafta_ort": -206.86247314545994,
+     "tG10": -2.480071423756036,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": true,
+     "neden": "tG10 -2.48 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W47",
+     "gun": "2026-11-20",
+     "hafta_ort": 3.0448136608157697,
+     "tG10": -1.3517391442810531,
+     "cusum": 0.05192545352899325,
+     "cusum_max": 0.05192545352899325,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "hafta_ort": -155.25679460572618,
+     "tG10": -1.8096201685132731,
+     "cusum": 0.8131597838488145,
+     "cusum_max": 0.8592945414788347,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": -107.47587843100159,
+     "tG10": -2.5203550515071376,
+     "cusum": 0.3068463547513627,
+     "cusum_max": 2.1664831021471733,
+     "bayrak": true,
+     "neden": "tG10 -2.52 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-08",
+     "hafta_ort": -85.50056627834981,
+     "tG10": -2.3243842768361476,
+     "cusum": 0.6723021953976838,
+     "cusum_max": 0.6723021953976838,
+     "bayrak": true,
+     "neden": "tG10 -2.32 ≤ -2.0"
+    }
+   ],
+   "bolum": [
+    {
+     "ilk_hafta": "2026-W46",
+     "gun": "2026-11-13",
+     "neden": "tG10 -2.48 ≤ -2.0",
+     "ileri_n": 10,
+     "ileri_ort": -77.67814865803346,
+     "hukum": "DOĞRU"
+    },
+    {
+     "ilk_hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "neden": "tG10 -2.52 ≤ -2.0",
+     "ileri_n": 2,
+     "ileri_ort": -85.50056627834981,
+     "hukum": "BELİRSİZ"
+    }
+   ],
+   "yanlis": 0,
+   "dogru": 1,
+   "belirsiz": 1
+  },
+  "L4": {
+   "mu0": null,
+   "sd0": null,
+   "gun_n": 6,
+   "ilk": "2026-11-02",
+   "son": "2026-11-09",
+   "hafta": [
+    {
+     "hafta": "2026-W45",
+     "gun": "2026-11-06",
+     "hafta_ort": -27.84638833068457,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W46",
+     "gun": "2026-11-09",
+     "hafta_ort": 36.44028308375104,
+     "tG10": -0.16291258711277568,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    }
+   ],
+   "bolum": [],
+   "yanlis": 0,
+   "dogru": 0,
+   "belirsiz": 0
+  },
+  "Alarm 60dk": {
+   "mu0": 0.0,
+   "sd0": 18.005636531052296,
+   "gun_n": 31,
+   "ilk": "2026-11-02",
+   "son": "2026-12-15",
+   "hafta": [
+    {
+     "hafta": "2026-W45",
+     "gun": "2026-11-06",
+     "hafta_ort": -4.4767067366608275,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W46",
+     "gun": "2026-11-13",
+     "hafta_ort": -10.529959618087286,
+     "tG10": -1.317788618174639,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W47",
+     "gun": "2026-11-20",
+     "hafta_ort": -10.837895948178478,
+     "tG10": -1.0046973780841137,
+     "cusum": 0.40766738337466235,
+     "cusum_max": 0.9545457470111152,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "hafta_ort": -8.637033914878783,
+     "tG10": -3.12073734834507,
+     "cusum": 0.5595071039932957,
+     "cusum_max": 1.4945074300165888,
+     "bayrak": true,
+     "neden": "tG10 -3.12 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": -11.554346069103996,
+     "tG10": -3.1745383448869444,
+     "cusum": 1.2680429558576587,
+     "cusum_max": 1.4059873798196822,
+     "bayrak": true,
+     "neden": "tG10 -3.17 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "hafta_ort": -10.20957155241894,
+     "tG10": -4.508714296068397,
+     "cusum": 1.6031472674468765,
+     "cusum_max": 1.7910215031979506,
+     "bayrak": true,
+     "neden": "tG10 -4.51 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W51",
+     "gun": "2026-12-15",
+     "hafta_ort": 4.062239420837667,
+     "tG10": -2.608002975364579,
+     "cusum": 0.15192862668047225,
+     "cusum_max": 1.1222212998449426,
+     "bayrak": true,
+     "neden": "tG10 -2.61 ≤ -2.0"
+    }
+   ],
+   "bolum": [
+    {
+     "ilk_hafta": "2026-W48",
+     "gun": "2026-11-27",
+     "neden": "tG10 -3.12 ≤ -2.0",
+     "ileri_n": 10,
+     "ileri_ort": -10.881958810761466,
+     "hukum": "DOĞRU"
+    }
+   ],
+   "yanlis": 0,
+   "dogru": 1,
+   "belirsiz": 0
+  },
+  "F1": {
+   "mu0": null,
+   "sd0": null,
+   "gun_n": 9,
+   "ilk": "2026-12-03",
+   "son": "2026-12-15",
+   "hafta": [
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": -17.657174095968585,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "hafta_ort": -18.83071807789006,
+     "tG10": -7.7588225182022885,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": true,
+     "neden": "tG10 -7.76 ≤ -2.0"
+    },
+    {
+     "hafta": "2026-W51",
+     "gun": "2026-12-15",
+     "hafta_ort": -6.898568972445161,
+     "tG10": -5.850953694366377,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": true,
+     "neden": "tG10 -5.85 ≤ -2.0"
+    }
+   ],
+   "bolum": [
+    {
+     "ilk_hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "neden": "tG10 -7.76 ≤ -2.0",
+     "ileri_n": 2,
+     "ileri_ort": -6.898568972445161,
+     "hukum": "BELİRSİZ"
+    }
+   ],
+   "yanlis": 0,
+   "dogru": 0,
+   "belirsiz": 1
+  },
+  "F1T": {
+   "mu0": null,
+   "sd0": null,
+   "gun_n": 9,
+   "ilk": "2026-12-03",
+   "son": "2026-12-15",
+   "hafta": [
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-04",
+     "hafta_ort": -13.679538664419383,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-11",
+     "hafta_ort": 3.7650467837124495,
+     "tG10": -0.08267141800729046,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W51",
+     "gun": "2026-12-15",
+     "hafta_ort": -16.582114317843015,
+     "tG10": -0.4029356698617521,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    }
+   ],
+   "bolum": [],
+   "yanlis": 0,
+   "dogru": 0,
+   "belirsiz": 0
+  },
+  "F5": {
+   "mu0": null,
+   "sd0": null,
+   "gun_n": 3,
+   "ilk": "2026-12-03",
+   "son": "2026-12-09",
+   "hafta": [
+    {
+     "hafta": "2026-W49",
+     "gun": "2026-12-03",
+     "hafta_ort": -1.8173940604654275,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    },
+    {
+     "hafta": "2026-W50",
+     "gun": "2026-12-09",
+     "hafta_ort": -1.8455984109889583,
+     "tG10": null,
+     "cusum": null,
+     "cusum_max": null,
+     "bayrak": false,
+     "neden": ""
+    }
+   ],
+   "bolum": [],
+   "yanlis": 0,
+   "dogru": 0,
+   "belirsiz": 0
+  }
+ },
+ "g1_otopsi": {
+  "brut_haftalik": [
+   {
+    "hafta": "2026-W45",
+    "son": "2026-11-06",
+    "brut": 12.971446078431374,
+    "gun": 5
+   },
+   {
+    "hafta": "2026-W46",
+    "son": "2026-11-13",
+    "brut": 52.139523809523816,
+    "gun": 5
+   },
+   {
+    "hafta": "2026-W47",
+    "son": "2026-11-20",
+    "brut": 23.5422619047619,
+    "gun": 4
+   },
+   {
+    "hafta": "2026-W48",
+    "son": "2026-11-27",
+    "brut": 16.143406593406596,
+    "gun": 5
+   },
+   {
+    "hafta": "2026-W49",
+    "son": "2026-12-04",
+    "brut": 5.251139971139971,
+    "gun": 5
+   },
+   {
+    "hafta": "2026-W50",
+    "son": "2026-12-11",
+    "brut": -14.812086199603735,
+    "gun": 5
+   },
+   {
+    "hafta": "2026-W51",
+    "son": "2026-12-15",
+    "brut": 24.767857142857142,
+    "gun": 2
+   }
+  ],
+  "eksi18_hafta": {
+   "hafta": "2026-W50",
+   "son": "2026-12-11",
+   "brut": -14.812086199603735,
+   "gun": 5
+  },
+  "ilk_bayrak": {
+   "ilk_hafta": "2026-W48",
+   "gun": "2026-11-27",
+   "neden": "CUSUM > 4.0 (2026-11-26)",
+   "ileri_n": 10,
+   "ileri_ort": -33.18324273142791,
+   "hukum": "DOĞRU"
+  },
+  "gecikme_islem_gunu": -10
+ }
+}

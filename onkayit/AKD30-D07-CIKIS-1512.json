@@ -1,0 +1,58 @@
+{
+  "tur": "hipotez",
+  "surum": 1,
+  "geriye_donuk": true,
+  "birim": "gün portföyü tG (karne_olcu.gun_portfoyu)",
+  "aile": "akd30",
+  "kapi_t": 2.725,
+  "deflated_sharpe": {
+    "N": 41,
+    "beklenen_max_t": 2.199,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında onkayit.dsr(sr_gün, T, N, çarpıklık, basıklık) ile doldurulur"
+  },
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: orijinal ön kayıtta YOK (D12'den önce yazıldı); hüküm anında ikincil olarak raporlanır, hüküm vermez",
+  "kart": "AKD30-D07-CIKIS-1512",
+  "hipotez": "G1 olaylarında 'akış dönünce çık' (kopya #22, v4 sabitleri) çıkışı, mevcut 60 dk sabit çıkıştan daha yüksek XU030 fazlası verir.",
+  "h0": "fark ≤ 0",
+  "metrik": "olay başına eşli fark d = C − A (kayma-net, XU030 fazlası, bp); gün portföyü tG tek yönlü",
+  "ufuk": "60 dk (A kolu); B = kapanış yalnız ikincil",
+  "stop": "C kolu: yön·r ≤ −%0,6 stop; tepe ≥ %1 sonra %0,8 geri iz; yön·bf15 ≤ 0 art arda 5 dk; 17:55",
+  "kapi": {
+    "t_min": 3.0,
+    "kural": "KABUL: ort(d) > 0 VE tG ≥ 3,0 VE +1 adım stres ort > 0 VE şişirme yok · RED: ort(d) ≤ 0 · arası BELİRSİZ; yalnız 20. ve 40. gün bakış",
+    "asgari": "olaylı gün ≥ 15 ve olay ≥ 30"
+  },
+  "min_gun": 20,
+  "bakislar": [
+    20,
+    40
+  ],
+  "hukum_gunleri": [
+    "2027-01-13",
+    "2027-02-10"
+  ],
+  "guc": {
+    "sdG_bp": 38.4,
+    "sdG_kaynak": "G1 keşif (ayrinti:892)",
+    "n": 20,
+    "mde_bp": 24.0,
+    "mde_t3_tek_yon_bp": 33.5,
+    "formul": "MDE = 2,8·sdG/√n"
+  },
+  "aile_deneme": 41,
+  "aile_sayim": "defter akd30 sınıfı 15.12.2026 (D07 = 41.)",
+  "baslangic": "2026-12-16",
+  "muhur_tarihi": "2026-12-15 23:29:15 +0300",
+  "muhur_turu": "sha256 (ON_KAYIT_MUHUR.txt)",
+  "kaynak": "C:/dev/_notlar/akd30/ON_KAYIT_D07_D05.md",
+  "kaynak_sha256": "6e8fb922e7e28dcef4e7351f17db65028f74d23aa058fe24c1c0746bee0e98b9",
+  "kaynak_bolum": "§1, §4, §7-§10",
+  "kapi_etkin_t": 3.0
+}

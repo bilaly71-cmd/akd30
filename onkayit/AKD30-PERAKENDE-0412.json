@@ -1,0 +1,50 @@
+{
+  "tur": "hipotez",
+  "surum": 1,
+  "geriye_donuk": true,
+  "birim": "gün portföyü tG (karne_olcu.gun_portfoyu)",
+  "aile": "akd30",
+  "kapi_t": 2.751,
+  "deflated_sharpe": {
+    "N": 44,
+    "beklenen_max_t": 2.227,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında onkayit.dsr(sr_gün, T, N, çarpıklık, basıklık) ile doldurulur"
+  },
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: orijinal ön kayıtta YOK (D12'den önce yazıldı); hüküm anında ikincil olarak raporlanır, hüküm vermez",
+  "kart": "AKD30-PERAKENDE-0412",
+  "hipotez": "Garanti ya da İş net ≥ %3 ALIR ve BofA ya da Ak net ≥ %3 SATARSA hisse ertesi gün evrenin gerisinde kalır (long freni).",
+  "h0": "ertesi gün evrene göre fazla ≥ 0",
+  "metrik": "ertesi gün evren fazlası (bp), kurum_ikili.py evreni",
+  "ufuk": "T+1 (ertesi gün)",
+  "stop": "yok (fren kuralı)",
+  "kapi": {
+    "t_min": null,
+    "kural": "belgede t eşiği yok → aile kapısı; ≥ 20 gün ve n ≥ 40",
+    "asgari": "n ≥ 40"
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": null,
+    "sdG_kaynak": "belgede yok",
+    "n": 20,
+    "mde_bp": null,
+    "formul": "MDE = 2,8·sdG/√n"
+  },
+  "aile_deneme": 44,
+  "aile_sayim": "04.12 sayımı belgede yok; bugünkü (16.12) defter akd30 44 = muhafazakâr üst sınır",
+  "baslangic": "2026-12-05",
+  "baslangic_orijinal": "2026-11-27",
+  "baslangic_not": "Orijinal metin '26.11 sonrası ≥ 20 gün' diyor; mühür 04.12 → 27.11-04.12 mühür ÖNCESİ (keşif/hüküm karışır). D12 kuralıyla karne 05.12'den sayar; eski pencere Bilal kararı.",
+  "muhur_tarihi": "2026-12-04 (beyan: 'mühür e15b60eb'; baktım: C:/dev/akd30, C:/dev/_notlar, C:/dev git depoları, commit bulunamadı)",
+  "muhur_turu": "beyan (doğrulanamadı)",
+  "kaynak": "C:/dev/_notlar/akd30/tur7_1911/KARAR_KARTI.md",
+  "kaynak_bolum": "§3.6 (satır 42) + §5 (satır 53); DEVAM_ARSIV.md:249",
+  "kapi_etkin_t": 2.751
+}

@@ -1,0 +1,39 @@
+{
+  "kart": "AKD30-BOZUNMA-ESIK-1612",
+  "tur": "izleme_esigi",
+  "surum": 1,
+  "amac": "D09: izlenen kuralın bozunmasını HAFTALIK bayrakla; otomatik kapatma YOK, Telegram YOK; çıktı yalnız 'Bilal'e öneri: X izlemeye alınsın mı?'",
+  "seri": "kural başına gün portföyü kayma-net XU030 fazlası (bp): karne_olcu.olcu() olaylara 'kn' yazar, gun_portfoyu(olay, 'kn'); HARIC gün/aralık karne_olcu'daki gibi (17.11 tam, 16.11 12:40-14:43)",
+  "olcu": {
+    "tG10": {
+      "pencere": "son 10 olaylı işlem günü",
+      "asgari_gun": 6,
+      "t": "ort/(sd/√n), sd ddof 1 — gün kümeli; olay düzeyi t ile bayrak YASAK",
+      "L3": "T+5 örtüşen → Newey-West gecikme 4 (D17)",
+      "esik": -2.0
+    },
+    "cusum": {
+      "tur": "tek yönlü alt tabular CUSUM (Page 1954)",
+      "C": "C_t = max(0, C_{t−1} + (μ0 − x_t)/σ0 − k)",
+      "k": 0.5,
+      "h": 4.0,
+      "faz1": "kuralın ilk 10 olaylı günü: μ0 = max(0, ort), σ0 = sd (ddof 1); izleme 11. olaylı günden",
+      "sifirlama": "alarm sonrası C = 0",
+      "arl": "normal iid varsayımında ARL0 ≈ 168 gün, 1σ aşağı kaymada ARL1 ≈ 8,4 gün (Montgomery, Introduction to SQC, Tablo 'k=1/2' h=4)"
+    }
+  },
+  "degerlendirme": "HAFTALIK: ISO haftanın son olaylı işlem günü kapanışından sonra, yalnız o güne kadarki veriyle (ileri bakış yok). Günlük bakış yok.",
+  "bayrak": "hafta sonu tG10 ≤ −2,0 YA DA hafta içinde herhangi bir gün C_t > h → BAYRAK (+ öneri metni). İkisi de yoksa bayrak yok.",
+  "yanlis_alarm": "bayrak bölümü = ardışık bayraklı haftalar. Bölümün ilk haftasından SONRAKİ 10 olaylı günün kayma-net gün ortalaması > 0 → YANLIŞ; ≤ 0 → DOĞRU; < 5 ileri gün → BELİRSİZ.",
+  "g1_gecikme": "G1: brüt haftalık seride −18 bp haftasının (4_basari.md:50) son işlem gününe göre ilk bayrağın işlem günü farkı (negatif = önce)",
+  "gerekce": [
+    "tG10 ≤ −2: D09 madde metni (GELISIM_4x20.md:95, veriden önce yazıldı); df 9 tek yönlü p ≈ 0,04",
+    "k = 0,5 / h = 4: Montgomery tabular CUSUM önerisi (k = δ/2, δ = 1σ; h = 4 ya da 5); h = 4 seçildi: eylem yalnız öneri, yanlış alarm ucuz, gecikme pahalı",
+    "Faz I / Faz II ayrımı (Montgomery); tahmini parametreli CUSUM yanlış alarmı artırır (Jones, Champ & Rigdon 2004, JQT 36) → yanlış alarm geçmiş koşuda sayılır",
+    "haftalık değerlendirme: D09 ölçüm satırı 'günlük değil haftalık'"
+  ],
+  "uyari": "Eşik veriye bakmadan seçildi. G1 haftalık sayıları (+10 → +44 → +37 → +18 → +9 → −18 → +6) madde kanıtı olarak görüldü; eşik onlara göre ayarlanmadı. ~10 kural × 52 hafta çoklu izleme ailece yanlış alarm üretir: bayrak hüküm değildir.",
+  "eylem": "otomatik kapatma YOK; veri/bozunma.json'a bayrak + öneri. Kural açma/kapama Bilal kararı.",
+  "baslangic": "2026-12-16",
+  "muhur_tarihi": "2026-12-16 03:17:38 +0300"
+}

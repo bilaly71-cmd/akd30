@@ -85,6 +85,8 @@ KESIF_BITIS = {"L1": "2026-11-18", "L2": "2026-11-18", "L3": "2026-11-18", "L4":
 # birim ölçülemezse (hiçbir olayın fiyatı yok) eski hüküm. KAPI mantığı, GUN_MIN, KAPI_T aynen.
 FREN = ("G1", "G2")
 HUKUM_ALAN = {"gp_bp": ("gun", "t"), "kayma_net_gp_bp": ("kn_gun", "t_kn")}   # hüküm alanı -> (gün sayısı, gün-t) alanları
+_BZC: dict = {}                  # D13 olay boşluğu önbelleği (gün, hs, i0, i1) -> dk (küçük; gün dosyası tutulmaz)
+D11_DETAY = ("guc_ayr", "d13")   # D11/D13 ayrıntısı kitap.json'a inmez (BUTCE); kompakt "guc"/"bos" iner (_gk)
 W5_DETAY = ("gp_bp", "tN", "kayma_bp", "kayma_n", "kn_gun", "kayma_net_gp_bp", "t_kn", "basabas_adim")  # kitap.json'a inmez (BUTCE)
 
 _C: dict = {}        # gun -> {"seri": {stem: (imza, veri)}, "hac": .., "s100": ..}
@@ -666,15 +668,43 @@ def _arsiv_satir(p: Path, fiyatli: bool) -> list:
         except Exception:  # noqa: BLE001  (fiyat yok → o olay kayma-net dışında, kayma_n sayar)
             return None
 
+    fjs: dict = {}
+
+    def bz(hs: str, gun: str | None, i0: int | None, i1: int) -> int | None:
+        """D13: pencerede ham 1 dk verisi (hisse ya da XU030) olmayan en uzun ardışık dakika; ölçülemezse None.
+        i0 None = liste olayı: sonuç günü açılış → kapanış. Gün dosyası bu fonksiyonda bir kez okunur, bitince bırakılır."""
+        if not fiyatli or KO is None or not gun:
+            return None
+        anahtar = (gun, hs, i0, i1)
+        if anahtar in _BZC:                           # pencere geçmişte: sonuç değişmez, gün dosyası yeniden okunmaz
+            return _BZC[anahtar]
+        if i0 is not None and gun == dt.date.today().isoformat():
+            return None                               # bugünün gün içi olayı: canlı turda fiyat_1dk okunmaz, ertesi gün ölçülür
+        try:
+            if gun not in fjs:
+                fjs[gun] = fj[0] if (gun == D and fj) else ((_oku(ANLIK / gun / "fiyat_1dk.json") or {}).get("f") or {})
+            f = fjs[gun]
+            if i0 is None:
+                i0 = KO._ac_kap(f.get(hs))[0]
+                if i0 is None:
+                    return None
+            _BZC[anahtar] = KO.bosluk_dk(f.get(hs), i0, i1, f.get("XU030"))
+            return _BZC[anahtar]
+        except Exception:  # noqa: BLE001  (veri yok → bayrak yok, olay ana seride aynen)
+            return None
+
     if a and D not in HARIC_GUN:
         kodlar = {k for k, *_ in KURAL}
         for o in a.get("gunici") or []:
             if o.get("fz_bp") is not None and not o.get("haric") and o["k"] in kodlar:
-                out.append((o["k"], (D, o["fz_bp"], None, o.get("p0") or fy(o["hs"], _dk(o["an"])))))
+                m0 = _dk(o["an"]) + 1
+                out.append((o["k"], (D, o["fz_bp"], None, o.get("p0") or fy(o["hs"], _dk(o["an"])),
+                                     bz(o["hs"], D, m0, min(m0 + UFUK.get(o["k"], 60), 1090)))))
         for kod in ("L1", "L2", "L3", "L4"):
             for x in ((a.get("liste") or {}).get(kod) or []):
                 if x.get("fz_bp") is not None and not x.get("haric"):
-                    out.append((kod, (D, x["fz_bp"], x.get("fz_evren_bp"), x.get("p0") or fy(x["hs"]))))
+                    out.append((kod, (D, x["fz_bp"], x.get("fz_evren_bp"), x.get("p0") or fy(x["hs"]),
+                                      None if kod == "L3" else bz(x["hs"], x.get("sonuc_gun"), None, 1090))))
     _KC[str(p)] = (im, out)
     return out
 
@@ -705,7 +735,80 @@ def _karne(S: dict | None) -> dict:
         d["durum_eski"] = hukum(d, oos)               # olay ortalaması fz_bp + gün-t (15.12 hükmü; geçiş haftası yan yana)
         d["hukum_alan"] = hukum_alani(k, d) or "fz_bp"
         d["durum"] = hukum(d, oos, k)
+        try:
+            d.update(_guc_d13(k, r, d, kb, S))        # D11/D13 yan alanları: durum/hüküm bunları OKUMAZ (ön kayıt aynen)
+        except Exception:  # noqa: BLE001
+            pass
         out[k] = d
+    return out
+
+
+def _guc_d13(k: str, r: list, d: dict, kb: str | None, S: dict | None) -> dict:
+    """D11 güç/MDE + D16 (L1 evren fazlası) + D13 veri boşluğu yan alanları. Seri = hüküm alanının (hukum_alan) gün portföyü:
+    gp_bp / fz_bp → brüt fazla, kayma_net_gp_bp → fz − komisyon − kayma (fiyatlı olay). MDE@gün = 2,80·sdG/√gün,
+    gerek_gun = ⌈(2,80·sdG/5)²⌉, gerek_gun_kapi = z 3,84 (KAPI_T + 0,84). d13: x[4] ≥ 3 dk boşluk → ana seriden düşmüş 'temiz'."""
+    if KO is None:
+        return {}
+    al = d.get("hukum_alan") or "fz_bp"
+    kom = float(S["komisyon_bp"]) if S else 0.0
+
+    def gs(rr: list) -> list:
+        g: dict = {}
+        for x in rr:
+            if al == "kayma_net_gp_bp":
+                f = x[3] if len(x) > 3 else None
+                ky = KO.kayma_bp(f, S) if f and S else None
+                if ky is None:
+                    continue
+                g.setdefault(x[0], []).append(x[1] - kom - ky)
+            else:
+                g.setdefault(x[0], []).append(x[1])
+        return [float(np.mean(v)) for _, v in sorted(g.items())]
+
+    def gc(rr: list) -> dict:
+        s = gs(rr)
+        sd = float(np.std(s, ddof=1)) if len(s) > 1 else None
+        a, b = KO.guc(sd, len(s)), KO.guc(sd, len(s), z=KAPI_T + KO.Z_80)
+        return {"alan": al, "gun": len(s), "sdG": None if sd is None else round(sd, 1),
+                "mde": None if a["mde"] is None else round(a["mde"], 1), "gerek_gun": a["gerek_gun"],
+                "gerek_gun_kapi": b["gerek_gun"], "hedef_bp": KO.HEDEF_BP}
+
+    out: dict = {"guc_ayr": gc(r)}
+    if kb:
+        out["guc_ayr"]["oos"] = gc([x for x in r if x[0] > kb])
+    gx: dict = {}
+    for x in r:
+        if x[2] is not None:
+            gx.setdefault(x[0], []).append((x[1], x[2]))
+    if len(gx) > 1:   # D16: aynı olaylarda XU030 fazlası ↔ evren fazlası (arşivde yalnız L1'de var)
+        sx = [float(np.mean([a for a, _ in v])) for _, v in sorted(gx.items())]
+        se = [float(np.mean([b for _, b in v])) for _, v in sorted(gx.items())]
+        tx, te = KO.t_ort(sx), KO.t_ort(se)
+        out["guc_ayr"]["ev"] = {"gun": len(sx), "sdG_xu": round(float(np.std(sx, ddof=1)), 1),
+                                "sdG_ev": round(float(np.std(se, ddof=1)), 1),
+                                "tG_xu": None if tx is None else round(tx, 2), "tG_ev": None if te is None else round(te, 2)}
+    olc = [x for x in r if len(x) > 4 and x[4] is not None]
+    if olc:
+        bos = lambda x: len(x) > 4 and x[4] is not None and x[4] >= KO.BOSLUK_DK  # noqa: E731
+        tem = [x for x in r if not bos(x)]
+        ts = _seri(tem, k == "L1", S)
+        too = _seri([x for x in tem if x[0] > kb], k == "L1", S) if kb else ts
+        ga, ta = HUKUM_ALAN.get(al, ("gun", "t"))
+        out["d13"] = {"olcu_n": len(olc), "bos_n": sum(bos(x) for x in olc), "temiz_n": len(tem), "temiz_gun": ts.get(ga),
+                      "temiz_deger": ts.get(al), "temiz_t": ts.get(ta), "durum_temiz": hukum(ts, too, k)}
+    return out
+
+
+def _gk(d: dict) -> dict:
+    """D11/D13 kompakt (kitap.json, yalnız gösterim): "guc": [sdG, gün, MDE@gün, +5 bp için gün] (hüküm alanı, tüm dönem),
+    "bos": [≥3 dk boşluklu olay n, boşluksuz hüküm alanı değeri]. Ölçülmediyse alan yok."""
+    out: dict = {}
+    g = d.get("guc_ayr") or {}
+    if g.get("mde") is not None:
+        out["guc"] = [g["sdG"], g["gun"], g["mde"], g["gerek_gun"]]
+    b = d.get("d13") or {}
+    if b.get("olcu_n"):
+        out["bos"] = [b["bos_n"], b.get("temiz_deger")]
     return out
 
 
@@ -823,7 +926,7 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
     # 16.12 W5: kitap.json karnesine yalnız durum_eski + hukum_alan iner; W5 ayrıntısı (W5_DETAY) BUTCE'yi yemesin (karne() tam)
     # 16.12 O7 (portal): + kompakt "hk" = hüküm alanının sayısı (sayfa "XU030 + iken tutmuyor" çelişkisini göstermesin; hafif gzip +~60 B)
     kr = {k: {a_: ({b: w for b, w in v.items() if b not in W5_DETAY} if a_ == "oos" and isinstance(v, dict) else v)
-              for a_, v in d.items() if a_ not in W5_DETAY} | _hk(d) for k, d in kr.items()}
+              for a_, v in d.items() if a_ not in W5_DETAY + D11_DETAY} | _hk(d) | _gk(d) for k, d in kr.items()}
     # 15.12.2026: ≥20 gün karnede tutmayan kural "bunları al" diye önerilmez; hüküm eylem metnine iner (sayfa vurgular)
     kurallar = [{"k": k, "ad": ad, "tur": tur_, "yon": yon, "kanit": kn, "karne": kr[k],
                  "eylem": (TUTMAZ_EYLEM if kr[k].get("durum") == "tutmuyor" else ey)}

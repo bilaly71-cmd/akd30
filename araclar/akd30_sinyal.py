@@ -412,9 +412,39 @@ def manset(v: list[dict]) -> dict | None:
             return {"n": f.get("n")}
         return {"birim": "XU030 fazlası, kayma-net, gün portföyü", "net_bp": f["kn_gp_bp"], "tG": f["kn_tG"],
                 "tN": f["kn_tN"], "n": f["n"], "gun": f["gun"], "isabet": f["kn_isabet"], "kayma_ort": f["kayma_ort"],
-                "ham_bp": b["kn_gp_bp"], "ham_tG": b["kn_tG"]}
+                "ham_bp": b["kn_gp_bp"], "ham_tG": b["kn_tG"]} | {
+            a: f.get(c) for a, c in (("sdG", "kn_sdG"), ("mde", "kn_mde"), ("gerek_gun", "kn_gerek_gun"), ("bos_n", "bos_n"),
+                                     ("net_temiz", "kn_gp_bp_temiz"), ("tG_temiz", "kn_tG_temiz")) if f.get(c) is not None}
     except Exception:  # noqa: BLE001
         return None
+
+
+_BOS: dict = {}   # kayıt id -> D13 boşluk dk (kapanmış kayıt değişmez; süreç boyunca önbellek)
+
+
+def _bosluk_isaretle(R: list[dict]) -> None:
+    """D13 (karne yan alanı, 16.12): giriş m+1 → çıkış cikis_m penceresinde ≥3 dk ham 1 dk verisi yok (hisse ya da XU030;
+    P ileri doldurulduğu için stop/çıkış bayat fiyatla hesaplanmış olabilir) → r['bosluk'] = True. Yalnız bellekte (kayıt dosyası
+    yazılmaz); gün dosyası önbellekte olmayan kayıt için gün başına bir kez okunur. Hata → bayrak yok, karne eskisi gibi."""
+    try:
+        import karne_olcu as KO
+        eks: dict = {}
+        for r in R:
+            if r.get("durum") == "kapandi" and r.get("id") and r["id"] not in _BOS and r.get("cikis_m") is not None:
+                eks.setdefault(r["gun"], []).append(r)
+        for g, rr in eks.items():
+            try:
+                f = json.loads((L.KOK / "anlik" / g / "fiyat_1dk.json").read_text(encoding="utf-8")).get("f") or {}
+            except Exception:  # noqa: BLE001
+                continue
+            for r in rr:
+                _BOS[r["id"]] = KO.bosluk_dk(f.get(r["hs"]), int(r["m"]) + 1, int(r["cikis_m"]), f.get("XU030"))
+        for r in R:
+            b = _BOS.get(r.get("id"))
+            if b is not None:
+                r["bosluk"] = b >= KO.BOSLUK_DK
+    except Exception:  # noqa: BLE001
+        return
 
 
 def karne(yol: Path = KAYIT) -> dict:
@@ -428,6 +458,7 @@ def karne(yol: Path = KAYIT) -> dict:
                 R.append(json.loads(ln))
             except Exception:  # noqa: BLE001
                 pass
+    _bosluk_isaretle([r for r in R if r.get("kaynak") != "replay"])
     out = {}
     for r in R:
         if r.get("kaynak") == "replay":

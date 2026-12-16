@@ -370,6 +370,7 @@ def ozet(islemler: list[dict], alan: str = "brut_bp", maliyet: float = MALIYET) 
     # 16.12 W5 EK alanlar (D10 birim + D04 maliyet). Yukaridakiler AYNEN: sinyal_f* kapilari ve F1T hakemi onlari okur.
     gp = _gun_port(x, g)
     o.update(tN=_r2(_t(x)), gp_bp=round(st.mean(gp), 1), tG=_r2(_t(gp)))
+    o.update(guc_alan(gp))                         # D11 (16.12): sdG, mde, gerek_gun (gun portfoyu)
     if alan.endswith("_bp"):
         R = [r for r in islemler if r.get(alan) is not None]
         ham = [float(r[alan]) for r in R]
@@ -383,7 +384,27 @@ def ozet(islemler: list[dict], alan: str = "brut_bp", maliyet: float = MALIYET) 
                  kn_tG=_r2(_t(kgp)), kn_tN=_r2(_t(kn)), kn_isabet=round(100 * sum(v > 0 for v in kn) / len(kn)),
                  stres_gp=[{"bp": s, "net": round(st.mean(hgp) - s, 1), "tG": _r2(_t([v - s for v in hgp]))}
                            for s in stres_listesi()])
+        o.update(guc_alan(kgp, "kn_"))
+        if any("bosluk" in r for r in R):          # D13: >=3 dk veri boslugu olan islem ana sonuctan ayri (yan alan)
+            tz = [(v, d) for v, d, r in zip(kn, g, R) if not r.get("bosluk")]
+            o["bos_n"] = len(R) - len(tz)
+            if tz:
+                tg = _gun_port([v for v, _ in tz], [d for _, d in tz])
+                o.update(n_temiz=len(tz), kn_gp_bp_temiz=round(st.mean(tg), 1), kn_tG_temiz=_r2(_t(tg)))
     return o
+
+
+def guc_alan(gp: list[float], on: str = "", hedef: float = 5.0) -> dict:
+    """D11 (karne_olcu.guc ile ayni): gun portfoyu sdG, MDE@gun = 2,80*sdG/sqrt(gun) (alfa 0,05 iki yonlu, guc 0,80),
+    hedef etki (+5 bp) icin gereken gun = ceil((2,80*sdG/hedef)^2). < 2 gun ya da sd 0 -> MDE yok."""
+    import math
+    if len(gp) < 2:
+        return {}
+    sd = st.stdev(gp)
+    if not sd > 0:
+        return {on + "sdG": 0.0}
+    return {on + "sdG": round(sd, 1), on + "mde": round(2.80 * sd / math.sqrt(len(gp)), 1),
+            on + "gerek_gun": math.ceil((2.80 * sd / hedef) ** 2)}
 
 
 def _gun_port(x: list[float], g: list[str]) -> list[float]:

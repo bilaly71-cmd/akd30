@@ -40,6 +40,11 @@ KAYIT = AKD / "veri/sinyal_kayit.jsonl"
 KITAP_PY = AKD / "araclar/akd30_kitap.py"
 N, KAP = 1100, 1090
 Z_GUC = 2.80                      # z(0,975) + z(0,80): MDE@n = 2,80·sdG/√n (4_basari.md:56)
+Z_80 = 0.84                       # z(0,80): kapı t'siyle gereken gün = ((KAPI_T + 0,84)·sdG/hedef)² (4_basari.md:56 "3,84")
+KAPI_T = 3.0                      # akd30_kitap.KAPI_T (yalnız gün hesabı; hüküm burada verilmez)
+HEDEF_BP = 5.0                    # D11 hedef etki (4_basari.md:58 güç tablosu "+5 bp için gün")
+BOSLUK_DK = 3                     # D13: pencerede ≥3 ardışık dakika ham 1 dk verisi yok → bayrak
+SEANS_BOSLUK = (600, 1079)        # 10:00-17:59; 18:00-18:10 kapanış seansı her gün tüm hisselerde yapısal boşluk, sayılmaz
 TUR = {"G1": "fren", "G2": "fren", "G3": "zamanlama", "L1": "liste", "L2": "liste", "L3": "liste T+5", "L4": "liste"}
 # Kesin sağlama (4_basari.md:4,17; brief W5). Yeniden ölçülmez, karşılaştırılır.
 KESIN_G1 = {"tum": (10.3, 2.35), "gt_1311": (5.8, 1.01), "gt_1811": (3.7, 0.36)}
@@ -130,6 +135,33 @@ def nw_t(x, gecikme: int) -> float | None:
     return float(x.mean() / math.sqrt(S / T)) if S > 0 else None
 
 
+def guc(sdG: float | None, n: int | None, hedef: float | None = HEDEF_BP, z: float = Z_GUC) -> dict:
+    """D11 (4_basari.md:56): MDE@n = z·sdG/√n (iki yönlü α 0,05 + güç 0,80 → z 2,80); hedef etki için gereken gün
+    = ⌈(z·sdG/hedef)²⌉. Birim gün portföyü: sdG gün kümeli (olay sd'siyle hesaplanmaz). sdG yok/≤0 ya da n < 2 → None."""
+    if sdG is None or not sdG > 0 or not n or n < 2:
+        return {"mde": None, "gerek_gun": None}
+    return {"mde": z * sdG / math.sqrt(n), "gerek_gun": math.ceil((z * sdG / hedef) ** 2) if hedef and hedef > 0 else None}
+
+
+def bosluk_dk(d, i0: int, i1: int, xu=None, seans: tuple = SEANS_BOSLUK) -> int | None:
+    """D13: [i0, i1] ∩ seans içinde ham 1 dk verisi (ileri doldurma ÖNCESİ) olmayan en uzun ardışık dakika sayısı.
+    d / xu: {"HH:MM": fiyat} ya da dakika kümesi. xu verilirse hisse YA DA XU030 dakikası yoksa boşluk (fazla iki seriden).
+    d boş → None (ölçülemedi). Fintables 1 dk: hissede eksik dakika = işlemsiz dakika, XU030'da eksik = kaynak boşluğu."""
+    if not d:
+        return None
+    a, b = max(int(i0), seans[0]), min(int(i1), seans[1])
+    if a > b:
+        return 0
+    var = d if isinstance(d, (set, frozenset)) else {_dk(k) for k, x in d.items() if x}
+    if xu:
+        var = var & (xu if isinstance(xu, (set, frozenset)) else {_dk(k) for k, x in xu.items() if x})
+    en = cur = 0
+    for m in range(a, b + 1):
+        cur = 0 if m in var else cur + 1
+        en = max(en, cur)
+    return en
+
+
 def sisirme(isabet_once: float | None, ev_once: float | None, isabet_sonra: float | None, ev_sonra: float | None) -> bool:
     """D06 bekçisi: isabet ↑ ve beklenen değer ↓ ise şişirme (stop genişlet / hedef daralt kalıbı)."""
     if None in (isabet_once, ev_once, isabet_sonra, ev_sonra):
@@ -145,6 +177,8 @@ def stres(gm: list[float], adimlar: list) -> list[dict]:
 
 # ---------------------------------------------------------------- fiyat yolu (D06)
 _FC: dict = {}
+_DKC: dict = {}                   # (gün, hs) -> ham dakika kümesi (D13)
+_EVC: dict = {}                   # gün -> evren fiyat matrisi (D16)
 
 
 def _dk(s: str) -> int:
@@ -232,6 +266,46 @@ def _yol_gunici(o: dict, gun: str, i_son: int, esik: float, S: dict) -> None:
         o["fiyat"] = float(P[i0])
     elif o.get("fiyat") is None:
         o["fiyat"] = None
+    _ek_gunici(o, gun, i0, min(i_son, KAP))
+
+
+def _dset(gun: str, hs: str) -> set:
+    k = (gun, hs)
+    if k not in _DKC:
+        _DKC[k] = {_dk(t) for t, x in (fiyat_gun(gun).get(hs) or {}).items() if x}
+    return _DKC[k]
+
+
+def _evren(gun: str) -> np.ndarray | None:
+    """Gün evreni: XU* dışı tüm hisselerin ileri doldurulmuş dakika vektörleri (satır = hisse)."""
+    if gun not in _EVC:
+        v = [vek(d) for h, d in fiyat_gun(gun).items() if not h.startswith("XU") and d]
+        _EVC[gun] = np.vstack(v) if v else None
+    return _EVC[gun]
+
+
+def _ek_gunici(o: dict, gun: str, i0: int, i1: int) -> None:
+    """Yan ölçüler (manşet fz'ye dokunmaz): D13 boşluk (bos: hisse ya da XU030, bos_xu: yalnız XU030 = kaynak boşluğu);
+    D16 evren fazlası fz_ev (aynı pencere, XU* dışı hisselerin eşit ağırlıklı getirisine göre, yönlü) ve karar öncesi kontrol
+    değişkeni on = m−61 → m−1 XU030 fazlası (yönlü; karar anı m dahil değil → sızıntı yok)."""
+    xs = _dset(gun, "XU030")
+    o["bos"] = bosluk_dk(_dset(gun, o["hs"]), i0, i1, xs or None)
+    o["bos_xu"] = bosluk_dk(xs, i0, i1)
+    if not (0 <= i0 < N and 0 <= i1 < N):
+        return
+    P = vek(fiyat_gun(gun).get(o["hs"]))
+    M = _evren(gun)
+    if M is not None and np.isfinite(P[i0]) and np.isfinite(P[i1]):
+        with np.errstate(invalid="ignore", divide="ignore"):
+            r = M[:, i1] / M[:, i0] - 1
+        r = r[np.isfinite(r)]
+        if r.size:
+            o["fz_ev"] = o["yon"] * 1e4 * (P[i1] / P[i0] - 1 - float(r.mean()))
+    a, b = max(SEANS_BOSLUK[0], o["m"] - 61), o["m"] - 1
+    if b > a:
+        X = vek(fiyat_gun(gun).get("XU030"))
+        if all(np.isfinite(q) and q > 0 for q in (P[a], P[b], X[a], X[b])):
+            o["on"] = o["yon"] * 1e4 * ((P[b] / P[a] - 1) - (X[b] / X[a] - 1))
 
 
 # ---------------------------------------------------------------- olay yükleyiciler
@@ -273,6 +347,9 @@ def kitap_olaylari(sab: dict, S: dict) -> dict[str, list]:
                     for g in ara:
                         Pg = vek(fiyat_gun(g).get(x["hs"]))
                         yol += [float(q) for q in Pg[595:KAP + 1] if np.isfinite(q)]
+                    if ara and all(_dset(g, x["hs"]) for g in ara):
+                        o["bos"] = max(bosluk_dk(_dset(g, x["hs"]), 595, KAP, _dset(g, "XU030") or None) or 0 for g in ara)
+                        o["bos_xu"] = max(bosluk_dk(_dset(g, "XU030"), 595, KAP) or 0 for g in ara)
                     _, _, c1 = _ac_kap(fiyat_gun(s).get(x["hs"])) if s else (None, None, None)
                     if c0 and c1:
                         o["fiyat"], o["ham"] = c0, o["yon"] * 1e4 * (c1 / c0 - 1)
@@ -283,6 +360,10 @@ def kitap_olaylari(sab: dict, S: dict) -> dict[str, list]:
                     if ac and kp:
                         o["fiyat"], o["ham"] = ac, o["yon"] * 1e4 * (kp / ac - 1)
                         o["h06"], o["r06"] = dokunus(vek(d), ma, KAP, o["yon"], esik)
+                        o["bos"] = bosluk_dk(_dset(s, x["hs"]), ma, KAP, _dset(s, "XU030") or None)
+                        o["bos_xu"] = bosluk_dk(_dset(s, "XU030"), ma, KAP)
+                    if k == "L1" and x.get("fz_evren_bp") is not None:   # kitap tanımı (mlb evreni); YON L1 = +1
+                        o["fz_ev"] = o["yon"] * float(x["fz_evren_bp"])
                 v[k].append(o)
     for k, r in v.items():
         for o in r:
@@ -337,6 +418,9 @@ def sinyal_olaylari(yol: Path, kaynak: str, sab: dict, S: dict) -> dict[str, lis
              "fz": float(r["fazla_bp"]), "ham": float(r["brut_bp"]), "fiyat": r.get("giris"), "id": r.get("id")}
         P = vek(fiyat_gun(g).get(r["hs"]))
         o["h06"], o["r06"] = dokunus(P, m + 1, son, o["yon"], S["bilal_esik_bp"])
+        cm = int(r.get("cikis_m") or son)                              # D13 penceresi: giriş → gerçek çıkış dakikası
+        o["bos"] = bosluk_dk(_dset(g, r["hs"]), m + 1, cm, _dset(g, "XU030") or None)
+        o["bos_xu"] = bosluk_dk(_dset(g, "XU030"), m + 1, cm)
         o["kayma"], o["adim_bp"] = kayma_bp(o["fiyat"], S), adim_bp(o["fiyat"], S)
         v.setdefault(o["kart"], []).append(o)
     return v
@@ -383,6 +467,12 @@ def olcu(olay: list[dict], S: dict, tavan: int | None = None, nw_gecikme: int = 
         "isabet": float(np.mean(fz > 0)),
         "stres": stres(gm, S["stres_bp"]),
     })
+    g_, gk = guc(sdG, len(gm)), guc(sdG, len(gm), z=KAPI_T + Z_80)
+    d.update({"mde_n": g_["mde"], "gerek_gun": g_["gerek_gun"], "gerek_gun_kapi": gk["gerek_gun"], "hedef_bp": HEDEF_BP})
+    d.update(varyans_azalt(secili))
+    olc = [o for o in secili if o.get("bos") is not None]
+    d.update({"bos_olcu_n": len(olc), "bos_n": sum(o["bos"] >= BOSLUK_DK for o in olc),
+              "bos_akis_n": sum((o.get("bos_xu") or 0) >= BOSLUK_DK for o in olc)})
     if sdG and sdO and d["olay_gun"] > 0:
         d["deff"] = (sdG / (sdO / math.sqrt(d["olay_gun"]))) ** 2
     if nw_gecikme > 0:
@@ -404,6 +494,38 @@ def olcu(olay: list[dict], S: dict, tavan: int | None = None, nw_gecikme: int = 
     return d
 
 
+def varyans_azalt(olay: list[dict]) -> dict:
+    """D16 yan ölçüm (manşet ve hüküm değişmez). ev: aynı olaylarda XU030 fazlası (fz) ile evren fazlası (fz_ev) gün portföyü
+    sdG / tG / +5 bp için gün. cv: kontrol değişkeni (CUPED) on = karar anından ÖNCEKİ 60 dk XU030 fazlası; gün serisinde
+    y − θ(x − x̄), θ = cov(y, x)/var(x) (θ örneklem içi: tG_cv hafif iyimser, yalnız ölçüm)."""
+    out: dict = {}
+    ve = [o for o in olay if o.get("fz_ev") is not None and o.get("fz") is not None]
+    gx, ge = gun_portfoyu(ve, "fz"), gun_portfoyu(ve, "fz_ev")
+    if len(gx) > 1:
+        sx, se = float(np.std(list(gx.values()), ddof=1)), float(np.std(list(ge.values()), ddof=1))
+        out["ev"] = {"n": len(ve), "gun": len(gx), "ort_xu": float(np.mean(list(gx.values()))),
+                     "ort_ev": float(np.mean(list(ge.values()))), "sdG_xu": sx, "sdG_ev": se,
+                     "tG_xu": t_ort(list(gx.values())), "tG_ev": t_ort(list(ge.values())),
+                     "gerek_gun_xu": guc(sx, len(gx))["gerek_gun"], "gerek_gun_ev": guc(se, len(ge))["gerek_gun"]}
+    vc = [o for o in olay if o.get("on") is not None and o.get("fz") is not None]
+    gy, gc = gun_portfoyu(vc, "fz"), gun_portfoyu(vc, "on")
+    if len(gy) > 2:
+        y, x = np.array(list(gy.values())), np.array([gc[k] for k in gy])
+        vx = float(np.var(x, ddof=1))
+        if vx > 0:
+            th = float(np.cov(y, x, ddof=1)[0, 1] / vx)
+            ya = y - th * (x - x.mean())
+            sy, sa = float(np.std(y, ddof=1)), float(np.std(ya, ddof=1))
+            out["cv"] = {"n": len(vc), "gun": len(gy), "theta": th, "r": float(np.corrcoef(y, x)[0, 1]),
+                         "sdG_ham": sy, "sdG_cv": sa, "tG_ham": t_ort(list(y)), "tG_cv": t_ort(list(ya)),
+                         "gerek_gun_ham": guc(sy, len(gy))["gerek_gun"], "gerek_gun_cv": guc(sa, len(gy))["gerek_gun"]}
+    return out
+
+
+def _oz(d: dict) -> dict:
+    return {k: d.get(k) for k in ("n", "gun", "brut", "kayma_net", "tG", "tG_kn")}
+
+
 def _secili(olay: list[dict], tavan: int | None) -> list[dict]:
     if not tavan:
         return [o for o in olay if o.get("fz") is not None]
@@ -417,19 +539,29 @@ def _secili(olay: list[dict], tavan: int | None) -> list[dict]:
 def birlesik(tavan: int | None = None) -> dict:
     S, sab = sozlesme(), kitap_sabitleri()
     K = kitap_olaylari(sab, S)
+
+    def ek(olay: list[dict], nw: int = 0) -> dict:
+        """olcu + D13 yan satırı: boşluksuz (ana sonuç adayı) ve boşluklu alt kümeler ayrı (üst alanlar AYNEN)."""
+        d = olcu(olay, S, tavan, nw)
+        if "brut" in d:
+            sec = _secili(olay, tavan)
+            b = [o for o in sec if (o.get("bos") or 0) >= BOSLUK_DK]
+            t = [o for o in sec if not (o.get("bos") or 0) >= BOSLUK_DK]
+            d["d13"] = {"temiz": _oz(olcu(t, S, None, nw)), "bosluk": _oz(olcu(b, S, None, nw))}
+        return d
     satir = []
     for k, r in K.items():
         nw = 4 if k == "L3" else 0
-        satir.append({"kart": k, "dilim": "tüm", "tur": TUR[k], **olcu(r, S, tavan, nw)})
+        satir.append({"kart": k, "dilim": "tüm", "tur": TUR[k], **ek(r, nw)})
         kb = sab["KESIF_BITIS"][k]
         satir.append({"kart": k, "dilim": f">{kb[8:10]}.{kb[5:7]}", "tur": TUR[k],
-                      **olcu([o for o in r if o["gun"] > kb], S, tavan, nw)})
+                      **ek([o for o in r if o["gun"] > kb], nw)})
         if k == "G1":
-            satir.append({"kart": k, "dilim": ">18.11", "tur": TUR[k], **olcu([o for o in r if o["gun"] > "2026-11-18"], S, tavan)})
-    satir.append({"kart": "Alarm 60dk", "dilim": "tüm", "tur": "alarm", **olcu(alarm_olaylari(sab, S), S, tavan)})
+            satir.append({"kart": k, "dilim": ">18.11", "tur": TUR[k], **ek([o for o in r if o["gun"] > "2026-11-18"])})
+    satir.append({"kart": "Alarm 60dk", "dilim": "tüm", "tur": "alarm", **ek(alarm_olaylari(sab, S))})
     for yol, ad in ((REPLAY, "replay"), (KAYIT, "canlı")):
         for k, r in sorted(sinyal_olaylari(yol, ad, sab, S).items()):
-            satir.append({"kart": k, "dilim": "tüm", "tur": "sinyal", **olcu(r, S, tavan)})
+            satir.append({"kart": k, "dilim": "tüm", "tur": "sinyal", **ek(r)})
     return {"sozlesme": {k: S[k] for k in ("komisyon_bp", "eski_net_bp", "stres_bp", "bilal_esik_bp")} | {"kayma": S["kayma"]["model"]},
             "tavan": tavan, "satir": satir, "saglama": saglama(satir)}
 
@@ -518,7 +650,38 @@ def markdown(B: dict) -> str:
     L += ["", "G1 sağlama (kesin: olay ort, tG):"]
     for x in B["saglama"]:
         L.append(f"- {x['dilim']}: kesin {x['kesin']} · ölçüm {x['olcum']} · {'TUTUYOR' if x['tutuyor'] else 'FARK'}")
+    L += _md_d11_d13(B)
     return "\n".join(L)
+
+
+def _md_d11_d13(B: dict) -> list[str]:
+    """D11 güç/MDE + D16 varyans azaltma + D13 boşluk yan tabloları (hüküm/manşet satırları değişmez)."""
+    L = ["", f"Güç (D11): MDE@n = 2,80·sdG/√n (α 0,05 iki yönlü, güç 0,80; sdG gün kümeli) · hedef +{HEDEF_BP:g} bp için gün "
+         f"(α 0,05 / t≥{KAPI_T:g} kapısı z {KAPI_T + Z_80:.2f}) · varyans azaltma aynı olaylarda (D16)", "",
+         "| Kart | dilim | gün | sdG | MDE@n | MDE@20 | gün α0,05 | gün t≥3 | evren gün | sdG XU030 → evren | tG XU030 → evren | gün XU030 → evren | CUPED θ (r) | sdG → CUPED | tG → CUPED |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for s in B["satir"]:
+        if "brut" not in s:
+            continue
+        e, c = s.get("ev") or {}, s.get("cv") or {}
+        ev = (f"{e['gun']} | {_f(e['sdG_xu'], 1, False)} → {_f(e['sdG_ev'], 1, False)} | {_f(e['tG_xu'], 2)} → {_f(e['tG_ev'], 2)} | "
+              f"{e['gerek_gun_xu']} → {e['gerek_gun_ev']}") if e else "— | — | — | —"
+        cv = (f"{_f(c['theta'], 2)} ({_f(c['r'], 2)}) | {_f(c['sdG_ham'], 1, False)} → {_f(c['sdG_cv'], 1, False)} | "
+              f"{_f(c['tG_ham'], 2)} → {_f(c['tG_cv'], 2)}") if c else "— | — | —"
+        L.append(f"| {s['kart']} | {s['dilim']} | {s['gun']} | {_f(s['sdG'], 1, False)} | {_f(s.get('mde_n'), 1, False)} | "
+                 f"{_f(s['mde20'], 1, False)} | {s.get('gerek_gun') or '—'} | {s.get('gerek_gun_kapi') or '—'} | {ev} | {cv} |")
+    L += ["", f"Veri boşluğu (D13): pencerede ≥{BOSLUK_DK} dk ham 1 dk verisi yok (hisse ya da XU030; 18:00-18:10 kapanış seansı hariç). "
+          "Üst satırlar AYNEN; boşluksuz = ana sonuç adayı (geçiş şef/Bilal kararı)", "",
+          "| Kart | dilim | ölçülen n | bayraklı (XU030 kaynak) | önce n · k-net · tG k-net | boşluksuz n · k-net · tG k-net | boşluklu n · k-net |",
+          "|---|---|---|---|---|---|---|"]
+    for s in B["satir"]:
+        if "d13" not in s:
+            continue
+        t, b = s["d13"]["temiz"], s["d13"]["bosluk"]
+        L.append(f"| {s['kart']} | {s['dilim']} | {s.get('bos_olcu_n', 0)} | {s.get('bos_n', 0)} ({s.get('bos_akis_n', 0)}) | "
+                 f"{s['n']} · {_f(s['kayma_net'])} · {_f(s['tG_kn'], 2)} | {t.get('n', 0)} · {_f(t.get('kayma_net'))} · {_f(t.get('tG_kn'), 2)} | "
+                 f"{b.get('n', 0)} · {_f(b.get('kayma_net'))} |")
+    return L
 
 
 def main(argv=None) -> int:
