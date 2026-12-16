@@ -4,20 +4,21 @@
   "surum": 1,
   "hipotez": "BIST30 hissesinde fiyat gün içinde YUKARIDAN gelip baskın alıcının (son 10 işlem günü ilk net alıcı kurum) çok günlü net maliyetinin ±%0,3 bandına ilk kez değdiğinde, değen dakikadan sonraki 60 dk'da hisse XU030'u (kayma sonrası) geçer. Mekanizma (CMoney 主力成本線, GELISIM B15): büyük alıcı maliyetini savunur ya da maliyetine yakın ekler; geri çekilme maliyette alıcı bulur. Kullanım: KABUL çıkarsa 'maliyet dokunuşu' alarm türü (bağlam, long adayı); açma Bilal'in.",
   "h0": "olay düzeyi 60 dk kayma-net XU030 fazlasının gün portföyü ortalaması ≤ 0",
-  "metrik": "r (bp) = [(P_cik/P_gir − 1) − (X_cik/X_gir − 1)] × 10000 − karne_olcu.kayma_bp(P_gir) (1 fiyat adımı gidiş-dönüş, veri/islem_maliyet.json). P_gir = dokunuş dakikası m'den SONRAKİ dakikanın (m+1) 1 dk kapanışı, P_cik = m+61 dakikasının 1 dk kapanışı (boşsa ondan önceki son dolu dakika, > m+1), X = XU030 aynı dakikalar; kaynak anlik/<T>/fiyat_1dk.json. XU030 ve P'de eksik dakika: ilgili dakikaya kadarki son dolu değer (geçmişten taşıma).",
+  "metrik": "r (bp) = [(P_cik/P_gir − 1) − (X_cik/X_gir − 1)] × 10000 − karne_olcu.kayma_bp(P_gir) (1 fiyat adımı gidiş-dönüş, veri/islem_maliyet.json). P_gir = dokunuş dakikası m'den SONRAKİ ilk dolu dakikanın (m+1 … m+5) 1 dk kapanışı; m kapanışı P_gir olamaz (taşıma yok); m+5'e kadar dolu dakika yoksa olay atılır. P_cik = (P_gir dakikası, m+61] aralığındaki son dolu dakikanın kapanışı; yoksa olay atılır. X_gir / X_cik = XU030'un P_gir / P_cik'in GERÇEK dakikasındaki, o dakikaya kadarki son dolu değeri. Kaynak TAKAS_KOK/data/raw/anlik/<T>/fiyat_1dk.json ['f'] (anahtar = bar bitiş dakikası; akd30_kitap.py:229).",
   "birim": "gün portföyü tG (gün başı eşit ağırlık; karne_olcu.gun_portfoyu), tek yönlü; yanında NW5, pozitif gün oranı",
-  "ufuk": "60 dk (m+1 → m+61). 30 dk yalnız ikincil.",
+  "ufuk": "60 dk: P_gir (m+1 … m+5 ilk dolu) → en geç m+61. 30 dk yalnız ikincil: P_cik30 = (P_gir dakikası, m+31] son dolu dakika.",
   "stop": "yok (bağlam alarmı ölçüsü; işlem kuralı değil)",
   "olay_tanimi": {
-    "evren": "T günü evren.BIST30 (araclar/evren.py, o günkü dönem).",
-    "baskin_alici": "M = akd30_pano.maliyet_hesap(gunluk, gunler = T'den ÖNCEKİ son 10 işlem günü, fiyat_k = o günlerin kapanışları) çıktısında taraf 'alici', sira 1 satırının 'maliyet'i (yalnız ≤ T−1 verisiyle YENİDEN hesaplanır; pano dosyasının sonradan üzerine yazılmış hali kullanılmaz). maliyet null (karisik) → o hissede o gün olay yok.",
-    "b17_tabani": "Ayrıca aynı kurum için pencerede Σ net_lot / Σ alış_lot ≥ 0,20, alış_lot = (islem_lot + net_lot)/2 (günlük satır [kurum, net_lot, maliyet, islem_lot, islem_tl]; 0,20 = maliyet_hesap'ın kendi kapi sabiti). Altındaysa olay yok (C-AKD30-OLCU-1612-B17 dersi: küçük net / büyük brüt işlemde 'net maliyet' anlamsız).",
-    "dokunus": "T günü akd30_kitap._acilis (09:55-10:30 ilk dolu dakika) > M × 1,003 olmalı (yukarıdan yaklaşma); değilse o gün olay yok. 10:00 ≤ m ≤ 16:58 aralığında 1 dk kapanışın [M × 0,997, M × 1,003] bandına girdiği İLK dakika m = dokunuş. Hisse başına günde en çok 1 olay. Bant dışından alta atlayıp banda hiç kapanış vermeyen geçiş dokunuş sayılmaz.",
-    "parametre": "±%0,3 ve 60 dk GELISIM B15'te (16.12 Oturum 1) yazılı; 10 gün ve 0,20 maliyet_hesap sabitleri; taranmaz."
+    "evren": "Mühür anındaki evren.BIST30 (araclar/evren.py, 16.12.2026 doğrulanmış 30 hisse): AEFES AKBNK ASELS ASTOR BIMAS EKGYO ENKAI EREGL FROTO GARAN GUBRF ISCTR KCHOL KRDMD MGROS PETKM PGSUS SAHOL SASA SISE TAVHL TCELL THYAO TOASO TRALT TRMET TTKOM TUPRS VAKBN YKBNK. Hüküm sonuna kadar sabit: yeni dönemde giren hisse eklenmez; çıkan hissenin AKD ya da fiyat verisi kesilirse o hisse-günde olay yok (sayısı raporlanır). 01.01/01.04.2027 dönem değişimi yalnız ikincilde 'o gün BIST30'da mı' kırılımıyla.",
+    "takvim": "Son 10 işlem günü = akd30_kitap.islem_gunleri() (akd30_kitap.py:130) listesinde T'den önceki son 10 gün. fiyat_k[g] = akd30_fiyat.json[hisse][g], yoksa o günün fiyat_1dk'sından akd30_kitap._kapanis (≤ 18:10). AKD yalnız gün anahtarı ≤ T−1 olan gün sonu kayıtlarından (akd30_pano.yukle() kaynağı, her günün tüm kurum satırları); T günü ya da sonrası yazılmış satır kullanılmaz.",
+    "baskin_alici": "M = akd30_pano.maliyet_hesap(gunluk, gunler = takvimdeki 10 gün, fiyat_k) çıktısında taraf 'alici', sira 1 satırının 'maliyet'i (yalnız ≤ T−1 verisiyle YENİDEN hesaplanır; pano dosyasının sonradan üzerine yazılmış hali kullanılmaz). maliyet null (karisik) → o hissede o gün olay yok.",
+    "b17_tabani": "Ayrıca aynı kurum için pencerede Σ net_lot / Σ alış_lot ≥ 0,20, alış_lot = (islem_lot + net_lot)/2 (günlük satır [kurum, net_lot, maliyet, islem_lot, islem_tl]). 0,20 sayısı maliyet_hesap'ın kapı sabitinden alındı; oran farklıdır (maliyet_hesap kapısı |Σ net| / Σ |günlük net| ölçer, akd30_pano.py:109; bu taban net / brüt alış ölçer). Altındaysa olay yok (C-AKD30-OLCU-1612-B17 dersi: küçük net / büyük brüt işlemde 'net maliyet' anlamsız).",
+    "dokunus": "T günü akd30_kitap._acilis (09:55-10:30 ilk dolu dakika) > M × 1,003 olmalı (yukarıdan yaklaşma); değilse o gün olay yok. 10:00 ≤ m ≤ 16:58 aralığında 1 dk kapanışın [M × 0,997, M × 1,003] bandına girdiği İLK dakika m = dokunuş; m'den önceki son dolu 1 dk kapanış > M × 1,003 olmalı (yukarıdan giriş). Fiyat bantta hiç kapanış vermeden M × 0,997 altında kapanış yaparsa o hissede o gün olay yok; sonradan alttan banda giriş sayılmaz (sayısı raporlanır). Hisse başına günde en çok 1 olay.",
+    "parametre": "±%0,3 ve 60 dk GELISIM B15'te (16.12 Oturum 1) yazılı; 10 gün ve 0,20 maliyet_hesap sabitleri; m+5 giriş penceresi yalnız boş dakika içindir; taranmaz."
   },
   "kapi": {
     "t_min": 2.831,
-    "kural": "KABUL (alarm türü önerilir; açma Bilal'in): ort > 0 VE tG ≥ kapı t VE olaylı gün ≥ 20 VE olay ≥ 30. RED: olaylı gün ≥ 20 ve olay ≥ 30 iken ort ≤ 0, ya da olaylı gün ≥ 80 iken tG < 1. sdG = 0 ya da tG tanımsız → BELİRSİZ; 80. olaylı günde KABUL/RED yoksa BELİRSİZ kapanır. Arası BELİRSİZ. Ara bakış yalnız 20, 40, 60, 80. olaylı günde; kapı gevşetilmez. İkincil (hüküm vermez): 30 dk; brüt; PLASEBO = aynı mekanikle baskın SATICI'nın (taraf 'satici', sira 1) maliyetine yukarıdan dokunuş (ikisi de pozitifse etki 'maliyet savunması' değil genel geri çekilme dönüşüdür, rapora yazılır); MLB baskın alıcı alt kümesi; dokunuş sonrası 60 dk içinde M × 0,997 altında kapanış oranı.",
+    "kural": "KABUL (alarm türü önerilir; açma Bilal'in): ort > 0 VE tG ≥ kapı t VE olaylı gün ≥ 20 VE olay ≥ 30. RED: olaylı gün ≥ 20 ve olay ≥ 30 iken ort ≤ 0, ya da olaylı gün ≥ 80 iken tG < 1. sdG = 0 ya da tG tanımsız → BELİRSİZ; 80. olaylı günde KABUL/RED yoksa BELİRSİZ kapanır. Arası BELİRSİZ. Ara bakış yalnız 20, 40, 60, 80. olaylı günde; kapı gevşetilmez. Olaylı gün = haric dışında kalan, ≥ 1 geçerli olayı olan işlem günü. Her bakışta eleme sayıları raporlanır: akd < 10 gün, karisik, B17 tabanı altı, açılış bant üstü değil, dokunuş yok, alttan giriş, hak şüphesi, temettü/SA, evrenden veri kesilmesi, P_gir / P_cik yok. dsr raporlanır, hükme girmez. İkincil (hüküm vermez): 30 dk; brüt; PLASEBO = aynı mekanikle baskın SATICI'nın (taraf 'satici', sira 1) maliyetine yukarıdan dokunuş; satıcı tabanı |Σ net_lot| / Σ satış_lot ≥ 0,20, satış_lot = (islem_lot − net_lot)/2; maliyet null → olay yok; açılış/dokunuş/giriş/çıkış/haric ana kolla birebir (ikisi de pozitifse etki 'maliyet savunması' değil genel geri çekilme dönüşüdür, rapora yazılır); PLASEBO-2 = pencerenin PİYASA VWAP'ına (V = aynı 10 günde TÜM kurum satırlarının Σ islem_tl / Σ islem_lot; çapalı VWAP karşılığı, kim aldığı bilgisi yok) aynı mekanikle yukarıdan dokunuş; evren hisse-günlerinin tümünde koşulur (karisik ve B17 tabanı yok; 10 AKD günü şartı, açılış/dokunuş/giriş/çıkış/haric ana kolla birebir). Fark = ana kolun gün portföyü ortalaması − PLASEBO-2'nin gün portföyü ortalaması (her kol kendi olaylı günlerinde); ayrıca aynı hisse-günde ikisi de olay verdiyse eşli fark ve |M/V − 1| < %0,6 örtüşen olay sayısı. Fark ≤ 0 → 'kim aldı bilgisi katkı vermiyor' notu; hüküm değişmez. MLB baskın alıcı alt kümesi (kurum kodu 'MLB'); dokunuş sonrası 60 dk içinde M × 0,997 altında kapanış oranı.",
     "asgari": "olaylı gün ≥ 20 ve olay ≥ 30"
   },
   "min_gun": 20,
@@ -27,8 +28,10 @@
     "n": 20,
     "mde_bp": 24.0,
     "formul": "MDE = 2,8·sdG/√n",
-    "gerek_gun": "etki 8 bp → 181 olaylı gün (güç %80, t 1,96); kapı t 2.831 ile ≈ 310 gün. 20 günde yalnız ≥24 bp etki görünür; erken BELİRSİZ beklenir.",
-    "mde_kapi_bp": 31.5
+    "gerek_gun": "etki 8 bp → 181 olaylı gün (güç %80, t 1,96); kapı t 2,831 ile 311 gün. 20 günde yalnız ≥ 24 bp etki görünür; erken BELİRSİZ beklenir. Tasarım 80. olaylı günde kapanır: orada MDE_kapı 15,8 bp, 8 bp etki bu kartla görülemez. Hakem simülasyonu (4 bakış, sdG 38,4): gerçek etki 8 bp → KABUL %22 · RED %31 · BELİRSİZ %47; 16 bp → %83 / %4 / %13; 0 bp → KABUL %1,2. RED '≥ 16 bp etki yok' diye okunur, 'etki yok' diye değil.",
+    "siklik": "Geçmiş sıklık (yalnız SAYIM, 31 gün 02.11-15.12, 17.11 hariç; getiri hesaplanmadı): 41 olay, gün başına 1,32, olaylı gün oranı 0,58 → 20 olaylı gün ≈ 35 işlem günü (Şubat 2027 başı), 80 ≈ 138 işlem günü (≈ Temmuz 2027). 20. bakışta olay ≈ 45 (olay ≥ 30 bağlayıcı değil). 930 hisse-gün eleme dağılımı: akd<10 113 · karisik 4 · B17 altı 316 · açılış bant üstü değil 331 · dokunuş yok 123 · alttan giriş 2 · olay 41.",
+    "mde_kapi_bp": 31.5,
+    "mde_80gun_kapi_bp": 15.8
   },
   "aile": "akd30",
   "aile_deneme": 55,
@@ -39,35 +42,38 @@
     "sr_gozlenen": null,
     "T": null,
     "dsr": null,
-    "not": "hüküm anında dsr() ile doldurulur"
+    "not": "hüküm anında dsr() ile doldurulur; raporlanır, hükme girmez"
   },
-  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez: olay düzeyi r ~ ln(hissenin m'ye kadarki işlem TL'si, seri_hacim) + |açılıştan m'ye getiri| (gün kümeli sd); katsayı ve t raporlanır.",
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez: olay düzeyi r ~ ln(hissenin m'ye kadarki işlem TL'si, anlik/<T>/seri_hacim) + |açılıştan m'ye getiri| (gün kümeli sd); katsayı ve t raporlanır.",
   "baslangic": "2026-12-16",
-  "muhur_tarihi": "",
+  "muhur_tarihi": "2026-12-16 05:22:23 +0300",
   "haric": [
     "2026-11-17",
     "2026-11-16 12:40-14:43",
-    "hak şüphesi: akd30_kitap.hak_suphe bayrağı (pencere ya da T günü) → olay atılır",
-    "T günü hissenin nakit temettü / sermaye artırımı tarihi",
-    "P_gir ya da P_cik yoksa olay atılır (sayısı raporlanır)",
+    "hak şüphesi: pencere için akd30_kitap.hak_suphe([(g, fiyat_1dk[g][hisse]) pencere günleri], c0 = pencere öncesi günün _kapanis); T günü için yalnız |T açılışı (_acilis) / T−1 kapanışı − 1| ≥ 0,12 (gün içi sonuca bakmaz) → olay atılır",
+    "nakit temettü / sermaye artırımı hak kullanım tarihi (pencere ilk günü, T] aralığında → o hissede o gün olay yok; kaynak Fintables temettü / sermaye artırımı tablosu, T−1 akşamı bilinen hali",
+    "P_gir (m+1 … m+5) ya da P_cik yoksa olay atılır (sayısı raporlanır)",
     "pencerede 10 günden az AKD günü varsa o hissede o gün olay yok"
   ],
   "riskler": [
-    "K1 ileriye bakış: M yalnız ≤ T−1 AKD ile yeniden hesaplanır; dokunuş m kapanışıyla görülür, giriş m+1 → aynı dakikada görüp alma yok.",
+    "K1 ileriye bakış: M, takvim, fiyat_k ve AKD yalnız ≤ T−1 ile yeniden hesaplanır; dokunuş m kapanışıyla görülür, giriş m'den sonraki ilk dolu dakika (taşıma yok) → aynı dakikada görüp alma yok; T günü hak bekçisi yalnız açılışa bakar.",
     "K2 'maliyet' anlamsızlığı (B17 dersi): net küçük brüt büyükken net TL/net lot bir fiyat değildir → karisik kapısı + Σnet/Σalış ≥ 0,20 tabanı.",
-    "K3 karışan etki: herhangi bir seviyeye geri çekilme sonrası dönüş (gün içi ortalamaya dönüş) → PLASEBO kolu (baskın satıcı maliyeti) ikincilde aynı tanımla; KABUL'de rapora 'plasebo farkı' satırı."
+    "K3 karışan etki: herhangi bir seviyeye geri çekilme sonrası dönüş (gün içi ortalamaya dönüş) → PLASEBO kolu (baskın satıcı maliyeti) ikincilde aynı tanımla; KABUL'de rapora 'plasebo farkı' satırı. İkinci karışan etki: kurum bilgisi olmadan da çapalı VWAP'a geri çekilme desteği (video B15 taraması 16.12, 12 video/9 kanal: 'çapalı VWAP yeniden testi' ortak görüş) → PLASEBO-2 kolu (pencere piyasa VWAP'ı).",
+    "K4 seçilim: güçlü trendde 10 günlük maliyet fiyattan uzak kalır, dokunuş seyrekleşir (video v4@0:14) → olaylar daha çok yatay/zayıf hisselerden gelir; otopside hissenin T−1 20 gün getirisi kırılımı.",
+    "K5 çoklu bakış: 4 ara bakış × t(19) kuyruğu H0'da kart başına KABUL olasılığını ≈ %1,2'ye çıkarır (hakem sim; tek bakış normalde %0,23). Aile kapısı bunu saymaz; proje düzeyinde ayrı iş, bu kartta kapı değişmez."
   ],
-  "otopsi_plani": "Kazanan (r > 0) ve kaybeden ayrı: 60 dk MAE/MFE (bp), dokunuş saati, açılıştan dokunuşa düşüş (%), M'nin son kapanışa uzaklığı, baskın kurum (MLB/yerli), Σnet/Σalış oranı, XU030'un aynı 60 dk yönü, kaybedende banttan aşağı kırılma (M × 0,997 altı kapanış) oranı. Ortak özellik tablosu + tekrar riski; ders defterine 'ekle'.",
-  "kaynak": "GELISIM_4x20.md B15 + GELISIM_4x20_ayrinti.md '### B15' (CMoney 主力成本線 🟡) + defter C-AKD30-OLCU-1612-B17 (hoca_sonrasi: net_mal için |net_lot|/alış lot tabanı şart) + araclar/akd30_pano.py maliyet_hesap (satır 90-130) + DEVAM.md O18 madde 2.",
+  "otopsi_plani": "Kazanan (r > 0) ve kaybeden ayrı: 60 dk MAE/MFE (bp), dokunuş saati, açılıştan dokunuşa düşüş (%), M'nin T−1 kapanışına uzaklığı, |M/V − 1|, baskın kurum (MLB/yerli), Σnet/Σalış oranı, hissenin T−1 20 gün getirisi, XU030'un aynı 60 dk yönü, kaybedende banttan aşağı kırılma (M × 0,997 altı kapanış) oranı. Ortak özellik tablosu + tekrar riski; ders defterine 'ekle'.",
+  "kaynak": "GELISIM_4x20.md B15 + GELISIM_4x20_ayrinti.md '### B15' (CMoney 主力成本線 🟡) + defter C-AKD30-OLCU-1612-B17 (hoca_sonrasi: net_mal için |net_lot|/alış lot tabanı şart) + araclar/akd30_pano.py maliyet_hesap (satır 90-135) + araclar/akd30_kitap.py (_acilis 257, _kapanis 262, hak_suphe 267, islem_gunleri 130) + DEVAM.md O18 madde 2 + video taraması C:/dev/konu araştırma/raporlar/2026-12-16_0509_institutional_cost_basis_pullback_order__video (sentez.json).",
   "geriye_donuk": false,
   "post_hoc": false,
-  "aile_sayim": "defter.jsonl 'akd30' geçen 52 (16.12 05:1x) + D18T 53 + B04 54 (aynı gece mühürlü bekleyen) → bu kart 55.",
-  "deneme_notu": "Tek kart, tek birincil metrik; dokunuş sonrası getiri hiçbir geçmiş günde hesaplanmadı (yalnız alan anlamı denetlendi).",
+  "aile_sayim": "defter.jsonl 'akd30' geçen 52 (16.12 05:1x; C-AKD30-D18-ACIGA-1612 dahil, hakem doğruladı) + D18T 53 + B04 54 (aynı gece mühürlü) → bu kart 55.",
+  "deneme_notu": "Tek kart, tek birincil metrik; dokunuş sonrası getiri hiçbir geçmiş günde hesaplanmadı. Hakem geçmiş 31 günde yalnız olay SAYDI (fiyat yalnız m'ye kadar okundu).",
   "bakislar": [
     20,
     40,
     60,
     80
   ],
-  "durum": "TASLAK: mühürlenmedi; O19'da taze hakem → düzelt → muhurle (baslangic mühür sonrası ilk işlem günü olarak güncellenir)"
+  "hakem": "16.12 05:2x taze bağlam hakemi (isci, xhigh) REVISE → 11 düzeltme uygulandı: alttan giriş dışı, P_gir m+1…m+5 taşımasız + X gerçek dakikada, PLASEBO satış_lot tabanı (ölü kol), PLASEBO-2 evren + fark tanımı, takvim / fiyat_k / AKD ≤ T−1 kaynağı, T günü hak = açılış oranı, temettü (pencere, T], evren sabit 30, eleme sayıları + olaylı gün + dsr hükümsüz, güç 311 gün + 80. gün MDE 15,8 + simülasyon, metin (0,20 kaynağı, satır 90-135). denetle() boş, kapi_t(55) 2,831, beklenen_max_t 2,313 araçla aynı.",
+  "durum": "Ön kayıt: hakem REVISE uygulandı, mühür muhur_tarihi'nde; ilk ara bakış 20. olaylı günde (≈ 35 işlem günü, Şubat 2027 başı)."
 }
