@@ -1,0 +1,76 @@
+{
+  "kart": "AKD30-B04-KONTROL-1612",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "Kitap ve sinyal LONG girişlerinde 'kontrol kaybı çıkışı' (hissenin ilk-5 neti SATICI'ya geçmiş VE fiyat giriş bölgesini kaybetmişken çık) kapanışa kadar tutmaktan daha yüksek XU030 fazlası verir. Mekanizma (video B04, O17: 3 kanal ortak): çıkış tek satış baskısında değil, girişi taşıyan alıcı taraf kontrolü kaybettiğinde VE fiyat seviyeyi kaybettiğinde yapılır; iki koşul birlikte kaybın sürdüğü yolu ayırır, tek başına fiyat (stop) ya da tek başına akış gürültüdür. Kullanım: KABUL çıkarsa pozisyon bekçisi (B04) bu kuralla Telegram'a tek satır yazar; açma Bilal'in kararı.",
+  "h0": "olay başına eşli fark d = ÇIK − TUT'un gün portföyü ortalaması ≤ 0",
+  "metrik": "d (bp) = [(P_cik − P_kap)/P_giris − (X_cik − X_kap)/X_giris] × 10000 − stres; tetiklenmeyen olayda d = 0 (iki kol aynı). P_giris = giriş fiyatı, P_kap = kapanış (akd30_kitap._kapanis: ≤18:10 son dolu dakika), P_cik = tetik dakikası m'den SONRAKİ dakikanın (m+1) 1 dk kapanışı, X = XU030 aynı dakikalarda (fiyat_1dk.json). Kayma: iki kol da bir gidiş-dönüş öder (karne_olcu.kayma_bp, 1 fiyat adımı) → farkta sadeleşir; ÇIK koluna ayrıca +1 fiyat adımı stres (seans içi çıkış spread geçer, kapanış seansı geçmez) = stres = karne_olcu.adim_bp(P_cik). Yani birincil metrik maliyet açısından ÇIK'a karşı tutucu. Eksik dakika: P ve XU030 için ilgili dakikaya kadarki son dolu değer (geçmişten taşıma, gelecekten doldurma yok). Kayma iki kolda kayma_bp(P_giris) → farkta 0; ÇIK koluna +1 adım stres = adim_bp(P_cik).",
+  "birim": "gün portföyü tG (gün başı eşit ağırlık; karne_olcu.gun_portfoyu), tek yönlü; yanında NW5, tetik oranı, pozitif gün oranı",
+  "ufuk": "giriş anı → kapanış (TUT kolu) · giriş anı → tetik+1 dk (ÇIK kolu). Tetik penceresi: girişten sonraki ilk dakika … 17:58 (çıkış ≤ 17:59).",
+  "stop": "ÇIK kolu = kontrol kaybı kuralı (aşağıda olay_tanimi.cikis); TUT kolunda stop yok (karşılaştırma tabanı kapanışa tutmak).",
+  "olay_tanimi": {
+    "giris_havuzu": "Giriş dakikası mühürden SONRA olan LONG girişler: (a) kitap L1 + L3 (gün sonu listesi, liste.an ≥ 18:10): giriş = liste gününden sonraki işlem günü akd30_kitap._acilis (09:55-10:30 ilk dolu dakika), giriş dakikası o dakika. L3 için bilinçli sapma: kitap L3'ü D kapanışından girer (akd30_kitap.py:558); B04 yalnız ertesi günün seans içi yolunu ölçer, referans ertesi açılış. (b) sinyal long (veri/sinyal_kayit.jsonl yon = 1, her aile): giriş fiyatı 'giris' (= m+1 dk fiyatı, akd30_sinyal.py:12), giriş dakikası m+1. G3 KAPSAM DIŞI: G3 hissesi her zaman önceki günün L1 listesinde (akd30_kitap.py:11) → aynı günün L1 açılış girişinden sonra gelir, ilk-giriş kuralıyla havuza giremez. 16.12 açılışındaki L1/L3 dahil (liste 15.12 18:14'te karar girdisi olarak yazıldı; 16.12 gün içi yolu mühürde bilinmiyor). Aynı gün + aynı hissede yalnız İLK giriş; aynı dakikada öncelik L1/L3 > sinyal. Short girişler kapsam dışı.",
+    "kontrol_kaybi_A": "A(m): hissenin m anındaki ilk-5 neti < 0. ilk-5 neti = günün açılışından m'ye kümülatif net TL'ye göre en büyük 5 net alıcının net TL toplamı + en büyük 5 net satıcının net TL toplamı (satıcılar eksi), D18/D18T 'ilk5_yon' tanımının gün içi hali. Kaynak önceliği akd30_kitap.gun_oku ile aynı: BIST30 seri/<HHMM>.json (1 dk), diğerleri seri100 (5 dk); yalnız ≤ m dosyaları, eksik dakikada en son dosya (ileriye doldurma yok). Bir tarafta 5'ten az net alıcı/satıcı varsa olanlar toplanır; ilk-5 neti tam 0 → A yanlış. m dakikasının dosyası yoksa ≤ m son seri dosyası kullanılır (geçmişten taşıma; m'den sonraki dosya asla). İkincilde çözünürlük kırılımı: BIST30 1 dk / diğerleri 5 dk.",
+    "seviye_kaybi_B": "B(m): m dakikasının 1 dk kapanışı < P_giris − 1 fiyat adımı (adım tablosu veri/islem_maliyet.json; giriş bölgesi = [P_giris − 1 adım, P_giris]). m dakikasının fiyatı yoksa ≤ m son dolu 1 dk fiyat taşınır (geçmişten); tamamen boşsa B yanlış.",
+    "cikis": "Girişten sonraki ilk m (≤ 17:58) ki A(m) VE B(m) → ÇIK, fiyat m+1 dakikasının 1 dk kapanışı (m+1 boşsa sonraki ilk dolu dakika, ≤ 18:00; yoksa olay TUT sayılır ve 'yürütülemedi' sayısına yazılır).",
+    "parametre": "Serbest parametre yok: ilk 5 (proje standardı), 1 fiyat adımı (borsa tablosu), m+1 yürütme gecikmesi. Taranmaz, değiştirilmez."
+  },
+  "kapi": {
+    "t_min": 2.825,
+    "kural": "KABUL (bekçi kuralı önerilir; açma Bilal'in): ort(d) > 0 VE tG ≥ kapı t VE olaylı gün ≥ 20 VE olay ≥ 30 VE tetiklenen ≥ 15. RED: olaylı gün ≥ 20, olay ≥ 30 ve tetiklenen ≥ 15 iken ort(d) ≤ 0; ya da olaylı gün ≥ 80 iken tG < 1. sdG = 0 ya da tG tanımsız → BELİRSİZ. 80. olaylı günde tetiklenen < 15 → 'UYGULANAMAZ (seyrek)' diye kapanır; 80. günde KABUL/RED yoksa BELİRSİZ kapanır. Ara bakış yalnız 'bakislar' günlerinde; kapı her bakışta aynı, gevşetilmez. İkincil (hüküm vermez): kaynak kırılımı (L1 · L3 · sinyal ailesi), çözünürlük kırılımı, 'girişte A zaten doğru' alt kümesi, yalnız-B (giriş−1 adım salt fiyat stopu) ve yalnız-A kolları, stres yok hali.",
+    "asgari": "KABUL ve RED için: olaylı gün ≥ 20, olay ≥ 30, tetiklenen ≥ 15"
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 30.0,
+    "sdG_ust_bp": 73.0,
+    "sdG_kaynak": "🔴 varsayım: d tetiklenmeyende 0, tetiklenende yalnız kalan yol → sd(d) tut kolunun gün sd'sinden küçük. Üst sınır vekili L1 kayma-net gün sd 73 bp (DEVAM Kesin, 🟢). Çık-tut farkının sd'si veri görülmesin diye ÖLÇÜLMEDİ; ilk ara bakışta (20 gün) gerçek sdG raporlanır, kapı değişmez.",
+    "n": 20,
+    "mde_bp": 18.8,
+    "mde_ust_bp": 45.7,
+    "formul": "MDE = 2,8·sdG/√n",
+    "gerek_gun": "etki 10 bp, sdG 30 → 71 olaylı gün (güç %80, t 1,96); kapı t 2.825 ile ≈ 121 gün. 20 günde yalnız ≥19 bp etki görünür → erken hüküm büyük olasılıkla BELİRSİZ; bilerek kabul. Kapı t ile n=20 MDE ≈ 24.6 bp (üst 59.8).",
+    "mde_kapi_bp": 24.6,
+    "mde_kapi_ust_bp": 59.8
+  },
+  "aile": "akd30",
+  "aile_deneme": 54,
+  "kapi_t": 2.825,
+  "deflated_sharpe": {
+    "N": 54,
+    "beklenen_max_t": 2.306,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez: tetiklenen olayda d ~ ln(hissenin giriş anına kadarki işlem TL'si, seri_hacim) + |giriş anına kadarki gün getirisi| (gün kümeli sd); katsayı ve t raporlanır.",
+  "baslangic": "2026-12-16",
+  "muhur_tarihi": "2026-12-16 05:09:46 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43",
+    "giriş günü hissenin nakit temettü / sermaye artırımı tarihi",
+    "giriş fiyatı ya da kapanış yoksa olay atılır (sayısı raporlanır)",
+    "AKD verisi giriş anından sonra 15 dk'dan uzun boşsa (seri dosyası yok) olay 'veri_boşluğu' etiketli kalır, ikincilde onsuz da raporlanır",
+    "hak şüphesi: akd30_kitap.hak_suphe bayrağı ya da |P_giris / önceki kapanış − 1| > %10,5 (D18T biçimi; gün içi sonuca bakmaz)"
+  ],
+  "riskler": [
+    "K1 ileriye bakış: seri/<HHMM> ve fiyat_1dk anahtarı mumun BİTİŞ dakikası; karar m verisiyle, yürütme m+1 kapanışıyla, +1 adım stres → aynı dakikada hem görüp hem satma yok.",
+    "K2 güç/seyreklik: iki koşul birlikte nadir olabilir → d çoğunlukla 0, sonsuz BELİRSİZ. Önlem: tetiklenen ≥ 15 asgari şartı, tetik oranı her bakışta raporlanır, kural DEĞİŞTİRİLMEZ (gevşetmek yeni kart + yeni deneme).",
+    "K3 havuz kayması: kitap/sinyal kuralları pencere içinde değişirse (ör. sinyal ailesi kapatılır) havuz karışır. Önlem: kaynak kırılımı ikincilde; birincil havuz tanımı aynen sürer; kural değişim tarihi rapora yazılır."
+  ],
+  "otopsi_plani": "Kazanan (d > 0: çıkış kaybı kesti) ve kaybeden (d < 0: çıkıştan sonra toparlandı, 'testere') ayrı: çıkış sonrası kapanışa MAE/MFE (bp), tetik saati (10-12 / 12-15 / 15-18), girişten tetiğe süre, A'yı döndüren en büyük satıcı kurum (MLB/yabancı mı), ilk-5 netinin hacme oranı, XU030 gün yönü, hissenin 60 dk oynaklığı. Ortak özellik tablosu + tekrar riski; ders defterine 'ekle'.",
+  "kaynak": "video B04 raporu C:/dev/konu araştırma/raporlar/2026-12-16_0448_order_flow_trade_management_exit_video (O17: çıkış = girişi taşıyan taraf kontrolü kaybedince, tek baskıda değil seviye kaybıyla; 3 kanal) + GELISIM_4x20.md B04 + DEVAM.md O18 madde 1 + araclar/akd30_kitap.py (_acilis/_kapanis/gun_oku) + veri/islem_maliyet.json + onkayit D07 (G1 akış dönünce çık, farklı havuz ve taban: 60 dk) ile çakışma yok.",
+  "geriye_donuk": false,
+  "post_hoc": false,
+  "aile_sayim": "defter.jsonl 'akd30' geçen 52 kayıt (16.12 05:1x) + D18T mühürlü bekleyen 1 → bu kart 54.",
+  "deneme_notu": "Tek kart, tek birincil metrik. Kural video bulgusundan ve proje standartlarından veri görülmeden kuruldu; çık-tut farkı hiçbir geçmiş günde hesaplanmadı. Puanlama betiği mühürden sonra yazılırsa bu kartın tanımına birebir uyar; tanım ile betik çelişirse kart geçerli.",
+  "bakislar": [
+    20,
+    40,
+    60,
+    80
+  ],
+  "hakem": "16.12 05:0x taze bağlam hakemi (isci, xhigh) REVISE → uygulandı: G3 çıkarıldı (ölü kol), girişler m+1, eksik dakika/5'ten az kurum/eşitlik, aynı dakika önceliği, RED asgarisi + sd 0 + 80. gün kapanışı, %10,5 dışlaması önceki kapanışa, MDE kapı ile."
+}
