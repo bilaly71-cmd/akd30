@@ -19,7 +19,7 @@ Kullanım:
   C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_canli.py ASELS THYAO --aralik 15 --bitis 17:00
   C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_canli.py --aralik 1      # görevdeki kurulum (Bilal 02.11.2026: 1 dk)
 Chrome penceresi görünür açılır (headless Cloudflare'da takılıyor). Sıra (takas_radar/profil_sira.py): başka bir iş
-(anlik, takas, akşam, giriş…) profili isterse döngü Chrome'u kapatır; o iş bitip profil 2 dk boş kalınca geri döner.
+(anlik, takas, akşam, giriş…) profili isterse döngü Chrome'u kapatır; o iş bitip profil 30 sn boş kalınca geri döner (A02).
 Aradaki boşluk anlik_aralik.json'da tek aralık (bas-bit) olarak görünür.
 """
 from __future__ import annotations
@@ -44,7 +44,14 @@ import akd30_portal  # noqa: E402
 
 CIKTI = KOK / "data/raw/akd30_pano"
 SEANS_BAS, SEANS_BIT = dt.time(9, 55), dt.time(18, 15)
-BOS_SN = 120   # başka iş bittikten sonra profil bu kadar boş kalınca döngü geri döner (art arda komutlarda gidip gelmesin)
+# Başka iş bittikten sonra profil bu kadar boş kalınca döngü geri döner (art arda komutlarda gidip gelmesin).
+# A02 (16.12.2026): 120 → 30. Devir başına tur-tur arası p50 3,0 dk iken işin kendisi ~50 sn'ydi (15.12, tarama_4x20/2_sistem.md);
+# istekçinin ardışık alt süreçleri arası <1 sn, 30 sn yeter. Geri alma: 120.
+BOS_SN = 30
+# A02 faz hizalama: devirden sonraki ilk tur dakikanın sonunda başlayıp (ör. 10:27:54) dakika sınırını aşınca eski hedef
+# (şimdi + 1 dk, :05) araya boş dakika koyuyordu (15.12: 131 kısa atlamanın 128'i). Kısa tur (≤ FAZ_TUR_SN) dakikayı aştıysa,
+# yeni dakikada henüz tur yoksa ve dakikanın ilk FAZ_SN saniyesindeysek bekleme yok. Uzun tur (makine yükü) eski hizada kalır.
+FAZ_SN, FAZ_TUR_SN = 30, 30
 # Profili bu kadar bekleyince Telegram'a BİR kez uyarı. 17.11.2026: bayat istek yüzünden döngü 09:57-18:15 sessizce
 # bekledi, sayfa bütün gün kör kaldı, kimse görmedi. Bir daha sessiz beklemesin.
 BEKLE_UYARI_DK = 20
@@ -601,10 +608,20 @@ def _log(m: str) -> None:
     print(f"[{dt.datetime.now():%H:%M:%S}] {m}", flush=True)
 
 
-def _sonraki(aralik: float) -> dt.datetime:
+def faz_kaymasi(simdi: dt.datetime, aralik: float, son_an: str | None, son_sure: float | None) -> bool:
+    """A02: önceki tur (etiketi son_an 'HH:MM', süresi son_sure sn) dakika sınırını aştı ve bu dakika boş mu kalacak?
+    Yalnız 1 dk aralıkta, kısa turda ve dakikanın ilk FAZ_SN saniyesinde True (o zaman hedef = şimdi)."""
+    if aralik != 1 or not son_an or son_sure is None or son_sure > FAZ_TUR_SN:
+        return False
+    return simdi.second < FAZ_SN and f"{simdi:%H:%M}" > son_an
+
+
+def _sonraki(aralik: float, son_an: str | None = None, son_sure: float | None = None) -> dt.datetime:
     simdi = dt.datetime.now()
     s = simdi + dt.timedelta(minutes=aralik)
     s = s.replace(second=5, microsecond=0) - dt.timedelta(minutes=s.minute % aralik if aralik == int(aralik) else 0)
+    if faz_kaymasi(simdi, aralik, son_an, son_sure):
+        s = simdi   # A02: bu dakika boş kalmasın
     return max(s, dt.datetime.combine(simdi.date(), SEANS_BAS))
 
 
@@ -748,14 +765,20 @@ def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
                 try:
                     baslik_yakala(o)
                     while True:
-                        onceki = tur(o, kodlar, onceki)
+                        t_tur = time.time()
+                        yeni = tur(o, kodlar, onceki)
+                        t_tur = time.time() - t_tur   # A02: faz hizası için tur süresi
+                        # A02: boş çekim önceki anı aynen döndürür (26.11) → o turda faz hizası yok (ağ kopukken dakika
+                        # başında art arda tur dönmesin)
+                        son_an = yeni[0] if yeni is not None and yeni is not onceki else None
+                        onceki = yeni
                         try:
                             giris_duzeldi()   # A06: bugün düşüş uyarısı gittiyse bir kez "düzeldi"
                         except Exception:  # noqa: BLE001
                             pass
                         if aralik <= 0:
                             return
-                        hedef = _sonraki(aralik)
+                        hedef = _sonraki(aralik, son_an, t_tur)
                         if hedef.time() > bitis or hedef.date() != dt.date.today():
                             _log("seans bitti, çıkılıyor"); return
                         while dt.datetime.now() < hedef:
