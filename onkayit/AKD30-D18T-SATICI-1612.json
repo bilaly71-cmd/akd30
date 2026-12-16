@@ -1,0 +1,53 @@
+{
+  "kart": "AKD30-D18T-SATICI-1612",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "Açığa satış oranı hissenin önceki 10 gününe (en az 5) göre z>1 olan T gününde, AKD ilk 5 alıcı + ilk 5 satıcı net TL toplamı SATICI ise hisse T+1 günü (açılış → kapanış) XU030'un GERİSİNDE kalır. Mekanizma: yoğun açığa satış + büyük kurumların net satışı bilgili akıştır; baskı ertesi gün sürer (geçici baskı / toparlanma değil). Kullanım: FREN, o gün o hissede long veto; işlem kuralı değil. POST-HOC: D18 (AKD30-D18-ACIGA-1612, RED) testinin ters yönünden türetildi (geriye dönük satıcı bacağı kapanış→kapanış brüt −31,4 bp tG −3,92, 207 gün / 782 olay; 2025 −20,8 t −2,3, 2026 −44,6 t −3,19) → geriye dönük veri hakem DEĞİL, yalnız ileri pencere.",
+  "h0": "işaretli fazlanın (−1 × T+1 açılış→kapanış XU030 fazlası) gün portföyü ortalaması ≤ 0",
+  "metrik": "işaretli brüt XU030 fazlası, bp: −1 × [(K_kap/K_ac − 1) − (X_kap/X_ac − 1)] × 10000; K_ac = T+1 açılış fiyatı (akd30_kitap._acilis: 09:55-10:30 arası ilk dolu dakika, 09:56 = resmi açılış eşleşmesi, C-AKD30-OLCU-1612-0956), K_kap = T+1 kapanış (akd30_kitap._kapanis: ≤18:10 son dolu dakika); kaynak anlik/<T+1>/fiyat_1dk.json, XU030 aynı yolla. Fren hipotezi olduğu için brüt (komisyon/kayma yok: işlem açılmıyor).",
+  "birim": "gün portföyü tG (gün başı eşit ağırlık; karne_olcu.gun_portfoyu); yanında NW5 ve pozitif gün oranı raporlanır",
+  "ufuk": "T+1 açılış → T+1 kapanış (tek birincil ufuk). T kapanış girişi geçersiz: açığa ve AKD gün sonu kapanıştan sonra yayınlanır.",
+  "stop": "yok (fren hipotezi)",
+  "kapi": {
+    "t_min": 2.818,
+    "kural": "KABUL (fren kitaba önerilebilir, açma Bilal'in): gün portföyü ort > 0, tG ≥ 2,818, olaylı gün ≥ 20 ve olay ≥ 30. RED: olaylı gün ≥ 20 iken ort ≤ 0, ya da olaylı gün ≥ 100 iken tG < 1. Arası BELİRSİZ (ara bakış ≥20, 60, 100 olaylı günde; kapı her bakışta aynı, gevşetilmez). İkincil (hüküm vermez): T kapanış → T+1 kapanış aynı işaretli fazla (geriye dönük tanımla kıyas), alıcı bacağı (z>1 × ilk 5 net ALICI) brüt T+1 açılış→kapanış.",
+    "asgari": "olaylı gün ≥ 20 ve olay ≥ 30"
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 115.0,
+    "sdG_kaynak": "🟢 geriye dönük satıcı bacağı kapanış→kapanış gün portföyü sdG 115,3 bp (veri/d18_sonuc.json ikincil.satici_brut); açılış→kapanışta daha düşük beklenir",
+    "n": 20,
+    "mde_bp": 72.0,
+    "formul": "MDE = 2,8·sdG/√n",
+    "gerek_gun": "geriye dönük etki 31 bp sürerse (2,8·115/31)² ≈ 108 olaylı gün güç %80; kapı t 2,818 ile ≈ 185 olaylı gün (~9 ay). 20 günde yalnız ≥72 bp etki görünür → erken hükümler büyük olasılıkla BELİRSİZ; bu bilerek kabul edildi."
+  },
+  "aile": "akd30",
+  "aile_deneme": 53,
+  "kapi_t": 2.818,
+  "deflated_sharpe": {
+    "N": 53,
+    "beklenen_max_t": 2.299,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez: olay düzeyi işaretli fazla ~ ln(toplam hacim TL) + |r_T| (gün kümeli sd); geriye dönükte ln hacim −13,0 t −2,15 (büyük hacimli olay daha kötü) → aynı yönde mi raporlanır",
+  "baslangic": "2026-12-17",
+  "muhur_tarihi": "2026-12-16 04:17:43 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43",
+    "hak şüphesi: T+1'de |K_kap/K_T − 1| > %10,5 ya da akd30_kitap.hak_suphe bayrağı (şirket eylemi)",
+    "T+1 hissenin nakit temettü ya da sermaye artırımı tarihi",
+    "T+1 açılış fiyatı yoksa (09:55-10:30 arası dolu dakika yok) olay atılır, sayısı raporlanır"
+  ],
+  "olay_tanimi": "akd30_izleme.aciga_liste ile aynı: veri/aciga_gunluk.csv oranı (yalnız ≤T verisi), z>1 (önceki 10 gün, en az 5), ilk 5 yön akd.json ya da arşiv (ilk5_yon / ilk5_yon_arsiv) = 'satici'. Evren: o gün AKD'si olan AKD30 hisseleri. Parametreler (z 1, pencere 10/5, ilk 5) 13.11'de sabit, taranmaz.",
+  "veri_riski": "açığa oranı aciga_gunluk.csv'ye günlük dolmalı (15.12'ye kadar dolu); bir gün eksikse o günün olayı yok sayılır (sonradan dolarsa liste bir kez kurulur, look-ahead yok). SPK açığa satış yasağı gelirse pencere durur, yasak sonrası ilk 10 işlem günü hariç (z penceresi yasak öncesine uzanır, D18 otopsisi).",
+  "kaynak": "C:/dev/_notlar/robot/backtest_dersleri/defter.jsonl C-AKD30-D18-ACIGA-1612 (RED, hoca_sonrasi Ders 1) + C:/dev/akd30/veri/d18_sonuc.json (ikincil.satici_brut) + C:/dev/_notlar/akd30/DEVAM.md O14 madde 4 + araclar/akd30_izleme.py:219-252",
+  "geriye_donuk": false,
+  "post_hoc": true,
+  "aile_sayim": "backtest_defter.py ara 'akd30 aciga' 16.12 04:15: 51 test + D18 eklendi = 52 → bu 53.",
+  "deneme_notu": "tek kart; ters yön D18'in görülmüş sonucundan türedi (post-hoc), bu yüzden geriye dönük hiçbir dilim hakem değil; ileri pencere 17.12'den, veri mühürden sonra oluşur."
+}

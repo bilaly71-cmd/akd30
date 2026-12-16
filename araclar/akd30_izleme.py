@@ -43,6 +43,7 @@ KAP_ONCE, KAP_SON, ACILIS = "17:58", "18:10", "10:00"
 Z_ESIK, AC_PENCERE, AC_MIN = 1.0, 10, 5
 KIYAS = "XU030"
 HUKUM = "04.12"
+ACIGA_HUKUM = "RED 16.12"  # D18 ön kayıtlı geçmiş testi (C-AKD30-D18-ACIGA-1612, akd30 7d7baee)
 
 
 # ------------------------------------------------------------------ yardımcılar
@@ -354,10 +355,11 @@ def izleme(satirlar: list[dict], gun: str) -> dict:
                                  + "Tetik günlerinde XU030 ertesi açılıştan 1 ve 3 gün sonrası izleniyor (taban3 = tüm günler). "
                                  + ipucu.format(ek["gun"])}
     if ac:
-        out["aciga"] = {"liste": ac["liste"], "karne": ak,
-                        "not": "Açığa satış oranı kendi 10 gününe göre yüksek (z>1) hisseler. Beklenti: ilk 5 kurum net "
-                               "satıcıysa ertesi gün toparlanma, net alıcıysa zayıflık. Karne XU030'a göre, beklenen yönde artı. "
-                               + ipucu.format(ak["gun"])}
+        out["aciga"] = {"liste": ac["liste"], "karne": ak, "hukum": ACIGA_HUKUM,
+                        "not": "Açığa satış oranı kendi 10 gününe göre yüksek (z>1) hisseler. Hüküm 16.12: RED. "
+                               "2025-01→2026-11 geçmişinde (225 gün, 1.381 olay) beklenen yön tutmadı (ort −10,8 bp): "
+                               "ilk 5 kurum net satıcıyken ertesi gün toparlanma yerine zayıflık sürdü. Liste yalnız bilgi; "
+                               "karne eski tanımla (net satıcı → toparlanma artı) sürer."}
     else:
         out["notlar"] = {"aciga": "Açığa satış verisi yalnız Claude oturumunda (Fintables MCP) geliyor; bugün için henüz yok."}
     return out
