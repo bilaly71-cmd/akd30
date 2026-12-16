@@ -10,12 +10,25 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "araclar"))
 import akd30_canli as c  # noqa: E402
 
 
 def _sifirla():
     c._adim.clear()
+
+
+@pytest.fixture(autouse=True)
+def _saglik_gecici(tmp_path, monkeypatch):
+    """16.12 (O11): esik testi canli veri/saglik_tur.jsonl'e sahte satir yaziyordu (38 satir birikti). Her test gecici dosyaya yazar."""
+    canli = c.AKD / "veri" / "saglik_tur.jsonl"
+    once = canli.stat().st_size if canli.exists() else -1
+    monkeypatch.setattr(c, "SAGLIK", tmp_path / "saglik_gecici.jsonl")
+    yield
+    sonra = canli.stat().st_size if canli.exists() else -1
+    assert sonra == once, "test canli saglik dosyasina yazdi"
 
 
 def test_dmg_biriktirir_ve_yeni_baslangic_dondurur():
