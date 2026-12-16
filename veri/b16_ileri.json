@@ -1,0 +1,90 @@
+{
+ "kart": "AKD30-B16-TAKAS-1712",
+ "kos": "2026-12-17T02:20:54",
+ "bugun": "2026-12-17",
+ "getirisiz": true,
+ "pencere": {
+  "bas": "2026-12-17",
+  "son_taranan_T": "2026-12-17",
+  "taranan_gun": 1
+ },
+ "takvim": {
+  "kaynak": "XU030 endeks_mumlar_gunluk_gh (Fintables doğrudan uç, yalnız tarih)",
+  "gercek_son": null,
+  "gercek_gun": 0,
+  "ongoru": "hafta içi − akd30_viop.TATIL",
+  "arife_H": [
+   "2027-03-08",
+   "2027-10-28"
+  ],
+  "arife_T": [
+   "2027-03-04",
+   "2027-03-05",
+   "2027-03-08",
+   "2027-03-12",
+   "2027-10-26",
+   "2027-10-27",
+   "2027-10-28",
+   "2027-11-01"
+  ],
+  "arife_H_eksik": []
+ },
+ "olay": 0,
+ "teyitli": 0,
+ "teyitsiz": 0,
+ "teyit_oran": null,
+ "G_teyit_oran": 0.8191196698762035,
+ "G_teyit": [
+  1191,
+  1454
+ ],
+ "eleme": {
+  "esitlik": 0,
+  "arife": 0,
+  "takas_yok": 0,
+  "takvim_bosluk": 0,
+  "takas_gec": 0
+ },
+ "olay_disi": {
+  "akd_bekliyor": 30
+ },
+ "bekliyor": 0,
+ "kaynak": {
+  "a": 0,
+  "b": 0,
+  "c": 0
+ },
+ "kaynak_pay": {
+  "a": null,
+  "b": null,
+  "c": null
+ },
+ "uyari": {
+  "b_baslik_T1_degil": 0
+ },
+ "iki_kollu_gun": 0,
+ "bakis": {
+  "20": {
+   "n": 0,
+   "hedef": 20,
+   "kesim": null,
+   "kesim_kesin": null
+  },
+  "60": {
+   "n": 0,
+   "hedef": 60,
+   "kesim": null,
+   "kesim_kesin": null
+  }
+ },
+ "son_olay_T": null,
+ "fiyat_elemesi": "bedelsiz, hak, fiyat_yok, hak_suphe İ sayımında UYGULANMAZ (fiyat dosyası açılmaz); hüküm koşusunda (İ-60) uygulanır",
+ "akd_bilgi": {
+  "json_gun_hisse": 2763,
+  "csv_gun_hisse": 8039,
+  "ortak_gun_hisse": 0
+ },
+ "seri": [],
+ "olaylar": [],
+ "bekleyen": []
+}

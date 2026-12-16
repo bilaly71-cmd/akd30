@@ -10,7 +10,9 @@ Komutlar (Python C:/dev/takas-analiz/.venv/Scripts/python.exe):
   olcu_b16.py sayim        G olay listesi + eleme sayıları + olay_referansi fark raporu (GETİRİSİZ)
   olcu_b16.py G            TEK KOŞU: mühür doğrula → hüküm + ikinciller (1-12) + otopsi → veri/b16_G.json (varsa reddeder)
   olcu_b16.py G --duzeltme "<kod hatası>"   yalnız kod hatası düzeltmesi: eski sonuç arşivlenir, fark yazılır (kart bakis_G)
-İ (ileri, T ≥ 2026-12-17; bakış 20 getirisiz / 60) bu sürümde yok: İ-20'den önce eklenecek (takas yedek zinciri (a)/(b)/(c)).
+  olcu_b16.py ileri [--bugun YYYY-MM-DD]   İ sayımı (T ≥ 2026-12-17, GETİRİSİZ): olay/eleme/bekliyor, takas kaynağı (a)/(b)/(c),
+                           teyit oranı (G'ye karşı), iki kollu gün → bakış n/20 · n/60 → veri/b16_ileri.json (atomik)
+İ-20 getirisiz sayım bu sürümde VAR (ileri); İ-60 hüküm koşusu (getiri + fiyat elemeleri) henüz yok: İ-60 kesiminden önce eklenecek.
 """
 from __future__ import annotations
 
@@ -700,6 +702,254 @@ def G_kos(V: dict, kart: dict) -> dict:
     return res
 
 
+# ---------------------------------------------------------------- İ (ileri izleme) sayımı: GETİRİSİZ
+# Kart kapi.kural İLERİ İZLEME: T ≥ 2026-12-17; bakış 20 ve 60 İ iki kollu günde, kesim = b. iki kollu günün T'si (dahil).
+# İ-20 getiri HESAPLAMAZ: bu bölüm fiyat dosyası açmaz, XU030'dan yalnız TARİH takvimi okur (fiyat sütunu seçilmez).
+# Fiyat elemeleri (bedelsiz, hak, fiyat_yok, hak_suphe) burada UYGULANMAZ; hüküm koşusunda (İ-60) uygulanır.
+I_BAS = "2026-12-17"                         # kart olay_tanimi.pencere 'İ: T ≥ 2026-12-17' (baslangic_notu)
+ARIFE_H_I = ("2027-03-08",                   # Ramazan Bayramı arifesi (Pzt; bayram 9-11 Mart → H+1 = 2027-03-12)
+             "2027-10-28")                   # Cumhuriyet Bayramı arifesi (Prş; 29 Ekim tatil → H+1 = 2027-11-01)
+# Kurban Bayramı arifesi 2027-05-15 Cumartesi → seans yok, H'ye girmez (bayram 16-19 Mayıs; TATIL 17-19).
+G_TEYIT = (1191, 1454)                       # kart guc.siklik: G getirisiz sayım TEYİTLİ 1.191 / 1.454 (%81,9; fiyat elemesiz)
+ILERI = VERI / "b16_ileri.json"
+I_ELEME = ("esitlik", "arife", "takas_yok", "takvim_bosluk", "takas_gec")
+AYLAR = ("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
+
+
+def etiket(d: str) -> str:
+    """'2026-12-16' → '16 Ara' (fintables txt başlık biçimi)."""
+    return f"{int(d[8:10])} {AYLAR[int(d[5:7]) - 1]}"
+
+
+def etiket_esit(alan: str, d: str) -> bool:
+    """Başlık alanı (yılsız 'gün Ay') ISO tarih d ile aynı gün mü (gün + Türkçe ay kısaltması)."""
+    p = alan.strip().split()
+    return len(p) == 2 and p[0].isdigit() and p[1] in AYLAR and (int(p[0]), AYLAR.index(p[1]) + 1) == (int(d[8:10]), int(d[5:7]))
+
+
+def ongoru_takvim(a: str, b: str) -> list[str]:
+    """Öngörü takvimi = hafta içi − akd30_viop.TATIL (yalnız henüz işlem görmemiş günler / 'bekliyor' kararı için)."""
+    import akd30_viop as av
+    out, d, son = [], dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+    while d <= son:
+        if d.weekday() < 5 and d not in av.TATIL:
+            out.append(d.isoformat())
+        d += dt.timedelta(days=1)
+    return out
+
+
+def xu030_tarihleri(a: str = I_BAS, b: str | None = None) -> list[str]:
+    """XU030 günlük mum TAKVİMİ (Fintables doğrudan uç, endeks_mumlar_gunluk_gh): YALNIZ tarih sütunu seçilir (fiyat okunmaz).
+    Sorgu a − 3 günden başlar (gün mumu zaman_utc'si İstanbul gece yarısı = önceki gün 21:00 UTC olabilir), sonra d ≥ a süzülür."""
+    b = b or (dt.date.today() + dt.timedelta(days=2)).isoformat()
+    a0 = (dt.date.fromisoformat(a) - dt.timedelta(days=3)).isoformat()
+    sql = (f"SELECT CAST(zaman_utc AT TIME ZONE 'Europe/Istanbul' AS date) AS d FROM endeks_mumlar_gunluk_gh WHERE kod = 'XU030' "
+           f"AND zaman_utc >= TIMESTAMP '{a0} 00:00:00' AND zaman_utc < TIMESTAMP '{b} 00:00:00' ORDER BY zaman_utc LIMIT {SUNUCU_TAVAN}")
+    r = _sorgu(sql, "AKD30 B16 İ sayımı, XU030 işlem takvimi (yalnız tarih, getirisiz)")
+    if len(r) >= SUNUCU_TAVAN:
+        raise RuntimeError("XU030 takvimi sunucu tavanında: sorgu parçalanmalı")
+    return sorted({str(x["d"])[:10] for x in r if str(x["d"])[:10] >= a})
+
+
+def takvim_birlesik(gercek: list[str], bit: str) -> list[str]:
+    """Gerçekleşen XU030 günleri + son gerçekleşen günden sonrası için öngörü takvimi (T+k gerçekleşince XU030'dan)."""
+    g = sorted(gercek)
+    a = (dt.date.fromisoformat(g[-1]) + dt.timedelta(days=1)).isoformat() if g else I_BAS
+    return g + ongoru_takvim(a, bit)
+
+
+def gecmis_indeks(raw: Path | None = None) -> dict[str, dict[str, str]]:
+    """{hisse: {dosya tarihi 'YYYY-MM-DD': yol}}: dondurma YOK (İ nokta-zamanlı zincir)."""
+    raw = RAW if raw is None else raw
+    out = {}
+    for h in EVREN:
+        out[h] = {f"{_tarih(f)[:4]}-{_tarih(f)[4:6]}-{_tarih(f)[6:]}": f for f in sorted(glob.glob(f"{raw}/gecmis/{h}_gecmis_*.json"))}
+    return out
+
+
+def txt_oku(yol) -> tuple[list[str], dict[str, tuple]]:
+    """fintables takas txt: başlık 'H|<T+2>|<T+1>|…' → (başlık alanları 'H' hariç, {KOD: (bakiye, Δ1g)})."""
+    def sayi(s):
+        try:
+            return int(float(s))
+        except ValueError:
+            return None
+    sat = [x.rstrip("\r\n") for x in open(yol, encoding="utf-8") if x.strip()]
+    if not sat:
+        return [], {}
+    bas = sat[0].split("|")
+    out = {}
+    for s in sat[1:]:
+        p = s.split("|")
+        if len(p) >= 3:
+            out[p[0].strip()] = (sayi(p[1]), sayi(p[2]))
+    return [x.strip() for x in bas[1:]], out
+
+
+def _gecmis_delta(yol: str, kod: str, T1: str, T2: str, onb: dict) -> tuple[str, int | None]:
+    """G ile aynı sıra: kurum yok → takas_yok; T+1/T+2 etiketi tarihlerde yok → takvim_bosluk; bakiye yok → takas_yok."""
+    if yol not in onb:
+        tar, bal = gecmis_coz(json.load(open(yol, encoding="utf-8")))
+        onb[yol] = (set(tar), bal)
+    tar, bal = onb[yol]
+    if kod not in bal:
+        return "takas_yok", None
+    if T1 not in tar or T2 not in tar:
+        return "takvim_bosluk", None
+    b1, b2 = bal[kod].get(T1), bal[kod].get(T2)
+    if b1 is None or b2 is None:
+        return "takas_yok", None
+    return "ok", b2 - b1
+
+
+def takas_zinciri(h: str, kod: str, T1: str, T2: str, T4: str, gidx: dict, raw: Path, bugun: str, onb: dict) -> dict:
+    """Kart olay_tanimi.takas İ zinciri birebir. Dönüş {durum, delta, kaynak, dosya, uyari_T1}.
+    (a) dosya tarihi = T+2 gecmis; (b) yoksa takas/<H>_fintables_<T+2>.txt, başlık 2. alanı = T+2 şartıyla (Δ1g = 3. alan;
+    başlık 3. alanı ≠ T+1 → yalnız uyarı sayacı, eleme değil); (c) yoksa T+2 < dosya tarihi ≤ T+4 olan İLK gecmis dosyası
+    ('takas_gec_yedek'); hiçbiri yoksa: T+4 < bugün → 'takas_gec' (atılır); değilse 'bekliyor' (dosya hâlâ gelebilir, ELENMEZ).
+    Seçilen dosyada kurum/etiket sorunu → takas_yok / takvim_bosluk (zincir yalnız dosya YOKLUĞUNDA ilerler; (b) başlık şartı hariç)."""
+    g = gidx.get(h, {})
+    if T2 in g:
+        d, v = _gecmis_delta(g[T2], kod, T1, T2, onb)
+        return {"durum": d, "delta": v, "kaynak": "a", "dosya": os.path.basename(g[T2]), "uyari_T1": False}
+    yol = Path(raw) / "takas" / f"{h}_fintables_{T2}.txt"
+    if yol.exists():
+        if str(yol) not in onb:
+            onb[str(yol)] = txt_oku(yol)
+        bas, sat = onb[str(yol)]
+        if bas and etiket_esit(bas[0], T2):
+            uy = not (len(bas) > 1 and etiket_esit(bas[1], T1))
+            r = sat.get(kod)
+            if r is None or r[0] is None or r[1] is None:
+                return {"durum": "takas_yok", "delta": None, "kaynak": "b", "dosya": yol.name, "uyari_T1": uy}
+            return {"durum": "ok", "delta": r[1], "kaynak": "b", "dosya": yol.name, "uyari_T1": uy}
+    for d in sorted(g):
+        if T2 < d <= T4:
+            dd, v = _gecmis_delta(g[d], kod, T1, T2, onb)
+            return {"durum": dd, "delta": v, "kaynak": "c", "dosya": os.path.basename(g[d]), "uyari_T1": False}
+    return {"durum": "takas_gec" if T4 < bugun else "bekliyor", "delta": None, "kaynak": None, "dosya": None, "uyari_T1": False}
+
+
+def ileri_olaylar(akd: dict, takvim: list[str], bugun: str, raw: Path | None = None, gidx: dict | None = None,
+                  bas: str = I_BAS, H: tuple = ARIFE_H_I) -> dict:
+    """İ olay sayımı (GETİRİSİZ). takvim = takvim_birlesik (gerçek XU030 + öngörü). T: bas ≤ T ≤ bugün, takvimde.
+    Olay tanımı G ile aynı (ust_alici, YB, eşitlik); arife T ∈ [H−2, H+1]; takas İ zinciri. Fiyat elemeleri yok."""
+    raw = RAW if raw is None else raw
+    gidx = gecmis_indeks(raw) if gidx is None else gidx
+    ix = {d: i for i, d in enumerate(takvim)}
+    arife = arife_T(takvim, tuple(h for h in H if h in ix))
+    H_eksik = [h for h in H if h not in ix]               # H takvimde seans değilse (beklenmez) raporlanır
+    ol, bek, el, disi, kay, uy, onb = [], [], Counter(), Counter(), Counter(), Counter(), {}
+    for h in EVREN:
+        for T in takvim:
+            if not (bas <= T <= bugun):
+                continue
+            rows = akd.get((T, h)) or []
+            kod, x, d0 = ust_alici(rows)
+            if d0 == "esitlik":
+                if any(r[0] in YB and r[1] == x for r in rows):
+                    el["esitlik"] += 1
+                continue
+            if d0:
+                disi["akd_bekliyor" if (d0 == "akd_yok" and T >= bugun) else d0] += 1   # T akşam AKD henüz yok
+                continue
+            if kod not in YB:
+                disi["yb_disi"] += 1
+                continue
+            if T in arife:
+                el["arife"] += 1
+                continue
+            i = ix[T]
+            if i + 4 >= len(takvim):
+                raise RuntimeError(f"takvim T+4'ü kapsamıyor: {T}")
+            T1, T2, T4 = takvim[i + 1], takvim[i + 2], takvim[i + 4]
+            z = takas_zinciri(h, kod, T1, T2, T4, gidx, raw, bugun, onb)
+            o = {"h": h, "T": T, "kurum": kod, "x": x, "T1": T1, "T2": T2, "T4": T4}
+            if z["durum"] == "bekliyor":
+                bek.append(o)
+                continue
+            if z["kaynak"] == "b" and z["uyari_T1"]:
+                uy["b_baslik_T1_degil"] += 1
+            if z["durum"] != "ok":
+                el[z["durum"]] += 1
+                continue
+            kay[z["kaynak"]] += 1
+            o.update(delta=z["delta"], oran=z["delta"] / x, teyit=z["delta"] >= TEYIT_ORAN * x, kaynak=z["kaynak"], dosya=z["dosya"])
+            ol.append(o)
+    ol.sort(key=lambda o: (o["T"], o["h"]))
+    return {"olay": ol, "bekliyor": bek, "eleme": el, "olay_disi": disi, "kaynak": kay, "uyari": uy, "arife_T": sorted(arife), "arife_H_eksik": H_eksik}
+
+
+def bakis_ilerleme(s: list[dict], bek: list[dict], bakislar=(20, 60)) -> dict:
+    """n/b ilerleme; kesim = b. iki kollu günün T'si (dahil). Kesimden önce/aynı T'de bekleyen olay varsa kesim kesin değil
+    (bekleyen olay yeni iki kollu gün açıp kesimi öne çekebilir)."""
+    out = {}
+    for b in bakislar:
+        k = s[b - 1]["T"] if len(s) >= b else None
+        out[str(b)] = {"n": len(s), "hedef": b, "kesim": k, "kesim_kesin": (None if k is None else not any(o["T"] <= k for o in bek))}
+    return out
+
+
+def ileri_kos(kart: dict, bugun: str | None = None) -> dict:
+    bugun = bugun or dt.date.today().isoformat()
+    try:
+        gercek, tk_kaynak = xu030_tarihleri(I_BAS), "XU030 endeks_mumlar_gunluk_gh (Fintables doğrudan uç, yalnız tarih)"
+    except Exception as e:                                       # uç erişilemezse öngörü; rapora yazılır
+        gercek, tk_kaynak = [], f"ÖNGÖRÜ (uç erişilemedi: {type(e).__name__}: {str(e)[:120]})"
+    gercek = [d for d in gercek if d <= bugun]
+    bit = max(bugun, ARIFE_H_I[-1])
+    takvim = takvim_birlesik(gercek, (dt.date.fromisoformat(bit) + dt.timedelta(days=60)).isoformat())
+    akd, akd_bilgi = akd_yukle(akd_json_dosyalari("99999999"), AKD_CSV)   # İ: dondurma yok; (gün, hisse) SON dosya kuralı (kart)
+    R = ileri_olaylar(akd, takvim, bugun)
+    ol, bek = R["olay"], R["bekliyor"]
+    s = [{k: x[k] for k in ("T", "na", "nb")} for x in gun_esli([dict(o, r=0.0) for o in ol], lambda o: o["teyit"], lambda o: not o["teyit"])]
+    nt, n = sum(o["teyit"] for o in ol), len(ol)
+    taranan = [d for d in takvim if I_BAS <= d <= bugun]
+    return {"kart": kart["kart"], "kos": dt.datetime.now().isoformat(timespec="seconds"), "bugun": bugun, "getirisiz": True,
+            "pencere": {"bas": I_BAS, "son_taranan_T": taranan[-1] if taranan else None, "taranan_gun": len(taranan)},
+            "takvim": {"kaynak": tk_kaynak, "gercek_son": gercek[-1] if gercek else None, "gercek_gun": len(gercek),
+                       "ongoru": "hafta içi − akd30_viop.TATIL", "arife_H": list(ARIFE_H_I), "arife_T": R["arife_T"], "arife_H_eksik": R["arife_H_eksik"]},
+            "olay": n, "teyitli": nt, "teyitsiz": n - nt, "teyit_oran": (nt / n if n else None),
+            "G_teyit_oran": G_TEYIT[0] / G_TEYIT[1], "G_teyit": list(G_TEYIT),
+            "eleme": {k: R["eleme"].get(k, 0) for k in I_ELEME}, "olay_disi": dict(R["olay_disi"]),
+            "bekliyor": len(bek), "kaynak": {k: R["kaynak"].get(k, 0) for k in ("a", "b", "c")},
+            "kaynak_pay": {k: (R["kaynak"].get(k, 0) / n if n else None) for k in ("a", "b", "c")},
+            "uyari": {"b_baslik_T1_degil": R["uyari"].get("b_baslik_T1_degil", 0)},
+            "iki_kollu_gun": len(s), "bakis": bakis_ilerleme(s, bek), "son_olay_T": ol[-1]["T"] if ol else None,
+            "fiyat_elemesi": "bedelsiz, hak, fiyat_yok, hak_suphe İ sayımında UYGULANMAZ (fiyat dosyası açılmaz); hüküm koşusunda (İ-60) uygulanır",
+            "akd_bilgi": akd_bilgi, "seri": s, "olaylar": ol, "bekleyen": bek}
+
+
+def ileri_yaz(r: dict, yol: Path | None = None) -> Path:
+    yol = ILERI if yol is None else yol
+    tmp = yol.with_suffix(".tmp")
+    tmp.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, yol)
+    return yol
+
+
+def _yuzde(x):
+    return "—" if x is None else f"%{100 * x:.1f}".replace(".", ",")
+
+
+def ileri_metin(r: dict) -> str:
+    e, k, kp, b = r["eleme"], r["kaynak"], r["kaynak_pay"], r["bakis"]
+    return "\n".join([
+        f"B16 İ sayımı (GETİRİSİZ) · {r['kart']} · koşu {r['kos']} · bugün {r['bugun']}",
+        f"pencere T ≥ {r['pencere']['bas']} → son taranan T {r['pencere']['son_taranan_T']} ({r['pencere']['taranan_gun']} gün) · "
+        f"takvim {r['takvim']['kaynak']}, gerçek son {r['takvim']['gercek_son']}",
+        f"olay {r['olay']} (TEYİTLİ {r['teyitli']} / TEYİTSİZ {r['teyitsiz']}) · teyit oranı İ {_yuzde(r['teyit_oran'])} | "
+        f"G {_yuzde(r['G_teyit_oran'])} ({r['G_teyit'][0]}/{r['G_teyit'][1]}, getirisiz sayım)",
+        f"bekliyor {r['bekliyor']} (T+2..T+4 dosyası henüz gelebilir; elenmez)",
+        "eleme: " + " · ".join(f"{x} {e[x]}" for x in I_ELEME) + f" | olay dışı: {r['olay_disi']}",
+        f"takas kaynağı: (a) {k['a']} {_yuzde(kp['a'])} · (b) {k['b']} {_yuzde(kp['b'])} · (c) takas_gec_yedek {k['c']} {_yuzde(kp['c'])}"
+        f" · (b) başlık 3. alan ≠ T+1 uyarısı {r['uyari']['b_baslik_T1_degil']}",
+        f"iki kollu gün {r['iki_kollu_gun']} · bakış İ-20 {min(b['20']['n'], 20)}/20 (kesim {b['20']['kesim'] or '—'}) · "
+        f"İ-60 {min(b['60']['n'], 60)}/60 (kesim {b['60']['kesim'] or '—'})",
+        f"son İ olay T: {r['son_olay_T'] or '—'}",
+        f"fiyat elemeleri: {r['fiyat_elemesi']}; getiri hesaplanmadı"])
+
+
 # ---------------------------------------------------------------- yazdırma
 def _f(x, n=1):
     return "—" if x is None else f"{x:+.{n}f}"
@@ -731,8 +981,15 @@ def main(argv=None) -> int:
     sp.add_parser("sayim")
     g = sp.add_parser("G")
     g.add_argument("--duzeltme")
+    il = sp.add_parser("ileri")
+    il.add_argument("--bugun")
     a = ap.parse_args(argv)
     kart = json.load(open(KART, encoding="utf-8"))
+    if a.kom == "ileri":                 # İ: G veri mührüne bağlı değil (İ dosyaları mühürden sonra gelir); getirisiz sayım
+        r = ileri_kos(kart, a.bugun)
+        print(ileri_metin(r))
+        print(f"yazıldı → {ileri_yaz(r)}")
+        return 0
     if a.kom == "cek":
         cek()
         return 0
