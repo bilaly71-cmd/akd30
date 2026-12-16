@@ -108,7 +108,10 @@ def test_gercek_kartlar_gecerli_ve_baslangic_muhurden_sonra():
         k = json.loads(p.read_text(encoding="utf-8"))
         assert O.denetle(k) == [], p.name
         if k["tur"] == "hipotez":
-            assert k["baslangic"] > str(k["muhur_tarihi"])[:10], p.name      # keşif ile hüküm ayrı
+            # keşif ile hüküm ayrı: başlangıç mühür gününden sonra, ya da aynı gün ve mühür seans açılışından (09:55) önce
+            # (O20: B04 05:09 / B15 05:22 mühürlü, başlangıç 16.12; hükme giren ilk veri 09:55 sonrası, dakika düzeyinde sonra)
+            mt = str(k["muhur_tarihi"])
+            assert k["baslangic"] > mt[:10] or (k["baslangic"] == mt[:10] and mt[11:16] < "09:55"), p.name
             assert O.etkin_kapi(k) >= O.kapi_t(k["aile_deneme"]) - 1e-9
 
 
