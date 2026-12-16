@@ -1,0 +1,193 @@
+"""Seans doğrulama (O22, 17.12.2026): DEVAM "Oturum 22 işi" madde 1'in makine kontrolü. SALT OKUR.
+
+Kullanım:  python araclar\\seans_dogrula.py [--gun 2026-12-16] [--json]
+Gün verilmezse canlı logdaki son gün. Her kontrol ✓ / ✗ / ? (veri yok) + kanıt satırı.
+UI kontrolleri (kitap güç title, B19 karar satırı, A18 gece sayacı, A16) tarayıcı ister: burada yok, DEVAM'da elle.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import importlib.util
+import json
+import re
+import statistics as st
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[1]
+LOG = KOK / "logs" / "akd30_canli.log"
+TA_LOG = KOK / "logs" / "akd30_ta_bolge.log"
+TUR = KOK / "veri" / "tur_defteri.jsonl"
+NABIZ = KOK / "veri" / "nabiz.json"
+PORTAL_SON = KOK / "veri" / "portal_son.json"
+PANO = Path(r"C:\dev\takas-analiz\data\raw\akd30_pano")
+TUR_RE = re.compile(r"^\[(\d\d):(\d\d)\] \d+/30 hisse")
+
+
+def _oku_json(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def gun_blogu(satirlar: list[str], gun: str) -> list[str]:
+    """`[=== gun ===]` başlığından bir sonraki gün başlığına kadar."""
+    bas = next((i for i, s in enumerate(satirlar) if s.startswith(f"[=== {gun}")), None)
+    if bas is None:
+        return []
+    son = next((i for i in range(bas + 1, len(satirlar)) if satirlar[i].startswith("[=== ")), len(satirlar))
+    return satirlar[bas:son]
+
+
+def turlar(blok: list[str]) -> list[tuple[int, str]]:
+    """(dakika, satır) — yalnız tur satırları."""
+    out = []
+    for s in blok:
+        m = TUR_RE.match(s)
+        if m:
+            out.append((int(m[1]) * 60 + int(m[2]), s))
+    return out
+
+
+DEVAM_RE = re.compile(r"^\[(\d\d):(\d\d):\d\d\] profil boş, devam")
+ISTEK_RE = re.compile(r"^\[(\d\d):(\d\d):(\d\d)\] başka iş profili istedi")
+
+
+def profil_atlama(blok: list[str]) -> list[str]:
+    """A02: 'profil boş, devam' anından sonraki ilk tur aynı ya da bir sonraki dakikada başlamalı.
+    Devir süresince (profil başka işteyken) kaçan dakika devrin kendisidir, faz atlaması sayılmaz."""
+    sorun = []
+    devam = None
+    for s in blok:
+        m = DEVAM_RE.match(s)
+        if m:
+            devam = int(m[1]) * 60 + int(m[2])
+            continue
+        m = TUR_RE.match(s)
+        if m and devam is not None:
+            t = int(m[1]) * 60 + int(m[2])
+            if t - devam > 1:
+                sorun.append(f"devam {devam // 60:02d}:{devam % 60:02d} → tur {m[1]}:{m[2]} ({t - devam} dk)")
+            devam = None
+    return sorun
+
+
+def devir_anlari(blok: list[str]) -> list[dt.time]:
+    return [dt.time(int(m[1]), int(m[2]), int(m[3])) for s in blok if (m := ISTEK_RE.match(s))]
+
+
+def kontrol(gun: str | None = None) -> dict:
+    L = LOG.read_text(encoding="utf-8", errors="replace").splitlines()
+    if gun is None:
+        bas = [s for s in L if s.startswith("[=== ")]
+        gun = bas[-1][5:15] if bas else dt.date.today().isoformat()
+    blok = gun_blogu(L, gun)
+    T = turlar(blok)
+    R: list[dict] = []
+
+    def ekle(ad, durum, kanit):
+        R.append({"ad": ad, "durum": durum, "kanit": kanit})
+
+    # 1 log gün başlığı
+    ekle("log gün başlığı", "✓" if blok else "✗", f"[=== {gun} ===] {'var' if blok else 'yok'}; {len(blok)} satır, {len(T)} tur")
+    # 2 nabız
+    nb = _oku_json(NABIZ) or {}
+    ev_log = sum("evren_donem" in s for s in blok)
+    if nb.get("gun") == gun:
+        ev = [x for x in nb.get("sorun", []) if "evren_donem" in json.dumps(x, ensure_ascii=False)]
+        ekle("nabız gün + evren_donem yok", "✓" if not ev and not ev_log else "✗",
+             f"nabiz.json gun {nb.get('gun')} an {nb.get('an')} sorun {len(nb.get('sorun', []))}; evren_donem dosyada {len(ev)}, logda {ev_log}")
+    else:
+        ekle("nabız gün + evren_donem yok", "?" if not ev_log else "✗",
+             f"nabiz.json gun {nb.get('gun')} (bugün değil); logda evren_donem {ev_log}")
+    # 3-4 tur defteri + portal tazeliği
+    td = [json.loads(s) for s in TUR.read_text(encoding="utf-8").splitlines() if s.startswith('{"t":"' + gun)]
+    ekle("tur defteri satırı", "✓" if td else "✗", f"{len(td)} satır")
+    pt = [dt.datetime.fromisoformat(r["t"]) for r in td if r.get("portal")]
+    acik = [(b - a).total_seconds() / 60 for a, b in zip(pt, pt[1:])]
+    en = max(acik) if acik else None
+    # devir (profil isteği) anında portal boşluğu ≈ tur boşluğu; ≤2 dk hedefi tur başına portal itişiyle ölçülür
+    dv = devir_anlari(blok)
+    uzun, devirli = [], []
+    for i, g in enumerate(acik):
+        if g <= 2.0:
+            continue
+        a, b = pt[i].time(), pt[i + 1].time()
+        (devirli if any(a <= x <= b for x in dv) else uzun).append((round(g, 1), a.strftime("%H:%M")))
+    ps = _oku_json(PORTAL_SON) or {}
+    ekle("portal ≤2 dk", "✓" if en is not None and not uzun else ("✗" if uzun else "?"),
+         f"portal'lı tur {len(pt)}/{len(td)}; ardışık portal arası en uzun {en and round(en, 1)} dk; "
+         f">2 dk devir dışı {len(uzun)} {uzun[:4]}, devir içi {len(devirli)} {devirli[:4]} (profil başka işte); "
+         f"portal_son.json {ps.get('gun')} {ps.get('saat')}")
+    # 5 ta_bolge [fintables]
+    ta = TA_LOG.read_text(encoding="utf-8", errors="replace").splitlines() if TA_LOG.exists() else []
+    tg = [i for i, s in enumerate(ta) if s.startswith(f"gün {gun} üretim")]
+    fin = sum(1 for i in tg for s in ta[i + 1:i + 32] if "[fintables" in s)
+    ekle("ta_bolge [fintables]", "✓" if fin else "✗", f"{len(tg)} üretim, [fintables] satırı {fin}")
+    # 6 portal yeniden
+    py = [s.strip() for s in blok if "portal yeniden" in s]
+    ekle("'portal yeniden'", "✓" if py else "?", f"{len(py)} kez" + (f"; ilk: {py[0][:90]}" if py else " (hiç tetiklenmedi = portal hiç düşmedi olabilir)"))
+    # 7 100✓
+    ilk, iki = (T[0][1] if T else ""), (T[1][1] if len(T) > 1 else "")
+    ok = bool(T) and "100✓" not in ilk and "100✓" in iki
+    ekle("ilk turda 100✓ yok, ikincide var", "✓" if ok else "✗", f"1. {ilk[:7]} {'100✓' in ilk} · 2. {iki[:7]} {'100✓' in iki}")
+    # 8 kitap karne güç/boş
+    kt = _oku_json(PANO / "kitap.json") or {}
+    kr = kt.get("kurallar") or []
+    gb = sum(1 for k in kr if (k.get("karne") or {}).get("guc"))
+    ekle("kitap.json karne.guc/bos", "✓" if kt.get("gun") == gun and gb else ("?" if kt.get("gun") != gun else "✗"),
+         f"kitap gun {kt.get('gun')} {kt.get('saat')}; kural {len(kr)}, guc'lu {gb}, bos'lu {sum(1 for k in kr if (k.get('karne') or {}).get('bos'))}")
+    # 9 karne süresi
+    ks = [r["adim"]["karne"] for r in td if "karne" in (r.get("adim") or {})]
+    if ks:
+        ksr = sorted(ks)
+        tur_sat = {m[1] + ":" + m[2]: s for _, s in T if (m := TUR_RE.match(s))}
+        yavas = [(r["t"][11:16], r["adim"]["karne"], "arsi" if "arsi:" in tur_sat.get(r["t"][11:16], "") else "")
+                 for r in td if (r.get("adim") or {}).get("karne", 0) > 30]
+        ekle("karne() ~10 sn", "✓" if not yavas else "✗",
+             f"n{len(ks)} p50 {st.median(ksr):.1f} p95 {ksr[int(.95 * (len(ksr) - 1))]:.1f} max {ksr[-1]:.1f} sn; >30 sn: {yavas[:5]}"
+             + (" (gün sonu arşiv RSI turu karne adımında)" if any(y[2] for y in yavas) else ""))
+    else:
+        ekle("karne() ~10 sn", "?", "turda karne adımı yok")
+    # 10 kurum_profil vurguncu (09:5x)
+    kp = [re.search(r"kurum_profil:[^|]*", s)[0].strip() for s in blok if "kurum_profil:" in s]
+    ekle("kurum_profil vurguncu", "✓" if any("vurguncu" in s or "güncel" in s for s in kp) and not any("HATA" in s for s in kp) else "✗",
+         "; ".join(x[:110] for x in kp[:2]) or "satır yok")
+    # 11 izleme aciga.hukum (izleme modülünü kuru koşar, yazmaz)
+    try:
+        sp = importlib.util.spec_from_file_location("akd30_izleme", KOK / "araclar" / "akd30_izleme.py")
+        m = importlib.util.module_from_spec(sp)
+        sys.path.insert(0, str(KOK / "araclar"))
+        sp.loader.exec_module(m)
+        iz = m.izleme(m.guncelle(m.karne_oku(), gun), gun)
+        h = (iz.get("aciga") or {}).get("hukum")
+        dosya = (_oku_json(PANO / "izleme.json") or {})
+        ekle("izleme aciga.hukum RED 16.12", "✓" if h == "RED 16.12" else "✗",
+             f"kuru koşu hukum={h!r}, liste {len((iz.get('aciga') or {}).get('liste') or [])}; "
+             f"pano dosyası gun {dosya.get('gun')} {dosya.get('uretim')} aciga {'var' if dosya.get('aciga') else 'yok (veri o an gelmemişti)'}")
+    except Exception as e:  # noqa: BLE001
+        ekle("izleme aciga.hukum RED 16.12", "?", f"kuru koşu hatası {type(e).__name__}: {str(e)[:80]}")
+    # 12 A02 profil sonrası atlama
+    pa = profil_atlama(blok)
+    n_pr = sum("profil boş, devam" in s for s in blok)
+    ekle("A02 profil sonrası dakika atlaması yok", "✓" if not pa else "✗", f"'profil boş, devam' {n_pr} kez; atlama {len(pa)} {pa[:5]}")
+    return {"gun": gun, "kontroller": R}
+
+
+def main(argv: list[str]) -> str:
+    gun = argv[argv.index("--gun") + 1] if "--gun" in argv else None
+    r = kontrol(gun)
+    if "--json" in argv:
+        return json.dumps(r, ensure_ascii=False, indent=1)
+    sat = [f"seans_dogrula {r['gun']}"]
+    for k in r["kontroller"]:
+        sat.append(f" {k['durum']} {k['ad']}: {k['kanit']}")
+    d = [k["durum"] for k in r["kontroller"]]
+    sat.append(f" özet: ✓ {d.count('✓')} · ✗ {d.count('✗')} · ? {d.count('?')}")
+    return "\n".join(sat)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(main(sys.argv[1:]))
