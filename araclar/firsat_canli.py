@@ -83,8 +83,8 @@ def bugun_bilanco(gun: str) -> set:
 # 20 güne kadar aynen sürer; yalnız aday kartları ve defter çağrısı susar.
 # Yeniden açma kapısı: n_gün >= 20 VE canlı defter ozet.endeks.fazla_bp > +20 bp VE alıcı grubundan ters kurumlar çıkarılmış.
 GUNICI_ACIK = False
-GUNICI_NEDEN = ("gölge: canlı defter XU030'a göre −2,8 bp (n72, 4 gün), bağımsız backtest −2,5 bp; "
-                "kayıt 20 güne sürüyor, hüküm ≈ 04.12")
+GUNICI_NEDEN = ("gölge 17.11; HÜKÜM RED 17.12: canlı kayıt 24 gün n386 XU030 fazlası brüt +0,7 bp (tG 0,3), "
+                "kayma-net −8,2 bp (tG −3,3); replay −10,8 (olcu_v2v4_canli.py). Kayıt sürer (BLOK/D15 verisi)")
 
 
 def gunici_oneri(T, D, gun: str) -> dict:
