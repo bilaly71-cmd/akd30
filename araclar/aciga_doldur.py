@@ -4,6 +4,7 @@ veri/aciga_gunluk.csv (tarih,kod,oran) dosyasına YALNIZ eksik günleri ekler. K
 MCP'siz doğrudan uç (C:/dev/PORTAL/bulten/v11/fintables_dogrudan.py; OAuth jetonu ~/.fintables_mcp/token.json, YENİLEME YOK:
 ~7 günde bir 'fintables_dogrudan.py giris'). Tanım W4 (15.12, A19 geri doldurma) ile aynı: oran = ROUND(açığa TL / toplam TL, 5).
 Evren: evren.BIST30 (tek kaynak). Evrene yeni giren kodun geçmişi (z penceresi için) son 30 takvim gününden doldurulur.
+Bu geçmiş eski günlerin D18T listesine GİRMEZ: olcu_d18t T listesini T'nin dönem evreniyle süzer ve defterde dondurur.
 
 Kalkanlar (look-ahead ve sessiz kırpma):
 - Var olan satır ASLA değişmez: yeni metin eski metinle başlar (startswith denetimi), geçici dosya + os.replace.

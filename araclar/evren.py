@@ -7,10 +7,13 @@ Borsa İstanbul endeks dönemi değişince (çeyreklik; sıradaki 2027-01-01) YA
   1) BIST30'u yeni listeyle değiştir (Fintables: `SELECT hisse_senedi_kodu FROM hisse_senetleri WHERE 'XU030' = ANY(endeksler)`),
   2) DOGRULANDI = doğrulama günü, DONEM_SON = yeni dönemin son günü,
   3) `python -m pytest tests/test_evren.py` + tüm takım (canlı yol manifesti değişmez).
+  4) biten dönemin listesi olcu_d18t.EVREN_DONEM'e eklenir (D18T nokta-zaman evreni; test_olcu_d18t::test_evren_donem_bosluksuz
+     2027-Ç1 → Ç2 geçişinden itibaren zorlar; Ç4 → Ç1 geçişinde tablo zaten bitişik).
 DONEM_SON geçince akd30_nabiz günde bir kez "evren_donem" uyarısı verir (liste yeni dönemde doğrulanmadı demek; liste yanlış demek DEĞİL).
 
 Doğrulama 16.12.2026 (O14 ön ölçüm): Fintables 'XU030' = ANY(endeksler) 30 hisse = 4 kopya birebir (fark 0).
-Bilinen sınır: geçmişe dönük sınamalar bugünkü listeyi kullanır (hayatta kalan yanlılığı); dönem geçmişi tutulmuyor.
+Bilinen sınır: geçmişe dönük sınamalar bugünkü listeyi kullanır (hayatta kalan yanlılığı); dönem geçmişi tutulmuyor. İstisna: D18T ileri testi
+(olcu_d18t: veri/d18t_liste.jsonl defteri + EVREN_DONEM) T'nin listesini dondurur.
 olcu_b17_yabanci_vwap.py ölçtüğü evreni belgeleyen donmuş kopyasını bilerek korur.
 """
 from __future__ import annotations

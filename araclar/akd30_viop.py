@@ -51,11 +51,13 @@ SEANS = (dt.time(9, 40), dt.time(18, 15))
 BAYAT_DK = 30      # vadelide son işlem spot zamanından bu kadar eskiyse "eski fiyat"
 SAPMA_ESIK = 0.5   # yüzde puan
 
-# Resmî tatiller (vade sonu kayarsa): sabit + dini bayramlar 2026-2027
+# Resmî tatiller (vade sonu kayarsa): sabit + dini bayramlar 2026-2027. Arife (yarım gün işlem) tatil DEĞİL.
+# 17.12.2026: 2027-08-30 (Pazartesi, Zafer Bayramı) eklendi; 2027 bayramları Diyanet takvimiyle teyitli (Ramazan 9-11 Mart,
+# Kurban 16-19 Mayıs). Sabit tatil denetimi: tests/test_olcu_d18t.py::test_tatil_takvimi (D18T T+1 takvimi bu kümeyi okur).
 TATIL = {dt.date(*x) for x in [
     (2026, 1, 1), (2026, 3, 20), (2026, 4, 23), (2026, 5, 1), (2026, 5, 19), (2026, 5, 26), (2026, 5, 27), (2026, 5, 28),
     (2026, 5, 29), (2026, 7, 15), (2026, 10, 29), (2027, 1, 1), (2027, 3, 9), (2027, 3, 10), (2027, 3, 11), (2027, 4, 23),
-    (2027, 5, 17), (2027, 5, 18), (2027, 5, 19), (2027, 7, 15), (2027, 10, 29)]}
+    (2027, 5, 17), (2027, 5, 18), (2027, 5, 19), (2027, 7, 15), (2027, 8, 30), (2027, 10, 29)]}
 
 _durum = {"son": None, "soguma": None, "atlanan": 0}
 
