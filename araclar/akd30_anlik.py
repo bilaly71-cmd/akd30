@@ -21,8 +21,12 @@ KOK = Path(__import__("os").environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))   #
 sys.path.insert(0, str(KOK))
 from takas_radar.kurum_adi import kisa_ad, kisa_ad30  # noqa: E402
 
-BIST30 = ("AEFES AKBNK ASELS ASTOR BIMAS EKGYO ENKAI EREGL FROTO GARAN GUBRF ISCTR KCHOL KRDMD MGROS "
-          "PETKM PGSUS SAHOL SASA SISE TAVHL TCELL THYAO TOASO TRALT TRMET TTKOM TUPRS VAKBN YKBNK").split()
+try:
+    import evren  # noqa: E402  A20: BIST30 tek kaynak (araclar/evren.py)
+except ModuleNotFoundError:   # dosya yoluyla yüklenince araclar/ sys.path'te olmayabilir
+    sys.path.insert(0, str(Path(__file__).resolve().parent)); import evren  # noqa: E402,E702
+
+BIST30 = list(evren.BIST30)
 ANLIK = KOK / "data/raw/anlik"
 CIKTI = KOK / "data/raw/akd30_pano"
 

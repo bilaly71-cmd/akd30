@@ -14,7 +14,13 @@ import hashlib
 import json
 import os
 import re
+import sys
 from pathlib import Path
+
+try:
+    import evren   # A20: BIST30 tek kaynak; dönem sonu geçince günde bir uyarı
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent)); import evren  # noqa: E702
 
 AKD = Path(__file__).resolve().parent.parent
 PANO = Path("C:/dev/takas-analiz/data/raw/akd30_pano")
@@ -203,7 +209,10 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
     for ad, f in (("log", lambda: _log_imza(log_son or [], dk)),
                   ("anahtar", lambda: _anahtar(anahtar, simdi) if anahtar is not None else []),
                   ("site", lambda: _site(veri, simdi, iki_onceki_t) if seansta else []),
-                  ("seri", lambda: _donuk(pano.parent / "anlik" / simdi.date().isoformat() / "seri") if pencere else [])):
+                  ("seri", lambda: _donuk(pano.parent / "anlik" / simdi.date().isoformat() / "seri") if pencere else []),
+                  ("evren", lambda: [{"kod": "evren_donem", "ne": "BIST30 evreni yeni dönemde doğrulanmadı",
+                                      "ayrinti": f"dönem sonu {evren.DONEM_SON}; araclar/evren.py'yi Fintables XU030 ile güncelle"}]
+                   if evren.donem_gecti(simdi) else [])):
         try:
             sorun += f()
         except Exception as e:  # noqa: BLE001

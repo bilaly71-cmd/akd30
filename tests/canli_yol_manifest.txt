@@ -24,6 +24,7 @@ akd30_viop	akd30
 akd30_yakin	akd30
 bt1511_dakika_veri	akd30
 bt1511_sinyal	akd30
+evren	akd30
 firsat_canli	akd30
 firsat_dakika	akd30
 firsat_gunici	akd30

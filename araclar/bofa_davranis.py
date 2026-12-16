@@ -22,9 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import akd30_kanit as K  # noqa: E402
 
 HISSE13 = ["ASELS", "ASTOR", "BIMAS", "EREGL", "KCHOL", "SAHOL", "SASA", "TCELL", "THYAO", "TOASO", "TRALT", "TUPRS", "YKBNK"]
-BIST30 = ["AEFES", "AKBNK", "ASELS", "ASTOR", "BIMAS", "EKGYO", "ENKAI", "EREGL", "FROTO", "GARAN", "GUBRF", "ISCTR", "KCHOL",
-          "KRDMD", "MGROS", "PETKM", "PGSUS", "SAHOL", "SASA", "SISE", "TAVHL", "TCELL", "THYAO", "TOASO", "TRALT", "TRMET",
-          "TTKOM", "TUPRS", "VAKBN", "YKBNK"]
+import evren  # noqa: E402  A20: BIST30 tek kaynak (araclar/ zaten sys.path'te)
+
+BIST30 = list(evren.BIST30)   # 06.11 ön kaydındaki liste ile aynı (16.12 doğrulandı, fark 0)
 OLU = 0.01            # yön ölü bölgesi: |pay| < %1 nötr (ön kayıt)
 UFUK = [1, 3, 5]
 ASIRI = 0.25

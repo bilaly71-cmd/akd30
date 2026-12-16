@@ -44,8 +44,12 @@ SETUP_DIZIN = Path(r"C:\dev\robot\kayit")
 TV_ASKIDA = Path(r"C:\dev\bin\TV_ASKIDA.txt")   # A07: önbellek kaydında "kaynak" alanı yoksa etiket yedeği (tvsiz şalteri)
 SURUM = 1
 
-BIST30 = ("AEFES AKBNK ASELS ASTOR BIMAS EKGYO ENKAI EREGL FROTO GARAN GUBRF ISCTR KCHOL KRDMD MGROS "
-          "PETKM PGSUS SAHOL SASA SISE TAVHL TCELL THYAO TOASO TRALT TRMET TTKOM TUPRS VAKBN YKBNK").split()  # akd30_pano.BIST30 ile aynı
+try:
+    import evren  # noqa: E402  A20: BIST30 tek kaynak (araclar/evren.py)
+except ModuleNotFoundError:   # dosya yoluyla yüklenince araclar/ sys.path'te olmayabilir
+    sys.path.insert(0, str(Path(__file__).resolve().parent)); import evren  # noqa: E402,E702
+
+BIST30 = list(evren.BIST30)   # liste kopyası: aşağıda `+ ["XU030"]` liste ister
 SEMBOLLER = BIST30 + ["XU030"]
 
 TF_TAM = ["1D", "1H", "15m", "5m"]
