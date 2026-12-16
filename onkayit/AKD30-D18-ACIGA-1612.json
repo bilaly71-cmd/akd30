@@ -1,0 +1,53 @@
+{
+  "kart": "AKD30-D18-ACIGA-1612",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "Açığa satış oranı (aciga_satis_hacmi_tl/toplam_islem_hacmi_tl) hissenin önceki 10 gününe (en az 5) göre z>1 olan günde, o günün AKD ilk 5 alıcı + ilk 5 satıcı net TL toplamı SATICI ise hisse ertesi gün XU030'u geçer, ALICI ise geride kalır. Mekanizma: yoğun açığa satış + büyük kurumların net satışı = geçici fiyat baskısı / likidite sağlama; ertesi gün kısmi geri dönüş ve açık kapatma (D_fintables 13.11, akd30_izleme.py tanımı aynen).",
+  "h0": "işaretli ertesi gün XU030 fazlasının gün portföyü ortalaması ≤ 0",
+  "metrik": "işaretli (satıcı +1, alıcı −1) brüt XU030 fazlası, bp: y·[(K_{t+1}/K_t − 1) − (X_{t+1}/X_t − 1)]; izleme karnesiyle aynı tanım (akd30_izleme.aciga_sonuc)",
+  "birim": "gün portföyü tG (gün başı eşit ağırlık; karne_olcu.gun_portfoyu)",
+  "ufuk": "T kapanış → T+1 kapanış (1 işlem günü)",
+  "stop": "yok (izleme/fren hipotezi)",
+  "kapi": {
+    "t_min": 2.811,
+    "kural": "KABUL: gün portföyü ort > 0, tG ≥ 2.811, olaylı gün ≥ 15 ve olay ≥ 30, VE iki rejim dilimi (2025 · 2026) ayrı ayrı ort > 0 (monotonluk/rejim, K4). RED: ort ≤ 0 ya da (tG < 1 ve olaylı gün ≥ 100). Arası BELİRSİZ. İkincil (hüküm vermez, kitaba alınabilirlik): satıcı bacağı tek başına long, kayma-net (fazla − komisyon 0 − fiyat adımı kayması, islem_maliyet.json) gün portföyü ort > 0 ve t ≥ 2; alıcı bacağı fren olarak brüt.",
+    "asgari": "olaylı gün ≥ 15 ve olay ≥ 30"
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 90,
+    "sdG_kaynak": "🔴 varsayım: tek hisse günlük fazla sd ~180 bp, günde ~4 olay ortalaması",
+    "n": 400,
+    "mde_bp": 12.6,
+    "formul": "MDE = 2,8·sdG/√n"
+  },
+  "aile": "akd30",
+  "aile_deneme": 52,
+  "kapi_t": 2.811,
+  "deflated_sharpe": {
+    "N": 52,
+    "beklenen_max_t": null,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, işaretli fazla ~ y + log(toplam hacim) + |r_t| (olay düzeyi, gün kümeli sd); hüküm vermez, raporlanır",
+  "baslangic": "2026-12-17",
+  "muhur_tarihi": "2026-12-16 03:53:27 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43",
+    "hak şüphesi: |K_{t+1}/K_t − 1| > %10,5 (BIST ±%10 marj dışı = şirket eylemi)",
+    "T+1 hissenin nakit temettü ya da sermaye artırımı (bölünme/bedelsiz) tarihi"
+  ],
+  "kaynak": "C:/dev/_notlar/akd30/GELISIM_4x20.md:104 (D18) + GELISIM_4x20_ayrinti.md:958 + araclar/akd30_izleme.py:10-14,219-252",
+  "geriye_donuk": true,
+  "aile_sayim": "backtest_defter.py ara akd30 16.12 04:05: 51 test → bu 52.",
+  "kapi_etkin_t": 2.811,
+  "pencere": "2025-01-02 → 2026-11-11 (açığa satış tablosu başlangıcı → akd_geri_2511.csv sonu); z için ilk 5 gün ısınma. Canlı izleme 13.11 sonrası (görülmüş 30 olay) bu pencerenin DIŞINDA; ileri karne 2026-12-17'den.",
+  "evren": "akd_geri_2511.csv'de o gün AKD'si olan hisseler (AKD30 sabit evren; 2025 BIST30 bileşimi değil → hayatta kalan yanlılığı, rapora yazılır)",
+  "veri": "açığa: Fintables gunluk_aciga_satis_istatistikleri (aciga_satis_hacmi_tl/toplam_islem_hacmi_tl); fiyat: Fintables günlük kapanış (hisse + XU030); AKD: veri/akd_geri_2511.csv net_lot×maliyet = net TL (ilk 5 alıcı + ilk 5 satıcı, akd30_izleme.ilk5_yon_arsiv ile aynı); örtüşme günlerinde arşiv yönüyle uyum ölçülür",
+  "baslangic_not": "geriye dönük pencere mühürden önce HİÇ çekilmedi (aciga_gunluk.csv 30.10'dan başlar; 2025 verisi diskte yok); ileri karne 17.12'den",
+  "deneme_notu": "tek koşu; parametre (z eşiği 1, pencere 10/5, ilk 5) 13.11'de sabit, taranmaz"
+}
