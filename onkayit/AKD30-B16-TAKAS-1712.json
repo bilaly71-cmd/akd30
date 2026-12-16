@@ -1,0 +1,106 @@
+{
+  "kart": "AKD30-B16-TAKAS-1712",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "AKD30 hissesinde T günü en büyük net alıcı (net lot) β ≥ ,75 geçişli yüksek saklama kurumlarından (YB) biriyse ve bu alım T+2 takas etiketinde kurumun saklamasında KALMIŞSA (TEYİTLİ: Δtakas(T+2) ≥ 0,5 × AKD net lot(T)), hisse T+3 açılış → T+10 kapanış arasında XU030'u, AYNI GÜN alımı takasta kalmamış (TEYİTSİZ) YB olaylarından daha çok geçer. Mekanizma: takasta kalan alım pozisyon birikimidir (birkaç günlük tez); kalmayan alım virman/aktarımla saklamadan çıkmıştır (aracılık ya da başka hesaba geçiş), birikim işareti zayıftır (Fintables 'asıl bakılacak takas değişimi'). Kullanım: KABUL çıkarsa /akd30'da 'takas teyidi' rozeti sinyal adayı (bağlam, long adayı); açma Bilal'in. BELİRSİZ/RED'de rozet yalnız olgu (teyitli/teyitsiz) olarak gösterilebilir, getiri iddiası taşımaz.",
+  "h0": "gün-eşli fark D_T = ort(TEYİTLİ r) − ort(TEYİTSİZ r) ortalaması ≤ 0",
+  "metrik": "Olay getirisi r (bp, brüt) = [(K_h(T+10) / A_h(T+3) − 1) − (K_X(T+10) / A_X(T+3) − 1)] × 10000; A = günlük mum açılışı (acilis), K = günlük mum kapanışı (kapanis); h = hisse (Fintables mumlar_gunluk_gh), X = XU030 (endeks_mumlar_gunluk_gh); T+k = T'den sonraki k. işlem günü (XU030 günlük mum takvimi). Birincil istatistik: her İKİ KOLLU günde (o T'de ≥ 1 TEYİTLİ ve ≥ 1 TEYİTSİZ olay) D_T = TEYİTLİ olayların r ortalaması − TEYİTSİZ olayların r ortalaması (gün başı tek değer, eşit ağırlık). Brüt yeterli: iki kol aynı giriş-çıkış yapısını taşır, maliyet farkta düşer.",
+  "birim": "gün-eşli fark serisi D_T (iki kollu gün başı eşit ağırlık); t = Newey-West (Bartlett, gecikme 7) ortalama t'si; gözlem sırası = iki kollu günler T sırasıyla (boşluklar takvim uzaklığını yalnız artırır, 8 günlük T+3..T+10 örtüşmesi kapsanır). Yanında: basit t, pozitif gün oranı, çakışmasız alt örnek t (ikincil 6).",
+  "ufuk": "T+3 açılış → T+10 kapanış (8 işlem günü; tek birincil ufuk). T+3 seçimi: takas etiketi T+2, kesin yayın T+2 akşamı 20:36-20:46 (akşam çekimi, son 30 gün her gün); T+2 sabah yayını 4 günlük tek kaynak → birincilde kullanılmaz (ikincil 7).",
+  "stop": "yok (rozet/bağlam ölçüsü; işlem kuralı değil)",
+  "kapi": {
+    "t_min": 2.879,
+    "kural": "GERİYE DÖNÜK HÜKÜM (G; tek koşu, puanlayıcı mühürden sonra): KABUL = D ort > 0 VE NW t ≥ 2,879 VE iki zaman yarısının (iki kollu günler T sırasıyla: ilk ⌈n/2⌉ gün / kalan) D ortalaması AYRI AYRI > 0 VE iki kollu gün ≥ 20 VE her kolda (iki kollu günlerdeki) olay ≥ 30. RED = D ort ≤ 0 (asgari sağlanmışken). Arası BELİRSİZ; NW varyansı ≤ 0 ya da t tanımsız → BELİRSİZ; asgari sağlanmazsa BELİRSİZ. İLERİ İZLEME (İ; T ≥ 2026-12-17): bakış 20 ve 60 İ iki kollu günde, kesim = b. iki kollu günün T'si (dahil). İ-20 hüküm vermez ve getiri HESAPLAMAZ (yalnız hat sağlığı: olay/eleme sayımı, takas kaynak payı (a)/(b)/(c), teyit oranı G'ye karşı). İ-60: G = KABUL ise İ D ort > 0 → 'KABUL sürüyor' (rozet sinyal adayı), İ D ort ≤ 0 → 'KABUL düştü' = BELİRSİZ (rozet yalnız olgu). G = BELİRSİZ ise İ-60'ta BİRLEŞİK seri (G + İ iki kollu günleri, T sırasıyla, aynı NW gecikme 7) aynı KABUL/RED/BELİRSİZ kuralıyla (iki yarı = birleşik serinin ilk ⌈n/2⌉ iki kollu günü / kalan), aynı kapı t 2,879 ile NİHAİ hüküm; bundan sonra bakış yok. G = RED ise RED nihai, İ yalnız bilgi. Kapı hiçbir bakışta gevşetilmez. Bakışa ulaşmadan İ getirisi HESAPLANMAZ (yalnız sayım).",
+    "ikincil": "Hüküm vermez: (1) Δ < 0 alt kolu (virman çıkışı; TEYİTSİZ'in alt kümesi; = b16_olaylar.csv virman_cik): D' = ort(TEYİTLİ) − ort(Δ < 0) aynı yolla; (2) TEYİTLİ kol tek başına kayma-net XU030 fazlası (gidiş-dönüş maliyet veri/islem_maliyet.json, giriş A_h(T+3)'te karne_olcu.kayma_bp), gün portföyü tG, NW 7: kitap adayı bilgisi; (3) MLB-içi D_T (yalnız MLB olayları) ve MLB dışı YB-içi D_T; (4) kurum içi göreli ölçü: TÜM AKD kodlarında en büyük net alıcı olayları (takas listesinde olan), oran = Δ(T+2)/x, o kurumun GENİŞLEYEN medyanı (yalnız T+2 etiketi < bu olayın T+3'ü olan geçmiş olaylar, bu olay hariç, kurum başına ≥ 20 geçmiş olay; yoksa olay dışı); ÜST (oran ≥ medyan) − ALT gün-eşli fark, NW 7; (5) gün × kurum içi permütasyon p: teyit etiketleri aynı gün aynı kurumun olayları arasında karıştırılır (10.000 tekrar, tohum 1712), tek yönlü p; (6) çakışmasız alt örnek: iki kollu günlerden açgözlü seçim (ilk gün, sonra bir öncekinin T'sinden ≥ 8 işlem günü sonraki ilk iki kollu gün), basit t; (7) erken yol: giriş A(T+2) açılış (bilgi; T+2 sabah yayını doğrulanmadı); (8) kısa ufuk: A(T+3) → K(T+5); (9) büyük alım alt kümesi: x ≥ o hissenin genişleyen (yalnız < T) YB olay medyanı; (10) hacim kontrol regresyonu (hacim_kontrol alanı); (11) kurum bileşimi: kollarda MLB payı, hisse dağılımı; (12) MLB TEYİTSİZ olaylarında aynı T+2 etiketinde CIY+DBY Δ ≥ 0,5·(x − Δ_MLB) alt kümesi (yabancı saklamaya yönlenme) ile kalan TEYİTSİZ ayrı ayrı TEYİTLİ'ye karşı.",
+    "asgari": "iki kollu gün ≥ 20 ve her kolda olay ≥ 30"
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 500.0,
+    "sdG_kaynak": "🔴 türetme (getiri okunmadı): sentetik model, hisse günlük XU030 fazlası iid N(0, s_d), s_d 150 / 200 bp varsayım (BIST30 tipik, ölçülmedi); gerçek olay yapısıyla (161 iki kollu gün, gün başı 4,91 TEYİTLİ / 1,70 TEYİTSİZ, aynı hissenin ardışık pencereleri ortak şok paylaşır) sd(D_T) medyan 430 / 574 bp → orta 500. İlk koşuda gerçek sd raporlanır, kapı değişmez. Model kesitsel faktör (sektör/stil, aynı gün çok hissede ortak şok) içermez.",
+    "n": 155,
+    "mde_bp": 112.5,
+    "formul": "MDE = 2,8·sdG/√n; MDE_kapı = (kapı t + 0,84)·sdG/√n (örtüşme yok sayılır; simülasyon örtüşmeli)",
+    "mde_kapi_bp": 149.4,
+    "simulasyon": "C:/dev/_notlar/akd30/uygulama_O21/b16/b16_guc2.py (arife elemeli, kapı 2.879), 2.000 tekrar, kural birebir (NW 7, iki yarı, asgari). KABUL · RED · BELİRSİZ: s_d 150 (sd(D) ~430) → δ 0: %0,5 · %50,6 · %48,9; 50 bp: %7,9 · %10,6 · %81,5; 100: %43,9 · %0,5 · %55,6; 150: %83,5 · 0 · %16,5; 200: %98,6. s_d 200 (sd(D) ~574) → δ 0: %0,4 · %48,8 · %50,8; 50: %4,2 · %17,6 · %78,2; 100: %22,1 · %2,9 · %74,9; 150: %54,9 · %0,2 · %44,9; 200: %84,6. H0 (s_d 175) NW t sd 1,10, P(t ≥ kapı) %0,60 (küçük örnek NW şişmesi; hakem: gecikme 10/14 boyutu düzeltmiyor). Arife öncesi ilk sürüm b16_guc.py (161 gün) kayıtta.",
+    "gerek_gun": "Bu tasarım yalnız ≳ 100-150 bp TEYİTLİ − TEYİTSİZ farkını KABUL'e taşır; gerçekçi etki (≤ 50 bp) için en olası sonuç BELİRSİZ (%77-82) ya da RED. RED '≥ ~100 bp etki yok' diye okunur, 'etki yok' diye değil. Bu bilerek kabul edildi: rozetin getiri iddiası ancak büyük etkiyle hak edilir.",
+    "siklik": "Geriye dönük SAYIM (getirisiz; b16_olaylar.csv, YB, T 2025-12-15 → 2026-12-02, T ≠ 2026-11-17, arife elemeli): 1.454 olay / 230 olaylı gün; TEYİTLİ 1.191 (%81,9), TEYİTSİZ 263, bunun Δ < 0 alt kolu 98 (Δ ≤ 0 102); MLB 1.175, GRM 210. Arife elemesi 69 olay (TEYİTSİZ'in 42'si) attı. İki kollu gün 155 (yarı 1: 2025-12-15 → 2026-05-15, 78; yarı 2: 2026-05-18 → 2026-11-30, 77); iki kollu günlerde 773 TEYİTLİ / 255 TEYİTSİZ (gün başı 4,99 / 1,65). İleri: iki kollu gün ≈ 0,67 / işlem günü → İ-20 ≈ 30 işlem günü (+ T+10 ≈ Şubat 2027 başı), İ-60 ≈ 90 işlem günü (≈ Mayıs 2027). 17.12 kapsam ölçümü (hakem): 02.11-16.12 hisse-gün gecmis dosyası %64,9 (24/33 günde en az bir hisse eksik) → yedek kaynak (c) olmadan İ-60 ≈ Temmuz 2027; kart dışı iş: akşam gecmis çekimi 30 hissede her işlem günü tamamlanmalı."
+  },
+  "aile": "akd30",
+  "aile_deneme": 63,
+  "kapi_t": 2.879,
+  "deflated_sharpe": {
+    "N": 63,
+    "beklenen_max_t": 2.364,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur (T = iki kollu gün sayısı, SR = ort(D)/sd(D))"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez: olay düzeyi r ~ TEYİT (0/1) + ln(x × K_h(T), AKD net TL) + ln(T günü hisse işlem TL'si, mumlar_gunluk_gh hacim) + |K_h(T)/K_h(T−1) − 1| + MLB kuklası; gün kümeli sd; TEYİT katsayısı ve t raporlanır.",
+  "baslangic": "2026-12-17",
+  "muhur_tarihi": "2026-12-17 01:33:15 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43",
+    "proje kararının B16 okuması: yalnız T = 2026-11-17 olan olay yok; takas etiketi ya da T+1..T+10 penceresi 2026-11-17'ye denk gelen olaylar ATILMAZ (emsal d18_test.py:360); 16.11 aralığı gün içi veri dışlamasıdır, günlük AKD/takas/günlük mum kullanan B16'yı etkilemez (bilgi)",
+    "arife: Yarım gün (arife) seanslarında takas yapılmaz (16.12 dosyaları: 2026-03-19, 05-26, 10-28 etiketlerinde 30 hissenin medyan |Δ| oranı 0,00 / 0,00 / 0,01; bayram sonrası etiketler ×1,1-1,6 birikimli). Olay atılır ('arife', sayılır): T ∈ [H−2, H+1] (XU030 işlem takvimi; H = Borsa İstanbul yarım gün seansı, H+1 = bayram sonrası ilk işlem günü). G'de H = {2026-03-19, 2026-05-26, 2026-10-28} → atılan T: 03-17, 03-18, 03-19, 03-23, 05-22, 05-25, 05-26, 06-01, 10-26, 10-27, 10-28, 10-30. İ'de H = BIST yarım gün takvimi (2027 arifeleri).",
+    "hak: nakit temettü ya da sermaye artırımı hak kullanım tarihi (T+3, T+10] aralığında → olay atılır (kaynak veri/d18_hak.json, puanlayıcı koşusundan önce araclar/hak_tazele.py ile tazelenir)",
+    "bedelsiz/bölünme: sermaye artırımı hak tarihi [T, T+3] içinde → olay atılır (lot birimi bozulur; G'de 1 YB olayına değer)",
+    "hak şüphesi: |A_h(T+3)/K_h(T+2) − 1| > %10,5 ya da T+4..T+10 günlerinden birinde |K_h(t)/K_h(t−1) − 1| > %10,5 (BIST ±%10 fiyat sınırı dışı = şirket eylemi şüphesi) → olay atılır",
+    "fiyat yok: A_h(T+3), K_h(T+10), K_h(T+2) ya da XU030'un o günlerdeki açılış/kapanışı yoksa (işlem durdurma, kod değişimi dahil) → olay atılır",
+    "takas_yok: kurum, kullanılan takas dosyasında yoksa ya da T+1 veya T+2 etiketinde bakiyesi yoksa → olay atılır",
+    "AKD'de en büyük net lot eşitliği (iki kod aynı en büyük değer) → olay atılır",
+    "Her koşuda eleme sayıları türüne göre raporlanır"
+  ],
+  "olay_tanimi": {
+    "evren": "AKD30 sabit evren: mühür anındaki 30 hisse = olcu_b15.EVREN (AEFES AKBNK ASELS ASTOR BIMAS EKGYO ENKAI EREGL FROTO GARAN GUBRF ISCTR KCHOL KRDMD MGROS PETKM PGSUS SAHOL SASA SISE TAVHL TCELL THYAO TOASO TRALT TRMET TTKOM TUPRS VAKBN YKBNK); geriye dönük pencerede de aynı liste (hayatta kalan evren riski K2).",
+    "akd": "T günü (hisse, kurum) net lot. Kaynak birleşimi (gün, hisse) DÜZEYİNDE: akşam JSON TAKAS_KOK/data/raw/akd/<HISSE>_akd_<YYYYMMDD>.json (gunler[gün] = [[KOD, net_lot, maliyet, işlem_lot, işlem_TL], …]); aynı (gün, hisse) birden çok JSON dosyasında ise o (gün, hisse)'nin TÜM satırları dosya adı sırasında SON dosyadan (satır düzeyi karışım yok); JSON'da olmayan (gün, hisse) için akd30/veri/akd_geri_2511.csv (tarih, hisse, kurum, net_lot). Aynı (gün, hisse) iki kaynakta da varsa JSON geçerli (sayısı raporlanır). 17.12 hakem: 30 hissede (gün, hisse) ortak 0; teyit CSV %80,0 / JSON %79,9.",
+    "alici": "En büyük net alıcı = o (hisse, T)'de net_lot'u en büyük kod (tüm AKD kodları arasında; net lot, net TL değil: aynı hisse-günde sıralama pratikte aynı ve takas birimi lot). x = o kodun net lotu (> 0 değilse olay yok).",
+    "yb": "YB = {MLB, GRM, VKY, MDS, KVY, OMD, ICT, EFG, SKY} (fizibilite §4: akd30 tüm dönem k = 2 geçiş katsayısı β ≥ ,75; getirisiz, yapısal; bir kez seçildi, kartta sabit). En büyük net alıcı YB dışındaysa olay YOK (ikinci alıcıya geçilmez).",
+    "takas": "Δ(T+2) = bakiye(T+2) − bakiye(T+1), kurum = en büyük net alıcının AYNI kodu, bakiye lot. Kaynak TAKAS_KOK/data/raw/gecmis/<HISSE>_gecmis_<YYYYMMDD>.json (tarihler yeniden eskiye; kurumlar base36 fark → kümülatif toplamla bakiye). G (geriye dönük): her hisse için dosya tarihi ≤ 2026-12-16 olan SON dosya (mühür anı dondurması; sonraki revizyonlar G'ye girmez). İ (ileri): Δ(T+2) kaynağı sırasıyla (a) dosya tarihi = T+2 gecmis dosyası; (b) yoksa aynı tarihli takas/<HISSE>_fintables_<T+2>.txt (başlık etiketi = T+2 şartıyla, kurum satırı Δ1g sütunu); (c) yoksa T+2 < dosya tarihi ≤ T+4 olan İLK gecmis dosyasındaki T+2 etiketi ('takas_gec_yedek', sayılır: değer T+2 akşamı kamuya açıktı, Kasım'dan beri revizyon pratikte yok); hiçbiri yoksa 'takas_gec' (atılır). Duyarlılık (hüküm vermez): yalnız (a)/(b) olaylarıyla D ort ve NW t.",
+    "teyit": "TEYİTLİ: Δ(T+2) ≥ 0,5 × x. TEYİTSİZ: Δ(T+2) < 0,5 × x (Δ ≤ 0 alt kolu ikincil 1). Eşik 0,5 ve k = 2 sabit, taranmaz.",
+    "takvim": "T+1, T+2, T+3, T+10 = XU030 günlük mum takviminde T'den sonraki 1., 2., 3., 10. işlem günü. Takas bakiyesi T+1 ve T+2 etiketlerinde okunur; etiket dosyanın tarihler listesinde yoksa olay 'takvim_bosluk' (atılır, sayılır). Yarım gün (arife) seanslarında takas yapılmaz (16.12 dosyaları: 2026-03-19, 05-26, 10-28 etiketlerinde 30 hissenin medyan |Δ| oranı 0,00 / 0,00 / 0,01; bayram sonrası etiketler ×1,1-1,6 birikimli). Olay atılır ('arife', sayılır): T ∈ [H−2, H+1] (XU030 işlem takvimi; H = Borsa İstanbul yarım gün seansı, H+1 = bayram sonrası ilk işlem günü). G'de H = {2026-03-19, 2026-05-26, 2026-10-28} → atılan T: 03-17, 03-18, 03-19, 03-23, 05-22, 05-25, 05-26, 06-01, 10-26, 10-27, 10-28, 10-30. İ'de H = BIST yarım gün takvimi (2027 arifeleri).",
+    "pencere": "G: T 2025-12-15 → 2026-12-02 (son T'nin T+10'u = 2026-12-16, son fiyat günü). İ: T ≥ 2026-12-17.",
+    "referans": "Puanlayıcının G olay listesi fizibilite listesiyle (olay_referansi) karşılaştırılır: eşleşen / yalnız birinde / sınıfı değişen sayısı ve nedeni raporlanır (fizibilite: takvim = takas ∪ AKD günleri, son gecmis dosyası 16.12, fiyat elemesi yok)."
+  },
+  "olay_referansi": {
+    "dosya": "C:/dev/_notlar/akd30/uygulama_O21/b16/b16_olaylar.csv",
+    "sha256": "e068374f9487a6782c7a7ed34d06494a4508795b3a86deaf83a2ce0e42066929",
+    "uretici": "C:/dev/_notlar/akd30/uygulama_O21/b16/b16b.py (f/g bölümü; sütunlar h, T, kurum, x, y2, y35, teyit, kalici, virman_cik, oran; getiri YOK)",
+    "filtre": "kurum ∈ YB, T ≤ 2026-12-02, T ≠ 2026-11-17, arife T'leri hariç → 1.454 olay (arife öncesi filtre 1.523)"
+  },
+  "riskler": [
+    "K1 ileriye bakış: sınıf T+2 akşam bilgisi (takas etiketi T+2, 20:36-20:46 çekim), giriş T+3 açılış → bilgi girişten ~13 saat önce. G'de takas = 16.12 dosyası (sonradan revize edilmiş değer): fizibilite revizyonu ölçtü, 1.766 farkın %94'ü Ekim 2026 dosyalarında, medyan |fark| bakiyenin %0,5'i; Kasım'dan beri pratikte yok → sınıf değişimi ≤ birkaç olay beklenir, İ nokta-zamanlı. Arife (yarım gün) takvimi sınıfı bozar → T ∈ [H−2, H+1] elemesi (haric).",
+    "K2 hayatta kalan evren: bugünkü 30 hisse geriye uygulanır (endekse sonradan girenler). Birincil gün-eşli fark olduğundan (iki kol aynı evrenden, aynı gün) yanlılık büyük ölçüde düşer; kol başına hisse dağılımı raporlanır (ikincil 11).",
+    "K3 takas listesi kapsamı: hisse başına yalnız ilk 12-36 saklayıcı (fiili eşik); en büyük alıcıların %13'ü listede yok (tüm kodlar). YB büyük saklayıcılar → takas_yok elemesi küçük beklenir; sayısı raporlanır.",
+    "K4 kurum kimliği karıştırıcısı: tüm kodlarda teyit oranı kurum kimliğidir (MLB %81 … HSY %7); YB G alt kümesinde (arife elemeli) teyit MLB %82,5, GRM %77,1, VKY %76,9; olayların %81'i MLB; iki kollu günlerde MLB payı TEYİTLİ %82,4 / TEYİTSİZ %78,4. Kalan bileşim farkı ikincil 3 (MLB-içi) ve 4 (kurum içi göreli) ile okunur; KABUL'de MLB-içi fark ters işaretliyse 'bileşim etkisi şüphesi' notu düşülür.",
+    "K5 güç: KABUL ancak ≳ 100-150 bp farkta olası (simülasyon); en olası sonuç BELİRSİZ. RED yalnız 'büyük etki yok'.",
+    "K6 çoklu bakış: G + (G BELİRSİZ ise) İ-60 birleşik = 2 hüküm bakışı; H0 altında KABUL olasılığı tek bakışın ~2 katına çıkabilir (simülasyonda tek bakış %0,5-0,6). Aile kapısı bunu saymaz (DEVAM 🟡 alfa harcama kararı Bilal'in); kapı değişmez.",
+    "K7 kod değişimi / veri: TRALT, TRMET gibi kodu değişmiş hisselerde günlük mum geçmişi eksikse olaylar 'fiyat yok' ile atılır (sayı raporlanır). Fintables MCP 17.12 01:2x'te 'connection invalidated' verdi: fiyat çekimi MCP ya da doğrudan uç (bulten v11 _fin_sorgu yolu) ile, aynı tablo (mumlar_gunluk_gh acilis/kapanis, endeks_mumlar_gunluk_gh) — kaynak değişirse koşu raporuna yazılır.",
+    "K8 virman ölçüsü değil, vekil: TEYİTSİZ = 'T+2 takas değişimi AKD alımının yarısından az' (virman, blok, aynı gün başka hesap akışı ve gürültü birlikte). takas_radar virman testi KIRMIZI (kurum_adi.py kısa ad, başka oturumun commit'siz değişikliği) bu kartta kullanılmaz, dokunulmaz.",
+    "K9 saklama yönlendirmesi / müşteri tipi: MLB TEYİTSİZ büyük ölçüde CIY/DBY'ye yönlenen yabancı saklama akışı olabilir (fizibilite §5: MLB→CIY β ,28, MLB+CIY+DBY β 1,08); ayrıca ödünç pay iadesi / açık kapatma ve endeks (MSCI vb.) dengeleme günleri TEYİTSİZ üretir. Yön önceden bilinmez; KABUL/RED mekanizma kanıtı sayılmaz (ikincil 12 ayırır)."
+  ],
+  "otopsi_plani": "D_T > 0 ve ≤ 0 günler ayrı; olay düzeyinde TEYİTLİ/TEYİTSİZ kazanan (r > 0) ve kaybeden: 8 günlük yol MAE/MFE (günlük yüksek/düşük, XU030'a göre, bp), x büyüklüğü (lot ve TL), Δ/x oranı ve Δ ≤ 0 mı, kurum (MLB/GRM/diğer), hisse, T günü hisse getirisi ve T−5..T birikimli fazla (kovalama mı), XU030'un pencere yönü, aynı hissede ardışık olay (art arda MLB alımı) sayısı, T+3 açılış boşluğu (A(T+3)/K(T+2) − 1). Ortak özellik tablosu + tekrar riski; ders defterine 'ekle'.",
+  "kaynak": "C:/dev/_notlar/akd30/uygulama_O21/b16/b16_fizibilite.md (§3 gecikme k* = 2, §4 β ve YB, §6 test çerçevesi) + b16_olaylar.csv (getirisiz olay listesi, olay_referansi) + b16_guc.py (güç simülasyonu, sentetik getiri) + C:/dev/_notlar/akd30/DEVAM.md 'B16 tasarımı' (O22) + GELISIM_4x20.md B16 + onkayit/AKD30-B15S-SAVUNMA-1712.json (kart biçimi) + araclar/d18_test.py (mumlar_gunluk_gh, hak_sql, 300 satır parçalama) + backtest defteri 'akd30' referans sınıfı (54/260 test, KABUL öneli %2).",
+  "geriye_donuk": true,
+  "post_hoc": false,
+  "aile_sayim": "17.12 17.12 01:33 mühürden hemen önce yeniden sayıldı (b16_revize.py): defter 'akd30' 54 (son C-AKD30-D14-BOY-1712) + ON_KAYIT_MUHUR.txt'de mühürlü, defterde kimliği olmayan hipotez kartları 8 (ALARM-TERS-0312, D05-STOP-1512, D07-CIKIS-1512, F5-C12-1512, D18T-SATICI-1612, B04-KONTROL-1612, B15-MALIYET-1612, B15S-SAVUNMA-1712) → bu kart 63. Tutucu: ALARM-TERS ve F5-C12 F5 ile aynı deneme no (40) taşır, yine de ayrı sayıldı; ayrı sayılmasa 61 / kapı 2,867. Hakem 62 saydı (F5-C12'yi atladı); B04/B15/B15S sayımları D05/D07/ALARM-TERS/F5-C12'yi atlamıştı (onlar mühürlü, değişmez).",
+  "deneme_notu": "Tek kart, tek birincil (gün-eşli D_T, NW 7). Fizibilitede (O21-O22) yalnız AKD ↔ takas gecikme/eşleme, kurum β'sı ve olay/teyit SAYIMI yapıldı; hiçbir olayın fiyatı ya da getirisi okunmadı. Seçimler bir kez yapıldı, taranmaz: k = 2, eşik 0,5, YB (β ≥ ,75), ufuk T+3 → T+10. Tasarımda tartılıp birincil seçilmeyen: tüm kodlarda kurum içi göreli ölçü (kurum medyanı tam dönemden hesaplanırsa sınıfta ileriye bakış; genişleyen medyanla ikincil 4) — birincil YB + mutlak eşik çünkü rozet metni ('alımın ≥ yarısı takasta') ile birebir ve YB içinde teyit oranları yakın (%74-100).",
+  "bakislar": [
+    20,
+    60
+  ],
+  "hakem": "17.12 01:2x taze bağlam hakemi (isci, xhigh; salt okur, fiyat/getiri okumadı; rapor _notlar/akd30/uygulama_O21/b16/hakem_b16.md) REVISE → 12 düzeltmenin hepsi uygulandı: arife T ∈ [H−2, H+1] elemesi (şef bağımsız doğruladı: 03-19/05-26/10-28 medyan |Δ| 0,00/0,00/0,01; sayım 1.454 / 155 iki kollu gün / 773-255 birebir); aile 63 (hakem 62; şef F5-C12'yi de saydı), kapı 2.879; İ takas yedek kaynak zinciri (a)/(b)/(c) + duyarlılık; bakislar liste + bakis_G; ikincil 1 Δ < 0; K9 + ikincil 12; veri_muhru (CSV + gecmis + AKD JSON manifestleri); AKD (gün, hisse) düzeyi birleşim; 17.11 ve bedelsiz netleştirmesi; İ-20 getirisiz, İ-60 birleşik iki yarı tanımı, ikincil 4 'bu olay hariç'; baslangic notu; K4 YB rakamları. Hakem ✓: denetle, sayımlar + sha256, güç sayıları, NW 7 yeterli (gecikme 10/14 boyutu düzeltmiyor), birincil YB + mutlak 0,5 kalsın (MLB payı kollarda %82/%78, kaynak farkı 0,1 puan).",
+  "durum": "Ön kayıt: hakem REVISE uygulandı, mühür muhur_tarihi'nde. Sıradaki: puanlayıcı araclar/olcu_b16.py (kart birebir, veri_muhru doğrulaması, olay_referansi fark raporu) → G tek koşu → hüküm + otopsi → defter. İ-20 ≈ Şubat 2027 başı (getirisiz), İ-60 ≈ Mayıs 2027.",
+  "veri_muhru": {
+    "akd_geri_2511.csv": "d4b9c5ae0c95ab4e1f68d5d80cd8bb25809371b6400074b76a80ef94a3c990e8",
+    "gecmis_manifest": "38d7ca17dfe0db19292add5ac748e00e061f1a9e7fc217afcc02a37724b9ff01",
+    "gecmis_manifest_tanim": "EVREN alfabetik sırayla her hisse için dosya tarihi ≤ 20261216 olan SON gecmis dosyası, satır 'HISSE:sha256\\n' birleşiminin sha256'sı; dosya tarihleri: ['20261216']",
+    "akd_json_manifest": "f9971c2a2e8efbdb09d6e5f20add579279922e964f07f32860011ac1f5fb2132",
+    "akd_json_manifest_tanim": "30 hissenin dosya tarihi ≤ 20261216 olan 892 akşam AKD JSON dosyası, ad sırasıyla 'ad:sha256\\n' birleşiminin sha256'sı",
+    "kural": "Puanlayıcı G koşusundan önce üç değeri yeniden hesaplar; biri farklıysa G koşmaz (veri değişmiş: fark raporlanır, Bilal'e sorulur)."
+  },
+  "bakis_G": "G tek koşu (puanlayıcı mühürden sonra); ilk koşu sonucu kesin, yeniden koşu yalnız kod hatası düzeltmesinde (eski sonuç + fark kaydedilir). bakislar = İ iki kollu gün bakışları.",
+  "baslangic_notu": "Mühür 17.12 09:55'ten önce → baslangic ve İ başlangıcı 2026-12-17 (değilse 2026-12-18 olurdu)."
+}
