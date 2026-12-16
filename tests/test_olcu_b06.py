@@ -415,3 +415,200 @@ def test_muhur_farkinda_G_kosmaz(monkeypatch, tmp_path):
     monkeypatch.setattr(B, "yukle_hepsi", lambda: (_ for _ in ()).throw(AssertionError("veri yüklenmemeli")))
     assert B.main(["G"]) == 2 and not B.SONUC.exists()
     assert B.main(["muhur"]) == 1
+
+
+# ---------------------------------------------------------------- İ (ileri) sayımı: GETİRİSİZ (O27)
+import os  # noqa: E402
+from collections import Counter  # noqa: E402
+from datetime import datetime  # noqa: E402
+
+import olcu_b16 as b16  # noqa: E402
+import pytest  # noqa: E402
+
+GEC = datetime(2030, 1, 1).timestamp()          # dosya mtime: 'erken_dosya' uyarısı tetiklenmesin
+TI = takvim_yap(100, bas=date(2026, 9, 1))      # i = 76 → 2026-12-17 (İ başı), 60 gün geriye bakış dolu
+IT = TI.index("2026-12-17")
+
+
+def _sur(akd):
+    """Her (gün, hisse) yalnız kendi gününün dosyasında (akşam çekimi tam)."""
+    return {k: [(k[0], list(v))] for k, v in akd.items()}
+
+
+def _dosya(sur):
+    out = {}
+    for (d, h), v in sur.items():
+        for fd, _ in v:
+            out.setdefault(h, {})[fd] = ("x", GEC)
+    return out
+
+
+def _sinif(sur, csv_akd, T, bugun=None, ev=EV, dosya=None, cal=TI):
+    ci = {d: i for i, d in enumerate(cal)}
+    Y = B.yapi_T(sur, csv_akd, cal, ci, T, B.ilk_gun_haritasi(sur, csv_akd, set(ev)), ev)
+    dosya = _dosya(sur) if dosya is None else dosya
+    return {h: B.hisse_gun_I(Y, h, T, sur, dosya, bugun or cal[-1]) for h in ev}
+
+
+def _say(sur, csv_akd=None, bugun=None, ev=EV, cal=TI, bas=None, **kw):
+    sur = dict(sur)
+    return B.ileri_sayim(sur, csv_akd or {}, kw.pop("dosya", None) or _dosya(sur), cal, bugun or cal[-1],
+                         bas=bas or cal[IT], evren=ev, **kw)
+
+
+def test_ileri_esdegerlik_G_dosyalar_tamken():
+    """Her akşam dosyası tam ve revizyonsuzken İ nokta-zaman sınıflaması G hisse_gun ile birebir (durum + yeni oyuncular)."""
+    akd = akd_yap(TI)
+    for j, (h, kod) in enumerate((("AEFES", "Y1"), ("AKBNK", "Y2"), ("ASELS", "Y3"), ("ASTOR", "Y4"))):
+        ekle(akd, TI[IT + j], h, kod, 2000 - 900 * (j % 2) - 150 * j)     # sıra 1 ya da 3-5 arası
+    ekle(akd, TI[IT + 5], "BIMAS", "Y5", 150)                            # sıra 4 → A
+    sur = _sur(akd)
+    YG = B.akd_yapisi(akd, EV)
+    for T in TI[IT:IT + 8]:
+        I = _sinif(sur, {}, T)
+        for h in EV:
+            g = B.hisse_gun(YG, h, T)
+            assert I[h]["durum"] == g["durum"] and I[h].get("yeni") == g.get("yeni"), (T, h)
+    assert _sinif(sur, {}, TI[IT + 5])["BIMAS"]["durum"] == "A"
+
+
+def test_ileri_T_gunu_yalniz_T_dosyasi_akd_gec_nedenleri():
+    akd = akd_yap(TI)
+    T = TI[IT]
+    sur = _sur(akd)
+    sur[(T, "AEFES")] = [(TI[IT + 1], list(BAZ))]           # T verisi yalnız T+1 dosyasında → sonra_geldi
+    del sur[(T, "AKBNK")]                                  # hiçbir JSON'da yok; CSV'de var → json_yok (CSV nokta-zaman değil)
+    dosya = _dosya(sur)
+    del sur[(T, "ASELS")]                                  # T dosyası var ama T günü yok → dosya_var_gun_yok
+    I = _sinif(sur, {(T, "AKBNK"): list(BAZ)}, T, dosya=dosya)
+    assert I["AEFES"] == {"durum": "akd_gec", "akd_gec": "sonra_geldi"}
+    assert I["AKBNK"] == {"durum": "akd_gec", "akd_gec": "json_yok"}
+    assert I["ASELS"] == {"durum": "akd_gec", "akd_gec": "dosya_var_gun_yok"}
+    assert I["ASTOR"]["durum"] == "K"
+    R = _say(sur, {(T, "AKBNK"): list(BAZ)}, bugun=TI[IT + 1], dosya=dosya, bas=T)
+    assert R["akd_gec"] == Counter({"sonra_geldi": 1, "json_yok": 1, "dosya_var_gun_yok": 1})
+    assert R["eleme"]["uygunluk:akd_gec"] == 3 and R["seri"][0]["akd_gec"] == 3
+
+
+def test_ileri_bekliyor_bugun_ve_elenmez():
+    akd = akd_yap(TI)
+    T = TI[IT + 2]
+    ekle(akd, T, "AEFES", "YENI", 5000)
+    sur = {k: v for k, v in _sur(akd).items() if not (k[0] == T and k[1] in ("EKGYO", "ENKAI", "EREGL"))}
+    R = _say(sur, bugun=T, bas=T)
+    x = R["seri"][0]
+    assert (x["bekliyor"], x["akd_gec"], x["bayrakli"], x["kontrol"], x["olayli"]) == (3, 0, 1, 4, False)
+    assert [a["durum"] for a in R["aday"]] == ["az_kontrol"] and len(R["bekliyor"]) == 3
+    R2 = _say(sur, bugun=TI[IT + 3], bas=T)                # ertesi gün hâlâ yoksa: akd_gec (json_yok)
+    assert R2["seri"][0]["akd_gec"] == 3 and R2["akd_gec"]["json_yok"] == 3 and not R2["bekliyor"]
+    assert B.bakis_I([{"T": T}], R["bekliyor"], TI, (1,))["1"]["kesim_kesin"] is False
+
+
+def test_ileri_geri_bakis_dosya_tarihi_T_ve_oncesi():
+    akd = akd_yap(TI)
+    T = TI[IT]
+    d = TI[IT - 3]
+    sur = _sur(akd)
+    sur[(d, "AEFES")] = [(TI[IT - 2], list(BAZ))]          # d verisi d+1 dosyasında (≤ T) → geriye bakışta var
+    assert _sinif(sur, {}, T)["AEFES"]["durum"] == "K"
+    sur[(d, "AEFES")] = [(TI[IT + 1], list(BAZ))]          # yalnız T'den sonraki dosyada → T anında yok → bosluk
+    assert _sinif(sur, {}, T)["AEFES"]["durum"] == "bosluk"
+    sur[(d, "AEFES")] = []                                 # JSON yok, CSV var → geriye bakışta CSV
+    assert _sinif(sur, {(d, "AEFES"): list(BAZ)}, T)["AEFES"]["durum"] == "K"
+
+
+def test_ileri_revizyon_nokta_zaman():
+    """Geçmiş günün T'den SONRAKİ revizyonu T sınıflamasını değiştirmez (G son-dosya kuralından farkı)."""
+    akd = akd_yap(TI)
+    T, d = TI[IT], TI[IT - 10]
+    ekle(akd, T, "AEFES", "YENI", 5000)
+    sur = _sur(akd)
+    rev = list(BAZ) + [("YENI", 5000.0, None)]
+    sur[(d, "AEFES")] = [(d, list(BAZ)), (TI[IT + 1], rev)]     # T+1 revizyonu YENI'yi d'nin ilk 5'ine sokar
+    assert _sinif(sur, {}, T)["AEFES"]["durum"] == "B"
+    akd_son = dict(akd)
+    akd_son[(d, "AEFES")] = rev
+    assert B.hisse_gun(B.akd_yapisi(akd_son, EV), "AEFES", T)["durum"] == "K"     # G son-dosya kuralı: yeni değil
+
+
+def test_ileri_akd_siz_islem_gunu_ve_isinma():
+    akd = akd_yap(TI)
+    T, x = TI[IT], TI[IT - 10]
+    sur = {k: v for k, v in _sur(akd).items() if k[0] != x}     # işlem günü x: hiçbir hissenin AKD'si yok (CAL'da)
+    I = _sinif(sur, {}, T)
+    assert {v["durum"] for v in I.values()} == {"bosluk"}
+    assert not _say(sur, bas=T, bugun=T)["seri"][0]["olayli"]
+    sur = {k: v for k, v in _sur(akd).items() if not (k[1] == "AEFES" and k[0] < TI[IT - 30])}   # AEFES verisi yeni başlıyor
+    assert _sinif(sur, {}, T)["AEFES"]["durum"] == "isinma"
+
+
+def test_ileri_2027_arife_ve_endeks_elemesi():
+    tk = takvim_yap(170, bas=date(2026, 9, 1))
+    assert "2026-12-31" in tk and "2027-03-08" in tk and "2027-03-31" in tk
+    akd = akd_yap(tk)
+    for j, T in enumerate(("2026-12-31", "2027-03-08", "2027-03-09", "2027-03-31")):
+        ekle(akd, T, "AEFES", f"YENI{j}", 5000)                          # her gün farklı yeni kurum (60 gün kuralı)
+    R = _say(_sur(akd), cal=tk, bas="2026-12-30", bugun="2027-04-01")
+    assert (R["eleme"]["gun:endeks"], R["eleme"]["gun:arife"]) == (2, 1)
+    d = {a["T"]: a["durum"] for a in R["aday"]}
+    assert d == {"2026-12-31": "endeks", "2027-03-08": "arife", "2027-03-09": None, "2027-03-31": "endeks"}
+    assert [x["T"] for x in R["seri"] if x["olayli"]] == ["2027-03-09"]
+    assert B.endeks_takvim(tk, B.I_BAS, "2027-03-31") == ["2026-12-31", "2027-03-31"]
+    assert B.endeks_takvim(takvim_yap(360, bas=date(2026, 9, 1)), B.I_BAS, B.I_TANIM_SON) == sorted(B.ENDEKS_I)
+
+
+def test_ileri_olayli_gun_bes_kontrol_esigi():
+    ev6 = EV[:6]
+    akd = akd_yap(TI, ev6)
+    T = TI[IT]
+    ekle(akd, T, "AEFES", "YENI", 5000)
+    sur = _sur(akd)
+    R = _say(sur, ev=ev6, bas=T, bugun=TI[IT + 1])
+    assert (R["seri"][0]["bayrakli"], R["seri"][0]["kontrol"], R["seri"][0]["olayli"]) == (1, 5, True)
+    del sur[(T, "BIMAS")]
+    R = _say(sur, ev=ev6, bas=T, bugun=TI[IT + 1])
+    assert (R["seri"][0]["kontrol"], R["seri"][0]["olayli"], R["aday"][0]["durum"]) == (4, False, "az_kontrol")
+
+
+def test_ileri_bakis_kesim_kosu_ve_tahmin():
+    tk = takvim_yap(200, bas=date(2026, 9, 1))
+    s = [{"T": d} for d in tk[IT:IT + 21]]
+    b = B.bakis_I(s, [], tk)
+    assert b["20"] == {"n": 21, "hedef": 20, "kesim": tk[IT + 19], "kesim_kesin": True, "kosu_tarihi": tk[IT + 24]}
+    assert b["60"]["kesim"] is None and b["60"]["kosu_tarihi"] is None
+    t = B.bakis_tahmin(0, 0.5, tk[IT - 1], tk, frozenset({tk[IT + 1]}), (20,))
+    assert t["20"] == {"gun": 40, "kesim": tk[IT + 40], "kosu_tarihi": tk[IT + 45]}      # 1 elenen gün atlanır
+    assert B.bakis_tahmin(25, 0.5, tk[IT], tk, frozenset(), (20,))["20"] is None
+
+
+def test_ileri_main_getirisiz_fiyat_dosyasi_acilmaz(tmp_path, monkeypatch):
+    tg = [d for d in takvim_yap(70, bas=date(2026, 9, 7)) if d <= "2026-12-16"]
+    c = tmp_path / "a.csv"
+    with open(c, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["tarih", "hisse", "kurum", "net_lot", "maliyet", "islem_lot", "islem_tl"])
+        for d in tg:
+            for h in EV:
+                for k, n, _ in BAZ:
+                    w.writerow([d, h, k, n, "", "", ""])
+    (tmp_path / "akd").mkdir()
+    T = "2026-12-17"
+    for h in EV:
+        rows = [[k, n, 1, 1, 1] for k, n, _ in BAZ] + ([["YENI", 5000, 1, 1, 1]] if h == "AEFES" else [])
+        f = tmp_path / "akd" / f"{h}_akd_20261217.json"
+        f.write_text(json.dumps({"kod": h, "gunler": {T: rows}}), encoding="utf-8")
+        t = datetime(2026, 12, 17, 9 if h == "ENKAI" else 20, 40).timestamp()       # ENKAI dosyası seans içinde yazılmış
+        os.utime(f, (t, t))
+    for k, v in (("RAW", tmp_path), ("AKD_CSV", c), ("ILERI", tmp_path / "b06_ileri.json"), ("EVREN", EV),
+                 ("MUM", tmp_path / "yok_mum.json")):
+        monkeypatch.setattr(B, k, v)
+    monkeypatch.setattr(B, "xu030_tarihleri", lambda a=None, b=None: ["2026-12-17", "2026-12-18"])
+    monkeypatch.setattr(B, "veri_muhru", lambda *a, **k: pytest.fail("İ, G veri mührüne bağlı değil"))
+    monkeypatch.setattr(b16, "mum_yukle", lambda *a, **k: pytest.fail("İ-20 fiyat dosyası açmaz"))
+    assert B.main(["ileri", "--bugun", "2026-12-18"]) == 0
+    r = json.load(open(tmp_path / "b06_ileri.json", encoding="utf-8"))
+    assert (r["olay"], r["olayli_gun"], r["bayrakli_hisse_gun"], r["kontrol_hisse_gun"], r["bekliyor"]) == (1, 1, 1, 7, 8)
+    assert r["akd_gec"]["hisse_gun"] == 0 and r["akd_gec"]["erken_dosya"] == 1 and r["erken_dosya"][0]["h"] == "ENKAI"
+    assert r["getirisiz"] is True and "r" not in r["olaylar"][0] and not (tmp_path / "b06_ileri.tmp").exists()
+    assert r["olaylar"][0]["kurum"] == "YENI" and r["uygun_hisse"]["en_az_bir_gun"] == sorted(EV)
+    assert r["bakis"]["20"]["n"] == 1 and r["takvim"]["I_gercek"] == ["2026-12-17", "2026-12-18", 2]

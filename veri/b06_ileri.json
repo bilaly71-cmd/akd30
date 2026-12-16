@@ -1,0 +1,130 @@
+{
+ "kart": "AKD30-B06-YENIOYUNCU-1712",
+ "kos": "2026-12-17T02:46:10",
+ "bugun": "2026-12-17",
+ "getirisiz": true,
+ "fiyat_dosyasi": "açılmadı (İ-20 getiri hesaplamaz; fiyat elemeleri + gun_esik yalnız İ-60 hüküm koşusunda)",
+ "pencere": {
+  "bas": "2026-12-17",
+  "son_taranan_T": null,
+  "taranan_gun": 0,
+  "tam_gun": 0
+ },
+ "takvim": {
+  "kaynak": "XU030 endeks_mumlar_gunluk_gh (Fintables doğrudan uç, yalnız tarih)",
+  "G_CAL": [
+   "2024-10-07",
+   "2026-12-16",
+   552
+  ],
+  "I_gercek": null,
+  "ongoru": "hafta içi − akd30_viop.TATIL (yalnız gelecek: bakış koşu tarihi)",
+  "arife_I": [
+   "2027-03-08",
+   "2027-10-28"
+  ],
+  "endeks_I": [
+   "2026-12-31",
+   "2027-03-31",
+   "2027-06-30",
+   "2027-09-30",
+   "2027-12-31"
+  ],
+  "endeks_takvimden": [
+   "2026-12-31",
+   "2027-03-31",
+   "2027-06-30",
+   "2027-09-30",
+   "2027-12-31"
+  ],
+  "akd_dosya_takvim_disi": [],
+  "akd_dosyasiz_islem_gunu": []
+ },
+ "eleme": {},
+ "akd_gec": {
+  "hisse_gun": 0,
+  "oran": null,
+  "neden": {},
+  "erken_dosya": 0
+ },
+ "bekliyor": 0,
+ "olay": 0,
+ "aday": 0,
+ "aday_durum": {},
+ "olayli_gun": 0,
+ "bayrakli_hisse_gun": 0,
+ "kontrol_hisse_gun": 0,
+ "kontrol_min": null,
+ "sira": {},
+ "uygun_hisse": {
+  "ort": null,
+  "min": null,
+  "max": null,
+  "en_az_bir_gun": []
+ },
+ "olay_hizi": {
+  "olayli_oran": null,
+  "olay_per_olayli_gun": null,
+  "G_ref": {
+   "pencere": [
+    "2024-12-31",
+    "2026-12-09"
+   ],
+   "taranan_gun": 473,
+   "olayli_gun": 188,
+   "olay": 241,
+   "olayli_oran": 0.3974630021141649,
+   "olay_per_olayli_gun": 1.2819148936170213,
+   "uygun_ort": 17.733615221987314
+  },
+  "G_kart_sayim": {
+   "aday": 248,
+   "olay": 241,
+   "bayrakli_hisse_gun": 239,
+   "olayli_gun": 188,
+   "uygun_hisse_gun": 3376,
+   "kontrol_ort": 15.4
+  }
+ },
+ "bakis": {
+  "20": {
+   "n": 0,
+   "hedef": 20,
+   "kesim": null,
+   "kesim_kesin": null,
+   "kosu_tarihi": null
+  },
+  "60": {
+   "n": 0,
+   "hedef": 60,
+   "kesim": null,
+   "kesim_kesin": null,
+   "kosu_tarihi": null
+  }
+ },
+ "tahmin": {
+  "20": {
+   "gun": 51,
+   "kesim": "2027-03-01",
+   "kosu_tarihi": "2027-03-08"
+  },
+  "60": {
+   "gun": 151,
+   "kesim": "2027-08-03",
+   "kosu_tarihi": "2027-08-10"
+  }
+ },
+ "uyari": [],
+ "hisse_gun_taranan": 0,
+ "akd_bilgi_G": {
+  "json_gun_hisse": 2763,
+  "csv_gun_hisse": 8039,
+  "ortak_gun_hisse": 0
+ },
+ "hisse_durum": {},
+ "seri": [],
+ "olaylar": [],
+ "aday_elenen": [],
+ "bekleyen": [],
+ "erken_dosya": []
+}

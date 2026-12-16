@@ -17,7 +17,11 @@ Komutlar (Python C:/dev/takas-analiz/.venv/Scripts/python.exe, cwd C:/dev/akd30)
   olcu_b06.py sayim        GETİRİSİZ: olaylar, eleme sayıları, CAL ↔ XU030 farkı, hak kapsamı, olay_referansi farkı
   olcu_b06.py G            TEK KOŞU: mühür → birincil + hüküm + ikinciller 1-13 + otopsi → veri/b06_G.json (varsa reddeder)
   olcu_b06.py G --duzeltme "<kod hatası>"   yalnız kod hatası düzeltmesi: eski sonuç arşivlenir, fark yazılır (kart bakis_G)
-İ (ileri; T ≥ 2026-12-17, bakış 20 getirisiz / 60, akd_gec) bu sürümde yok.
+  olcu_b06.py ileri [--bugun YYYY-MM-DD]   İ sayımı (T ≥ 2026-12-17, GETİRİSİZ, fiyat dosyası açılmaz): nokta-zaman AKD,
+                           akd_gec / akd_bekliyor, arife + endeks, İ olaylı gün → bakış n/20 · n/60, G'ye karşı olay hızı
+                           → veri/b06_ileri.json (atomik)
+İ-20 getirisiz sayım bu sürümde VAR (ileri); İ-60 hüküm koşusu (fiyat elemeleri + gun_esik + birleşik seri) henüz yok:
+İ-60 kesiminden önce eklenecek.
 
 Kartta açık bırakılıp burada yorumlanan noktalar (getiri okunmadan, 17.12):
   * NW tanımsız ve D ort ≤ 0 birlikteyse BELİRSİZ (B16 kalıbı; NW S = 0 yalnız sabit D'de olur).
@@ -801,6 +805,346 @@ def G_kos(V: dict, kart: dict) -> dict:
     return res
 
 
+# ---------------------------------------------------------------- İ (ileri izleme) sayımı: GETİRİSİZ
+# Kart kapi.kural İLERİ İZLEME + İ BAKIŞ SAYIMI: T ≥ 2026-12-17; 'İ olaylı gün' = uygunluk, akd_gec, arife ve endeks
+# elemelerinden sonra ≥ 1 bayraklı + ≥ 5 kontrol kalan T; kesim = b. olaylı günün T'si (dahil); b. bakış o günün T+5
+# kapanışından sonra koşar. İ-20 getiri HESAPLAMAZ: fiyat dosyası (b06_mum.json) AÇILMAZ, XU030'dan yalnız TARİH takvimi
+# okunur. Fiyat elemeleri (hak, hak_suphe, fiyat_yok) ve gun_esik yalnız İ-60 hüküm koşusunda (henüz yok).
+# AKD nokta-zaman (kart olay_tanimi.akd): T günü YALNIZ dosya tarihi = T JSON'dan (yoksa akd_gec; T ≥ bugün ve o hissenin
+# T dosyası henüz yoksa akd_bekliyor: elenmez, sayılır); geriye bakış günleri dosya tarihi ≤ T JSON'lar (dosya adı sırasında
+# SON) + CSV. CAL (kart takvim_akd): G CAL (birleşik AKD, ≤ 2026-12-16) + 16.12'den sonraki XU030 işlem günleri (AKD'siz
+# işlem günü CAL'da, her hisse için boşluk).
+I_BAS = "2026-12-17"                       # kart olay_tanimi.pencere 'İ: T ≥ 2026-12-17' (baslangic_notu)
+CAL_G_SON = "2026-12-16"                   # kart takvim_akd: İ CAL = 16.12'den sonraki BIST işlem günleri
+ARIFE_I = frozenset({"2027-03-08",         # Ramazan Bayramı arifesi (Pzt; bayram 9-11 Mart)
+                     "2027-10-28"})        # Cumhuriyet Bayramı arifesi (Prş). Kurban arifesi 2027-05-15 Cumartesi → seans yok
+ENDEKS_I = frozenset({"2026-12-31", "2027-03-31", "2027-06-30", "2027-09-30", "2027-12-31"})   # kart haric 'endeks' İ
+I_TANIM_SON = "2027-12-31"                 # ARIFE_I / ENDEKS_I bu tarihe kadar tanımlı; sonrası koşuda uyarı
+SEANS_SONU = "18:15"                       # T dosyası bundan önce yazılmışsa 'erken_dosya' uyarısı (eleme değil)
+ILERI = VERI / "b06_ileri.json"
+G_KART_SAYIM = {"aday": 248, "olay": 241, "bayrakli_hisse_gun": 239, "olayli_gun": 188, "uygun_hisse_gun": 3376,
+                "kontrol_ort": 15.4}       # kart guc.siklik (bilgi; G_ref aynı İ tanımıyla burada yeniden sayılır)
+
+
+def xu030_tarihleri(a: str = I_BAS, b: str | None = None) -> list[str]:
+    """XU030 günlük mum TAKVİMİ (Fintables doğrudan uç, endeks_mumlar_gunluk_gh): YALNIZ tarih sütunu (fiyat okunmaz).
+    b16.xu030_tarihleri ile aynı sorgu (a − 3 günden başlar, İstanbul tarihi, d ≥ a süzülür); sorgu amacı B06."""
+    b = b or (dt.date.today() + dt.timedelta(days=2)).isoformat()
+    a0 = (dt.date.fromisoformat(a) - dt.timedelta(days=3)).isoformat()
+    sql = (f"SELECT CAST(zaman_utc AT TIME ZONE 'Europe/Istanbul' AS date) AS d FROM endeks_mumlar_gunluk_gh WHERE kod = 'XU030' "
+           f"AND zaman_utc >= TIMESTAMP '{a0} 00:00:00' AND zaman_utc < TIMESTAMP '{b} 00:00:00' ORDER BY zaman_utc LIMIT {SUNUCU_TAVAN}")
+    r = b16._sorgu(sql, "AKD30 B06 İ sayımı, XU030 işlem takvimi (yalnız tarih, getirisiz)")
+    if len(r) >= SUNUCU_TAVAN:
+        raise RuntimeError("XU030 takvimi sunucu tavanında: sorgu parçalanmalı")
+    return sorted({str(x["d"])[:10] for x in r if str(x["d"])[:10] >= a})
+
+
+def surum_yukle(raw: Path | None = None, evren=None) -> tuple[dict, dict]:
+    """Tüm AKD JSON'ları (dondurma yok): {(gün, hisse): [(dosya tarihi 'YYYY-MM-DD', rows), …] dosya adı sırasında} ve
+    {hisse: {dosya tarihi: (yol, mtime)}}. Satır biçimi b16.akd_yukle ile aynı (kod, net_lot, işlem_lot|None)."""
+    raw = RAW if raw is None else raw
+    ev = set(EVREN if evren is None else evren)
+    sur, dosya = defaultdict(list), defaultdict(dict)
+    for f in b16.akd_json_dosyalari("99999999", raw):
+        h = os.path.basename(f).split("_akd_")[0]
+        if h not in ev:
+            continue
+        t = b16._tarih(f)
+        fd = f"{t[:4]}-{t[4:6]}-{t[6:]}"
+        d = json.load(open(f, encoding="utf-8"))
+        if d.get("kod") not in (None, h):
+            raise RuntimeError(f"{f}: kod {d.get('kod')} ≠ dosya adı {h}")
+        dosya[h][fd] = (f, os.path.getmtime(f))
+        for gun, lst in d["gunler"].items():
+            sur[(gun, h)].append((fd, [(r[0], float(r[1]), (float(r[3]) if len(r) > 3 and r[3] not in (None, "") else None))
+                                       for r in lst]))
+    return dict(sur), {h: dict(v) for h, v in dosya.items()}
+
+
+def surum_sec(sur: dict, csv_akd: dict, d: str, h: str, T: str):
+    """Geriye bakış günü d'nin T anındaki AKD'si: dosya tarihi ≤ T olan SON JSON sürümü; JSON'da yoksa CSV; yoksa None."""
+    for fd, rows in reversed(sur.get((d, h), ())):
+        if fd <= T:
+            return rows
+    return csv_akd.get((d, h))
+
+
+def T_surumu(sur: dict, T: str, h: str):
+    """T günü AKD'si YALNIZ dosya tarihi = T JSON'dan (kart İ nokta-zaman); yoksa None."""
+    for fd, rows in sur.get((T, h), ()):
+        if fd == T:
+            return rows
+    return None
+
+
+def ilk_gun_haritasi(sur: dict, csv_akd: dict, evren) -> dict:
+    """{hisse: [(gün, o güne ait en erken dosya tarihi | '' (CSV)), …] gün sırasında}: T anında bilinen ilk AKD günü için."""
+    m = defaultdict(dict)
+    for (d, h), rows in csv_akd.items():
+        if h in evren and rows:
+            m[h][d] = ""
+    for (d, h), v in sur.items():
+        if h in evren:
+            fds = [fd for fd, rows in v if rows]
+            if fds and d not in m[h]:
+                m[h][d] = min(fds)
+    return {h: sorted(x.items()) for h, x in m.items()}
+
+
+def _ilk_gun(ilk: dict, h: str, T: str) -> str | None:
+    for d, fd in ilk.get(h, ()):
+        if fd <= T:
+            return d
+    return None
+
+
+def yapi_T(sur: dict, csv_akd: dict, cal: list[str], ci: dict, T: str, ilk: dict, evren) -> dict:
+    """T için nokta-zaman AKD yapısı (akd_yapisi biçimi): CAL = cal (İ CAL); pencere [T−60, T) günleri surum_sec, T günü
+    T_surumu. var[h]'ye T anında bilinen ilk AKD günü eklenir (hisse_gun'un isinma/bosluk ayrımı G ile aynı kalsın)."""
+    i = ci[T]
+    pen = cal[max(0, i - GERI):i]
+    akd = {}
+    for h in evren:
+        for d in pen:
+            r = surum_sec(sur, csv_akd, d, h, T)
+            if r:
+                akd[(d, h)] = r
+        r = T_surumu(sur, T, h)
+        if r:
+            akd[(T, h)] = r
+    Y = akd_yapisi(akd, evren)
+    Y["cal"], Y["ci"] = cal, ci
+    for h in list(Y["var"]):
+        f = _ilk_gun(ilk, h, T)
+        if f is not None:
+            Y["var"][h] = Y["var"][h] | {f}
+    return Y
+
+
+def hisse_gun_I(Y: dict, h: str, T: str, sur: dict, dosya: dict, bugun: str) -> dict:
+    """hisse_gun (G ile birebir) + İ: T AKD'si yoksa 'akd_bekliyor' (T ≥ bugün ve hissenin T dosyası henüz yok) ya da 'akd_gec'
+    (alt neden: dosya_var_gun_yok | sonra_geldi (T verisi yalnız sonraki dosyada) | json_yok (hiçbir JSON'da yok;
+    CSV'de olsa da nokta-zaman değil))."""
+    x = hisse_gun(Y, h, T)
+    if x["durum"] != "akd_yok":
+        return x
+    fd = dosya.get(h, {})
+    if T not in fd and T >= bugun:
+        return {"durum": "akd_bekliyor"}
+    if T in fd:
+        neden = "dosya_var_gun_yok"
+    else:
+        neden = "sonra_geldi" if any(f > T and rows for f, rows in sur.get((T, h), ())) else "json_yok"
+    return {"durum": "akd_gec", "akd_gec": neden}
+
+
+def ileri_sayim(sur: dict, csv_akd: dict, dosya: dict, cal: list[str], bugun: str, bas: str = I_BAS, evren=None,
+                arife=ARIFE_G | ARIFE_I, endeks=ENDEKS_G | ENDEKS_I, seans_sonu: str = SEANS_SONU) -> dict:
+    """İ sayımı (GETİRİSİZ): cal'da bas ≤ T ≤ bugün her T × evren. Dönüş: seri (T başı sayımlar + 'olayli'), aday (sıra ≤ 3
+    yeni oyuncu; 'durum' = gün elemesi | 'az_kontrol' | None), eleme sayacı, akd_gec alt nedenleri, bekleyenler, hisse dökümü,
+    erken dosyalar."""
+    evren = tuple(EVREN if evren is None else evren)
+    ci = {d: i for i, d in enumerate(cal)}
+    ilk = ilk_gun_haritasi(sur, csv_akd, set(evren))
+    el, gec, hd = Counter(), Counter(), defaultdict(Counter)
+    seri, aday, bek, erken = [], [], [], []
+    for T in cal:
+        if not (bas <= T <= bugun):
+            continue
+        Y = yapi_T(sur, csv_akd, cal, ci, T, ilk, evren)
+        hg = {h: hisse_gun_I(Y, h, T, sur, dosya, bugun) for h in evren}
+        gd = "haric_1117" if T in HARIC_T else ("arife" if T in arife else ("endeks" if T in endeks else None))
+        n = Counter(x["durum"] for x in hg.values())
+        olayli = gd is None and n["B"] >= GUN_MIN_B and n["K"] >= GUN_MIN_K
+        for h, x in hg.items():
+            el[f"uygunluk:{x['durum']}"] += 1
+            hd[h][x["durum"]] += 1
+            if x["durum"] == "akd_gec":
+                gec[x["akd_gec"]] += 1
+            elif x["durum"] == "akd_bekliyor":
+                bek.append({"h": h, "T": T})
+            f = dosya.get(h, {}).get(T)
+            if f and dt.datetime.fromtimestamp(f[1]) < dt.datetime.fromisoformat(f"{T} {seans_sonu}"):
+                erken.append({"h": h, "T": T, "mtime": dt.datetime.fromtimestamp(f[1]).isoformat(timespec="seconds")})
+            for y in x.get("yeni", ()):
+                if y["sira"] <= BAYRAK_SIRA:
+                    aday.append({"h": h, "T": T, **y, "durum": gd or (None if olayli else "az_kontrol")})
+        if gd:
+            el[f"gun:{gd}"] += 1
+            if n["B"]:
+                el[f"gun_olayli:{gd}"] += 1
+                el[f"gun_bayrakli_hg:{gd}"] += n["B"]
+        seri.append({"T": T, "bayrakli": n["B"], "kontrol": n["K"], "ara": n["A"], "uygun": n["B"] + n["K"] + n["A"],
+                     "akd_gec": n["akd_gec"], "bekliyor": n["akd_bekliyor"], "eleme": gd, "olayli": olayli})
+    return {"seri": seri, "aday": aday, "eleme": el, "akd_gec": gec, "bekliyor": bek, "hisse": {h: dict(c) for h, c in hd.items()},
+            "erken_dosya": erken}
+
+
+def bakis_I(s: list[dict], bek: list[dict], takvim: list[str], bakislar=(20, 60)) -> dict:
+    """n/b ilerleme; kesim = b. İ olaylı günün T'si (dahil); kosu_tarihi = kesimin T+5'i (XU030 + öngörü takvimi; o gün
+    kapanıştan sonra). Kesimden önce/aynı T'de bekleyen hisse-gün varsa kesim kesin değil."""
+    out = {}
+    for b in bakislar:
+        k = s[b - 1]["T"] if len(s) >= b else None
+        out[str(b)] = {"n": len(s), "hedef": b, "kesim": k,
+                       "kesim_kesin": None if k is None else not any(o["T"] <= k for o in bek),
+                       "kosu_tarihi": ileri(takvim, k, UFUK) if k else None}
+    return out
+
+
+def bakis_tahmin(n: int, oran: float | None, son_T: str, takvim: list[str], elenen: frozenset, bakislar=(20, 60)) -> dict:
+    """TAHMİN (G İ-tanımlı olaylı gün oranıyla): ulaşılmamış bakışın kesimi ≈ son_T'den sonra ⌈(b − n)/oran⌉. elenmeyen
+    işlem günü; koşu = onun T+5'i. Hüküm/plan değil, takvim bilgisi."""
+    out = {}
+    gel = [d for d in takvim if d > son_T and d not in elenen]
+    for b in bakislar:
+        if n >= b or not oran:
+            out[str(b)] = None
+            continue
+        k = math.ceil((b - n) / oran)
+        T = gel[k - 1] if k <= len(gel) else None
+        out[str(b)] = {"gun": k, "kesim": T, "kosu_tarihi": ileri(takvim, T, UFUK) if T else None}
+    return out
+
+
+def G_ref(Y: dict, bas: str = G_BAS, bit: str = G_BIT, evren=None) -> dict:
+    """G penceresinde AYNI İ tanımıyla (fiyat öncesi; haric/arife/endeks elemesi; ≥ 1 bayraklı + ≥ 5 kontrol) olay hızı."""
+    evren = tuple(EVREN if evren is None else evren)
+    tar = oly = olay = 0
+    uy = []
+    for T in Y["cal"]:
+        if not (bas <= T <= bit) or T in HARIC_T or T in ARIFE_G or T in ENDEKS_G:
+            continue
+        hg = {h: hisse_gun(Y, h, T) for h in evren}
+        n = Counter(x["durum"] for x in hg.values())
+        tar += 1
+        uy.append(n["B"] + n["K"] + n["A"])
+        if n["B"] >= GUN_MIN_B and n["K"] >= GUN_MIN_K:
+            oly += 1
+            olay += sum(1 for x in hg.values() if x["durum"] == "B" for y in x["yeni"] if y["sira"] <= BAYRAK_SIRA)
+    return {"pencere": [bas, bit], "taranan_gun": tar, "olayli_gun": oly, "olay": olay,
+            "olayli_oran": oly / tar if tar else None, "olay_per_olayli_gun": olay / oly if oly else None,
+            "uygun_ort": float(np.mean(uy)) if uy else None}
+
+
+def endeks_takvim(takvim: list[str], a: str, b: str) -> list[str]:
+    """Takvimde [a, b] aralığındaki Mart/Haziran/Eylül/Aralık son işlem günleri (ENDEKS_I ile kıyas)."""
+    son = {}
+    for d in takvim:
+        if a[:7] <= d[:7] <= b[:7]:
+            son[d[:7]] = d
+    return sorted(d for m, d in son.items() if int(m[5:]) in (3, 6, 9, 12) and a <= d <= b)
+
+
+def ileri_kos(kart: dict, bugun: str | None = None, raw: Path | None = None, csv_yol: Path | None = None, evren=None) -> dict:
+    bugun = bugun or dt.date.today().isoformat()
+    raw = RAW if raw is None else raw
+    csv_yol = AKD_CSV if csv_yol is None else csv_yol
+    evren = tuple(EVREN if evren is None else evren)
+    try:
+        gercek, tk_kaynak = xu030_tarihleri(I_BAS), "XU030 endeks_mumlar_gunluk_gh (Fintables doğrudan uç, yalnız tarih)"
+    except Exception as e:                                         # uç erişilemezse öngörü; rapora yazılır
+        gercek, tk_kaynak = b16.ongoru_takvim(I_BAS, bugun), f"ÖNGÖRÜ (uç erişilemedi: {type(e).__name__}: {str(e)[:120]})"
+    gercek = [d for d in gercek if CAL_G_SON < d <= bugun]
+    akd_G, bilgi_G = b16.akd_yukle(b16.akd_json_dosyalari(DONDUR, raw), csv_yol)    # G CAL + G_ref (G dondurması)
+    Y_G = akd_yapisi(akd_G, evren)
+    cal = [d for d in Y_G["cal"] if d <= CAL_G_SON] + gercek
+    son = cal[-1] if cal else CAL_G_SON
+    bit = (dt.date.fromisoformat(max(bugun, I_TANIM_SON)) + dt.timedelta(days=120)).isoformat()
+    takvim = cal + b16.ongoru_takvim((dt.date.fromisoformat(son) + dt.timedelta(days=1)).isoformat(), bit)
+    sur, dosya = surum_yukle(raw, evren)
+    csv_akd = b16.akd_yukle([], csv_yol)[0]
+    R = ileri_sayim(sur, csv_akd, dosya, cal, bugun, evren=evren)
+    seri = R["seri"]
+    s = [x for x in seri if x["olayli"]]
+    tam = [x for x in seri if x["eleme"] is None and x["bekliyor"] == 0]
+    dahil = [a for a in R["aday"] if a["durum"] is None]
+    hg_tar = sum(x["uygun"] + x["akd_gec"] + x["bekliyor"] for x in seri)                        # bilgi
+    akd_beklenen = len(evren) * len(seri) - len(R["bekliyor"])
+    gref = G_ref(Y_G, evren=evren)
+    i_ft = sorted({fd for h in dosya for fd in dosya[h] if fd > CAL_G_SON and fd <= bugun})
+    end_tk = endeks_takvim(takvim, I_BAS, I_TANIM_SON)
+    uyari = []
+    if bugun > I_TANIM_SON:
+        uyari.append(f"ARIFE_I / ENDEKS_I {I_TANIM_SON} sonrası tanımsız: koşudan önce eklenmeli")
+    if end_tk != sorted(d for d in ENDEKS_I if d <= I_TANIM_SON):
+        uyari.append(f"ENDEKS_I takvimle uyuşmuyor: takvim {end_tk}")
+    if any(d not in set(takvim) for d in ARIFE_I):
+        uyari.append(f"ARIFE_I takvimde değil: {[d for d in sorted(ARIFE_I) if d not in set(takvim)]}")
+    if not tk_kaynak.startswith("XU030"):
+        uyari.append("takvim öngörü: XU030 ucuna ulaşılamadı")
+    return {"kart": kart["kart"], "kos": dt.datetime.now().isoformat(timespec="seconds"), "bugun": bugun, "getirisiz": True,
+            "fiyat_dosyasi": "açılmadı (İ-20 getiri hesaplamaz; fiyat elemeleri + gun_esik yalnız İ-60 hüküm koşusunda)",
+            "pencere": {"bas": I_BAS, "son_taranan_T": seri[-1]["T"] if seri else None, "taranan_gun": len(seri),
+                        "tam_gun": len(tam)},
+            "takvim": {"kaynak": tk_kaynak, "G_CAL": [Y_G["cal"][0], Y_G["cal"][-1], len(Y_G["cal"])] if Y_G["cal"] else None,
+                       "I_gercek": [gercek[0], gercek[-1], len(gercek)] if gercek else None,
+                       "ongoru": "hafta içi − akd30_viop.TATIL (yalnız gelecek: bakış koşu tarihi)",
+                       "arife_I": sorted(ARIFE_I), "endeks_I": sorted(ENDEKS_I), "endeks_takvimden": end_tk,
+                       "akd_dosya_takvim_disi": [d for d in i_ft if d not in set(cal)],
+                       "akd_dosyasiz_islem_gunu": [x["T"] for x in seri if x["T"] < bugun and x["uygun"] == 0 and x["bekliyor"] == 0
+                                                   and not any(x["T"] in dosya.get(h, {}) for h in evren)]},
+            "eleme": dict(sorted(R["eleme"].items())),
+            "akd_gec": {"hisse_gun": sum(R["akd_gec"].values()), "oran": (sum(R["akd_gec"].values()) / akd_beklenen) if akd_beklenen else None,
+                        "neden": dict(R["akd_gec"]), "erken_dosya": len(R["erken_dosya"])},
+            "bekliyor": len(R["bekliyor"]),
+            "olay": len(dahil), "aday": len(R["aday"]), "aday_durum": dict(Counter(a["durum"] or "dahil" for a in R["aday"])),
+            "olayli_gun": len(s), "bayrakli_hisse_gun": sum(x["bayrakli"] for x in s), "kontrol_hisse_gun": sum(x["kontrol"] for x in s),
+            "kontrol_min": min((x["kontrol"] for x in s), default=None),
+            "sira": dict(sorted(Counter(a["sira"] for a in dahil).items())),
+            "uygun_hisse": {"ort": float(np.mean([x["uygun"] for x in tam])) if tam else None,
+                            "min": min((x["uygun"] for x in tam), default=None), "max": max((x["uygun"] for x in tam), default=None),
+                            "en_az_bir_gun": sorted(h for h, c in R["hisse"].items() if c.get("B", 0) + c.get("K", 0) + c.get("A", 0))},
+            "olay_hizi": {"olayli_oran": (sum(x["olayli"] for x in tam) / len(tam)) if tam else None,
+                          "olay_per_olayli_gun": (len(dahil) / len(s)) if s else None, "G_ref": gref, "G_kart_sayim": G_KART_SAYIM},
+            "bakis": bakis_I(s, R["bekliyor"], takvim, tuple(kart["bakislar"])),
+            "tahmin": bakis_tahmin(len(s), gref["olayli_oran"], son, takvim, ARIFE_I | ENDEKS_I, tuple(kart["bakislar"])),
+            "uyari": uyari, "hisse_gun_taranan": hg_tar, "akd_bilgi_G": bilgi_G,
+            "hisse_durum": R["hisse"], "seri": seri, "olaylar": dahil, "aday_elenen": [a for a in R["aday"] if a["durum"]],
+            "bekleyen": R["bekliyor"], "erken_dosya": R["erken_dosya"]}
+
+
+def ileri_yaz(r: dict, yol: Path | None = None) -> Path:
+    yol = ILERI if yol is None else yol
+    tmp = yol.with_suffix(".tmp")
+    tmp.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, yol)
+    return yol
+
+
+def _yuzde(x):
+    return "—" if x is None else f"%{100 * x:.1f}".replace(".", ",")
+
+
+def ileri_metin(r: dict) -> str:
+    b, t, g, oh, tk = r["bakis"], r["takvim"], r["akd_gec"], r["olay_hizi"], r["tahmin"]
+    gr = oh["G_ref"]
+
+    def tah(k):
+        x = tk[k]
+        return "" if not x else f", tahmin kesim ~{x['kesim']} → koşu ~{x['kosu_tarihi']}"
+    return "\n".join([
+        f"B06 İ sayımı (GETİRİSİZ, fiyat dosyası açılmadı) · {r['kart']} · koşu {r['kos']} · bugün {r['bugun']}",
+        f"pencere T ≥ {r['pencere']['bas']} → son taranan T {r['pencere']['son_taranan_T'] or '—'} ({r['pencere']['taranan_gun']} gün, "
+        f"tam {r['pencere']['tam_gun']}) · takvim {t['kaynak']} · İ gerçek {t['I_gercek']} · G CAL {t['G_CAL']}",
+        f"olay {r['olay']} (aday {r['aday']} {r['aday_durum']}) · İ olaylı gün {r['olayli_gun']} · bayraklı hisse-gün "
+        f"{r['bayrakli_hisse_gun']} · kontrol hisse-gün {r['kontrol_hisse_gun']} (gün min {r['kontrol_min']}) · sıra {r['sira']}",
+        f"akd_gec {g['hisse_gun']} ({_yuzde(g['oran'])}; {g['neden']}) · bekliyor {r['bekliyor']} (T akşam AKD henüz yok; elenmez) · "
+        f"erken dosya {g['erken_dosya']}",
+        f"eleme: {json.dumps(r['eleme'], ensure_ascii=False)}",
+        f"uygun hisse/gün ort {r['uygun_hisse']['ort'] if r['uygun_hisse']['ort'] is None else round(r['uygun_hisse']['ort'], 1)} "
+        f"(min {r['uygun_hisse']['min']}, max {r['uygun_hisse']['max']}) · en az bir gün uygun {len(r['uygun_hisse']['en_az_bir_gun'])} "
+        f"hisse | G ref ort {round(gr['uygun_ort'], 1) if gr['uygun_ort'] else '—'}",
+        f"olay hızı: olaylı gün oranı İ {_yuzde(oh['olayli_oran'])} | G (aynı İ tanımı) {_yuzde(gr['olayli_oran'])} "
+        f"({gr['olayli_gun']}/{gr['taranan_gun']}) · olay/olaylı gün İ {oh['olay_per_olayli_gun'] and round(oh['olay_per_olayli_gun'], 2)}"
+        f" | G {gr['olay_per_olayli_gun'] and round(gr['olay_per_olayli_gun'], 2)}",
+        f"bakış İ-20 {min(b['20']['n'], 20)}/20 (kesim {b['20']['kesim'] or '—'}, koşu {b['20']['kosu_tarihi'] or '—'}{tah('20')}) · "
+        f"İ-60 {min(b['60']['n'], 60)}/60 (kesim {b['60']['kesim'] or '—'}{tah('60')})",
+        f"takvim denetimi: AKD dosyası olup takvim dışı {t['akd_dosya_takvim_disi']} · AKD dosyasız işlem günü {t['akd_dosyasiz_islem_gunu']}"
+        f" · endeks takvimden {t['endeks_takvimden']}",
+        f"uyarı: {r['uyari'] or 'yok'} · getiri hesaplanmadı"])
+
+
 # ---------------------------------------------------------------- yazdırma
 def _f(x, n=1):
     return "—" if x is None else f"{x:+.{n}f}"
@@ -853,8 +1197,15 @@ def main(argv=None) -> int:
     sp.add_parser("sayim")
     g = sp.add_parser("G")
     g.add_argument("--duzeltme")
+    il = sp.add_parser("ileri")
+    il.add_argument("--bugun")
     a = ap.parse_args(argv)
     kart = json.load(open(KART, encoding="utf-8"))
+    if a.kom == "ileri":                 # İ: G veri mührüne bağlı değil (İ dosyaları mühürden sonra gelir); getirisiz sayım
+        r = ileri_kos(kart, a.bugun)
+        print(ileri_metin(r))
+        print(f"yazıldı → {ileri_yaz(r)}")
+        return 0
     if a.kom == "cek":
         cek()
         hs, xu, takvim = b16.mum_yukle(MUM)
