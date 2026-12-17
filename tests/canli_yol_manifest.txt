@@ -64,3 +64,4 @@ takas_radar.telegram	takas
 takas_radar.toplu	takas
 takas_radar.tuzaklar	takas
 takas_radar.veri	takas
+tur_defteri	akd30

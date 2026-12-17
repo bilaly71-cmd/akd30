@@ -90,6 +90,34 @@ def test_kontrol_hatasi_kaydedilir_tekrar_denenmez(sahte):
     assert "RuntimeError" in json.loads(durum.read_text(encoding="utf-8"))["sabah"]["hata"]
 
 
+def test_aksam_olcum_yazilir_sabah_yazilmaz(sahte, monkeypatch, tmp_path):
+    st, durum = sahte
+    tur = tmp_path / "tur.jsonl"
+    tur.write_text("".join(json.dumps({"t": f"{G}T{h}:00", "sn": s, "portal": True}, separators=(",", ":")) + "\n"
+                           for h, s in (("09:55", 30.0), ("09:56", 9.0), ("09:57", 10.0))) + '{"t":"2026-12-15T10:00:00","sn":5}\n',
+                   encoding="utf-8")
+    ta = tmp_path / "ta.log"
+    ta.write_text(f"gün {G} üretim 1\nTHYAO 1H [yahoo] bölge x\n", encoding="utf-8")
+    monkeypatch.setattr(sd, "TUR", tur)
+    monkeypatch.setattr(sd, "TA_LOG", ta)
+    sd.tur("10:20", gun=G, durum=durum)
+    m = sd.tur("18:13", kapanis_bitti=True, gun=G, durum=durum)
+    assert "tur 3 p50" in m and "portal %100" in m
+    d = json.loads(durum.read_text(encoding="utf-8"))
+    assert "olcum" not in d["sabah"] and d["aksam"]["olcum"]["tur"]["tur"] == 3
+    assert d["aksam"]["olcum"]["ta"]["kosu"] == 1 and d["aksam"]["olcum"]["ta"]["yahoo_satir"] == 1
+
+
+def test_aksam_olcum_hatasi_dogrulamayi_bozmaz(sahte, monkeypatch):
+    st, durum = sahte
+
+    def patla(gun):
+        raise OSError("yok")
+    monkeypatch.setattr(sd, "gun_olcum", patla)
+    assert sd.tur("18:13", kapanis_bitti=True, gun=G, durum=durum) == "doğrula aksam ✓1 ✗1 ?1 (b)"
+    assert "OSError" in json.loads(durum.read_text(encoding="utf-8"))["aksam"]["olcum"]["hata"]
+
+
 # ---- kontrol(): karne kapanış kademesi + izleme önceki gün (geçici log/defter) ----
 
 @pytest.fixture

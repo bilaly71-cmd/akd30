@@ -7,7 +7,7 @@ UI kontrolleri (kitap güç title, B19 karar satırı, A18 gece sayacı, A16) ta
 
 Canlı bağ (17.12, akd30_canli.dogrula_tur -> tur()): sabah SABAH'tan sonraki ilk turda bir kez (o ana kadarki seans) ve kapanış
 kademesi bittikten sonraki turda bir kez (tam gün). ✗ çıkan kontrol günde BİR kez Telegram'a (uyar; gitmezse sonraki koşuda
-yeniden). Durum veri/seans_dogrula.json (gün anahtarlı: süreç gün içinde yeniden başlasa da koşu tekrarlanmaz). ~3-4 sn.
+yeniden). Akşam koşusu 18:15 ölçüsünü de (gun_olcum = tur_defteri.py --gun G --ta) yazar. Durum veri/seans_dogrula.json (gün anahtarlı: süreç gün içinde yeniden başlasa da koşu tekrarlanmaz). ~3-4 sn.
 Geri alma: akd30_canli.tur() içindeki dogrula_tur satırını sil (ya da SABAH = "99:99" -> yalnız akşam).
 """
 from __future__ import annotations
@@ -206,6 +206,18 @@ def kontrol(gun: str | None = None) -> dict:
     return {"gun": gun, "kontroller": R}
 
 
+def gun_olcum(gun: str) -> dict:
+    """Akşam koşusunun 18:15 ölçüsü = `tur_defteri.py --gun G --ta` ile aynı hesap (tur p50/p95, boşluk/devir, portal %,
+    ta_bolge etiket sayımı). Salt okur."""
+    if str(KOK / "araclar") not in sys.path:
+        sys.path.insert(0, str(KOK / "araclar"))
+    import tur_defteri as tdf
+    sat = [d for d in tdf.oku(TUR) if str(d.get("t", "")).startswith(gun)]
+    ta = tdf.ta_say(TA_LOG).get(gun, {}) if TA_LOG.exists() else {}
+    return {"tur": tdf.gun_ozet(sat) if sat else {},
+            "ta": {k: ta.get(k) for k in ("kosu", "yahoo_satir", "uyari_tvsiz", "etiket")}}
+
+
 def _yaz(yol: Path, d: dict) -> None:
     t = yol.with_suffix(".tmp")
     t.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -243,9 +255,19 @@ def tur(an: str, kapanis_bitti: bool = False, uyar=None, gun: str | None = None,
             uyarildi += [k["ad"] for k in yeni]
     d["uyarildi"] = uyarildi
     d[kip] = {"an": an, "say": say, "kontroller": K}
+    ek = ""
+    if kip == "aksam":   # 18:15 ölçüsü (tur defteri + ta etiketleri) aynı koşuda; hata doğrulama sonucunu bozmaz
+        try:
+            o = d[kip]["olcum"] = gun_olcum(gun)
+            t = o["tur"]
+            if t:
+                ek = (f" · tur {t['tur']} p50 {t['p50_sn']} p95 {t['p95_sn']} sn, boşluk {t['bosluk_dk']} dk"
+                      f" (devir {t['devir_dk']}), portal %{t['portal_ok_yuzde']}")
+        except Exception as e:  # noqa: BLE001
+            d[kip]["olcum"] = {"hata": f"{type(e).__name__}: {str(e)[:120]}"}
     _yaz(yol, d)
     return (f"doğrula {kip} ✓{say['✓']} ✗{say['✗']} ?{say['?']}"
-            + (f" ({', '.join(k['ad'] for k in bozuk)})" if bozuk else ""))
+            + (f" ({', '.join(k['ad'] for k in bozuk)})" if bozuk else "") + ek)
 
 
 def main(argv: list[str]) -> str:
