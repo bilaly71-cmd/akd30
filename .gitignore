@@ -20,3 +20,5 @@ veri/portal_son.json
 veri/tur_defteri.jsonl
 veri/seans_dogrula.json
 veri/seans_dogrula.tmp
+# B18 hedef fiyat anlik hatti: gecici/kilit dosyalari (17.12)
+veri/b18_anlik/*.tmp
