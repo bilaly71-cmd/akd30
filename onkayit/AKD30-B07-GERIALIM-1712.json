@@ -1,0 +1,698 @@
+{
+ "kart": "AKD30-B07-GERIALIM-1712",
+ "tur": "hipotez",
+ "tur_not": "getirisiz sınıflama + eşli plasebo kontrolü (aynı hisse, aynı Q). 'tur' alanı tam 'hipotez' tutuldu: aile sayım kuralı (b06_kart_sayim2.py:178-188) c['tur'] == 'hipotez' arar; v1'deki uzun değer mühürden sonra sayımdan düşerdi.",
+ "surum": 3,
+ "durum": "Ön kayıt MÜHÜRLÜ (sürüm 3; hakem REVISE 16/16 uygulandı; mühür muhur_tarihi'nde). Sıradaki: veri_plani 1-3 (KAP liste boşluğu 2026-07-05 → 10-20 dolumu + bütünlük 2025-03/2026-08 + detay-G; KAP istekleri Bilal onayı bekliyor) → 'B07 veri eki' mühür satırları → puanlayıcı (kart birebir, kg.g_on_kapi) → G tek koşu → hüküm + otopsi → defter. İ-20 ≈ 31.05.2027 (yalnız bilgi), İ-60 ≈ 20.07.2027.",
+ "hipotez": "KAP'ın teyit ettiği geri alım işlem gününde (h, T), geri alım lotunu (Q_T) taşıyan aracı kurum o günün AKD ilk-5 net alıcıları arasında lot eşleşmesiyle bulunabilir; bulunma oranı (p_Y) aynı hissenin geri alımsız günlerindeki, aynı Q ile şans eşleşmesi oranından (p_P) açıkça yüksektir.",
+ "h0": "p_Y − p_P ≤ 0 (lot eşleşmesi geri alım gününde şans eşleşmesinden yüksek değil) ya da p_Y kurum düzeyinde etiket için kullanılabilir isabete (Wilson alt ≥ 0,50) ulaşmaz.",
+ "metrik": {
+  "Y": "Y günleri = {(h, T): h ∈ EVREN, T işlem günü, Q_T > 0} — KAP 'Payların Geri Alınmasına İlişkin Bildirim' detay tablosundan (araclar/kap_geri_alim.py: detay_ayikla → tablo_y). Tablo KÜMÜLATİF (her bildirim programın tüm işlemlerini yeniden listeler): bildirimler (yayım zamanı, eşitlikte int(no)) sırasıyla işlenir; her (h, T) için EN SON yayımlanan tablonun Q'su esas; aynı (h, T) iki tabloda farklıysa en son yayımlanan kazanır, fark sayısı ve listesi raporlanır (rapor.fark / fark_liste). G Y KESİMİ: yayım ≤ 2026-12-16 23:59:59 (kg.G_Y_KESIM); sonra yayımlanan tablo G'ye girmez ('kesim_sonrasi'). Tablosuz: yalnız detay neden 'tablo_yok' YA DA başlık var/satır yok ve bildirim kendi programının ilk bildirimi (program_ilk: aynı hissenin önceki bildirimiyle iki karar tarihi eşit ya da biri bilinmiyor ve ≤ 60 takvim günü → aynı program) → Y üretmez; diğer her ok=False / boş tablo 'cozulemedi' (veri_plani 3). Satır hisseye tablo 'pay' alanındaki kodla (virgül parçası) bağlanır (KRDMA/KRDMD ortak bildiriminde yalnız KRDMD satırı). KODSUZ kuralı: tek kodlu bildirimde pay alanında bildirimin kodu yoksa satır o koda bağlanır ('kodsuz' sayılır). Tarihi yayım gününden sonra olan satır alınmaz ('ileri'). Yayım-saati kuralı (T_esle) birincilde Y ÜRETMEZ (yalnız plasebo dış günleri, R9).",
+  "Q": "Q_T = o gün geri alınan pay adedi = tablo 'nominal' sütunu; aynı tabloda aynı (h, T) için birden çok satır (farklı fiyat YA DA aynı büyüklük) TOPLANIR, TEKİLLEŞTİRME YOK (v2 ayrıştırıcısı (pay, tarih, nominal) anahtarıyla tekilleştiriyordu: aynı gün aynı büyüklükte iki alım tek sayılır, Q eksik çıkardı; detay_ornek'te aynı (pay, tarih) çok satırlı 87 durum). Ayrıştırma yalnız ilk 'Geri Alım İşlemlerinin Detayları' → ilk 'Ek Açıklamalar' bölümü; 'Ek Açıklamalar' yoksa ok False 'tablo_sonu_yok' (cozulemedi). Fiyat ('İşlem Fiyatı (TL/Adet)') başlık konumundan okunur, YALNIZ lot_birimi (c) için; Q'ya girmez. 🟡 Sütun düzeni ve sayfadaki ikinci başlık kopyası gerçek HTML'de bu oturumda sınanmadı (yerel ham HTML yok, KAP isteği yok): detay-G sonrası fiyat_ofset None, kopya_ayni False ve esit_satir > 0 sayıları raporlanır (bilgi; fiyat hatası yalnız (c) teyidini düşürür, Q'yu etkilemez). Birim denetimi: lot_birimi + ikincil 6.",
+  "ilk5": "olcu_b06.akd_yapisi 'sira'[(T, h)][:5]: net_lot > 0 kodlar, sıra (−net_lot, kod); B06 G ile birebir (import edilir, değiştirilmez).",
+  "isabet": "H(h, T) = 1 ⇔ ∃ b ∈ ilk5(T, h): 0,8·Q_T ≤ net_lot_b ≤ 2,0·Q_T (iki sınır dahil). Okuma: kurum geri alımın en az %80'ini net almış VE geri alım kurumun net alımının en az yarısını açıklıyor. Kod: kap_geri_alim.isabet(ilk5, Q, alt=0.8, ust=2.0).",
+  "b_sapka": "b̂(h, T) = eşleşen kurum; birden çoksa |net_lot − Q| en küçük, eşitlikte kod alfabetik. İsabetsiz günde yok. Her Y günü için kaydedilir (ikincil 1, otopsi).",
+  "plasebo": "Her Y günü (h, T, Q) için plasebo günleri = AKD CAL'da T'nin ±w AKD (CAL) günü içindeki, h'nin AKD'li günleri. w UYARLANAN (şef kararı R2 seçenek i): ±30; < 10 plasebo günü ise ±60; yine < 10 ise ±90; hâlâ < 10 → Y günü düşer ('plasebo_az', hisse dökümüyle); kullanılan w Y günü başına kaydedilir (kg.plasebo_uyarlanan, PLASEBO_PENCERELER = (30, 60, 90)). DIŞARIDA: T; h'nin HER Y günü ve h'nin TÜM geri alım bildirimlerinin (tablosuz ve çözülemeyenler dahil) T_esle günü (belirsizse yayım günü) ile bunların ±2 CAL günü (kg.plasebo_dis_gunleri; takvimde olmayan gün de tamponlanır); HARIC_T; h için Y durumu bilinmeyen günler (bilinen_gun: olay_tanimi.plasebo). SEÇİM yalnız hakem marjinaline (≥ 10 kuralıyla 100 → 57, GARAN 0; bilinen süzgeci olmadan 81) bakılarak, kesişim görülmeden yapıldı; amaç yoğun programları (GARAN) birincilden sistematik atmamak. Kod: kg.plasebo_uyarlanan(akd_gunleri, kg.plasebo_dis_gunleri(Y_h, bildirimler_h, CAL), T, takvim=CAL, bilinen=bilinen_gun(h), haric=HARIC_T).",
+  "P_i": "P_i = plasebo günlerinde (uyarlanan pencere) AYNI Q_T ile H_p ortalaması. ±90'da da < 10 → Y günü düşer ('plasebo_az' sayısı ve kullanılan pencere dağılımı hisse dökümüyle raporlanır).",
+  "p_Y": "p_Y = ort(H_i) uygun Y günleri üzerinden; Wilson %95 (z = 1,96; kap_geri_alim.wilson; Y günü düzeyi). Küme bağımlılığı KABUL'de küme bootstrap şartıyla (kapi.kural 2a).",
+  "p_P": "p_P = ort(P_i) (Y günü başına eşit ağırlık).",
+  "D": "D = p_Y − p_P.",
+  "permutasyon": "Küme k = (h, Yönetim Kurulu Karar Tarihi): kazanan tablonun sayfasından (detay_ayikla 'karar_tarihi' → tablo_y rapor.karar); yoksa aynı hissenin karar tarihsiz Y günleri T sırasında, ardışık iki gün arası > 60 takvim günü → yeni küme (kg.kume_ata). d_i = H_i − P_i; d_k = Σ_{i∈k} d_i. İşaret çevirme KÜME düzeyinde: 10.000 tekrar, tohum 1712, tek yönlü p = (1 + #{Σ s_k·d_k ≥ Σ d_k}) / 10.001 (kg.kume_permutasyon → isaret_permutasyon(d_k)). Y günü düzeyi isaret_permutasyon(d_i) yalnız bilgi satırı.",
+  "hisse_esit": "p_Y_hisse_esit = ort_h [ort_{i ∈ h} H_i], YALNIZ uygun Y günü ≥ 3 olan hisseler (kg.hisse_esit; kapı hissesi). En büyük hisse (en çok uygun Y günü; eşitlikte kod alfabetik ilk) hariç satırı (kg.en_buyuk_haric): n, k, p_Y, Wilson, p_P, D. Bilgi: ≥ 1 Y günlü hisselerle aynı ölçü.",
+  "kume_bootstrap": "p_Y küme bootstrap: K küme (kimlik sırasında) random.Random(1712).randrange(K) ile iadeli K kez çekilir, p* = ΣH / Σ gün; 10.000 tekrarın artan sıralı ⌊0,025·10.000⌋ = 250. (0 tabanlı) değeri = %2,5 alt (kg.kume_bootstrap_alt). K = küme sayısı."
+ },
+ "birim": "uygun Y günü (h, T): h ∈ EVREN (30), T ∈ G penceresi CAL günü, T ∉ HARIC_T, Q_T > 0 (tablo; yayım ≤ G_Y_KESIM), AKD(T, h) var (G birleşimi), uyarlanan pencerede (±30/60/90) plasebo günü ≥ 10. n = uygun Y günü sayısı; K = küme sayısı ayrıca raporlanır.",
+ "ufuk": "uygulanmaz: aynı gün sınıflaması. GETİRİ YOK: fiyat dosyası açılmaz; T+k fazlası ikincilde de hesaplanmaz.",
+ "stop": "uygulanmaz: işlem kuralı değil, etiket.",
+ "kapi": {
+  "kural": "Sıra (kg.kapi_hukum birebir): (1) n < 30 → BELİRSİZ. (2) Çekirdek = Wilson alt(p_Y) ≥ 0,50 VE D ≥ 0,25 VE KÜME permütasyon p < 0,01. Çekirdek tutarsa sağlamlık şartları: (a) küme bootstrap p_Y %2,5 yüzdeliği ≥ 0,50; (b) küme sayısı K ≥ 8; (c) uygun Y günü ≥ 3 olan hisse sayısı ≥ 4; (d) bu hisselerde hisse-eşit p_Y ≥ 0,50; (e) en büyük hisse hariç p_Y NOKTA tahmini ≥ 0,50. Hepsi tutarsa KABUL; biri tutmazsa KABUL → BELİRSİZ (tutmayan şartlar raporlanır). (3) RED = n ≥ 30 iken Wilson üst(p_Y) < 0,30 YA DA D < 0,10. (4) Diğer her durum → BELİRSİZ. (2) çekirdeği ile (3) aynı anda tutamaz (D ≥ 0,25 ile D < 0,10, alt ≥ 0,50 ile üst < 0,30 çelişir).",
+  "ek_satir": "'En büyük hisse hariç' satırı KOŞULSUZ raporlanır (v2'deki %40 eşiği kalktı): n, k, p_Y, Wilson, p_P, D. Hariç p_Y nokta tahmini kapıya (2e) girer; hariç D YALNIZ bilgi (şef kararı R8). Bilgi satırları: Y günü düzeyi permütasyon p, ≥ 1 Y günlü hisse-eşit p_Y, kullanılan plasebo penceresi dağılımı, küme boyutları.",
+  "hukum_kapsami": "Birincil hüküm = G tek koşu (puanlayıcı mühürden, veri_plani 1-4 tamamlandıktan ve G ön kapısı kg.g_on_kapi 0 döndükten sonra; ilk koşu kesin, yeniden koşu yalnız kod hatasında, eski sonuç + fark kaydedilir). İ-20 her zaman YALNIZ bilgi (n < 30 beklenir). G × İ-60 matrisi (kg.nihai_etiket): G KABUL & İ-60 KABUL → etiket açık; G KABUL & İ-60 BELİRSİZ (ya da İ-60 henüz yok) → etiket açık, 'teyit bekliyor' notuyla; G KABUL & İ-60 RED → etiket kapatılır; G BELİRSİZ ya da RED & İ-60 KABUL → etiket AÇILMAZ, yalnız yeni ön kayıt adayı; G BELİRSİZ ya da RED & İ-60 BELİRSİZ ya da RED → etiket açılmaz.",
+  "gerekce": "Wilson alt ≥ 0,50: 'geri alım kurumu' etiketi Y günlerinin en az yarısında bir kurumun lotuyla açıklanmalı (yanıltıcı kurum etiketi veri temizliğini bozar). D ≥ 0,25: aynı hisse, aynı Q ile şans eşleşmesinin çok üstü (büyük kurumun doğal akışı Q bandına sık düşüyorsa p_P yükselir, D küçülür). p < 0,01: eşli farkın gürültü olmadığı. Hisse-eşit: Y günleri birkaç şirkette yoğun (GUBRF/GARAN/VAKBN marjinalin %76'sı) → tek şirketin aracı kurum düzeni hükmü taşımasın. RED kolları: üst sınır 0,30'u bile geçemiyorsa ya da şans eşleşmesinden fark 0,10'u bulmuyorsa kurum etiketi açılmaz. v3 küme şartları (R1): aynı programın ardışık günleri aynı kurumla ilişkili, komşu Y günlerinin plasebo kümeleri örtüşür → etkin n küme sayısına yakın; gün düzeyi p ve Wilson fazla iyimser (hakem: 100 Y günü 19 kümede, ilk 3 küme %54). Hisse-eşit ≥ 3 Y günü (R8): 1-2 günlük hissenin GUBRF'in 20 günü kadar ağırlık taşımaması; 'en büyük hariç' koşulsuz, çünkü %40 eşiği süzgece göre %35 / %39,5 / %39,8 bıçak sırtındaydı.",
+  "sef_tasarimi": "v2 şef tasarımı birebir; eklenen yalnız uygulama ayrıntısı: plasebo 'bilinen gün' süzgeci (KAP kapsamı dışı gün plasebo olamaz), hisse-eşit tanımı (≥ 1 Y günlü hisse), G penceresi (olay_tanimi.pencere). v3: hakem REVISE R1-R16 + şef kararları R1 (küme, bootstrap ≥ 0,50 VE K ≥ 8), R2 (seçenek i), R8 (≥ 3 Y / ≥ 4 hisse; hariç p_Y nokta kapıda, D bilgi)."
+ },
+ "min_gun": 30,
+ "guc": {
+  "yontem": "SENTETİK: küme boyutu/hissesi marjinal yapıdan; küme k için p_k ~ Beta(ort p_Y, ICC rho), H_i ~ Bern(p_k); plasebo P_i ~ Bin(20, q_k)/20, q_k ~ Beta(ort p_P, ICC rho); 1000 tekrar, tohum 1712; küme permütasyonu 2000 sabit işaret deseni, bootstrap 1000 (kart 10.000; yaklaşık); hüküm kg.kapi_hukum (kartın kapısı). Gerçek veri kullanılmadı (küme boyutları yalnız marjinal yapıdan: kural tabanlı Y × AKD var × bilinen süzgeci).",
+  "sutun": "her satır: rho|p_P → p_Y: [P(KABUL), P(RED)]; P(BELİRSİZ) = 1 − ikisi",
+  "tablo": {
+   "n57_K16 (±30, ≥10, bilinen; hakem)": {
+    "n": 57,
+    "K": 16,
+    "rho0.0|pP0.05": {
+     "0.15": [
+      0.0,
+      0.78
+     ],
+     "0.55": [
+      0.115,
+      0.0
+     ],
+     "0.65": [
+      0.639,
+      0.0
+     ],
+     "0.75": [
+      0.974,
+      0.0
+     ]
+    },
+    "rho0.0|pP0.15": {
+     "0.15": [
+      0.0,
+      0.976
+     ],
+     "0.55": [
+      0.1,
+      0.0
+     ],
+     "0.65": [
+      0.614,
+      0.0
+     ],
+     "0.75": [
+      0.98,
+      0.0
+     ]
+    },
+    "rho0.3|pP0.05": {
+     "0.15": [
+      0.0,
+      0.701
+     ],
+     "0.55": [
+      0.119,
+      0.0
+     ],
+     "0.65": [
+      0.402,
+      0.0
+     ],
+     "0.75": [
+      0.761,
+      0.0
+     ]
+    },
+    "rho0.3|pP0.15": {
+     "0.15": [
+      0.0,
+      0.866
+     ],
+     "0.55": [
+      0.109,
+      0.008
+     ],
+     "0.65": [
+      0.417,
+      0.001
+     ],
+     "0.75": [
+      0.776,
+      0.0
+     ]
+    },
+    "rho0.6|pP0.05": {
+     "0.15": [
+      0.0,
+      0.72
+     ],
+     "0.55": [
+      0.11,
+      0.009
+     ],
+     "0.65": [
+      0.305,
+      0.001
+     ],
+     "0.75": [
+      0.586,
+      0.0
+     ]
+    },
+    "rho0.6|pP0.15": {
+     "0.15": [
+      0.0,
+      0.818
+     ],
+     "0.55": [
+      0.097,
+      0.042
+     ],
+     "0.65": [
+      0.282,
+      0.015
+     ],
+     "0.75": [
+      0.576,
+      0.001
+     ]
+    }
+   },
+   "n81_K18 (±30, ≥10, bilinen süzgeçsiz)": {
+    "n": 81,
+    "K": 18,
+    "rho0.0|pP0.05": {
+     "0.15": [
+      0.0,
+      0.913
+     ],
+     "0.55": [
+      0.113,
+      0.0
+     ],
+     "0.65": [
+      0.717,
+      0.0
+     ],
+     "0.75": [
+      0.997,
+      0.0
+     ]
+    },
+    "rho0.0|pP0.15": {
+     "0.15": [
+      0.0,
+      0.996
+     ],
+     "0.55": [
+      0.118,
+      0.0
+     ],
+     "0.65": [
+      0.749,
+      0.0
+     ],
+     "0.75": [
+      0.995,
+      0.0
+     ]
+    },
+    "rho0.3|pP0.05": {
+     "0.15": [
+      0.0,
+      0.833
+     ],
+     "0.55": [
+      0.109,
+      0.0
+     ],
+     "0.65": [
+      0.434,
+      0.0
+     ],
+     "0.75": [
+      0.8,
+      0.0
+     ]
+    },
+    "rho0.3|pP0.15": {
+     "0.15": [
+      0.0,
+      0.891
+     ],
+     "0.55": [
+      0.131,
+      0.004
+     ],
+     "0.65": [
+      0.401,
+      0.0
+     ],
+     "0.75": [
+      0.808,
+      0.0
+     ]
+    },
+    "rho0.6|pP0.05": {
+     "0.15": [
+      0.0,
+      0.76
+     ],
+     "0.55": [
+      0.092,
+      0.004
+     ],
+     "0.65": [
+      0.303,
+      0.0
+     ],
+     "0.75": [
+      0.625,
+      0.0
+     ]
+    },
+    "rho0.6|pP0.15": {
+     "0.15": [
+      0.0,
+      0.852
+     ],
+     "0.55": [
+      0.095,
+      0.036
+     ],
+     "0.65": [
+      0.268,
+      0.004
+     ],
+     "0.75": [
+      0.629,
+      0.0
+     ]
+    }
+   },
+   "n62_K18 (uyarlanan, bilinen; kart v3 kuralı)": {
+    "n": 62,
+    "K": 18,
+    "rho0.0|pP0.05": {
+     "0.15": [
+      0.0,
+      0.795
+     ],
+     "0.55": [
+      0.105,
+      0.0
+     ],
+     "0.65": [
+      0.634,
+      0.0
+     ],
+     "0.75": [
+      0.986,
+      0.0
+     ]
+    },
+    "rho0.0|pP0.15": {
+     "0.15": [
+      0.0,
+      0.978
+     ],
+     "0.55": [
+      0.114,
+      0.0
+     ],
+     "0.65": [
+      0.669,
+      0.0
+     ],
+     "0.75": [
+      0.976,
+      0.0
+     ]
+    },
+    "rho0.3|pP0.05": {
+     "0.15": [
+      0.0,
+      0.734
+     ],
+     "0.55": [
+      0.107,
+      0.0
+     ],
+     "0.65": [
+      0.416,
+      0.0
+     ],
+     "0.75": [
+      0.802,
+      0.0
+     ]
+    },
+    "rho0.3|pP0.15": {
+     "0.15": [
+      0.0,
+      0.864
+     ],
+     "0.55": [
+      0.103,
+      0.011
+     ],
+     "0.65": [
+      0.404,
+      0.0
+     ],
+     "0.75": [
+      0.787,
+      0.0
+     ]
+    },
+    "rho0.6|pP0.05": {
+     "0.15": [
+      0.0,
+      0.727
+     ],
+     "0.55": [
+      0.097,
+      0.002
+     ],
+     "0.65": [
+      0.323,
+      0.0
+     ],
+     "0.75": [
+      0.625,
+      0.0
+     ]
+    },
+    "rho0.6|pP0.15": {
+     "0.15": [
+      0.0,
+      0.842
+     ],
+     "0.55": [
+      0.079,
+      0.034
+     ],
+     "0.65": [
+      0.314,
+      0.012
+     ],
+     "0.75": [
+      0.619,
+      0.001
+     ]
+    }
+   }
+  },
+  "okuma": "Uyarlanan pencere (n 62, K 18): bağımsızlıkta (rho 0) P(KABUL | p_Y 0,65) 0,63-0,67, p_Y 0,75'te 0,98-0,99; küme içi ilişki rho 0,3'te 0,40-0,42 / 0,79-0,80, rho 0,6'da 0,31-0,32 / 0,62-0,63. p_Y 0,55'te ≈ 0,10 (Wilson alt darboğazı). p_Y 0,15'te P(RED) 0,73-0,98, sahte KABUL 0. KABUL'ü en çok düşüren sağlamlık şartı küme bootstrap (p_Y 0,75'te rho 0,3: %11-12, rho 0,6: %19-25 tekrar); hisse ve hariç şartları ≤ %1. Okuma: küme ilişkisi güçlüyse gerçek p_Y 0,65'te bile çoğunlukla BELİRSİZ (tasarım bilerek tutucu); KABUL için gerçek p_Y ≈ 0,75 ve orta ilişki gerekir. n 57 → 62 (uyarlanan) gücü az değiştirir; asıl n artışı KAP boşluk dolumuyla bilinen kapsamın genişlemesinden gelir (üst sınır 98).",
+  "beklenen_n": {
+   "kural_tabanli_AKDli_Y_toplam_G": 100,
+   "G0_2024-10-07_2024-12-30": 5,
+   "B06_penceresi": 88,
+   "ek_2026-12-10_2026-12-16": 7,
+   "pm30_ge10_bilinen (hakem marjinali)": 57,
+   "pm30_ge10_bilinen_suzgecsiz (hakem)": 81,
+   "uyarlanan_bilinen (kart v3 kuralı, R9 dahil)": {
+    "uygun": 62,
+    "duser": 38,
+    "pencere": {
+     "30": 57,
+     "90": 5,
+     "None": 38
+    },
+    "hisse": {
+     "GUBRF": 23,
+     "VAKBN": 13,
+     "PGSUS": 4,
+     "TCELL": 4,
+     "TTKOM": 4,
+     "EKGYO": 3,
+     "SISE": 3,
+     "GARAN": 2,
+     "KRDMD": 2,
+     "TRALT": 2,
+     "SAHOL": 1,
+     "SASA": 1
+    },
+    "kume": 18,
+    "hisse_ge3": 7
+   },
+   "uyarlanan_bilinen_suzgecsiz (üst sınır)": {
+    "uygun": 98,
+    "duser": 2,
+    "pencere": {
+     "30": 81,
+     "60": 17,
+     "None": 2
+    },
+    "kume": 18
+   },
+   "kume_57_81": [
+    16,
+    18
+   ],
+   "nokta_zaman_B06_penceresi": 38,
+   "not": "MARJİNAL (b07_v3_sayim.py): kural tabanlı (yayım saati) Y × 'AKD var mı' × bilinen süzgeci (yalnız KAP liste kapsamı = alt sınır; program tablo aralığı tablolar çekilmeden bilinmez) × plasebo günü SAYISI; ilk-5 / net lot / isabet okunmadı. Uyarlanan pencere 100 → 62 (düşer 38; ±30 57, ±90 5; GARAN 0 → 2, GUBRF 20 → 23 = %37,1); R9 dış günleri sayıyı değiştirmedi (62 / 62). Düşmenin ana nedeni KAP liste boşluğu (2026-07-05 → 10-20): GARAN programı boşlukta 'bilinmeyen' günlerle çevrili; süzgeçsiz üst sınır 98. Tablo tabanlı n farklı olur (kümülatif tablolar boşluk günlerini ekler ve bilinen kapsamı genişletir)."
+  },
+  "v2_bagimsiz_kayit": {
+   "yontem": "Wilson alt sınırı gözlenen = gerçek p_Y varsayımıyla; P(Wilson alt ≥ 0,50) kesin binom; P(KABUL) ve P(RED) SENTETİK: H_i ~ Bern(p_Y), P_i = Bin(20, p_P)/20, 4.000 tekrar, tohum 1712, permütasyon normal yaklaşımla (z ≥ 2,326); hisse-eşit kapısı modellenmedi (homojen p_Y). Gerçek veri kullanılmadı.",
+   "tablo": {
+    "sutun": "p_Y: [Wilson alt (gözlenen = gerçek), P(Wilson alt ≥ 0,50), P(KABUL | p_P 0,05), P(KABUL | p_P 0,15)]",
+    "30": {
+     "0.55": [
+      0.361,
+      0.069,
+      0.067,
+      0.068
+     ],
+     "0.65": [
+      0.488,
+      0.358,
+      0.364,
+      0.353
+     ],
+     "0.75": [
+      0.556,
+      0.803,
+      0.801,
+      0.794
+     ]
+    },
+    "38": {
+     "0.55": [
+      0.397,
+      0.065,
+      0.064,
+      0.069
+     ],
+     "0.65": [
+      0.499,
+      0.399,
+      0.383,
+      0.395
+     ],
+     "0.75": [
+      0.58,
+      0.868,
+      0.881,
+      0.868
+     ]
+    },
+    "60": {
+     "0.55": [
+      0.425,
+      0.121,
+      0.121,
+      0.12
+     ],
+     "0.65": [
+      0.524,
+      0.662,
+      0.655,
+      0.674
+     ],
+     "0.75": [
+      0.628,
+      0.985,
+      0.987,
+      0.986
+     ]
+    },
+    "88": {
+     "0.55": [
+      0.442,
+      0.137,
+      0.132,
+      0.141
+     ],
+     "0.65": [
+      0.544,
+      0.797,
+      0.801,
+      0.792
+     ],
+     "0.75": [
+      0.65,
+      0.998,
+      0.999,
+      0.998
+     ]
+    },
+    "120": {
+     "0.55": [
+      0.461,
+      0.205,
+      0.203,
+      0.207
+     ],
+     "0.65": [
+      0.561,
+      0.923,
+      0.911,
+      0.92
+     ],
+     "0.75": [
+      0.666,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "D_kapisi": "p_P ∈ {0,05; 0,15} ve p_Y ≥ 0,55'te beklenen D 0,40-0,70; P(D ≥ 0,25) ≥ 0,94 (en düşük n 30, p_Y 0,55, p_P 0,15). D kapısı bu bölgede bağlayıcı değil; KABUL'ün darboğazı Wilson alt ≥ 0,50. Permütasyon sağlaması: n 38, p_Y 0,55, p_P 0,05 sentetik örnekte z 4,79, gerçek permütasyon p = 0,0001 (10.000 tekrarın en küçüğü).",
+   "RED_gucu": "p_Y 0,15: P(RED) n 30/38/60/88/120 = 0,52/0,52/0,82/0,89/0,98 (p_P 0,05), 0,92/0,95/0,98/0,99/1,00 (p_P 0,15). p_Y 0,25 & p_P 0,05 (gerçek D 0,20): RED 0,07-0,23, KABUL 0 → çoğunlukla BELİRSİZ. p_Y 0,25 & p_P 0,15 (gerçek D 0,10, RED sınırı): RED ≈ 0,50 (yazı-tura).",
+   "okuma": "Gerçek p_Y 0,75 ise n ≥ 30 KABUL için yeterli (≥ 0,79); 0,65'te n ≈ 88 gerekir (0,80); 0,55'te n 120'de bile 0,20 → bu bölge BELİRSİZ'e düşer (tasarım bilerek tutucu)."
+  }
+ },
+ "aile": "akd30",
+ "aile_deneme": 65,
+ "aile_sayim": "17.12 v2 taslağında yeniden sayıldı, b06_kart_sayim2.py:178-188 kuralı birebir: defter.jsonl'de JSON metninde 'akd30' geçen kayıt 56 (son C-AKD30-B06-YENIOYUNCU-G-1712; B06 artık defterde, ayrıca +1 sayılmaz; B06 kartı sayımında 55 idi) + ON_KAYIT_MUHUR.txt'de mühürlü, tur = 'hipotez', defterde kimliği geçmeyen 8 (ALARM-TERS-0312, D05-STOP-1512, D07-CIKIS-1512, F5-C12-1512, D18T-SATICI-1612, B04-KONTROL-1612, B15-MALIYET-1612, B15S-SAVUNMA-1712) + bu kart = 65. Mühürden hemen önce aynı kuralla yeniden sayılır (arada yeni mühür/defter kaydı varsa artar). Birincil getirisiz → kapi_t uygulanmaz; aile sayısı yalnız kayıt.",
+ "kapi_t": "uygulanmaz: birincil getirisiz sınıflama",
+ "deflated_sharpe": "uygulanmaz: getiri metriği yok",
+ "hacim_kontrol": "Q payı ikincil 4'te (Q / Σ ilk-5 net lot, Q / (Σ|net|/2), JSON günlerinde Q / (Σ işlem_lot/2)); hacim eşli plasebo ikincil 7'de; kapıya girmez.",
+ "baslangic": "mühür günü (mühür 09:55'ten önceyse o gün, değilse sonraki işlem günü; taslak varsayımı İ başlangıcı 2026-12-18)",
+ "muhur_tarihi": "2026-12-17 04:04:15 +0300",
+ "haric": [
+  "2026-11-17 (HARIC_T, B06/B16 ile aynı): ne Y ne plasebo günü",
+  "KAP liste boşluğu 2026-07-05 → 2026-10-20: Y yalnız sonraki kümülatif tablolardan; bu aralıkta Y durumu bilinmeyen gün plasebo olamaz",
+  "arife/endeks/MSCI günleri ELENMEZ (getirisiz sınıflama); gün tipi otopside"
+ ],
+ "olay_tanimi": {
+  "evren": "AKD30 sabit evren = olcu_b06.EVREN (30 hisse). Geri alım bildirimi olan 15 hisse; ENKAI 0.",
+  "pencere": "G: T ∈ [2024-10-07, 2026-12-16] (AKD CAL ilk günü → DONDUR). B06'nın [2024-12-31, 2026-12-09] sınırları 60 gün ısınma ve T+5 fiyat şartından geliyordu; B07'de ikisi de yok. Seçim yalnız veri kapsamına bakılarak, kesişim görülmeden yapıldı (marjinal etkisi +12 kural tabanlı AKD'li Y). İ: T ≥ başlangıç.",
+  "akd": "G: B06 G birleşimi birebir: b16.akd_yukle(b16.akd_json_dosyalari(DONDUR = 20261216, RAW), AKD_CSV) (aynı (gün, hisse) birden çok JSON'da → dosya adı sırasında son dosya; JSON'da olmayan (gün, hisse) → akd_geri_2511.csv); olcu_b06.akd_yapisi; veri mührü B06 ile aynı iki değer. NOKTA-ZAMAN DEĞİL (K3). İ: T günü ve plasebo günleri YALNIZ dosya tarihi = gün olan JSON'dan (olcu_b06.T_surumu); yoksa o gün dışarıda (akd_gec sayılır).",
+  "takvim_akd": "CAL = olcu_b06.akd_yapisi()['cal'] (G: 552 gün, 2024-10-07 → 2026-12-16); İ CAL = G CAL + 16.12 sonrası XU030 işlem günleri (B06 İ kuralı). Plasebo penceresi ve ±2 tampon bu CAL'da sayılır.",
+  "sira": "B06 ile aynı: net_lot > 0, (−net_lot, kod); ilk 5.",
+  "kap_y": "Detay tabloları: KAP_LINK sayfası → detay_ayikla → tablo_y (metrik.Y). Kaynak dosyası puanlayıcı öncesi: veri/b07_detay_G.json (veri_plani 3).",
+  "plasebo": "bilinen_gun(h) = KAP liste kapsamı (2024-09-01 → 2026-07-04 ve 2026-10-21 → 2026-12-16, boşluk dolarsa birleşik kapsam) ∪ h'nin bir programının kümülatif tablosundaki ilk ve son işlem tarihi arası (program açıkken tablo h'nin tüm alımlarını listeler → Y = 0 bilinir).",
+  "nokta_zaman": "ikincil 5: T ve plasebo günleri için yalnız dosya tarihi = gün JSON (T_surumu); G'de AKD günlerinin %7,4'ü (712/9.594; 2026-10 → 12)."
+ },
+ "lot_birimi": {
+  "kap_alan": "detay_ayikla 'satirlar[].nominal' = 'Geri Alım İşlemlerinin Detayları' tablosunda İşlem Tarihi'nden sonraki ilk sayı sütunu. Ek Açıklamalar birimi 'TL nominal tutarlı' diye yazıyor: TRALT bildirim 1685434 (21.10.2026): ek '2.487.148 TL nominal tutarlı', tablo nominal 2487148.0.",
+  "ornek_deger": {
+   "TRALT 2026-10-21": 2487148.0,
+   "TCELL 2026-10-23": 3201696.0,
+   "TTKOM 2026-12-03": 443000.0,
+   "EKGYO 2026-12-04": 1627844.0
+  },
+  "kap_ici_denetim": "37 tablolu bildirimin ek metninde 'adet' geçen 10'unun 10'unda ek adet = tablo nominal (TCELL 5, TTKOM 4, EKGYO 1) → bu üç hissede nominal TL = pay adedi (pay itibari değeri 1 TL). 1.094 tablo satırının 0'ı kesirli. v3: aynı 10/10 kg.birim_denetim ile test edildi (tests/test_kap_geri_alim.py::test_ek_adet_tablo_toplami_detay_ornek_10_10; detay_ornek v2 ayrıştırıcısıyla, tekilleştirmeli üretildi).",
+  "denetlenemeyen": "GUBRF, GARAN, VAKBN, BIMAS, SASA, THYAO, KRDMD, SAHOL, PGSUS, TRALT: ek metninde adet yok (baktım: 37 tablo); itibari değer bu oturumda KAP'tan teyit edilmedi (istek yok) → ikincil 6.",
+  "akd_alan": "AKD net_lot (JSON gunler[gün] = [KOD, net_lot, maliyet, işlem_lot, işlem_TL]; CSV net_lot). BIST'te 1 lot = 1 pay varsayımı 🟡 (bu oturumda kaynakla teyit edilmedi).",
+  "kesisim": "Q hiçbir Y gününde AKD lotu ile karşılaştırılmadı.",
+  "c_TL_teyidi": "(c) Ek Açıklamalar toplam TL veriyorsa oran = TL / Σ(nominal × fiyat) (son tablo günü satırları) ∈ [0,99; 1,01] → itibari 1 TL teyitli (kg.birim_denetim; örnek TCELL 23.10.2026: 277.731.356 / (3.201.696 × 86,75) = 0,9999). Fiyatı eksik satır varsa oran yok (teyitsiz)."
+ },
+ "ikincil": {
+  "not": "ÖNCEDEN YAZILI ikinciller; hüküm yok.",
+  "1_kurum_tutarliligi": "İsabet günü ≥ 3 olan hissede b̂'nin mod payı (mod kurum isabetlerinin kaçında) → canlı gün içi 'olası geri alım kurumu' aday listesi (keşif). Kullanılırsa ayrı ön kayıt; İ'de PPV ile sınanır.",
+  "2_v1_kayit": "v1 (B) grup listesi aritmetiği kayıt: b* ilk-5 sıklığı 1.013/2.843 KAP kapsamlı AKD günü, AKD'li Y 34 → PPV ≤ 0,034 (G1 0,025, G2 0,044, son 60 gün 0,134) → grup etiketi açılmaz. v1 (A) öğrenilmiş yol ikincile düştü: G1'de öğrenilebilir yalnız GUBRF (19) ve VAKBN (13), G2 test Y 16 (boşluk dolu kestirim 23,7) < 30.",
+  "3_B06_kirlenme": "veri/b06_G.json (YALNIZ puanlayıcı koşusunda) dosyasından YALNIZ (h, T, yeni oyuncu kurumu) alanları okunur; getiri / fiyat alanları OKUNMAZ (alan süzgeci; okunan anahtar listesi rapora yazılır). Bayraklı olaylardan kaçının (h, T)'si Y günü ve b̂ = o olayın yeni oyuncusu: sayı ve pay (olgu; B06 hükmünü değiştirmez).",
+  "4_Q_payi": "Q payı tercilleri × isabet: Q / Σ(ilk-5 net lot) (her kaynakta), Q / (Σ|net|/2), JSON günlerinde Q / (Σ işlem_lot/2) (hacim). 'İlk-5 brüt alım lotu' AKD'de yok (CSV yalnız net_lot) → yerine Σ ilk-5 net lot.",
+  "5_nokta_zaman": "Nokta-zaman alt küme: p_Y, p_P, D, Wilson (T ve plasebo AKD'si dosya tarihi = gün JSON).",
+  "6_lot_birimi": "Puanlayıcı birincilden ÖNCE (kg.birim_denetim + AKD hacmi): (a) KAP-içi: G detaylarında ek metni 'adet' veriyorsa = son tablo günü Σ nominal mı (hisse başı); (b) JSON günlerinde Q_T ≤ Σ işlem_lot/2 — (b) YALNIZ fazla büyük Q'yu yakalar (itibari > 1 TL); itibari < 1 TL (Q küçük çıkar) durumunu yakalayamaz; (c) lot_birimi.c_TL_teyidi. (b) tutmayan hisse birim şüphelisi: G'den çıkarılır, raporlanır (ilk-5'e bakılmadan karar). (a) ya da (c) ile teyit edilemeyen hisseler 'birim_teyitsiz' alt grubunda ayrıca raporlanır (n, p_Y, p_P, D; hüküm yok).",
+  "7_hacim_esli": "Plasebo günleri Σ|net_lot|/2 değeri Y gününün [0,5; 2] katı (sınırlar dahil) olan günlerle sınırlanır (kg.hacim_esli; Y gününün değeri yoksa o Y günü bu satırdan düşer); p_P, D ve küme permütasyon p raporlanır; hüküm yok. Gerekçe: Y günleri satış baskısı / hacim günleri olabilir; plasebo hacimle eşlenmediğinden ilk-5 net lot dağılımı farkı p_P'yi kaydırabilir."
+ },
+ "eylem": {
+  "KABUL": "Akşam (KAP bildirimi + akşam AKD sonrası) KAP'ın teyit ettiği (h, T)'de b̂ varsa AKD30 kurum satırında nötr 'geri alım (KAP lot eşleşmesi)' etiketi; B06/B16/kurum_profil olay listelerinde bu satırlar ayrı sayılır. Suçlama dili yok.",
+  "RED": "Kurum düzeyi etiket açılmaz; yalnız hisse düzeyi 'bugün şirket Q lot geri aldı (KAP)' bağlam satırı.",
+  "BELIRSIZ": "RED ile aynı (yalnız hisse düzeyi bağlam satırı); İ-60 bakışında yeniden okunur."
+ },
+ "bakislar": [
+  20,
+  60
+ ],
+ "bakis_G": "G tek koşu (mühür + veri_plani 1-4 + G ön kapısı 0 sonrası). İ bakışları = İ uygun Y günü (nokta-zaman AKD + uyarlanan pencerede ≥ 10 plasebo günü) sayısı 20 / 60. İ plasebo günü başlangıçtan ÖNCE olabilir; nokta-zaman JSON'u (dosya tarihi = gün) olmak şartıyla, aynı tampon, aynı dış günler ve bilinen süzgeciyle. Uyarlanan pencere en çok ±90 AKD günü ileri uzandığından İ koşusu kesimden 90 CAL günü + 1 gün sonra (v2: 30 + 1). Y detayı koşu günü TEK çekimle alınır (tablo kümülatif; detay-G --devam ile yalnız yeni bildirimler); gecelik çekim YOK; Bilal onayı bakış başına bir kez.",
+ "I_takvim_tahmini": {
+  "yontem": "olcu_b06.bakis_tahmin(0, oran, '2026-12-17', CAL + b16.ongoru_takvim) kesim; koşu = ileri(kesim, 91) (v3; v2: 31). Eleme yok.",
+  "oran_nokta_zaman": 1.154,
+  "oran_kaynak": "son 60 CAL günündeki 39 KAP kapsamlı günde nokta-zaman AKD'li Y 45 → 45/39 (fizibilite sayim.json toplam.son60)",
+  "I_20": {
+   "gun": 18,
+   "kesim": "2027-01-13",
+   "kosu_tarihi": "2027-05-31"
+  },
+  "I_60": {
+   "gun": 53,
+   "kesim": "2027-03-03",
+   "kosu_tarihi": "2027-07-20"
+  },
+  "duyarlilik": "G birleşimi oranı 1.513: İ-20 kesim 2027-01-07 / koşu 2027-05-25; İ-60 kesim 2027-02-12 / koşu 2027-06-30. Süzgeçli oran 0.715 (= 45/39 × 62/100, G marjinalinin uyarlanan-pencere düşmesi): İ-20 kesim 2027-01-27 / koşu 2027-06-14; İ-60 kesim 2027-04-20 / koşu 2027-09-02.",
+  "not": "🔴 Ana oran tahmini ≥ 10 plasebo süzgecini İÇERMEZ (uyarlanan pencere G marjinalinde 100 → 62; yoğun programlarda İ gecikir) → duyarlılıktaki süzgeçli satır daha gerçekçi alt hız. 🔴 TAHMİN: geri alım dalgası (GARAN, GUBRF, TTKOM, PGSUS programları) sürerse; programlar biterse uzar. İ'de gecelik detay çekimi yok (bakis_G); detay gecikirse yayım-saati kuralı (T_esle) yedeği AYRI satır, birincile girmez."
+ },
+ "veri_plani": {
+  "durum": "Bu taslakta KAP'a istek ATILMADI. 1-3 Bilal onayı bekliyor (429 sonrası devam isteği izin sistemince reddedildi); onaysız koşulmaz.",
+  "1_bosluk": "KAP liste boşluğu doldurma: python araclar/kap_geri_alim.py cek --bas 2026-07-05 --bit 2026-10-20 --ekle",
+  "2_butunluk": "Aylar SABİT: 2025-03 ve 2026-08 (kg.DOGRULA_AYLAR). Komut: python araclar/kap_geri_alim.py dogrula --ay <ay> → veri/b07_dogrula_<ay>.json (listeler kesilmeden + n_ sayıları + karar). Kural (kg.butunluk_karari): fark = |yalniz_gun_gun| + |yalniz_haftalik|, TÜM kodlar; durdu ya da kesik dolu → test eksik. fark > 0 ya da eksik → puanlayıcı çıkış kodu 3, G sonucu yazılmaz (kg.g_on_kapi). Fark > 0 ise çare: G'nin tamamı gün gün, sınıfsız yeniden çekilir, test tekrarlanır.",
+  "3_detay": "python araclar/kap_geri_alim.py detay-G [--devam] → veri/b07_detay_G.json (kg.detay_G_cek: b07_kap_geri_alim.json'daki TÜM EVREN geri alım bildirimleri, no sırası, istek arası BEKLE 1,2 sn, 403/429/5xx'te bir kez 60 sn bekle, ikincisinde dur → meta.durdu; --devam ok / tablo_yok kayıtlarını yeniden çekmez). TÜMÜ çekilir: Y için program başına son bildirim yeterli olsa da tablo farkı denetimi (tablo_y.fark) ve tablosuz/program-ilk denetimi ara bildirimleri ister (hakem R6 + mimarın notu kararı). tablo_y raporu tablosuz_liste (program_ilk ile) ve cozulemedi_liste verir; cozulemedi > 0 → G koşmaz (önce --devam ile yeniden çekilir). detay-G eksikse (durdu dolu ya da cekilen ≠ hedef) G koşmaz. 17.12 v3: TANIMLI ve sahte sayfa işleviyle test edildi; ÇALIŞTIRILMADI (KAP isteği Bilal onayı bekliyor).",
+  "4_muhur": "Kart ŞİMDİ AKD iki değer + kod_sha ile mühürlenir (veri_muhru). KAP dosyaları (boşluk dolumu sonrası b07_kap_geri_alim.json, b07_detay_G.json, b07_dogrula_2025-03.json, b07_dogrula_2026-08.json = kg.veri_eki_dosyalari()) veri_plani 1-3 bitince ON_KAYIT_MUHUR.txt'ye ayrı 'B07 veri eki' satırlarıyla mühürlenir; biçim '<zaman +0300> | <mutlak yol> | <sha256> | B07 veri eki' (aynı yol için son satır geçerli). Puanlayıcı bu satırlar yoksa ya da sha farklıysa G koşmaz (kg.veri_eki_dogrula → kg.g_on_kapi çıkış 3). Veri eki JSON'ları üst düzey sözlüktür, 'tur' alanı yoktur (aile sayımı kuralı onları kart saymaz).",
+  "program_sayimi": {
+   "EVREN_bildirim_tum": 205,
+   "EVREN_bildirim_2024-12-31_2026-12-16": 165,
+   "kestirilen_program": 33,
+   "hisse": {
+    "TRALT": 4,
+    "BIMAS": 4,
+    "THYAO": 3,
+    "GUBRF": 3,
+    "TCELL": 3,
+    "KRDMD": 2,
+    "SISE": 2,
+    "VAKBN": 2,
+    "SASA": 2,
+    "EKGYO": 2,
+    "SAHOL": 2,
+    "EREGL": 1,
+    "GARAN": 1,
+    "PGSUS": 1,
+    "TTKOM": 1
+   },
+   "tanim": "KESTİRİM (yalnız bildirim listesi marjinali): aynı hissede ardışık bildirimler arası > 60 takvim günü → yeni program. Liste boşluğu programları yapay böler (TRALT: 29.06 kararlı program listede 2026-06-29 → 07-03 ve 10-21 → 10-22 iki blok; 21.10 tablosu Temmuz-Ekim işlemlerini içeriyor) → 33 üst kestirim; kesin sayı tablolardan."
+  },
+  "bosluk_etkisi": "Boşluğun iki yanında bildirimi olan (tablo boşluk günlerini kısmen kapatabilir): KRDMD, TRALT, GUBRF, TCELL, EKGYO, SAHOL. Boşluktan hemen önce son bildirimi olan, sonrası yok: BIMAS (son 2026-07-03) → program boşlukta sürdüyse o günler eksik.",
+  "bosluk_varsayimi": "🔴 Tamamen boşlukta başlayıp biten programlar eksik kalır → n düşer. VARSAYIM: eksiklik KAP çekim kesintisinden doğar, kurum davranışından ve isabetten bağımsızdır → p_Y'yi yanlılamaz. Kırılabileceği yer: boşluk ayları (Temmuz-Ekim 2026) farklı bir piyasa/aracı kurum düzenine sahipse p_Y o dönemi temsil etmez."
+ },
+ "riskler": [
+  "K1 yayım/işlem günü: v2'de T tablodan; detay örnekleminde tablo son günü = yayım kuralı 37/37 (Wilson alt 0,906), geç bildirim 0/36, gerçek çok günlü 1 (PGSUS 04.12, 27.11 işlemini ilk kez bildirdi) → kümülatif tablo G'de yakalar. Kalan risk: İ'de detay tablosu gecikmesi (yedek ayrı satır).",
+  "K2 lot birimi: Q = tablo 'nominal' (TL); 10/10 ek-adet eşitliği yalnız TCELL/TTKOM/EKGYO'da; ağırlıklı hisseler (GUBRF, GARAN, VAKBN) denetlenemedi; AKD lot = pay 🟡 → ikincil 6, birim şüphelisi hisse çıkarılır.",
+  "K3 AKD revizyonu / G birleşimi: G nokta-zaman değil (dosya tarihi = T JSON yalnız AKD günlerinin %7,4'ü); B06 hakem ölçümü: çok dosyalı (gün, hisse)'lerin 3/1.056'sında ilk-5 kümesi farklı → ikincil 5.",
+  "K4 KAP bütünlüğü: haftalık-ODA dönemi haftada ~40 bildirim, yerel günlük arşiv ~180 → gerçek dalga mı eksik çekim mi ayrıştırılamadı; veri_plani 2 (fark > 0 → G koşmaz).",
+  "K11 n: kural tabanlı AKD'li Y 100; ±30 + ≥ 10 plasebo kuralıyla 57 (GARAN 0), uyarlanan pencereyle 62 (GARAN 2; üst sınır 98), nokta-zaman 38; tablo-kural farkı n'i değiştirir; n < 30 → BELİRSİZ. Güç (küme içi ilişkili): gerçek p_Y 0,65'te P(KABUL) 0,31-0,67, 0,75'te 0,62-0,99 (rho'ya göre).",
+  "K12 eşleşme penceresi [0,8; 2,0] tek seçim, TARANMAZ (duyarlılık analizi yok; başka pencereyle hüküm verilmez).",
+  "K13 kümelenme: 100 Y günü 19 küme (ilk 3 = %54); uyarlanan + bilinen 62 günde 18 küme, GUBRF 23 (%37,1), VAKBN 13. Kapı küme düzeyinde (permütasyon + bootstrap + K ≥ 8), hisse-eşit ≥ 3 Y günlü hisselerde (≥ 4 hisse), en büyük hisse hariç koşulsuz.",
+  "K14 bölünmüş yürütme (iki kurum ya da banka kodu) → tek kurum net lotu < 0,8·Q → isabet düşer; yanlı değil (muhafazakâr), plasebo etkilenmez.",
+  "K15 virman/blok aynı gün: büyük net lot şans eşleşmesi üretir → plasebo aynı hissenin günlerinde, aynı Q ile kontrol eder.",
+  "K16 plasebo kirlenmesi: plasebo günü bilinmeyen gerçek geri alım günü olabilir → p_P şişer, D küçülür (muhafazakâr); bilinen_gun süzgeci azaltır. v3: tablosuz/çözülemeyen dahil TÜM bildirimlerin T_esle günü ±2 plasebodan çıkar (R9).",
+  "K17 permütasyon çarpıklığı: H0'da d_i çarpık (nadir +1) → işaret çevirme sağ kuyrukta hafif liberal olabilir; KABUL ayrıca D ≥ 0,25 ve Wilson alt ≥ 0,50 istediğinden p kapısı tek başına hüküm vermez.",
+  "K18 eşleşme ≠ kimlik: isabet 'bir kurumun net lotu Q ile uyumlu' demektir, kurumun şirket adına aldığını kanıtlamaz; KAP formunda aracı kurum alanı yok (40 detay sayfasında baktım) → etiket dili 'KAP lot eşleşmesi', suçlama yok.",
+  "K19 Q büyüklüğü: Q çok küçükse (örneklem: GUBRF satır min 20, medyan 5.000; GARAN medyan 2.159.499) ilk-5'e giremez → isabetsiz; plasebo aynı Q'yu kullandığından D adil kalır; ikincil 4.",
+  "K20 G penceresi B06'dan geniş (2024-10-07 → 2026-12-16): kesişim görülmeden, yalnız veri kapsamıyla seçildi; marjinal etkisi +12 kural tabanlı AKD'li Y.",
+  "K21 hacim: Y günleri satış baskısı / hacim günleri olabilir, plasebo hacimle eşlenmez → p_P kayabilir; ikincil 7 (hacim eşli) ölçer, hüküm vermez.",
+  "K22 ayrıştırıcı: fiyat sütunu konumu ve sayfadaki ikinci başlık kopyası gerçek HTML'de sınanmadı (yerel ham HTML yok); Q bundan etkilenmez, detay-G sonrası fiyat_ofset / kopya_ayni / esit_satir sayıları raporlanır.",
+  "K23 uyarlanan pencere: ±60/±90 plasebo günleri T'den uzak, dönem farkı (rejim, kurum payı) taşıyabilir → kullanılan pencere dağılımı ve w = 30 alt kümesi bilgi satırı."
+ ],
+ "otopsi_plani": "İsabetli / isabetsiz Y günleri ayrı; ortak özellik: Q payı (ikincil 4 tercilleri), hisse, program (karar tarihi), b̂ türü (yabancı / yerli / grup kurumu; v1 grup listesi yalnız etiket olarak), b̂ sırası (1-5), |net − Q|/Q, gün tipi (arife, endeks, MSCI, ay sonu), AKD kaynağı (CSV / JSON / nokta-zaman), tablo farkı olan (h, T). İsabetsizlerde: ilk-5'te Q'ya en yakın kurumun net/Q oranı (0,5-0,8 ya da 2-3 bandı = bölünmüş yürütme / karşı müşteri satışı izi). Plasebo isabetlerinin kaynağı: hangi kurumlar şansla eşleşiyor (kurum başı plasebo isabet sıklığı), hangi Q bandında. Tekrar riski: hangi hisse/kurum tipinde etiket yanıltır. v3: kullanılan plasebo penceresi (30/60/90), küme (karar tarihi), birim_teyitsiz alt grubu, hacim eşli fark.",
+ "kaynak": "C:/dev/_notlar/akd30/uygulama_O28/b07/: fizibilite.md + sayim.json + detay_ornek.json + kart_v2_notu.md + kart_v3_notu.md + hakem_b07.md + b07_v2_sayim.py/.json (scratch'ten taşındı, :64 akd_yukle argümanı düzeltildi, JSON'u 7/7 anahtar birebir yeniden üretir) + b07_v3_sayim.py/.json (R2 marjinal, R15 takvim, R16 güç) + b07_kart_v1.py (v1 üreticisi; artık kart_v1_cikti.json'a yazar, onkayit kartını ezmez); araclar/kap_geri_alim.py (tablo_y, isabet, plasebo_gunleri, plasebo_uyarlanan, plasebo_dis_gunleri, kume_ata, kume_permutasyon, kume_bootstrap_alt, hisse_esit, en_buyuk_haric, kapi_hukum, nihai_etiket, birim_denetim, hacim_esli, butunluk_karari, veri_eki_dogrula, g_on_kapi, detay_G_cek, wilson, isaret_permutasyon) + tests/test_kap_geri_alim.py (33); araclar/olcu_b06.py (akd_yapisi, T_surumu, bakis_tahmin; import, değiştirilmez); onkayit/AKD30-B06-YENIOYUNCU-1712.json.",
+ "geriye_donuk": true,
+ "post_hoc": false,
+ "deneme_notu": "v1 → v2 (17.12): v1 birincili '(B) grup kurumu b*(h) ilk-5'te → o gün geri alım var (PPV)' idi. Fizibilitede yalnız marjinallerle (L marjinali Y'ye bakmadan, Y marjinali L'ye bakmadan) PPV ≤ #Y/#L = 34/1.013 = 0,034 çıktı → KABUL olanaksız, RED aritmetikle önceden belirli; test bilgi taşımıyordu. Yön çevrildi: v2 KAP'ın teyit ettiği geri alım gününden başlar ve geri alım lotunu taşıyan kurumu ilk-5'te lot eşleşmesiyle arar; kontrol aynı hissenin geri alımsız günleri (eşli plasebo, aynı Q). (A) öğrenilmiş yol n yüzünden ikincil kalır (ikincil 2). BEYAN: KAP Y × AKD ilk-5 kesişimi (lot eşleşmesi, isabet, plasebo isabeti) HİÇBİR AŞAMADA hesaplanmadı — ne v1 fizibilitesinde ne v2 yazımında ne 37 detay örneğinde; v2'de yapılan sayımlar: KAP bildirim listesi marjinali (hisse/program), kural tabanlı Y günlerinde 'AKD var mı' (ilk-5'e bakmadan), KAP-içi birim denetimi (ek metni ↔ tablo), sentetik güç, takvim tahmini. Fiyat/getiri okunmadı. v2 → v3 (17.12): taze hakem REVISE, 16 madde uygulandı (kart_v3_notu.md). BEYAN sürer: v3 yazımında da kesişim hesaplanmadı; yapılanlar: kural tabanlı Y × AKD var × bilinen süzgeci ile plasebo günü SAYISI (uyarlanan pencere), küme yapısı (> 60 gün boşluk), sentetik güç, takvim tahmini, KAP-içi ek ↔ tablo testi. İlk-5 / net lot / isabet okunmadı; fiyat yok; KAP isteği yok.",
+ "veri_muhru": {
+  "akd_geri_2511.csv": "d4b9c5ae0c95ab4e1f68d5d80cd8bb25809371b6400074b76a80ef94a3c990e8",
+  "akd_json_manifest": "f9971c2a2e8efbdb09d6e5f20add579279922e964f07f32860011ac1f5fb2132",
+  "akd_json_dosya": 892,
+  "akd_tanim": "olcu_b06.veri_muhru() (B06 ile aynı yol ve değer)",
+  "kod": "C:/dev/akd30/araclar/kap_geri_alim.py",
+  "kod_sha": "0d6b3b4c70e80aa6b891708402c593a274e403c59e3afab76ffb124d32b73d1d",
+  "bilgi_KAP_taslak": {
+   "b07_kap_geri_alim.json": "b0432ea1f566bec8051fcec373a7be547116fe7bd390c06addbdf67a9899eb5e (BİLGİ; boşluk dolumuyla değişecek)",
+   "detay_ornek.json": "5cdfc2e68fd1723cd49570e844443b2b1a1293bd5fae8d42db3ab45dca3474f2 (BİLGİ)",
+   "b07_detay_G.json": "henüz yok (veri_plani 3)"
+  },
+  "kural": "Kart mührü = AKD iki değer + kod_sha (kap_geri_alim.py, testler 33 geçti). KAP sha'ları yalnız BİLGİ (taslak); KAP verisi veri_plani.4_muhur'daki 'B07 veri eki' satırlarıyla ayrıca mühürlenir. Puanlayıcı G'den önce AKD iki değeri (olcu_b06.veri_muhru), kod_sha'yı ve veri eki satırlarını doğrular; biri farklıysa ya da eksikse G koşmaz (çıkış 3)."
+ },
+ "v1_ozet": "surum 1 (17.12, taslak): birincil (B) a priori grup listesi (12 hisse: ISCTR/SISE→IYM, KCHOL/TUPRS/FROTO/TOASO/YKBNK→YKR, SAHOL/AKBNK→AKM, GARAN→GRM, VAKBN→VKY, EREGL→OYA), kapı PPV Wilson alt ≥ 0,50 VE lift_alt ≥ 3. Marjinal aritmetikle RED'e kilitli olduğu için bırakıldı (deneme_notu).",
+ "acik_noktalar": [
+  "veri_plani 1-3 Bilal onayı (KAP istekleri); sonra 'B07 veri eki' mühür satırları (şef).",
+  "Lot birimi: ağırlıklı hisselerde (GUBRF, GARAN, VAKBN) itibari değer teyidi ikincil 6 (a)/(c) ile puanlayıcıda.",
+  "Puanlayıcı (olcu_b07) mühürden sonra yazılır: kg.g_on_kapi, kg.kapi_hukum, kg.nihai_etiket'i çağırır."
+ ],
+ "hakem": {
+  "hukum": "REVISE",
+  "madde": 16,
+  "rapor": "C:/dev/_notlar/akd30/uygulama_O28/b07/hakem_b07.md",
+  "tarih": "2026-12-17",
+  "uygulama": "16/16 (C:/dev/_notlar/akd30/uygulama_O28/b07/kart_v3_notu.md)",
+  "sef_kararlari": {
+   "R1": "aynen: küme (h, YK karar tarihi) / > 60 gün; küme işaret çevirme 10.000, tohum 1712; KABUL ek şartı bootstrap %2,5 ≥ 0,50 VE K ≥ 8",
+   "R2": "seçenek (i) uyarlanan pencere ±30/±60/±90 AKD günü, < 10 → düşer, pencere kaydedilir; seçim yalnız hakem marjinaline bakılarak",
+   "R8": "kapı hissesi uygun Y ≥ 3, en az 4 hisse yoksa KABUL → BELİRSİZ; en büyük hariç satırı koşulsuz; hariç p_Y nokta < 0,50 → KABUL → BELİRSİZ; hariç D bilgi"
+  }
+ }
+}
