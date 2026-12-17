@@ -1,0 +1,137 @@
+"""17.12.2026: B06/B16 OLGU satırları (araclar/akd30_olgu.py), YALNIZ sentetik veri. Olgu = kart tanımı, getiri yok."""
+import json
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+ARACLAR = Path(__file__).resolve().parents[1] / "araclar"
+sys.path.insert(0, str(ARACLAR))
+
+import akd30_olgu as O  # noqa: E402
+
+EV = ("AEFES", "AKBNK")
+BAZ = [("K1", 500.0, 2000.0), ("K2", 400.0, 2000.0), ("K3", 300.0, 2000.0), ("K4", 200.0, 2000.0), ("K5", 100.0, 2000.0),
+       ("S", -1500.0, 2000.0)]
+
+
+def takvim_yap(n=80, bas=date(2026, 9, 1)):
+    out, d = [], bas
+    while len(out) < n:
+        if d.weekday() < 5:
+            out.append(d.isoformat())
+        d += timedelta(days=1)
+    return out
+
+
+def akd_yap(tk):
+    return {(d, h): list(BAZ) for d in tk for h in EV}
+
+
+# ------------------------------------------------------------------ B06 yeni oyuncu
+def test_yeni_oyuncu_sira_3_ve_ilk_kez():
+    tk = takvim_yap()
+    akd = akd_yap(tk)
+    T = tk[70]
+    akd[(T, "AEFES")] = [("YENI", 450.0, 2000.0)] + list(BAZ)        # 2. sıra, 60 günde hiç ilk 5'te yok
+    r = O.yeni_oyuncu(akd, [T], EV)
+    assert len(r) == 1 and r[0]["hisse"] == "AEFES" and r[0]["tur"] == "yeni_oyuncu"
+    assert r[0]["kurum"] == ["YENI"] and r[0]["sira"] == [2]
+    assert r[0]["metin"].startswith("Yeni oyuncu · ")
+    assert "sinyal değil" in r[0]["aciklama"] and "getiri iddiası yok" in r[0]["aciklama"]
+
+
+def test_yeni_oyuncu_sira_4_olgu_degil():
+    tk = takvim_yap()
+    akd = akd_yap(tk)
+    T = tk[70]
+    akd[(T, "AEFES")] = [("YENI", 250.0, 2000.0)] + list(BAZ)        # 4. sıra: kartta bayrak değil (A)
+    assert O.yeni_oyuncu(akd, [T], EV) == []
+
+
+def test_yeni_oyuncu_60_gun_icinde_ilk5_olmus_kurum_yeni_degil():
+    tk = takvim_yap()
+    akd = akd_yap(tk)
+    T = tk[70]
+    akd[(tk[20], "AEFES")] = [("ESKI", 900.0, 2000.0)] + list(BAZ)   # T−50: ilk 5'te idi
+    akd[(T, "AEFES")] = [("ESKI", 900.0, 2000.0)] + list(BAZ)
+    assert O.yeni_oyuncu(akd, [T], EV) == []
+
+
+def test_yeni_oyuncu_isinma_yok():
+    tk = takvim_yap(n=40)                                             # 60 günlük geriye bakış dolmadı
+    akd = akd_yap(tk)
+    T = tk[-1]
+    akd[(T, "AEFES")] = [("YENI", 900.0, 2000.0)] + list(BAZ)
+    assert O.yeni_oyuncu(akd, [T], EV) == []
+
+
+def test_endeks_gunu_notu():
+    tk = takvim_yap(n=90, bas=date(2026, 9, 1))
+    akd = akd_yap(tk)
+    T = tk[70]
+    O.b06.ENDEKS_I = O.b06.ENDEKS_I | {T}
+    try:
+        akd[(T, "AKBNK")] = [("YENI", 900.0, 2000.0)] + list(BAZ)
+        r = O.yeni_oyuncu(akd, [T], EV)
+        assert len(r) == 1 and "endeks dengeleme" in r[0]["aciklama"]
+    finally:
+        O.b06.ENDEKS_I = O.b06.ENDEKS_I - {T}
+
+
+# ------------------------------------------------------------------ B16 takas teyidi
+def gecmis_yaz(kl: Path, h: str, dosya_tarih: str, tarihler: list[str], bakiye: dict[str, list[int]]):
+    """gecmis JSON: tarihler yeniden eskiye 'YYYYMMDD'; kurum dizisi ilk değer en yeni bakiye, sonrakiler geriye fark (base36)."""
+    def b36(v: int) -> str:
+        s, n = "", abs(v)
+        while True:
+            n, r = divmod(n, 36)
+            s = "0123456789abcdefghijklmnopqrstuvwxyz"[r] + s
+            if n == 0:
+                break
+        return ("-" if v < 0 else "") + s
+    kur = {}
+    for k, b in bakiye.items():                                       # b: tarihler sırasında bakiye
+        fark = [b[0]] + [b[i] - b[i - 1] for i in range(1, len(b))]
+        kur[k] = ",".join(b36(x) for x in fark)
+    (kl / "gecmis").mkdir(parents=True, exist_ok=True)
+    (kl / "gecmis" / f"{h}_gecmis_{dosya_tarih.replace('-', '')}.json").write_text(
+        json.dumps({"tarihler": ",".join(t.replace("-", "") for t in tarihler), "kurumlar": kur}), encoding="utf-8")
+
+
+def test_takas_teyitli_ve_teyitsiz(tmp_path):
+    tk = takvim_yap(n=20, bas=date(2026, 12, 1))
+    T, T1, T2 = tk[5], tk[6], tk[7]
+    akd = {(T, "AEFES"): [("MLB", 1000.0, 5000.0), ("XX", -1000.0, 5000.0)],
+           (T, "AKBNK"): [("MLB", 1000.0, 5000.0), ("XX", -1000.0, 5000.0)]}
+    tar = [T2, T1, T]                                                  # yeniden eskiye
+    gecmis_yaz(tmp_path, "AEFES", T2, tar, {"MLB": [10800, 10000, 9000]})   # Δ(T+2) = +800 → %80 teyitli
+    gecmis_yaz(tmp_path, "AKBNK", T2, tar, {"MLB": [10100, 10000, 9000]})   # Δ = +100 → %10 teyitsiz
+    gidx = O.gecmis_indeks(EV, tmp_path)
+    r = O.takas_teyidi(akd, [T], EV, tk, gidx, bugun=tk[-1], raw=tmp_path)
+    by = {x["hisse"]: x for x in r}
+    assert by["AEFES"]["teyit"] is True and abs(by["AEFES"]["oran"] - 0.8) < 1e-9 and by["AEFES"]["kaynak"] == "a"
+    assert by["AKBNK"]["teyit"] is False and by["AKBNK"]["metin"].startswith("Takas teyitsiz · ")
+    assert all("getiri iddiası yok" in x["aciklama"] for x in r)
+
+
+def test_takas_yb_disi_ve_bekleyen_yazilmaz(tmp_path):
+    tk = takvim_yap(n=20, bas=date(2026, 12, 1))
+    T = tk[5]
+    akd = {(T, "AEFES"): [("ZZZ", 1000.0, 5000.0), ("XX", -1000.0, 5000.0)],      # YB değil
+           (T, "AKBNK"): [("MLB", 1000.0, 5000.0), ("XX", -1000.0, 5000.0)]}      # YB ama T+2 takası yok
+    gidx = O.gecmis_indeks(EV, tmp_path)
+    assert O.takas_teyidi(akd, [T], EV, tk, gidx, bugun=tk[6], raw=tmp_path) == []   # bekliyor → satır yok
+
+
+def test_takas_esitlikte_yazilmaz(tmp_path):
+    tk = takvim_yap(n=20, bas=date(2026, 12, 1))
+    T, T1, T2 = tk[5], tk[6], tk[7]
+    akd = {(T, "AEFES"): [("MLB", 1000.0, 5000.0), ("GRM", 1000.0, 5000.0), ("XX", -2000.0, 5000.0)]}
+    gecmis_yaz(tmp_path, "AEFES", T2, [T2, T1, T], {"MLB": [10800, 10000, 9000], "GRM": [10800, 10000, 9000]})
+    assert O.takas_teyidi(akd, [T], EV, tk, O.gecmis_indeks(EV, tmp_path), bugun=tk[-1], raw=tmp_path) == []
+
+
+def test_yuzde_ve_lot_bicimi():
+    assert O._yuzde(0.004) == "%0,4" and O._yuzde(0.72) == "%72" and O._yuzde(-0.2) == "%−20"
+    assert O._lot(1_250_000) == "1,2 mn" or O._lot(1_250_000) == "1,3 mn"
+    assert O._lot(690_000) == "690 bin"

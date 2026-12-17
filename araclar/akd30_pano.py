@@ -206,7 +206,16 @@ def main(n_gun: int = 10) -> None:
                       ("ana_kurum_gun", ana_gun), ("sinyal", sinyal), ("xu030", xu), ("maliyet", maliyet)):
         (CIKTI / f"{ad_}.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(ad_, len(rows))
-    eksik = [(r["hisse"], r["gun"]) for r in ozet if r["veri"] == "yok"]
+    # 17.12 (Bilal: "B16 ve B06 rozetini yalnız olgu yap"): yeni oyuncu + takas teyidi OLGU satırları, sinyal değil
+    # (akd30_olgu.py; sinyal.json'a girmez). Hata pano'yu durdurmaz; eski olgu.json yerinde kalır.
+    try:
+        import akd30_olgu
+        olgu = akd30_olgu.uret(gunler, BIST30, sorted(fiyat["XU030"]))
+        (CIKTI / "olgu.json").write_text(json.dumps(olgu, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("olgu", len(olgu))
+    except Exception as e:  # noqa: BLE001
+        print("olgu HATA", type(e).__name__, str(e)[:200])
+    eksik =[(r["hisse"], r["gun"]) for r in ozet if r["veri"] == "yok"]
     print("gunler", gunler[0], "->", gunler[-1], "| eksik hisse-gun", len(eksik), eksik)
     print("sinyal ozet", [(s["hisse"], s["gun"], s["sinyal"]) for s in sinyal if s["gun"] == gunler[-1]])
 
