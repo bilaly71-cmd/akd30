@@ -41,6 +41,14 @@ NOT_B16 = ("Ön kayıtlı test (B16, 17.12): teyitli ile teyitsiz arasında geti
            "getiri iddiası yok, al-sat kuralı değil.")
 NOT_B18 = ("Ön kayıt açılmadı (B18, 17.12): yeterli ileri veri 2029'dan önce birikmiyor ve rapor sonrası olağan fiyat "
            "hareketinden ayrıştırılamıyor; getiri iddiası yok, al-sat kuralı değil.")
+NOT_B12 = ("Ön kayıtlı test yok (B12, 17.12): bireysel pay değişimi yalnız bağlam; perakende alıcı/satıcı kuralı daha önce "
+           "denendi ve tutmadı (kopya #85 RED); getiri iddiası yok, al-sat kuralı değil.")
+B12_KOK = Path(os.environ.get("AKD30_B12_KOK", str(Path(__file__).resolve().parent.parent / "veri" / "b12_bireysel")))
+B12_PENCERE = 5      # takas günü (5 işlem günü)
+B12_GECMIS = 250     # eşik penceresi: hissenin önceki 250 takas günü (nedensel)
+B12_ASGARI = 200     # eşik için en az gözlem
+B12_DILIM = 0.98     # |Δ5| bu dilimi aşarsa satır (2026: ≈0,28 satır/gün BIST30; %99 → 0,19)
+B12_TABAN = 0.5      # puan; düşük paylı hissede (VAKBN %1,8) mikro gürültü çip olmasın
 B18_KOK = Path(os.environ.get("AKD30_B18_KOK", str(Path(__file__).resolve().parent.parent / "veri" / "b18_anlik")))
 B18_OLUMLU = {"al": "AL", "guclu_al": "güçlü AL", "endeks_ustu": "endeks üstü getiri", "endeks_uzeri": "endeks üstü getiri",
               "ekle": "ekle", "outperform": "endeks üstü getiri"}
@@ -255,6 +263,84 @@ def hedef_dagitim(akd: dict, gunler, hisseler, takvim: list[str], raporlar: list
     return out
 
 
+def b12_seri(kok: Path | None = None) -> dict:
+    """veri/b12_bireysel/seri.csv → {hisse: [(takas tarihi, bireysel oran %)]} (tarih artan). Dosya yoksa {}."""
+    yol = (B12_KOK if kok is None else Path(kok)) / "seri.csv"
+    out: dict = {}
+    if not yol.exists():
+        return out
+    with open(yol, encoding="utf-8") as f:
+        next(f, None)
+        for satir in f:
+            p = satir.strip().split(",")
+            if len(p) == 3:
+                try:
+                    out.setdefault(p[0], []).append((p[1], float(p[2])))
+                except ValueError:
+                    continue
+    for h in out:
+        out[h].sort()
+    return out
+
+
+def _dilim(xs: list[float], q: float) -> float:
+    """Doğrusal aradeğerli yüzdelik (pandas/numpy 'linear' ile aynı)."""
+    s = sorted(xs)
+    k = (len(s) - 1) * q
+    a = int(k)
+    return s[a] if a + 1 >= len(s) else s[a] + (s[a + 1] - s[a]) * (k - a)
+
+
+def _puan(x: float) -> str:
+    return f"{x:+.1f}".replace(".", ",").replace("-", "−")
+
+
+def bireysel_pay(gunler, hisseler, takvim: list[str], seri: dict) -> list[dict]:
+    """B12 olgusu: bireysel takas payının 5 takas günlük değişimi (puan) hissenin önceki 250 günündeki |Δ5| dağılımının
+    %98 dilimini (ve 0,5 puanı) aşarsa, son 5 günde aşmamışsa (ilk geçiş) bir satır. Takas tarihi D = T+2 (ölçüldü 17.12:
+    Δpay ile Citi+Deutsche+fon saklama Δ'sı aynı takas etiketinde ort. korelasyon −0,49, 30/30 negatif) → satır AKD günü
+    T = takvimde D'den 2 işlem günü önce. Fiyat/getiri okumaz."""
+    ix = {d: i for i, d in enumerate(takvim)}
+    gs = set(gunler)
+    out = []
+    for h in hisseler:
+        s = seri.get(h) or []
+        tar = [t for t, _ in s]
+        val = [v for _, v in s]
+        d5 = [None] * len(s)
+        for i in range(B12_PENCERE, len(s)):
+            d5[i] = val[i] - val[i - B12_PENCERE]
+        ust = [False] * len(s)
+        for i in range(len(s)):
+            if d5[i] is None:
+                continue
+            gecmis = [abs(x) for x in d5[max(0, i - B12_GECMIS):i] if x is not None]
+            if len(gecmis) < B12_ASGARI:
+                continue
+            esik = max(_dilim(gecmis, B12_DILIM), B12_TABAN)
+            ust[i] = abs(d5[i]) > esik
+            if not ust[i] or any(ust[max(0, i - B12_PENCERE):i]):
+                continue
+            D = tar[i]
+            if D not in ix or ix[D] < 2:
+                continue
+            T = takvim[ix[D] - 2]
+            if T not in gs:
+                continue
+            D0 = tar[i - B12_PENCERE + 1]
+            Tbas = takvim[ix[D0] - 2] if D0 in ix and ix[D0] >= 2 else None
+            yon = "bireysele" if d5[i] > 0 else "kurumsala (fon, yabancı, blok)"
+            v1 = lambda x: f"{x:.1f}".replace(".", ",")  # noqa: E731
+            ac = (f"{DEGIL} {_gun(Tbas) + '–' if Tbas and Tbas != T else ''}{_gun(T)} işlemleri ({_gun(D)} takası, T+2): "
+                  f"bireysel yatırımcı takas payı %{v1(val[i - B12_PENCERE])} → %{v1(val[i])}, {_puan(d5[i])} puan; lot "
+                  f"{yon} geçti. Bu hissenin önceki {len(gecmis)} takas gününde 5 günlük değişimlerin %{round((1 - B12_DILIM) * 100)}'lik "
+                  f"ucunda (eşik {v1(esik)} puan). Kaynak: Fintables MKK bireysel/kurumsal takas oranı.")
+            out.append({"hisse": h, "gun": T, "tur": "bireysel_pay", "metin": f"Bireysel pay 5g {_puan(d5[i])} puan",
+                        "aciklama": ac + " " + NOT_B12, "takas": D, "once": round(val[i - B12_PENCERE], 2),
+                        "sonra": round(val[i], 2), "delta": round(d5[i], 2), "esik": round(esik, 2)})
+    return out
+
+
 def uret(gunler, hisseler, gercek_takvim, bugun: str | None = None) -> list[dict]:
     """gunler: pano günleri (olgu bu günler için); gercek_takvim: gerçekleşen XU030 işlem günleri (sonrası öngörü)."""
     bugun = bugun or dt.date.today().isoformat()
@@ -267,6 +353,10 @@ def uret(gunler, hisseler, gercek_takvim, bugun: str | None = None) -> list[dict
         out += hedef_dagitim(akd, gunler, hisseler, takvim, b18_raporlar())
     except Exception as e:  # noqa: BLE001
         print("olgu b18 HATA", type(e).__name__, str(e)[:200])
+    try:   # B12 serisi yoksa/bozuksa öbür olgular yine yazılsın
+        out += bireysel_pay(gunler, hisseler, takvim, b12_seri())
+    except Exception as e:  # noqa: BLE001
+        print("olgu b12 HATA", type(e).__name__, str(e)[:200])
     out.sort(key=lambda r: (r["gun"], r["hisse"], r["tur"]))
     return out
 
