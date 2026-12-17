@@ -23,3 +23,5 @@ veri/seans_dogrula.tmp
 # B18 hedef fiyat anlik hatti: gecici/kilit dosyalari (17.12)
 veri/b18_anlik/*.tmp
 veri/b12_bireysel/
+# B20 fon kolu ham MCP cekimi (b20_fon_kolu.py yeniden uretir, 17.12)
+veri/b20/ham_*.json
