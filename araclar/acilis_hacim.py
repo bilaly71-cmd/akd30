@@ -8,6 +8,9 @@ Ne yazar: data/raw/anlik/<GUN>/acilis_hacim.json (fiyat_1dk.json'un yanında), h
   d1_fiyat / d1_lot / d1_tl       : 10:00 mumu = sürekli işlemin ilk dakikası
   gun_lot / gun_tl / n_mum         : günün 1 dk mum toplamı (kapanış seansı dahil)
   a_pay                            : a_tl / gun_tl (açılışın gün hacmindeki payı)
+  k_fiyat / k_lot / k_tl / k_mum   : 18:01-18:07 mum(lar) = kapanış seansı eşleşmesi (16.12: 18:05 TR = 15:05 UTC mumu) (sürüm 2)
+  kf_lot / kf_tl / k_pay           : 18:08-18:10 kapanış fiyatından işlemler · k_tl / gun_tl
+Yarım günde (arife) kapanış seansı 12:30'da: k_* boş kalır (None), hesap o ayağı "kayıt yok" sayar.
 Birim: lot = islem_adedi_15_dk_gecikmeli (pay adedi; THYAO 15.12 09:55 = 96.394 lot ≈ 32 M TL), tl = hacim_15_dk_gecikmeli.
 "tam": hacim sütunları 15 dk gecikmeli; gün 18:30'dan önce çekildiyse gün toplamı eksik olabilir → tam=false, sonraki koşu tazeler.
 
@@ -17,7 +20,8 @@ Kaynak: Fintables MCP doğrudan uç (C:/dev/PORTAL/bulten/v11/fintables_dogrudan
 Elle:  python C:/dev/akd30/araclar/acilis_hacim.py            (eksik günleri doldur)
        python C:/dev/akd30/araclar/acilis_hacim.py --gun 2026-12-16 [--kuru]
        python C:/dev/akd30/araclar/acilis_hacim.py --ozet   (diskteki günlerin dağılımı)
-Geri alma: akd30_gunsonu.tur'daki arka_baslat çağrısını sil; yazılan dosyalar salt veri, hiçbir hesap okumuyor.
+Okuyan (17.12): karne_olcu müzayede ayağı yan tablosu (oku / ayak / sigar / muzayede_kayma); hüküm birimi değişmez.
+Geri alma: akd30_gunsonu.tur'daki arka_baslat çağrısını sil; karne_olcu yan tablosu kayıt yoksa boş kalır.
 """
 from __future__ import annotations
 
@@ -44,6 +48,9 @@ BUGUN_EN_ERKEN = dt.time(10, 20)   # 09:55 mumu 15 dk gecikmeli hacimle 10:10'da
 TAM_SAAT = dt.time(18, 30)     # 18:10 kapanış + 15 dk gecikme + pay
 KIYAS = "XU030"                # endeks: hacim yok, istenmez
 AMAC = "AKD30 acilis seansi hacmi gunluk kaydi (kayma modeli girdisi)"
+SURUM = 2                      # 2 = kapanış seansı alanları (k_*, kf_*) eklendi, 17.12
+PAY_ESIK = 0.10                # VARSAYIM: emir müzayede TL hacminin <= %10'u ise fiyatı belirgin itmez (etki modellenmez; merdiven görünür kılar)
+EMIR_MERDIVEN = (50_000, 250_000, 1_000_000)   # TL; tek eşik yerine kapasite merdiveni
 
 
 def _tatil() -> set:
@@ -87,6 +94,8 @@ def sql(gun: str, kod: list[str]) -> str:
     g = dt.date.fromisoformat(gun)
     u = lambda h, m: f"TIMESTAMP '{dt.datetime.combine(g, dt.time(h, m)) - dt.timedelta(hours=UTC_FARK):%Y-%m-%d %H:%M:%S}'"  # noqa: E731
     once, ilk = f"zaman_utc < {u(10, 0)}", f"zaman_utc = {u(10, 0)}"
+    kap = f"zaman_utc >= {u(18, 1)} AND zaman_utc < {u(18, 8)}"      # kapanış seansı eşleşmesi (rastgele bitişli, 16.12: 18:05 mumu)
+    kfi = f"zaman_utc >= {u(18, 8)} AND zaman_utc < {u(18, 11)}"     # kapanış fiyatından işlemler
     lot, tl = "islem_adedi_15_dk_gecikmeli", "hacim_15_dk_gecikmeli"
     liste = ",".join(f"'{k}'" for k in kod)
     ne = lambda f, kosul, x: f"{f}(CASE WHEN {kosul} THEN {x} END)"  # noqa: E731  (sunucu FILTER kabul etmiyor, 17.12)
@@ -94,6 +103,8 @@ def sql(gun: str, kod: list[str]) -> str:
             f"{ne('MIN', once, 'kapanis')} AS a_fiyat_min, {ne('SUM', once, lot)} AS a_lot, "
             f"{ne('SUM', once, tl)} AS a_tl, {ne('MAX', ilk, 'kapanis')} AS d1_fiyat, "
             f"{ne('SUM', ilk, lot)} AS d1_lot, {ne('SUM', ilk, tl)} AS d1_tl, "
+            f"{ne('COUNT', kap, '1')} AS k_mum, {ne('MAX', kap, 'kapanis')} AS k_fiyat, {ne('MIN', kap, 'kapanis')} AS k_fiyat_min, "
+            f"{ne('SUM', kap, lot)} AS k_lot, {ne('SUM', kap, tl)} AS k_tl, {ne('SUM', kfi, lot)} AS kf_lot, {ne('SUM', kfi, tl)} AS kf_tl, "
             f"SUM({lot}) AS gun_lot, SUM({tl}) AS gun_tl, COUNT(*) AS n_mum "
             f"FROM mumlar_1dk_gh WHERE kod = ANY(ARRAY[{liste}]) AND zaman_utc >= {u(9, 0)} AND zaman_utc < {u(19, 0)} "
             f"GROUP BY kod ORDER BY kod LIMIT 300")
@@ -141,17 +152,20 @@ def kayit(gun: str, satirlar: list[dict], simdi: dt.datetime) -> dict:
     h = {}
     for r in satirlar:
         k = r.pop("kod")
-        if r.get("a_fiyat_min") == r.get("a_fiyat"):
-            r.pop("a_fiyat_min", None)
-        for a in ("a_tl", "d1_tl", "gun_tl"):
+        for on in ("a", "k"):
+            if r.get(f"{on}_fiyat_min") == r.get(f"{on}_fiyat"):
+                r.pop(f"{on}_fiyat_min", None)
+        for a in ("a_tl", "d1_tl", "k_tl", "kf_tl", "gun_tl"):
             if isinstance(r.get(a), float):
                 r[a] = round(r[a])
         r["a_pay"] = round(r["a_tl"] / r["gun_tl"], 4) if r.get("a_tl") and r.get("gun_tl") else None
+        r["k_pay"] = round(r["k_tl"] / r["gun_tl"], 4) if r.get("k_tl") and r.get("gun_tl") else None
         h[k] = r
-    return {"gun": gun, "z": simdi.isoformat(timespec="seconds"), "kaynak": KAYNAK,
+    return {"gun": gun, "z": simdi.isoformat(timespec="seconds"), "kaynak": KAYNAK, "surum": SURUM,
             "tam": simdi >= dt.datetime.combine(dt.date.fromisoformat(gun), TAM_SAAT),
             "birim": {"lot": "islem_adedi_15_dk_gecikmeli (pay adedi)", "tl": "hacim_15_dk_gecikmeli"},
-            "aciklama": "a_* = 10:00 oncesi mum(lar) = acilis seansi eslesmesi; d1_* = 10:00 mumu; gun_* = gunun 1 dk toplami",
+            "aciklama": "a_* = 10:00 oncesi mum(lar) = acilis seansi eslesmesi; d1_* = 10:00 mumu; k_* = 18:01-18:07 kapanis seansi "
+                        "eslesmesi; kf_* = 18:08-18:10 kapanis fiyatindan islem; gun_* = gunun 1 dk toplami",
             "h": h}
 
 
@@ -176,9 +190,16 @@ def gun_cek(gun: str, simdi: dt.datetime | None = None, anlik: Path = ANLIK, kur
         return f"{gun}: veri yok (saklama dışı ya da tatil)"
     d = kayit(gun, sat, simdi)
     ac = sum(1 for r in d["h"].values() if r.get("a_tl"))
-    m = f"{gun}: {len(d['h'])}/{len(kod)} hisse, açılış eşleşmesi {ac}, tam={'evet' if d['tam'] else 'hayır'}"
+    kp = sum(1 for r in d["h"].values() if r.get("k_tl"))
+    m = f"{gun}: {len(d['h'])}/{len(kod)} hisse, açılış eşleşmesi {ac}, kapanış eşleşmesi {kp}, tam={'evet' if d['tam'] else 'hayır'}"
     if kuru:
         return m + " (kuru)"
+    try:   # saklama sınırında kısmi yanıt, eldeki daha dolu kaydı ezmesin
+        once = len(json.loads(yol(gun, anlik).read_text(encoding="utf-8")).get("h") or {})
+    except Exception:  # noqa: BLE001
+        once = 0
+    if once > len(d["h"]):
+        return m + f" (yazılmadı: diskteki {once} hisse daha dolu)"
     yaz(d, anlik)
     return m
 
@@ -229,6 +250,79 @@ def arka_baslat() -> str:
         return f"açılış hacmi {type(e).__name__}"
 
 
+# ---------------------------------------------------------------- okuma (kayma bağlantısı, 17.12; salt okur, ağ yok)
+_ONB: dict = {}
+
+
+def _kayit_oku(gun: str, anlik: Path = ANLIK) -> dict:
+    """Tüm kayıt ya da {} (yok/bozuk). Önbellek dosya değişim zamanına bağlı (tam=false kayıt tazelenince yenilenir)."""
+    p = yol(gun, anlik)
+    try:
+        an = p.stat().st_mtime_ns
+    except OSError:
+        return {}
+    a = (str(p), an)
+    if a not in _ONB:
+        try:
+            _ONB[a] = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            _ONB[a] = {}
+    return _ONB[a]
+
+
+def oku(gun: str, anlik: Path = ANLIK) -> dict:
+    """{kod: satır} ya da {} (kayıt yok/bozuk)."""
+    return _kayit_oku(gun, anlik).get("h") or {}
+
+
+def ayak(gun: str | None, kod: str, tur: str, fiyat: float | None = None, anlik: Path = ANLIK,
+         yerel_d1: float | None = None) -> dict | None:
+    """Tek müzayede ayağı. tur 'acilis' (09:55 eşleşmesi) | 'kapanis' (18:05 eşleşmesi). None = o gün/hisse/alan kaydı yok
+    (sürüm 1 dosyasında kapanış alanı yok; tam=false kayıtta kapanış henüz oturmamış; arifede kapanış seansı yok). esles = müzayedede işlem oldu; fiyat_esit = ölçünün
+    kullandığı fiyat müzayede fiyatıyla aynı (değilse o fiyat sürekli işlemden, spread öder).
+    Fintables fiyatları sonradan temettü/bedelsiz düzeltmeli gelebilir (17.12 ölçüm: 1.200 hisse-günün 21'i, BIMAS/OYAKC/TCELL
+    01-02.12): yerel_d1 (yerel fiyat_1dk '10:01' = 10:00 mumu) verilirse oran = yerel_d1 / d1_fiyat ile karşılaştırılır."""
+    if not gun:
+        return None
+    d = _kayit_oku(gun, anlik)
+    r = (d.get("h") or {}).get(kod)
+    on = {"acilis": "a", "kapanis": "k"}[tur]
+    if r is None or f"{on}_mum" not in r:
+        return None
+    if on == "k" and d.get("tam") is False:
+        return None   # 18:11 gün sonu çekimi: kapanış seansı hacmi 15 dk gecikmeli, henüz oturmadı (sonraki koşu tazeler)
+    tl, f = r.get(f"{on}_tl"), r.get(f"{on}_fiyat")
+    esles = bool(tl) and bool(r.get(f"{on}_mum"))
+    fe = duz = None
+    if fiyat is not None and f is not None:
+        fe = abs(float(fiyat) - float(f)) <= 1e-6 * max(1.0, abs(float(f)))
+        d1 = r.get("d1_fiyat")
+        if not fe and yerel_d1 and d1:
+            oran = float(yerel_d1) / float(d1)
+            if abs(oran - 1) > 1e-6:
+                duz = round(oran, 6)
+                fe = abs(float(fiyat) - float(f) * oran) <= 1e-4 * abs(float(fiyat))
+    return {"tl": tl or 0, "fiyat": f, "esles": esles, "fiyat_esit": fe, "duzeltme": duz}
+
+
+def sigar(tl, emir: float, pay: float = PAY_ESIK) -> bool:
+    """Emir, müzayede TL hacminin pay'ı içinde mi (VARSAYIM eşiği; fiyat etkisi modellenmez)."""
+    return bool(tl) and emir <= pay * float(tl)
+
+
+def muzayede_ayak_tamam(a: dict | None, emir: float) -> bool:
+    """Ayak spread ödemeden müzayede fiyatından dolar mı: eşleşme var + ölçü fiyatı = müzayede fiyatı + emir sığar."""
+    return bool(a) and a["esles"] and bool(a["fiyat_esit"]) and sigar(a["tl"], emir)
+
+
+def muzayede_kayma(k_bp: float | None, giris: dict | None, cikis: dict | None, emir: float) -> float | None:
+    """Sözleşme kaymasının (veri/islem_maliyet.json: her ayak yarım spread, gidiş-dönüş k_bp) müzayede karşılığı: müzayedede
+    tamam olan ayağın yarım spreadi 0, diğeri k_bp/2. Ayak kaydı yoksa None (ölçülemez, sözleşme geçerli). Etki yok sayılır."""
+    if k_bp is None or giris is None or cikis is None:
+        return None
+    return sum(0.0 if muzayede_ayak_tamam(a, emir) else k_bp / 2 for a in (giris, cikis))
+
+
 def ozet(anlik: Path = ANLIK) -> str:
     sat = []
     for p in sorted(anlik.glob(f"*/{AD}")):
@@ -236,8 +330,10 @@ def ozet(anlik: Path = ANLIK) -> str:
         tl = sorted(r["a_tl"] for r in d["h"].values() if r.get("a_tl"))
         pay = sorted(r["a_pay"] for r in d["h"].values() if r.get("a_pay"))
         q = lambda a, x: a[min(len(a) - 1, int(x * len(a)))] if a else None  # noqa: E731
+        kt = sorted(r["k_tl"] for r in d["h"].values() if r.get("k_tl"))
+        kap = f" · kapanış eşleşme={len(kt)} TL p10 {q(kt, .1):,} p50 {q(kt, .5):,}" if kt else " · kapanış alanı yok (sürüm 1)"
         sat.append(f"{d['gun']} tam={'E' if d['tam'] else 'H'} n={len(d['h'])} eşleşme={len(tl)} "
-                   f"açılış TL p10 {q(tl, .1):,} p50 {q(tl, .5):,} · pay p50 %{(q(pay, .5) or 0) * 100:.2f}")
+                   f"açılış TL p10 {q(tl, .1):,} p50 {q(tl, .5):,} · pay p50 %{(q(pay, .5) or 0) * 100:.2f}{kap}")
     return "\n".join(sat) or "kayıt yok"
 
 

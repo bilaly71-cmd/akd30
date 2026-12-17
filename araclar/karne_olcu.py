@@ -9,6 +9,10 @@ Ne ölçer (her kart aynı birim ve aynı maliyetle):
 - Maliyet (D04): veri/islem_maliyet.json tek kaynak. Üç net yan yana: brüt · kayma-net (komisyon 0 + fiyat adımı kayması)
   · eski net (10 bp). Başabaş kayma = net'i sıfırlayan gidiş-dönüş kayma (bp ve adım). Stres 0/5/10/15/20 bp.
 - Manşet (D03): XU030 fazlası; ham (kıyassız) net ikinci sütun.
+- Müzayede ayağı (17.12, yan tablo; üst satırlar AYNEN): L1/L2/L4 açılış müzayedesinde alır, kapanış müzayedesinde satar
+  (L3 yok: liste 18:10'da çıkar, D kapanış müzayedesi bitmiştir). anlik/<gün>/acilis_hacim.json (araclar/acilis_hacim.py, 01.12'den) ile her ayağın müzayede TL
+  hacmi, ölçü fiyatı = müzayede fiyatı mı ve emir merdiveninde (50K/250K/1M TL) sığma (emir ≤ %10 müzayede TL, VARSAYIM).
+  Müzayede-net: iki ayağı müzayedede dolan olayda yarım spread 0 (sözleşme: her ayak yarım spread); fiyat etkisi modellenmez.
 - Bilal ölçüsü (D06): fiyat stoptan önce ±%0,6 hedefe değdi mi (yönlü, ham fiyat, kartın kendi ufku içinde, 1 dk kapanış
   yolu). Bekçi: ±%0,6 çerçevesi kartın ham çıkışına göre isabeti artırıp beklenen değeri düşürüyorsa "ŞİŞİRME".
 
@@ -309,6 +313,17 @@ def _ek_gunici(o: dict, gun: str, i0: int, i1: int) -> None:
 
 
 # ---------------------------------------------------------------- olay yükleyiciler
+def _mz_ayak(gun: str | None, hs: str, tur: str, fiyat: float | None) -> dict | None:
+    """Müzayede ayağı (acilis_hacim.ayak, 17.12). Modül ya da kayıt yoksa None: yan tablo o olayı 'kayıt yok' sayar."""
+    if not gun:
+        return None
+    try:
+        import acilis_hacim as AH
+        return AH.ayak(gun, hs, tur, fiyat, ANLIK, (fiyat_gun(gun).get(hs) or {}).get("10:01"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def kitap_olaylari(sab: dict, S: dict) -> dict[str, list]:
     gunler = _islem_gunleri()
     esik = S["bilal_esik_bp"]
@@ -359,6 +374,7 @@ def kitap_olaylari(sab: dict, S: dict) -> dict[str, list]:
                     ma, ac, kp = _ac_kap(d)
                     if ac and kp:
                         o["fiyat"], o["ham"] = ac, o["yon"] * 1e4 * (kp / ac - 1)
+                        o["mz"] = (_mz_ayak(s, x["hs"], "acilis", ac), _mz_ayak(s, x["hs"], "kapanis", kp))
                         o["h06"], o["r06"] = dokunus(vek(d), ma, KAP, o["yon"], esik)
                         o["bos"] = bosluk_dk(_dset(s, x["hs"]), ma, KAP, _dset(s, "XU030") or None)
                         o["bos_xu"] = bosluk_dk(_dset(s, "XU030"), ma, KAP)
@@ -536,6 +552,59 @@ def _secili(olay: list[dict], tavan: int | None) -> list[dict]:
 
 
 # ---------------------------------------------------------------- birleşik tablo
+MZ_KART = ("L1", "L2", "L4")   # L3 girişi D kapanışı ama liste 18:10'da (LISTE_AN) çıkar: müzayede geçmiş, ayak dolamaz
+
+
+def muzayede_tablosu(K: dict, S: dict, merdiven: tuple | None = None, pay: float | None = None) -> list[dict]:
+    """Müzayede ayağı yan tablosu (17.12; hüküm birimi değil). Kart başına: kayıtlı n (iki ayağın müzayede kaydı var), iki ayak
+    müzayede (eşleşme + ölçü fiyatı = müzayede fiyatı) sayısı, giriş/çıkış müzayede TL p10/p50, emir merdiveninde sığan (iki
+    ayak tamam + emir ≤ pay × müzayede TL) olaylarda sözleşme k-net ile müzayede-net, sığmayanlarda sözleşme k-net.
+    Gün portföyü birimi, tavansız (D13 yan satırıyla aynı). Modül yoksa boş liste."""
+    try:
+        import acilis_hacim as AH
+    except Exception:  # noqa: BLE001
+        return []
+    merdiven = merdiven or AH.EMIR_MERDIVEN
+    pay = AH.PAY_ESIK if pay is None else pay
+    kom = float(S["komisyon_bp"])
+
+    def gp(olay: list[dict], alan: str) -> tuple[float | None, float | None, int]:
+        g = list(gun_portfoyu(olay, alan, None).values())
+        return (float(np.mean(g)) if g else None), t_ort(g), len(g)
+
+    def q(x: list, p_: float):
+        return float(np.percentile(x, p_)) if x else None
+
+    out = []
+    for k in MZ_KART:
+        r = [o for o in K.get(k, []) if o.get("kayma") is not None]
+        kay = [o for o in r if o.get("mz") and all(a is not None for a in o["mz"])]
+        tam = [o for o in kay if all(a["esles"] and a["fiyat_esit"] for a in o["mz"])]
+        satir = {"kart": k, "olculen_n": len(r), "kayitli_n": len(kay), "iki_ayak_muzayede_n": len(tam),
+                 "duzeltmeli_n": sum(any(a.get("duzeltme") for a in o["mz"]) for o in kay),
+                 "giris_tl": [q([o["mz"][0]["tl"] for o in kay], 10), q([o["mz"][0]["tl"] for o in kay], 50)],
+                 "cikis_tl": [q([o["mz"][1]["tl"] for o in kay], 10), q([o["mz"][1]["tl"] for o in kay], 50)],
+                 "pay_esik": pay, "emir": []}
+        for o in kay:
+            o["_kn_soz"] = o["fz"] - kom - o["kayma"]
+        for e in merdiven:
+            sig = [o for o in kay if all(AH.muzayede_ayak_tamam(a, e) for a in o["mz"])]
+            sid = {id(o) for o in sig}
+            sgm = [o for o in kay if id(o) not in sid]
+            for o in kay:
+                o["_kn_mz"] = o["fz"] - kom - AH.muzayede_kayma(o["kayma"], o["mz"][0], o["mz"][1], e)
+            soz, _, gun = gp(sig, "_kn_soz")
+            mz, t_mz, _ = gp(sig, "_kn_mz")
+            ss, _, _ = gp(sgm, "_kn_soz")
+            satir["emir"].append({"emir_tl": e, "sigan_n": len(sig), "sigan_gun": gun, "sigan_kn": soz, "sigan_mz_net": mz,
+                                  "sigan_mz_tG": t_mz, "sigmayan_n": len(sgm), "sigmayan_kn": ss})
+        for o in kay:
+            o.pop("_kn_soz", None)
+            o.pop("_kn_mz", None)
+        out.append(satir)
+    return out
+
+
 def birlesik(tavan: int | None = None) -> dict:
     S, sab = sozlesme(), kitap_sabitleri()
     K = kitap_olaylari(sab, S)
@@ -563,7 +632,7 @@ def birlesik(tavan: int | None = None) -> dict:
         for k, r in sorted(sinyal_olaylari(yol, ad, sab, S).items()):
             satir.append({"kart": k, "dilim": "tüm", "tur": "sinyal", **ek(r)})
     return {"sozlesme": {k: S[k] for k in ("komisyon_bp", "eski_net_bp", "stres_bp", "bilal_esik_bp")} | {"kayma": S["kayma"]["model"]},
-            "tavan": tavan, "satir": satir, "saglama": saglama(satir)}
+            "tavan": tavan, "satir": satir, "saglama": saglama(satir), "muzayede": muzayede_tablosu(K, S)}
 
 
 def saglama(satir: list[dict]) -> list[dict]:
@@ -651,6 +720,7 @@ def markdown(B: dict) -> str:
     for x in B["saglama"]:
         L.append(f"- {x['dilim']}: kesin {x['kesin']} · ölçüm {x['olcum']} · {'TUTUYOR' if x['tutuyor'] else 'FARK'}")
     L += _md_d11_d13(B)
+    L += _md_muzayede(B.get("muzayede") or [])
     return "\n".join(L)
 
 
@@ -681,6 +751,35 @@ def _md_d11_d13(B: dict) -> list[str]:
         L.append(f"| {s['kart']} | {s['dilim']} | {s.get('bos_olcu_n', 0)} | {s.get('bos_n', 0)} ({s.get('bos_akis_n', 0)}) | "
                  f"{s['n']} · {_f(s['kayma_net'])} · {_f(s['tG_kn'], 2)} | {t.get('n', 0)} · {_f(t.get('kayma_net'))} · {_f(t.get('tG_kn'), 2)} | "
                  f"{b.get('n', 0)} · {_f(b.get('kayma_net'))} |")
+    return L
+
+
+def _tl(v) -> str:
+    if v is None:
+        return "—"
+    return f"{v / 1e6:.1f} M".replace(".", ",") if v >= 1e6 else f"{v / 1e3:.0f} bin"
+
+
+def _md_muzayede(M: list[dict]) -> list[str]:
+    """Müzayede ayağı yan tabloları (17.12). Üst satırlar AYNEN."""
+    if not M:
+        return []
+    pay = M[0]["pay_esik"]
+    L = ["", "Müzayede ayağı (17.12; anlik/<gün>/acilis_hacim.json, 01.12'den). L1/L2/L4 açılış müzayedesinde alır, kapanış "
+         "müzayedesinde satar. L3 yok: liste 18:10'da çıkar, giriş fiyatı olan D kapanış müzayedesi o an bitmiştir (giriş "
+         "ayağı uygulanamaz; tanım değişikliği ön kayıt işi). Üst satırlar AYNEN (sözleşme: her ayak yarım spread = 0,5 adım). "
+         f"Müzayede-net: iki ayağı müzayedede dolan olayda yarım spread 0. Sığar = emir ≤ %{pay * 100:g} müzayede TL (VARSAYIM; "
+         "emirin fiyatı itmesi modellenmez). Hüküm birimi değil.", "",
+         "| Kart | ölçülen n | müzayede kayıtlı n | iki ayak müzayede | düzeltmeli | giriş müz. TL p10 · p50 | çıkış müz. TL p10 · p50 |",
+         "|---|---|---|---|---|---|---|"]
+    for m in M:
+        L.append(f"| {m['kart']} | {m['olculen_n']} | {m['kayitli_n']} | {m['iki_ayak_muzayede_n']} | {m['duzeltmeli_n']} | "
+                 f"{_tl(m['giris_tl'][0])} · {_tl(m['giris_tl'][1])} | {_tl(m['cikis_tl'][0])} · {_tl(m['cikis_tl'][1])} |")
+    L += ["", "| Kart | emir | sığan n (gün) | sığan k-net → müzayede-net (tG) | sığmayan n · k-net |", "|---|---|---|---|---|"]
+    for m in M:
+        for e in m["emir"]:
+            L.append(f"| {m['kart']} | {_tl(e['emir_tl'])} | {e['sigan_n']} ({e['sigan_gun']}) | {_f(e['sigan_kn'])} → "
+                     f"{_f(e['sigan_mz_net'])} ({_f(e['sigan_mz_tG'], 2)}) | {e['sigmayan_n']} · {_f(e['sigmayan_kn'])} |")
     return L
 
 
