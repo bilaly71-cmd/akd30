@@ -49,7 +49,7 @@ TERS_L = ("IYM", "GRM", "AYX")
 UFUK = {"G1": 60, "G2": 15, "G3": 60}
 YON = {"L1": 1, "L2": -1, "L3": 1, "L4": -1, "G1": -1, "G2": -1, "G3": 1}
 KURAL = [  # kod, ad, tur, yon, kanit, eylem
-    ("L1", "BofA listesi", "gunsonu", "long", "g", "Yarın uzun açacaksan: bunlar (hisse seçimi, endeks değil). Boy: tam / yarım"),
+    ("L1", "BofA listesi", "gunsonu", "long", "g", "Yarın uzun açacaksan: bunlar (hisse seçimi, endeks değil). Boy: eşit"),
     ("L2", "Ters akış alıcı, BofA satıcı", "gunsonu", "short", "s", "Zayıf: uzun açma"),
     ("L3", "BofA satış serisi bitti", "gunsonu", "long", "s", "Satış serisi bitti: kısa varsa kapat"),
     ("L4", "Bilanço tepki günü", "gunsonu", "short", "s", "Bilanço günü: açılıştan kapanışa kısa eğilim"),
@@ -475,7 +475,7 @@ def _bilanco_yarin(gun: str) -> list[tuple[str, str]]:
 
 
 def listeler(gun: str, pay: dict, xu_bp: int | None, gunler: list[str]) -> dict:
-    boy = "tam" if (xu_bp is not None and xu_bp < 0) else "yarım"
+    boy = "eşit"   # 17.12 Bilal: D14 (C-AKD30-D14-BOY-1712) eksi gün tam / artı gün yarım kuralını desteklemedi → eşit boy
     L1 = sorted(([h, m, t] for h, (m, t) in pay.items() if m >= 0.02 and t < 0.02), key=lambda x: -x[1])
     L2 = sorted(([h, m, t] for h, (m, t) in pay.items() if t >= 0.02 and m <= -0.02), key=lambda x: -x[2])
     # L3: önceki geçerli günlerde (17.11 hariç) üst üste MLB pay ≤ −%1, bugün > −%1
@@ -499,7 +499,7 @@ def listeler(gun: str, pay: dict, xu_bp: int | None, gunler: list[str]) -> dict:
     L3.sort(key=lambda x: -x[1])
     L4 = _bilanco_yarin(gun)
     return {"an": None, "boy": boy, "xu030_gun_bp": xu_bp,
-            "L1": [{"k": "L1", "hs": h, "mlb": round(m * 100, 1), "ters": round(t * 100, 1), "boy": boy} for h, m, t in L1],
+            "L1": [{"k": "L1", "hs": h, "mlb": round(m * 100, 1), "ters": round(t * 100, 1)} for h, m, t in L1],
             "L2": [{"k": "L2", "hs": h, "mlb": round(m * 100, 1), "ters": round(t * 100, 1)} for h, m, t in L2],
             "L3": [{"k": "L3", "hs": h, "seri": k} for h, k in L3],
             "L4": [{"k": "L4", "hs": h, "not": n} for h, n in L4]}
@@ -914,13 +914,12 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
         lst = ((_oku(ARSIV / f"{onc}.json") or {}).get("liste") if onc else None)
         kaynak = onc if lst else None
     xu = a.get("xu030_gun_bp")
-    boy = "tam" if (xu is not None and xu < 0) else "yarım"
     zaman = "açılıştan" if an < LISTE_AN else "açılıştan kapanışa"   # A15: xu = an/açılış (hesapla), önceki kapanışa göre değil
-    rejim = {"xu030_gun_bp": xu, "boy": boy, "metin": f"XU030 {zaman} {_yuzde(xu)} → yarın liste {boy} boy", "sabit": SABIT}
+    rejim = {"xu030_gun_bp": xu, "boy": "eşit", "metin": f"XU030 {zaman} {_yuzde(xu)} · yarın liste eşit boy", "sabit": SABIT}
     yarin = []
     for kod in ("L1", "L2", "L3", "L4"):
         for x in ((lst or {}).get(kod) or [])[:SINIR[kod]]:
-            yarin.append({k: v for k, v in x.items() if k not in ("fz_bp", "fz_evren_bp", "sonuc_gun", "haric", "haric_neden", "hak", "p0")})
+            yarin.append({k: v for k, v in x.items() if k not in ("fz_bp", "fz_evren_bp", "sonuc_gun", "haric", "haric_neden", "hak", "p0", "boy")})
     gi = [{k: v for k, v in o.items() if k not in ("fz_bp", "fz_kap_bp", "haric", "p0")} for o in (a.get("gunici") or [])][-40:]
     kr = karne()
     # 16.12 W5: kitap.json karnesine yalnız durum_eski + hukum_alan iner; W5 ayrıntısı (W5_DETAY) BUTCE'yi yemesin (karne() tam)

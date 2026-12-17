@@ -146,7 +146,7 @@ def test_gorunum_tutmaz_eylem_yalniz_tutmuyorda(arsiv):
 # ---------------------------------------------------------------- A15: etiket
 def test_rejim_metni_acilistan(arsiv):
     a = {"xu030_gun_bp": 32, "gunici": [], "liste": None}
-    assert ak.gorunum("2026-12-15", "12:00", a)["rejim"]["metin"] == "XU030 açılıştan +0,32% → yarın liste yarım boy"
+    assert ak.gorunum("2026-12-15", "12:00", a)["rejim"]["metin"] == "XU030 açılıştan +0,32% · yarın liste eşit boy"
     assert ak.gorunum("2026-12-15", "18:15", a)["rejim"]["metin"].startswith("XU030 açılıştan kapanışa +0,32%")
 
 

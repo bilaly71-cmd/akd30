@@ -28,7 +28,7 @@ def test_tur_bos_takas_kokunde_istisna_firlatmaz(tmp_path, monkeypatch):
 def test_kural_dili():
     ey = {k: e for k, _, _, _, _, e in ak.KURAL}
     assert ey["G2"] == "Midas topluyor: 15 dk bekle"
-    assert ey["L1"] == "Yarın uzun açacaksan: bunlar (hisse seçimi, endeks değil). Boy: tam / yarım"
+    assert ey["L1"] == "Yarın uzun açacaksan: bunlar (hisse seçimi, endeks değil). Boy: eşit"
     assert all("kısa uyarı" not in e and "uzun adayı" not in e for e in ey.values())
 
 
