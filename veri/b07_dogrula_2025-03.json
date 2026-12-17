@@ -1,0 +1,26 @@
+{
+ "ay": "2025-03",
+ "gun_gun_sinifsiz": 310,
+ "haftalik_ODA": 310,
+ "yalniz_gun_gun": [],
+ "yalniz_haftalik": [],
+ "n_yalniz_gun_gun": 0,
+ "n_yalniz_haftalik": 0,
+ "kesik": null,
+ "durdu": null,
+ "yerel_arsiv": {
+  "ilk": "2026-10-21",
+  "son": "2026-12-16",
+  "yerel": 1451,
+  "haftalik_ODA": 1451,
+  "n_yalniz_yerel": 0,
+  "n_yalniz_haftalik": 0,
+  "yalniz_yerel": [],
+  "yalniz_haftalik": []
+ },
+ "karar": {
+  "fark": 0,
+  "eksik": false,
+  "gecer": true
+ }
+}
