@@ -1,0 +1,172 @@
+{
+  "kart": "AKD30-B12B-TERSUCLU-1712",
+  "tur": "hipotez",
+  "surum": 1,
+  "durum": "DÜŞTÜ (O33 taze hakem 17.12, _notlar/akd30/uygulama_O33/b12b/hakem.md): mühürlenmedi, aile/defter dışı, G koşmadı (getiri okunmadı). K4 yapısal ✗: MDE80 G 280-394 / İ 199-395 bp (N 69, iki yarı şartı); 100 bp'de KABUL G %1-4, İ %1-12; 150 bp'de G %2-15, İ %5-44; İ 80. bakış en erken 2028-07, son_tarih yok. K5: bacaklar aynı devri ölçüyor (corr d_bir-AKD −0,51…−0,65), kontrol grubu yok. K1/K8: akşam custody çoğunlukla bir gün geride, ilk-görülen arşivi yok. Değer B12 olgu satırında (O31). Yeniden açma yalnız B12c: yalnız İ, olaysız evren tabanı, sabah b12 koşusu + günlük anlık kopya (kaba MDE 170-225 bp).",
+  "hipotez": "AKD30 hissesinde bir takas haftasında (S_önceki, S] GERÇEK bireysel takas payı (Fintables custody 'bireysel yatırımcı takası', veri/b12_bireysel/seri.csv) ARTARSA VE aynı takas günlerinin AKD işlem günlerinde (T = D − 2) haftalık Top-5 AKD skoru < 0 ise (kurumlar net dağıtıcı; 'ters üçlü', gerçek bireysel payla), hisse S+1 kapanışından S+21 kapanışına (20 seans) XU030'u kayma sonrası geçer (long). Mekanizma (hipotez): perakende emişiyle kurum dağıtımının buluştuğu haftalarda satış baskısı fiyatı geçici bastırır, dağıtım bitince fiyat toparlanır (kısa vadeli ters dönüş / likidite sağlama primi). Kaynak: A2 akd30_kanit.py ucgen 'uclu_ters' 4h (+3,24 puan fark, q 0,067; bireysel VEKİL, keşif).",
+  "h0": "CTP günlük kayma-net XU030 fazlası ortalaması ≤ 0.",
+  "metrik": "Pozisyon = her geçerli olay (h, S). Gün d getirisi (d = S+2..S+21; takvim = XU030 günlük mum takvimi): (K_h(d)/K_h(d−1) − 1) − (K_X(d)/K_X(d−1) − 1); K = günlük kapanış (Fintables mumlar_gunluk_gh; X = XU030 endeks_mumlar_gunluk_gh). Kayma: gidiş-dönüş maliyet (veri/islem_maliyet.json) + karne_olcu.kayma_bp (giriş/çıkış kapanış müzayedesi); toplam c pozisyonun 20 gününe eşit bölünür (−c/20 her gün). CTP_d = o gün açık pozisyonların eşit ağırlıklı ortalaması (aynı hisse ardışık haftalarda iki pozisyon olabilir; ikisi de sayılır). Rapor: CTP ort × 20 (bp, 20 seans eşdeğeri), olay ort r (bilgi).",
+  "birim": "CTP günlük seri, düz t (ort / (sd/√T), sd ddof 1); T = açık pozisyonlu CTP günü (pozisyonsuz gün seriye girmez, sayısı raporlanır). Eşik kapi_bakis'ten (serbestlik b − 1, b = olaylı hafta; T ≫ b → tutucu). Neden CTP: 20 seans tutuş haftalık örneklemde 3 gecikme örtüşür; sentetik (getiri okunmadı) 2.000 tekrarda S-portföyü + NW 4 t'nin boyutu İ'de %0,4-0,8, G'de %0,5-0,9 (α_örneklem ≈ %0,09 → 4-10 kat şişik); CTP düz t %0-0,1 (≤ α). Yanında (hüküm vermez): S-portföyü (olaylı hafta başı eşit ağırlık) ort + NW t (Bartlett 4) = proje birimi.",
+  "ufuk": "S+1 kapanış → S+21 kapanış (20 seans; eski '4h' = 20 gün ve giriş S+1 kapanışı, akd30_kanit.takas_giris_ileri gecikme 1, birebir). İcra: S custody verisi S akşamı (b12 akşam çekimi) → S+1 kapanış müzayedesi (18:10).",
+  "stop": "yok (20 seans tut; ölçü kartı).",
+  "olay_tanimi": {
+    "evren": "seri.csv 30 hisse = AKD30 sabit evren (AEFES AKBNK ASELS ASTOR BIMAS EKGYO ENKAI EREGL FROTO GARAN GUBRF ISCTR KCHOL KRDMD MGROS PETKM PGSUS SAHOL SASA SISE TAVHL TCELL THYAO TOASO TRALT TRMET TTKOM TUPRS VAKBN YKBNK). G'de AKD'si olan 13 hisse: ASELS ASTOR BIMAS EREGL KCHOL SAHOL SASA TCELL THYAO TOASO TRALT TUPRS YKBNK (akd-backtest akd_tum.csv; BRSAN evrende yok).",
+    "hiza": "seri.csv tarihi D = Fintables custody tarihi = takas etiketi (O31 ölçü). T(D) = takvimde D'den 2 işlem günü önce (akd30_olgu.bireysel_pay satır 299-302). ozet.csv bireysel satırları KULLANILMAZ (%87'si bir takas günü geç).",
+    "S": "Her ISO haftanın (%G-%V) en son custody günü (seri.csv'de ≥ 25 hissenin değeri olan günler; sayımda < 25 olan gün 0). Pencere (S_önceki, S].",
+    "bacak1": "d_bir = oran_h(S) − oran_h(S_önceki) > 0 (puan, işaret; eşik yok; eski tanım akd30_kanit.py:574 birebir). İki uç da seri.csv'de olmalı.",
+    "bacak2_akd": "Pencere içindeki her işlem günü D için T(D); hafta skoru = akd30_kanit.haftalik_akd_skor (satır 512-528) birebir: haftanın TÜM T günlerinde AKD'si olan hisse; (hisse, kurum) net TL toplamı; ilk 5 alıcı + ilk 5 satıcı / Σ hv × 100 < 0. net_tl ve hv = akd_hazirla (satır 182-200). Kaynak: G = akd30_kanit.akd_yukle(birlesik=True) (akd.csv + C:/dev/akd-backtest/veri/akd_tum.csv); İ = (gün, hisse) düzeyinde akşam JSON (akd30_olgu.akd_yukle yolu), yoksa akd.csv; aynı akd_hazirla dönüşümü.",
+    "olay": "bacak1 VE bacak2. Yabancı/fon vekil bacağı (eski L2) birincilden ÇIKARILDI: gerçek bireysel ↑ ⇒ kurumsal ↓ (özdeşlik); P2+P3'te P(Δyf < 0 | d_bir > 0) = 0.829 (taban 0.494), corr -0.648, Jaccard(üçlü, ikili) 0.865; takas.csv 2025-10-06'dan önce yok → G'de üçlü kurulamaz. Getirisiz yapısal karar. Üçlü (V1) İ'de ikincil 3.",
+    "haric_hafta": "AKD penceresi T = 2026-11-17 içeren hafta olay üretmez (yalnız P3'te 1 hafta; bilgi)."
+  },
+  "G_rolu": "G (örneklem 0, HÜKÜM) = P1: S 2024-10-18 → 2025-10-03, 13 hisse, 51 hafta, 50 olaylı hafta, 209 olay (getirisiz sayım, b12b_sayim.json). A2 keşfi takas.csv 2025-10-06'dan başladığı için P1'i görmedi; seri.csv 17.12'de çekildi, getiriyle eşlenmedi. Kısmi kir (🟡 K3): aynı hisselerin AKD'si akd-backtest tur-1/2'de (2024-10-07 → 2026-10-28) başka kurum sinyalleriyle getiriye karşı sınandı. P2 KEŞİF (S 2025-10-10 → 2026-10-30; 56 olaylı hafta, 296 olay): hükümden çıkar, yalnız bilgi. P3 (S 2026-11-06 → 2026-12-16; 4 olaylı hafta, 54 olay): görülmedi ama mühürden önce → hüküm dışı bilgi, İ'ye katılmaz.",
+  "kapi": {
+    "t_min": 2.905,
+    "kural": "GERİYE DÖNÜK (G, kapi_bakis örneklem 0; tek koşu, puanlayıcı mühürden sonra): KABUL = CTP ort > 0 VE CTP düz t ≥ kapi_bakis örneklem 0 eşiği (n = 50 satırı; gerçek olaylı hafta n_G ≠ 50 ise yine bu satır) VE iki zaman yarısının (olaylı haftalar S sırasıyla ilk ⌈n/2⌉ / kalan) S-portföyü ortalamaları AYRI AYRI > 0 VE asgari. RED = CTP ort ≤ 0 (asgari sağlanmışken). Arası BELİRSİZ; n_G < 40 ya da olay < 120 ise G BELİRSİZ. İLERİ (İ, örneklem 1): bakışlar yalnız İ olaylı hafta sayısı b ∈ {20, 40, 60, 80}'de; seri = ilk b olaylı haftanın pozisyonları, CTP günleri [ilk pozisyonun ilk günü, b. haftanın S+21'i]; bakış koşusu en erken b. olaylı haftanın S+21 kapanışından sonra (18:15+). İ KABUL (herhangi bakış) = CTP ort > 0 VE t ≥ kapi_bakis örneklem 1 eşiği (b satırı) VE iki yarı > 0 VE asgari. İ RED yalnız son bakışta (b = 80): CTP ort ≤ 0; 80'de ne KABUL ne RED ise BELİRSİZ. Plan dışı bakış hüküm vermez (onkayit.bakis_esigi). Kart KABUL = G ya da İ KABUL (örneklemler arası Šidák; toplam yanlış-KABUL ≤ α_N).",
+    "ikincil": [
+      "1 Proje birimi: S-portföyü ort (bp) + NW t (Bartlett 4) + basit t. Hüküm vermez.",
+      "2 Eski metrik birebir (akd30_kanit.py:576-583): fark = olay ort r − aynı S evren ort r (S+1 kap → S+21 kap, maliyet %0,2), NW gecikme 3. Keşif satırıyla kıyas.",
+      "3 V1 tam üçlü (+ yabancı/fon vekil payı Δ < 0; takas.csv, donmuş 9 kod CIY DBI DBY EMKFON GSI HSB MLB YATFON YATORT, akd30_kanit.takas_pay) İ'de ayrı CTP; G'de yok.",
+      "4 Kümelenme: haftada olay ≥ 10 olan haftalar ayrı ve hariç CTP (piyasa geneli kurum satışı; P3'te olay/olaylı hafta 13,5, P2'de 5,3).",
+      "5 Fazla tabanı: XU030 yerine aynı gün evren eşit ağırlık.",
+      "6 P2 (keşif) ve P3 satırları: bilgi.",
+      "7 MAE/MFE (20 seans içi en kötü/en iyi birikimli XU030 fazlası) olay düzeyinde."
+    ],
+    "asgari": "olaylı hafta ≥ 20 VE olay ≥ 60 VE CTP gün ≥ 100"
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 68,
+    "alfa_toplam": 0.00183628,
+    "alfa_orneklem": 0.000918559,
+    "plan": [
+      [
+        50
+      ],
+      [
+        20,
+        40,
+        60,
+        80
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 50,
+          "alfa": 0.000918559,
+          "z": 3.1154,
+          "t": 3.2944
+        }
+      ],
+      [
+        {
+          "n": 20,
+          "alfa": 3.38649e-11,
+          "z": 6.5256,
+          "t": 12.9836
+        },
+        {
+          "n": 40,
+          "alfa": 2.76966e-06,
+          "z": 4.5433,
+          "t": 5.2576
+        },
+        {
+          "n": 60,
+          "alfa": 0.000128679,
+          "z": 3.6548,
+          "t": 3.8898
+        },
+        {
+          "n": 80,
+          "alfa": 0.000875831,
+          "z": 3.1294,
+          "t": 3.2397
+        }
+      ]
+    ]
+  },
+  "bakislar": {
+    "G": [
+      50
+    ],
+    "I": [
+      20,
+      40,
+      60,
+      80
+    ]
+  },
+  "bakis_G": "G tek koşu (n = 50 satırı), mühürden sonra; P2/P3 bilgi.",
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 400.0,
+    "sdG_kaynak": "🔴 sentetik (getiri okunmadı): hisse günlük XU030 fazlası iid N(0, s_d), s_d 150/200 bp; gerçek olay yapısıyla S-portföyü sd İ 331/441, G 372/497 bp; CTP günlük sd İ 50/66, G 53/71 bp. Piyasa faktörü ve hisseler arası korelasyon yok sayıldı → gerçek sd daha büyük, MDE iyimser. İlk koşuda gerçek sd raporlanır, kapı değişmez.",
+    "n": 80,
+    "mde_bp": 280.0,
+    "formul": "MDE = %80 KABUL olasılığı veren 20 seanslık δ (bp), simülasyon b12b_sayim.py (kural birebir: CTP düz t, kapi_bakis [[50],[20,40,60,80]] eşikleri, 2.000 tekrar, seed 1712)",
+    "simulasyon": "KABUL birikimli (CTP). İ V2 (yapı P2+P3, 5,8 olay/olaylı hafta, 30 hisse) b = 20/40/60/80: s_d 150 → δ 0: 0/0/0/%0,05; 100: 0/0/%1,9/%11,2; 200: 0/%0,5/%45/%81; 300: 0/%12/%96/%99,7; 500: 0/%93/%100. s_d 200 → δ 0: %0,05 (80); 100: %5,4; 200: %45; 300: %91; 500: %100. G V2 (n 50, t 3,294) s_d 150 → δ 0 %0,05 · 100 %4,7 · 200 %39 · 300 %89 · 500 %100; s_d 200 → %0,1 · %1,7 · %15 · %55 · %99. NW 4 boyutu: İ %0,4-0,8, G %0,5-0,9.",
+    "gerek_gun": "Bu tasarım yalnız ≳ 280 bp (G, s_d 150; s_d 200'de ≳ 410) ve ≳ 200-280 bp (İ b = 80) / 20 seans etkiyi KABUL'e taşır. Eski +324 bp keşifte 10 testin en iyisi (q 0,067) ve farklı metrik (evren farkı, XU100) → küçülme beklenir; gerçekçi ≤ 150 bp etkide en olası sonuç BELİRSİZ. RED '≳ 300 bp etki yok' diye okunur.",
+    "siklik": "Getirisiz sayım (b12b_sayim.json): P0 2022-01 → 2024-10 yalnız bacak1 hesaplanır (AKD yok; Fintables en eski AKD günü 2023-12-01, akd-backtest/DURUM.md:18); P1 G 50 olaylı hafta / 209 olay; P2 keşif 56 / 296; P3 4 / 54. İ: haftada ≈ 1 olaylı hafta (P2'de 56/56) → b = 20 ≈ 2027-05, 40 ≈ 2027-09, 60 ≈ 2028-02, 80 ≈ 2028-06 (+21 seans olgunlaşma; 🔴 takvim yaklaşık). İ olay/olaylı hafta ≈ 6-13 (akd.csv tamlığı P2 %53, P3 %58; İ'de JSON kaynakla 30 hisse beklenir)."
+  },
+  "aile": "akd30",
+  "aile_deneme": 68,
+  "aile_sayim": "GEÇİCİ 68 (brief: kardeş işçiler D08 ve D20 aynı anda ön kayıt hazırlıyor). Şef mühürden hemen önce aile_say.py ile kesinleştirir; değişirse onkayit.py kapi yeniden (kapi_bakis N = aile_deneme denetimi).",
+  "kapi_t": 2.905,
+  "deflated_sharpe": {
+    "N": 68,
+    "beklenen_max_t": 2.392,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur (CTP günlük seri)"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez: olay düzeyi r ~ 1 + z(ln hafta hisse işlem TL'si = Σ hv) + z(|S haftası hisse XU030 fazlası|) + z(|d_bir|) + z(|AKD skor|); kontroller merkezlenmiş, S kümeli sd; sabit ve katsayılar raporlanır.",
+  "baslangic": "2026-12-18",
+  "baslangic_notu": "İ olayı = S > mühür günü (ilk aday S = 2026-12-18 Cuma, giriş 2026-12-21 kapanış). Mühür 18.12 akşamından sonra olursa ilk İ S'si mühürden sonraki ilk S'dir; G ile kesişim yok (G: S ≤ 2025-10-03).",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43",
+    "proje kararının B12b okuması: AKD penceresi T = 2026-11-17 içeren hafta olay üretmez (yalnız P3, bilgi); 16.11 aralığı gün içi dışlamasıdır, günlük veriyle çalışan B12b'yi etkilemez.",
+    "hak: nakit temettü ya da sermaye artırımı hak kullanım günü (S+1, S+21] içinde → olay atılır (veri/d18_hak.json, araclar/hak_tazele.py ile koşudan önce tazelenir); bedelsiz/bölünme [S−4, S+1] içinde → olay atılır (lot/oran bozulur).",
+    "hak şüphesi: S+2..S+21 günlerinden birinde |K_h(t)/K_h(t−1) − 1| > %10,5 → olay atılır.",
+    "fiyat yok: K_h ya da K_X pencerenin herhangi bir gününde yoksa (durdurma, kod değişimi) → olay atılır.",
+    "seri yok: d_bir'in iki ucundan biri seri.csv'de yoksa ya da hafta AKD'si tam değilse → hisse o hafta aday değil (olay değil, sayılır).",
+    "Her koşuda eleme sayıları türüne göre raporlanır."
+  ],
+  "eylem": {
+    "KABUL": "Bilal'e öneri: 'ters üçlü (gerçek bireysel)' haftalık satırı sinyal adayı olarak kitap/karne kâğıdına (canlı değişiklik Bilal kararı, 09:55-18:15 dışında). Not: mevcut B12 olgu satırı (|Δ5| %98 ilk geçiş) bu kartla doğrulanmış SAYILMAZ; farklı tanım.",
+    "RED": "B12 olgusu yalnız bağlam kalır; 'ters üçlü kâğıt adayı' (AKD30_GELISIM.md:93) kapanır; defter dersi (vekil keşif + seçilim).",
+    "BELIRSIZ": "G BELİRSİZ → İ sürer; İ b = 80'de BELİRSİZ → kapanır, '≳ 280 bp etki yok' okuması."
+  },
+  "riskler": [
+    "K3 çoklu deneme/görülmüş veri: ters üçlü 4h, ucgen'deki 10 testin en iyisi (p 0,0078, q 0,067; A2'de karne + fon testleri de var). P2 hükümden çıkarıldı. Gerçek-bireysel üçlü keşifte vekil üçlüyle Jaccard 0,85 → gerçek veri keşif dönemine yeni bilgi katmıyor; 'teyit' ancak P1 ve İ'den.",
+    "K2 sızıntı/hayatta kalan: evren bugünkü BIST30 (seri.csv); G 13 hisse akd-backtest seçimi; T = D − 2 hizası (tersi iki gün ileriyi görür).",
+    "K1 veri: seri.csv her gece baştan yazılır → G mühürde donmuş kopya (sha256 veri_muhru'nda); AKD tamlığı akd.csv'de P2 %53, P3 %58 → İ JSON kaynak şart; G = akd_tum.",
+    "K4 rejim/kümelenme: olaylar piyasa geneli kurum satışı haftalarında yığılabilir (P3 13,5 olay/hafta) → ikincil 4; G (2024-10 → 2025-10) ile İ farklı rejim.",
+    "K11 küçük n: G 50 olaylı hafta ≈ 12 bağımsız 20 seanslık dönem; İ 80'e ≈ 2028 yazı.",
+    "K12 tanım: eski L2 düşürüldü (getirisiz gerekçe olay_tanimi.olay); işaret eşiksiz (d_bir = 0 payı %0,6)."
+  ],
+  "otopsi_plani": "Kazanan (r > 0) / kaybeden olaylar ayrı; ortak özellik: |d_bir| dilimi, |AKD skor| dilimi, haftadaki olay sayısı (kümelenme), V1 üyeliği (L2 var/yok), hissenin önceki 20 seans XU030 fazlası (ters dönüş mü), XU030 20 seans trendi (rejim), sektör (banka/holding/sanayi), MAE/MFE; tekrar riski ve ders backtest_defter'e.",
+  "geriye_donuk": true,
+  "post_hoc": false,
+  "post_hoc_not": "Yön (long) ve ufuk (20 seans) keşiften (A2 uclu_ters 4h). L2'nin birincilden çıkarılması ve CTP birimi getirisiz (yapısal sayım + sentetik boyut); V2'nin ve gerçek-bireysel üçlünün getirisine hiç bakılmadı.",
+  "deneme_notu": "Tek kart, tek birincil (CTP düz t), tek ufuk, tek plan [[50],[20,40,60,80]]. Tartılıp seçilmeyen: V1 birincil (G kurulamaz); 1h ufku (keşif sonucu; ufuk eski 4h'de sabit); S-portföyü + NW 4 birincil (boyut 4-10×); yalnız G planı [[50]] (G daha güçlü ama ileri kanıt yok); eşikli d_bir (eski tanım işaret).",
+  "veri_muhru": {
+    "g_olay_manifest": "56ee53ba0856705d883509a2088103da256a3916a8df985489b06a1a560a8af4",
+    "g_olay_manifest_tanim": "b12b_hafta.csv P1_temiz_geri V2 olayları 'S:hisse' sıralı, '\\n' birleşik sha256; 209 olay. Puanlayıcı aynı kümeyi üretmeli; farklıysa fark raporlanır.",
+    "seri_csv_sha256_1712": "3c31a4b65632bc0b3a4ac6a417a2cf3bbda82d93649877577d8860ec06d66ab8 (şef mühürde donmuş kopya alır)"
+  },
+  "kaynak_muhur": {
+    "tur": "git",
+    "repo": "C:/dev/akd30",
+    "commit": "7a8a41444caceda6b20be53dff96ef9a1b766dbf",
+    "dosya": "araclar/akd30_kanit.py",
+    "dosya_sha256": "0f8ada69e8fa0e89333bc3dfc745ce2f54d6b3207266aac1c0b7708c8defd173",
+    "satir": "haftalik_akd_skor 512-528, akd_hazirla 182-200, eski tanım ucgen 531-595 (uclu_ters 574)"
+  },
+  "kaynak": "C:/dev/_notlar/akd30/uygulama_O32/b12b/ (fizibilite.md, b12b_sayim.py, b12b_sayim.json, b12b_hafta.csv, b12b_kart.py) + AKD30_GELISIM.md:89-93 + takas-analiz/data/raw/akd30_kanit/rapor.json (ucgen, 2026-11-03).",
+  "muhur_tarihi": ""
+}
