@@ -1,0 +1,174 @@
+{
+  "kart": "AKD30-L3-GIRIS-1712",
+  "tur": "hipotez",
+  "surum": 2,
+  "durum": "Ön kayıt MÜHÜRLÜ (sürüm 2; hakem REVISE 10/10 uygulandı; mühür muhur_tarihi'nde). Sıradaki: puanlayıcı araclar/olcu_l3giris.py (kart birebir, ayrı modül, canlıya dokunmaz) → G bilgi tek koşu (eski fz ±1 bp doğrulaması + ayrışım + eski ölçünün CTP t'si) → İ sayımı → İ-20 bakışı ≈ 2027 Ocak sonu.",
+  "hipotez": "L3 olayında (kitap kartı 'BofA satış serisi bitti': önceki geçerli günlerde üst üste ≥ 3 gün MLB net payı ≤ −%1, D günü > −%1; liste D 18:10'da) hisse İCRA EDİLEBİLİR girişle (D+1 açılış müzayedesi) alınıp kitabın sonuç günü s = D+5 kapanışında satıldığında, aynı penceredeki XU030'u kayma sonrası geçer (long). Mekanizma: büyük yabancı satıcının çok günlük satış baskısı bitince arz kalkar, fiyat toparlanır (kitap eylemi: 'Satış serisi bitti: kısa varsa kapat'). Neden yeni kart: eski ölçü girişi D kapanışından yazıyor (akd30_kitap._liste_p0, sonuc_doldur L3 dalı c0 = D kapanışı), ama liste 18:10'da çıkıyor; kapanış müzayedesi (18:05) ve kapanış fiyatından işlem (18:08-18:10) o an bitmiş olur. Bilgi açısından ileriye bakma yok, icra açısından olanaksız giriş (_notlar/akd30/uygulama_O9/M5_muzayede_kayma.md 'Ayrı bulgu'; defter C-AKD30-OLCU-1712-MUZAYEDE).",
+  "h0": "Takvim-zaman portföyünün (CTP) günlük kayma-net XU030 fazlası ortalaması ≤ 0.",
+  "metrik": {
+    "pozisyon": "Her geçerli L3 olayı (h, D) bir pozisyon: giriş D1 = akd30_kitap._sonraki(D, islem_gunleri(), 1) açılışında (s ile aynı takvim: fiyat_1dk'lı anlik dizinleri; CTP'de t−1 = aynı takvimde önceki gün; takvimde olmayan, yani verisi çekilmemiş bir BIST işlem günü pencereye düşerse (XU030 günlük mum takvimiyle karşılaştırılır) olay eleme (4) ile çıkar; aynı hissenin çakışan olayları ayrı pozisyondur, CTP'de ayrı sayılır), çıkış s = kitabın sonuc_gun'ü (akd30_kitap: _sonraki(D, islem_gunleri(), 5); arşiv x['sonuc_gun'] varsa o, yoksa aynı kural) kapanışında. Fiyatlar yerel fiyat_1dk (TAKAS_KOK/data/raw/anlik/<gün>/fiyat_1dk.json) üzerinden karne_olcu._ac_kap ile: açılış A = 09:55-10:30 arası ilk dolu dakika fiyatı (09:56 mumu = açılış müzayedesi fiyatı, M5 1.200/1.200), kapanış K = 18:10'a kadar son fiyat (kapanış fiyatı). XU030 aynı fonksiyonla aynı günlerde.",
+    "olay_getirisi_bp": "r = [(K_h(s)/A_h(D1) − 1) − (K_X(s)/A_X(D1) − 1)] × 10000 − kayma_bp(A_h(D1)); kayma_bp = karne_olcu.kayma_bp (veri/islem_maliyet.json: komisyon 0, gidiş-dönüş 1 fiyat adımı, adım A_h(D1)'de). Manşet ve ikincillerde kullanılır.",
+    "birincil_seri": "CTP günlük getirisi c_t (bp): her işlem günü t ∈ [D1_ilk, s_son] için aktif pozisyonların (D1 ≤ t ≤ s) o günkü katkısının eşit ağırlıklı ortalaması; aktif pozisyon yoksa gün seride yok. Katkı: t = D1 ise [(K_h(t)/A_h(D1) − 1) − (K_X(t)/A_X(D1) − 1)] × 10000 − kayma_bp(A_h(D1)); D1 < t ≤ s ise [(K_h(t)/K_h(t−1) − 1) − (K_X(t)/K_X(t−1) − 1)] × 10000 (t−1 = önceki işlem günü). Gerekçe: aynı hissenin değil ama aynı GÜNÜN ortak şoku örtüşen 5 seanslık pencerelerde ~4,4 kez sayılır; CTP her günü bir kez sayar (Fama 1998; Lyon-Barber-Tsai 1999; Mitchell-Stafford 2000).",
+    "kiyas": "XU030 aynı pencere (D1 açılış → s kapanış; CTP'de aynı gün)."
+  },
+  "birim": "CTP günlük seri, düz t (ort / (sd/√T_b), sd ddof 1); T_b = bakış b'nin CTP gün sayısı. Eşik kapi_bakis tablosundan (serbestlik b − 1, b = olaylı gün): T_b > b olduğundan tutucu. Yanında (hüküm vermez): gün portföyü (olaylı gün başı eşit ağırlıklı r ortalaması, karne_olcu.gun_portfoyu) + NW t (Bartlett, gecikme 4) = proje alışkanlığı, eski L3 ölçüsüyle karşılaştırma için.",
+  "ufuk": "D1 açılış → s kapanış = 5 seans (D+1..D+5), 4 gece. Seçim (a) 'aynı sonuç günü'. Gerekçe: tek değişken giriş icrasıdır; çıkış, sonuç günü ve takvim kitapla aynı kalır, böylece eski ölçü = gece boşluğu (D kapanış → D1 açılış) ⊕ yeni ölçü ayrışımı birebir okunur. Tartılıp seçilmeyen (b) '5 gece tut' (D1 açılış → D+6 kapanış): ufku değiştirir (ufuk taraması = ek deneme, K3), sonuç günü kitaptan ayrışır, örtüşme 5'e çıkar. Not: devir dosyasındaki (b) parantezi '(D+1 açılış → D+5 kapanış)' (a) ile aynı pencereyi yazıyordu; (b) burada '5 gece' diye okundu.",
+  "stop": "yok (kitap L3 stopsuz liste kartı; ölçü kartı).",
+  "olay_tanimi": {
+    "kaynak": "TAKAS_KOK/data/raw/akd30_kitap/<D>.json → liste.L3 öğeleri (hs) AYNEN, gün başı TÜM liste (SINIR = 8 kesmesi yok; karne_olcu ile aynı). Kural donmuş: akd30_kitap.listeler() satır 481-499 (kaynak_muhur commit). Kitap L3 kuralı ileride değişirse İ olayları arşivden değil donmuş kuralla (arşiv mlb + _mlb_ham, aynı HARIC_GUN) yeniden üretilir; fark raporlanır.",
+    "elemeler": "Sayılır ve her bakışta raporlanır: (1) D ∈ HARIC_GUN (2026-11-17) ya da kitap arşivinde x['haric']; (2) hak bekçisi: karne_olcu.hak_suphe((D, s] günleri, c0 = D kapanışı) ±%12 (kitapla aynı); (3) A_h(D1) ya da A_X(D1) yok; (4) [D1, s] içinde herhangi bir günün K_h ya da K_X'i yok (yol eksik: hem olay hem CTP'den çıkar ki iki seri aynı olay kümesini taşısın); (5) s henüz kapanmadı (bekliyor, eleme değil).",
+    "olayli_gun": "İ olaylı gün = baslangic ≤ D, D ∉ HARIC_GUN ve elemeden ≥ 1 L3 olayı geçen liste günü D (D sırasıyla sayılır)."
+  },
+  "G_rolu": "K3 tuzağı: L3'ün G olayları (02.11-16.12, 127 liste öğesi, 115'i dolu) eski tanımla zaten ölçüldü ve görüldü (NW t −2,16; ortalama −94/−113 bp; sdG 261). Yeni pencere eski pencereyle 5 seansın 5'ini ve 5 gecenin 4'ünü paylaşır: aynı olaylarda girişi kaydırmak bağımsız bir sınama değildir. KARAR: G YALNIZ BİLGİ. Hüküm yalnız İ (D ≥ 2026-12-17 ve D1 açılışı mühürden sonra olan olaylar; baslangic_notu) ile verilir; G kapıya girmez, İ ile birleştirilmez, hiçbir bakışta sayılmaz. G'nin tek görevi (mühürden sonra tek koşu): (i) puanlayıcı doğrulaması: eski tanım (D kapanış → s kapanış XU030 fazlası, YON +1) her dolu G olayında arşiv fz_bp ile ±1 bp eşleşmeli; eşleşmeyen > %2 ise puanlayıcı düzeltilmeden İ bakışı koşmaz; (ii) kör nokta ölçüsü: eski = gece boşluğu ⊕ yeni ayrışımı (gece boşluğu D kapanış → D1 açılış XU030 fazlası); (iii) eski ölçünün CTP t'si (NW 4 şişmesinin gerçek veride ölçüsü, istatistik_notu).",
+  "kapi": {
+    "t_min": 2.9,
+    "kural": "İLERİ (İ) HÜKÜM: bakışlar yalnız kapi_bakis planındaki İ olaylı gün sayılarında (20, 40, 60, 80). Bakış b'de seri = ilk b İ olaylı günün (kesim = b. olaylı günün D'si, dahil) pozisyonları; CTP günleri [ilk D1, b. olaylı günün s'si]. Bakış koşusu en erken b. olaylı günün s kapanışından sonra (18:15+); bakışa ulaşmadan getiri HESAPLANMAZ (yalnız sayım). KABUL = CTP ort > 0 VE CTP düz t ≥ kapi_bakis eşiği(b) (onkayit.bakis_esigi(kart, b): max(eşik, t_min)) VE CTP NW t (karne_olcu.nw_t, Bartlett, gecikme 4) ≥ aynı eşik VE CTP serisinin iki yarısı (ilk ⌈T_b/2⌉ gün / kalan) ortalaması AYRI AYRI > 0 VE olay ≥ 30. RED = bakışta CTP ort ≤ 0 (olay ≥ 30 iken), ya da son bakışta (80) KABUL yok ve CTP düz t < 1. RED hükümdür ve kartı kapatır. Arası BELİRSİZ; 80'de KABUL/RED yoksa BELİRSİZ kapanır. sd = 0 ya da t tanımsız → BELİRSİZ. Bakışta olay < 30 ise o bakış hüküm vermez, sonraki plan bakışına geçilir. Plan dışı bakış hüküm vermez. G hiçbir bakışta hükme girmez (G_rolu). Kapı gevşetilmez. OKUMA KURALI: kapi_bakis.kural metnindeki 'gün portföyü t'si' bu kartta CTP düz t'si (ek şart CTP NW t'si) olarak okunur; oradaki 'RED/BELİRSİZ kuralları bağlayıcı değildir' cümlesi yalnız alfa hesabı içindir (RED yanlış-KABUL'ü artırmaz), bu kartın RED hükmünü gevşetmez. Her bakışta raporlanır: CTP gün sayısı T_b, CTP 1. derece otokorelasyonu, eleme sayıları (olay_tanimi.elemeler 1-4).",
+    "asgari": "olaylı gün = b (bakış tanımı) ve olay ≥ 30",
+    "son_tarih": "2027-07-30: bu tarihe kadar 80. İ olaylı günün s'si kapanmazsa tamamlanmış son plan bakışının sonucu kesinleşir; o bakışta KABUL/RED yoksa BELİRSİZ."
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 67,
+    "alfa_toplam": 0.00186644,
+    "alfa_orneklem": 0.00186644,
+    "plan": [
+      [
+        20,
+        40,
+        60,
+        80
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 20,
+          "alfa": 4.92738e-10,
+          "z": 6.1117,
+          "t": 11.0793
+        },
+        {
+          "n": 40,
+          "alfa": 1.08652e-05,
+          "z": 4.2463,
+          "t": 4.8249
+        },
+        {
+          "n": 60,
+          "alfa": 0.000324424,
+          "z": 3.4103,
+          "t": 3.602
+        },
+        {
+          "n": 80,
+          "alfa": 0.00175977,
+          "z": 2.9183,
+          "t": 3.0087
+        }
+      ]
+    ]
+  },
+  "bakislar": [
+    20,
+    40,
+    60,
+    80
+  ],
+  "bakis_G": "G yalnız bilgi (G_rolu); plan yalnız İ'den. G koşusu mühürden sonra tek koşu, hüküm yok.",
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 250.0,
+    "sdG_kaynak": "🟡 eski L3 ölçüsünden (uygulama_O3/W5_olcu.md:73 sdG 261,2 bp, 23 gün; pencere D kapanış → D+5 kapanış). Yeni pencere bir gece kısa → 250 varsayım (yön bilgisi taşımaz). İlk bakışta gerçek sd'ler (gün portföyü ve CTP) raporlanır, kapı değişmez.",
+    "n": 80,
+    "mde_bp": 78.3,
+    "formul": "MDE = 2,8·sdG/√n (α 0,05 z'si); MDE_kapı = (son bakış eşiği 3,009 + 0,84)·sdG/√n; ikisi de ÖRTÜŞMESİZ varsayım, gerçekçi güç simülasyonda",
+    "simulasyon": "C:/dev/_notlar/akd30/uygulama_O9/l3giris/l3_ctp_sim.py (olay düzeyi sentetik model, gerçek getiri okunmadı): hisse günlük XU030 fazlası = √ρ·σ·f_t + √(1−ρ)·σ·e + δ/5, σ 180 bp, olaylı gün olasılığı 0,875 ve olay sayısı 1 + Poisson(3,54) (02.11-16.12 sayımı 28/32 gün, 4,54 olay/gün); kural birebir (plan 20/40/60/80, N 67 eşikleri, iki yarı, RED kuralları). CTP birincil, KABUL · RED · BELİRSİZ: ρ 0,1 → δ 0: %0,22 · %87,7 · %12,1 (30.000 tekrar); 50 bp: %5,8 · %46,2; 100: %39,6 · %10,5; 150: %86,1; 200: %98,8. ρ 0,2 → δ 0: %0,15 · %87,7; 50: %3,3; 100: %20,4 · %23,2; 150: %58,8; 200: %89,5. ρ 0,4 → δ 0: %0,17; 100: %8,7; 150: %29,8; 200: %59,7 (δ ≠ 0: 5.000 tekrar). α_N %0,187. Okuma: kart yalnız ≳ 150-200 bp (olay başı 5 seans) etkiyi güvenle görür. RED ≥ 150-200 bp etkiyle bağdaşmaz; 100 bp ve altı dışlanmaz (ρ 0,2'de δ 100'de RED %23). Hakem sağlamlık denetimi (4.000 tekrar, sentetik): ortak şokta AR(1) φ 0,1 / 0,2 → düz CTP t yanlış-KABUL %0,35 / %0,60, oynaklık kümelenmesi %0,275; CTP NW 4 ek şartıyla φ 0,2'de %0,42 (tam koruma değil, sınırlı); ek şartın güç kaybı 2-3 puan (yukarıdaki oranlar ek şartsızdır).",
+    "takvim_tahmini": "🔴 tahmin (olaylı gün/işlem günü 0,875): İ-20 ≈ 2027 Ocak sonu, İ-40 ≈ Şubat sonu, İ-60 ≈ Mart sonu, İ-80 ≈ Mayıs başı (bayram/arife günleri kaydırır). δ 0'da hükmün yarısı İ-20'de RED ile kapanır.",
+    "mde_kapi_bp": 107.6
+  },
+  "aile": "akd30",
+  "aile_deneme": 67,
+  "aile_sayim": "17.12 09:12 mühürden hemen önce aile_say.py ile (b06_kart_sayim2.py:178-188 kuralı birebir): defter 'akd30' 58 (son C-AKD30-B07-GERIALIM-G-1712) + ON_KAYIT_MUHUR.txt'de mühürlü, tur = 'hipotez', defterde kimliği geçmeyen 8 (ALARM-TERS-0312, D05-STOP-1512, D07-CIKIS-1512, F5-C12-1512, D18T-SATICI-1612, B04-KONTROL-1612, B15-MALIYET-1612, B15S-SAVUNMA-1712) + bu kart = 67. Kural: mühür anında N farklı çıkarsa kart_yaz.py <N> + kart_v2.py ile kapi_t, kapi_bakis, deflated_sharpe yeniden üretilir (bu dosya o koşunun çıktısıdır). Mühürsüz taslak kartlar (ör. O29'un B18 taslağı) sayılmaz.",
+  "kapi_t": 2.9,
+  "deflated_sharpe": {
+    "N": 67,
+    "beklenen_max_t": 2.386,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur (CTP günlük seri)"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez: olay düzeyi r ~ 1 + z(ln D günü hisse işlem TL'si; anlik/<D>/seri_hacim 18:10'a kadarki son dosya) + z(|D günü hisse XU030 fazlası, açılış → kapanış|); kontroller merkezlenmiş, sabit terim = kontrol ortalamasındaki beklenen r; D kümeli sd; sabit ve katsayılar + t raporlanır.",
+  "ikincil": [
+    "1 Proje birimi: gün portföyü ort (bp) + NW t (Bartlett 4) + basit tG; eski L3 satırıyla karşılaştırma. Hüküm vermez.",
+    "2 Müzayede-net: giriş açılış müzayedesi (anlik/<D1>/acilis_hacim.json a_*), çıkış kapanış müzayedesi (k_*); karne_olcu muzayede kuralı birebir (eşleşme var, ölçü fiyatı = müzayede fiyatı, emir ≤ müzayede TL'sinin %10'u VARSAYIM; merdiven 50K/250K/1M TL); iki ayak dolarsa yarım spread 0. Kapasite: sığan/sığmayan olay sayısı ve r.",
+    "3 Temettü-net: pencerede (D1, s] ex günü olan olaylarda olcu_l3_temettu.duzeltme kuralı; ex sayısı raporlanır.",
+    "4 Ayrışım (kör nokta): aynı İ olaylarında eski tanım (D kapanış → s kapanış) ve gece boşluğu (D kapanış → D1 açılış) XU030 fazlası. Çarpımsal özdeşlik hisse ve XU030 için AYRI AYRI denetlenir: (1 + R_eski) = (1 + R_bosluk)(1 + R_yeni), R ham fiyat getirisi; karşılaştırma ortak olay kümesinde (üçünün de tanımlı olduğu olaylar). Eski tanım İ'de de arşiv fz_bp ile ±1 bp eşleşmeli.",
+    "5 Hacim kontrolü (hacim_kontrol alanı)."
+  ],
+  "istatistik_notu": "Neden birincil CTP, neden NW 4 değil (sentetik, C:/dev/_notlar/akd30/uygulama_O9/l3giris/l3_guc.py, l3_kalibre.py, l3_kernel.py, l3_ctp_sim.py; gerçek getiri okunmadı): kapi_bakis eşikleri düz t(n−1) dönüşümüyle hesaplanır. Gün portföyü + NW t (Bartlett 4) ile etkisiz kartta toplam yanlış-KABUL: iid gün serisinde %0,39-0,50 (küçük örneklem NW kuyruğu), örtüşme bağımlılığında %1,2-1,6, olay düzeyi modelde %1,1-1,6 (α_N %0,187'nin 6-8 katı). Bartlett 6/8 ve düz çekirdek 4 daha kötü (%0,6-2,4; l3_kernel.py konsol çıktısı, dosyaya yazılmadı, yeniden koşulabilir). Tek t_min ile düzeltme 4,5'te bile %0,26 (ρ 0,3) ve gücü öldürüyor. Kök: aynı günün ortak şoku ardışık olaylı günlerin 5 seanslık pencerelerinde ~4,4 kez sayılır; Bartlett 4 uzun dönem varyansın ~3,4/5'ini yakalar. CTP aynı modelde %0,15-0,22 (30.000 tekrar; α_N düzeyinde: ρ 0,1'de nokta tahmini α_N'nin 1,18 katı, Monte Carlo SE ≈ 0,027 puan içinde). Hakem: günlük seri bağımlılığı (ortak şokta AR(1) φ 0,2) düz CTP t'yi de %0,60'a çıkarır → KABUL'e CTP NW 4 ek şartı (%0,42). Yan sonuç (bu kartın hükmü değil): çok günlü NW t'ler (eski L3 −2,16, B16 NW 7) büyük olasılıkla mutlak değerce şişkin; G koşusu eski L3 için CTP t'yi raporlar.",
+  "eylem": {
+    "KABUL": "Bilal'e öneri: kitap L3 girişini D1 açılışa çek (akd30_kitap._liste_p0 p0 vekili + sonuc_doldur L3 dalı c0 = D1 açılış; canlı değişiklik Bilal kararı, 09:55-18:15 dışında), karne L3 satırı yeni ölçüyle, L3 'long adayı' etiketi.",
+    "RED": "L3 kitapta kalır (silme yok: Bilal 30.11 'tamamen geri silme', kopya #61); 'icra edilebilir ölçüde de tutmuyor' notu ve D16 (KAPALI listesi önerisi) kanıtına eklenir; karar Bilal'in.",
+    "BELIRSIZ": "Kitap aynen; not: 'ölçülemedi; etki büyüklüğü hakkında hüküm yok'.",
+    "her_durumda": "Kitap/karne L3 satırına 'giriş D kapanışı icra edilemez (liste 18:10)' yan notu önerisi (canlı değişiklik değil)."
+  },
+  "riskler": [
+    "K3 çoklu deneme / görülmüş veri: G görüldü → G hüküm dışı (G_rolu). L3 eşikleri (−%1, ≥ 3 gün) keşif döneminde seçildi (KESIF_BITIS 18.11); İ bunu da sınar. Yön çevirme (short) açılmadı.",
+    "K1 veri: A = fiyat_1dk 09:55-10:30 ilk fiyat (09:56 = müzayede fiyatı, M5 1.200/1.200). Fintables geriye dönük temettü düzeltmesi (21/1.200 hisse-gün) yerel fiyat_1dk'yı etkilemez; acilis_hacim yalnız ikincil 2. Çekim boşluğu → eleme (4), sayılır.",
+    "K11 güç: dürüst istatistikle düşük (guc.simulasyon); BELİRSİZ olası. RED ≥ 150-200 bp etkiyle bağdaşmaz, 100 bp ve altı dışlanmaz.",
+    "K4 rejim: İ Aralık 2026-Mayıs 2027 tek dönem; XU030 5 günlük trend kırılımı yalnız raporlanır.",
+    "K5 maliyet: 1 adım kayma (BIST30'da ~5-20 bp); müzayede ikincili gerçek icrayı gösterir; kapasite sınırı raporlanır.",
+    "İstatistik: örtüşen pencere bağımlılığı → CTP birincil; günlük seri bağımlılığına karşı CTP NW 4 ek şartı (istatistik_notu). Eşik serbestliği b − 1 (T_b > b iken tutucu).",
+    "Takvim: s kitabın sonuc_gun'ü (islem_gunleri = fiyat_1dk'lı anlik dizinleri); veri günü düşerse kitap takvimi kayar → puanlayıcı kitabın yazdığı sonuc_gun'ü kullanır, kayma raporlanır.",
+    "Kurumsal işlem: hak bekçisi ±%12 (eleme 2); temettü ikincil 3 (Nisan-Mayıs ex sezonu İ-80'e değer; ham ölçü long aleyhine tutucu).",
+    "Eşzamanlı oturum: aile sayısı mühürden hemen önce yeniden sayılır."
+  ],
+  "otopsi_plani": "Kazanan (r > 0) / kaybeden olaylar ayrı; ortak özellik: seri uzunluğu (3 / 4 / 5+), D günü MLB payı (−%1..0 mı, > 0 mı: satış bitti mi alıma döndü mü), gece boşluğu işareti ve büyüklüğü, D günü hisse XU030 fazlası (gün içi momentum), XU030 5 gün trendi (rejim), sektör (banka / holding / sanayi), aynı gün çok L3 (kümelenme), açılış müzayede TL'si (kapasite), pencerede ex-temettü; MAE/MFE (A_h(D1)'den s'ye 1 dk yol) ve ±%0,6 Bilal ölçüsü. Tekrar riski: kaybın hangi alt grupta yoğunlaştığı; RED'de bile 'tutan alt grup' yeni hipotez değil, yeni ön kayıt adayı.",
+  "geriye_donuk": false,
+  "post_hoc": false,
+  "post_hoc_not": "Düzeltme fikri getiri taramasından değil icra denetiminden (M5 müzayede ölçüsü) doğdu; hipotez (L3 long) kitapta 18.11'den beri aynı. Görülmüş G hükümden çıkarıldı; İ olayları mühürden sonra doğar.",
+  "deneme_notu": "Tek kart, tek birincil (CTP t), tek ufuk (D1 açılış → s kapanış), tek plan (20/40/60/80). Taslakta tartılıp seçilmeyen: (b) 5 gece tutma (ufuk değişimi); gün portföyü + NW 4 birincil (boyut α_N'nin 6-8 katı → ikincil 1); tek t_min ile NW kalibrasyonu (yetersiz); plan [20,40,60] ve [20,60,100] (güç/takvim: 20/40/60/80 proje alışkanlığı ve B15S ile aynı). BEYAN: hiçbir L3 olayının yeni tanımla getirisi hesaplanmadı. Okunan: arşiv L3 liste SAYIMI (olay/gün, D:hs listesi), eski ölçünün yayımlanmış özetleri (NW t −2,16, sdG 261, ort −94/−113 bp; O3/O6/O7 notları), sentetik simülasyonlar.",
+  "veri_muhru": {
+    "g_olay_manifest": "fa72b61149df3781465b7ed372a270867564a338a66aba9d92176a8361e58016",
+    "g_olay_manifest_tanim": "akd30_kitap arşivinde gun ≤ 2026-12-16 olan tüm dosyaların liste.L3 öğeleri, 'D:hs' satırları sıralı, '\\n' ile birleşik sha256; 127 öğe (G bilgi koşusu bu kümeyi kullanır; farklıysa fark raporlanır)."
+  },
+  "kaynak_muhur": {
+    "tur": "git",
+    "repo": "C:/dev/akd30",
+    "commit": "f39e7b11056046c2c6d178b92a2ee046fa01e6a6",
+    "dosya": "araclar/akd30_kitap.py",
+    "dosya_sha256": "a1b8a58dd440f4901f9409e5df4d51d2afc30408029b0190f7b6e7146c6555ed",
+    "satir": "listeler() 481-499 (L3 kuralı), sonuc_doldur() 587-603 (L3 sonuç günü + hak bekçisi), _liste_p0 556-563 (eski giriş)",
+    "ek_dosyalar": {
+      "araclar/karne_olcu.py": {
+        "sha256": "fc5b822e48f3960343ea7df0a97c2a799379035d25ffe796bab1c8ed7961091f",
+        "son_commit": "aeacf7c5409729ce7bb6ce2cdefc8690140fbb81"
+      },
+      "veri/islem_maliyet.json": {
+        "sha256": "c7d27472a3bc248831ab8610d8c0695fe08ba3ea0421485a65077acf97cbec11",
+        "son_commit": "f17ac363abd57b15f14e548e09c51f83aa287075"
+      },
+      "araclar/olcu_l3_temettu.py": {
+        "sha256": "7ba8ab78f964d43264f6bb7bd68fce243da30f8df3e46ffbcc3839f52aa9d217",
+        "son_commit": "f17ac363abd57b15f14e548e09c51f83aa287075"
+      },
+      "araclar/acilis_hacim.py": {
+        "sha256": "de3c56d2d63e71839ab7270e4ebec2afb5bdf3fe262a76becce1c5d05c2d7744",
+        "son_commit": "aeacf7c5409729ce7bb6ce2cdefc8690140fbb81"
+      }
+    },
+    "kural": "Puanlayıcı bu sürümlerin tanımlarını kullanır (_ac_kap, KAP, hak_suphe, kayma_bp, nw_t, gun_portfoyu, muzayede kuralı, temettü düzeltmesi). Dosya sonradan değişirse eski sürüm git'ten alınır ya da fark raporlanıp tanım birebir korunur."
+  },
+  "kaynak": "C:/dev/_notlar/akd30/L3_ONKAYIT_DEVIR.md (görev) + uygulama_O9/M5_muzayede_kayma.md (icra bulgusu) + uygulama_O9/l3giris/ (aile_say.py, l3_guc.py, l3_kalibre.py, l3_kernel.py, l3_ctp_sim.py ve JSON çıktıları) + araclar/karne_olcu.py (_ac_kap, kayma_bp, hak_suphe, gun_portfoyu, nw_t, muzayede kuralı) + araclar/olcu_l3_temettu.py + uygulama_O3/W5_olcu.md:73 (eski L3 sdG) + onkayit/AKD30-B16-TAKAS-1712.json ve B15S (kart biçimi) + backtest defteri 'L3' (7 test: 3 RED, 4 BELİRSİZ) ve 'akd30' sınıfı. + uygulama_O9/l3giris/kart_v2.py (sürüm 2 yaması) + hakem_l3.md.",
+  "baslangic": "2026-12-17",
+  "baslangic_notu": "İ olayı = D ≥ 2026-12-17 VE D1 açılışı (09:55) mühürden SONRA olan L3 olayı. G ile kesişim yok (G: D ≤ 2026-12-16). Mühür 18.12 09:55'ten önceyse ilk İ D'si 17.12 (ilk giriş 18.12 açılışı); elle baslangic çekme gerekmez.",
+  "muhur_tarihi": "2026-12-17 09:12:07 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "hakem": "17.12 taze bağlam hakemi (isci, xhigh; salt okur, gerçek getiri okumadı; rapor uygulama_O9/l3giris/hakem_l3.md, sağlamlık betikleri hakem_ctp_saglam.py / hakem_ctp_nw.py aynı klasörde) REVISE: ölçüt 1/2/6/7/8 ✓, 3/4/5/9/10 ✗ → 10 maddenin hepsi uygulandı: (1) KABUL'e CTP NW 4 ek şartı + AR(1) raporu; (2) kapi_bakis okuma kuralı, RED kartı kapatır, olay < 30 bakışı; (3) karne_olcu.py, islem_maliyet.json, olcu_l3_temettu.py, acilis_hacim.py sha256 + commit; (4) D1 / t−1 takvim tanımı + çakışan olay; (5) RED/BELİRSİZ okuma metni; (6) α_N 1,18 kat metni; (7) son_tarih 2027-07-30; (8) N değişirse yeniden üretim kuralı; (9) mde_kapi 107,6 + iid %0,39-0,50 + l3_kernel kayıt notu; (10) İ olayı D1 açılışıyla tanımlandı, ikincil 4 ayrı özdeşlik + ortak küme. Hakem ✓: denetle, eşikler 11,0793 / 4,8249 / 3,602 / 3,0087, G kapı/plan/eylem dışı, İ'de sızıntı yok, aile 67, kural b06 ile aynı, XU030 ve 101 hissede ilk açılış dakikası 09:56."
+}
