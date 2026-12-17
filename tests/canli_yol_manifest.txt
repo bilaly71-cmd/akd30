@@ -13,6 +13,7 @@ akd30_kitap	akd30
 akd30_kurum	akd30
 akd30_nabiz	akd30
 akd30_olay	akd30
+akd30_olgu	akd30
 akd30_pano	akd30
 akd30_pencere	akd30
 akd30_portal	akd30
@@ -33,6 +34,11 @@ firsat_gunluk	akd30
 holding_analiz	akd30
 karne_olcu	akd30
 kurum_dakika	akd30
+olcu_b06	akd30
+olcu_b16	akd30
+olcu_ortak	akd30
+onkayit	akd30
+seans_dogrula	akd30
 sinyal_f1	akd30
 sinyal_f2	akd30
 sinyal_f3	akd30

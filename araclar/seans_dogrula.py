@@ -1,8 +1,14 @@
-"""Seans doğrulama (O22, 17.12.2026): DEVAM "Oturum 22 işi" madde 1'in makine kontrolü. SALT OKUR.
+"""Seans doğrulama (O22, 17.12.2026): DEVAM "Oturum 22 işi" madde 1'in makine kontrolü. SALT OKUR (tur() yalnız kendi
+durum dosyasını yazar).
 
 Kullanım:  python araclar\\seans_dogrula.py [--gun 2026-12-16] [--json]
 Gün verilmezse canlı logdaki son gün. Her kontrol ✓ / ✗ / ? (veri yok) + kanıt satırı.
 UI kontrolleri (kitap güç title, B19 karar satırı, A18 gece sayacı, A16) tarayıcı ister: burada yok, DEVAM'da elle.
+
+Canlı bağ (17.12, akd30_canli.dogrula_tur -> tur()): sabah SABAH'tan sonraki ilk turda bir kez (o ana kadarki seans) ve kapanış
+kademesi bittikten sonraki turda bir kez (tam gün). ✗ çıkan kontrol günde BİR kez Telegram'a (uyar; gitmezse sonraki koşuda
+yeniden). Durum veri/seans_dogrula.json (gün anahtarlı: süreç gün içinde yeniden başlasa da koşu tekrarlanmaz). ~3-4 sn.
+Geri alma: akd30_canli.tur() içindeki dogrula_tur satırını sil (ya da SABAH = "99:99" -> yalnız akşam).
 """
 from __future__ import annotations
 
@@ -21,6 +27,9 @@ TUR = KOK / "veri" / "tur_defteri.jsonl"
 NABIZ = KOK / "veri" / "nabiz.json"
 PORTAL_SON = KOK / "veri" / "portal_son.json"
 PANO = Path(r"C:\dev\takas-analiz\data\raw\akd30_pano")
+DURUM = KOK / "veri" / "seans_dogrula.json"
+SABAH = "10:20"     # sabah koşusu bu dakikadan sonraki ilk turda (A12 ilk tur + profil + ta_bolge --tam bitmiş olur)
+KAPANIS = "18:10"   # A12 kapanış kademesi (karne -> gün sonu -> arsi) bu dakikadan sonra: piyasa kapalı, yavaşlığı ✗ sayılmaz
 TUR_RE = re.compile(r"^\[(\d\d):(\d\d)\] \d+/30 hisse")
 
 
@@ -75,6 +84,30 @@ def profil_atlama(blok: list[str]) -> list[str]:
 
 def devir_anlari(blok: list[str]) -> list[dt.time]:
     return [dt.time(int(m[1]), int(m[2]), int(m[3])) for s in blok if (m := ISTEK_RE.match(s))]
+
+
+def _izleme_mod():
+    """akd30_izleme'yi her çağrıda dosyadan yükler (gün içinde değişmişse taze kod); import yan etkisi yok, yazmaz."""
+    sp = importlib.util.spec_from_file_location("akd30_izleme", KOK / "araclar" / "akd30_izleme.py")
+    m = importlib.util.module_from_spec(sp)
+    if str(KOK / "araclar") not in sys.path:
+        sys.path.insert(0, str(KOK / "araclar"))
+    sp.loader.exec_module(m)
+    return m
+
+
+def izleme_kontrol(gunler: list[str]) -> tuple[str, str]:
+    """İlk açığa verisi olan günde kuru koşu: hukum == modülün ACIGA_HUKUM'u -> ✓, farklı/yok -> ✗; hiçbirinde veri yoksa ?."""
+    m = _izleme_mod()
+    bek = getattr(m, "ACIGA_HUKUM", None)
+    for g in gunler:
+        ac = m.izleme(m.guncelle(m.karne_oku(), g), g).get("aciga") or {}
+        if ac:
+            h = ac.get("hukum")
+            ek = "" if g == gunler[0] else f" (bugünün açığa verisi yok, {g})"
+            return ("✓" if h and h == bek else "✗",
+                    f"kuru koşu {g} hukum={h!r} beklenen {bek!r}, liste {len(ac.get('liste') or [])}{ek}")
+    return "?", f"açığa verisi yok: {', '.join(gunler)}"
 
 
 def kontrol(gun: str | None = None) -> dict:
@@ -145,34 +178,74 @@ def kontrol(gun: str | None = None) -> dict:
         tur_sat = {m[1] + ":" + m[2]: s for _, s in T if (m := TUR_RE.match(s))}
         yavas = [(r["t"][11:16], r["adim"]["karne"], "arsi" if "arsi:" in tur_sat.get(r["t"][11:16], "") else "")
                  for r in td if (r.get("adim") or {}).get("karne", 0) > 30]
-        ekle("karne() ~10 sn", "✓" if not yavas else "✗",
-             f"n{len(ks)} p50 {st.median(ksr):.1f} p95 {ksr[int(.95 * (len(ksr) - 1))]:.1f} max {ksr[-1]:.1f} sn; >30 sn: {yavas[:5]}"
-             + (" (gün sonu arşiv RSI turu karne adımında)" if any(y[2] for y in yavas) else ""))
+        seans = [y for y in yavas if y[0] < KAPANIS]
+        kap = [y for y in yavas if y[0] >= KAPANIS]   # A12: gün sonu / arsi karne adımında, piyasa kapalı -> bilgi
+        ekle("karne() ~10 sn", "✓" if not seans else "✗",
+             f"n{len(ks)} p50 {st.median(ksr):.1f} p95 {ksr[int(.95 * (len(ksr) - 1))]:.1f} max {ksr[-1]:.1f} sn; "
+             f">30 sn seans içi: {seans[:5]}" + (f"; kapanış kademesi (piyasa kapalı, bilgi): {kap[:3]}" if kap else ""))
     else:
         ekle("karne() ~10 sn", "?", "turda karne adımı yok")
     # 10 kurum_profil vurguncu (09:5x)
     kp = [re.search(r"kurum_profil:[^|]*", s)[0].strip() for s in blok if "kurum_profil:" in s]
     ekle("kurum_profil vurguncu", "✓" if any("vurguncu" in s or "güncel" in s for s in kp) and not any("HATA" in s for s in kp) else "✗",
          "; ".join(x[:110] for x in kp[:2]) or "satır yok")
-    # 11 izleme aciga.hukum (izleme modülünü kuru koşar, yazmaz)
+    # 11 izleme aciga.hukum (izleme modülünü kuru koşar, yazmaz). T günü açığa verisi T+1 ~00:13'te gelir: seans içinde
+    #    bugünün verisi yoksa logdaki bir önceki gün denenir. Beklenen = modülün ACIGA_HUKUM'u (karar değişirse yanlış ✗ yok).
     try:
-        sp = importlib.util.spec_from_file_location("akd30_izleme", KOK / "araclar" / "akd30_izleme.py")
-        m = importlib.util.module_from_spec(sp)
-        sys.path.insert(0, str(KOK / "araclar"))
-        sp.loader.exec_module(m)
-        iz = m.izleme(m.guncelle(m.karne_oku(), gun), gun)
-        h = (iz.get("aciga") or {}).get("hukum")
+        onceki = sorted(g for g in {s[5:15] for s in L if s.startswith("[=== ")} if g < gun)[-1:]
+        durum, kanit = izleme_kontrol([gun] + onceki)
         dosya = (_oku_json(PANO / "izleme.json") or {})
-        ekle("izleme aciga.hukum RED 16.12", "✓" if h == "RED 16.12" else "✗",
-             f"kuru koşu hukum={h!r}, liste {len((iz.get('aciga') or {}).get('liste') or [])}; "
-             f"pano dosyası gun {dosya.get('gun')} {dosya.get('uretim')} aciga {'var' if dosya.get('aciga') else 'yok (veri o an gelmemişti)'}")
+        ekle("izleme aciga.hukum", durum,
+             f"{kanit}; pano dosyası gun {dosya.get('gun')} {dosya.get('uretim')} aciga {'var' if dosya.get('aciga') else 'yok'}")
     except Exception as e:  # noqa: BLE001
-        ekle("izleme aciga.hukum RED 16.12", "?", f"kuru koşu hatası {type(e).__name__}: {str(e)[:80]}")
+        ekle("izleme aciga.hukum", "?", f"kuru koşu hatası {type(e).__name__}: {str(e)[:80]}")
     # 12 A02 profil sonrası atlama
     pa = profil_atlama(blok)
     n_pr = sum("profil boş, devam" in s for s in blok)
     ekle("A02 profil sonrası dakika atlaması yok", "✓" if not pa else "✗", f"'profil boş, devam' {n_pr} kez; atlama {len(pa)} {pa[:5]}")
     return {"gun": gun, "kontroller": R}
+
+
+def _yaz(yol: Path, d: dict) -> None:
+    t = yol.with_suffix(".tmp")
+    t.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    t.replace(yol)
+
+
+def tur(an: str, kapanis_bitti: bool = False, uyar=None, gun: str | None = None, durum: Path | None = None) -> str:
+    """Canlı döngü bağı: sabah (SABAH <= an < KAPANIS, bir kez) ya da kapanış kademesi bitince (bir kez) kontrol() koşar,
+    durum dosyasına yazar, yeni ✗'leri günde bir kez uyarır. Koşu yoksa "" döner (tur başına yalnız küçük JSON okuması).
+    uyar False dönerse gitmedi sayılır (akd30_canli._uyar), o ✗ sonraki koşuda yeniden denenir; None/True = gitti."""
+    gun = gun or dt.date.today().isoformat()
+    yol = durum or DURUM
+    d = _oku_json(yol) or {}
+    if d.get("gun") != gun:
+        d = {"gun": gun}
+    if kapanis_bitti and "aksam" not in d:
+        kip = "aksam"
+    elif not kapanis_bitti and SABAH <= an < KAPANIS and "sabah" not in d and "aksam" not in d:
+        kip = "sabah"
+    else:
+        return ""
+    try:
+        K = kontrol(gun)["kontroller"]
+    except Exception as e:  # noqa: BLE001  (hata kaydedilir: aynı gün her turda yeniden denenip turu yavaşlatmasın)
+        d[kip] = {"an": an, "hata": f"{type(e).__name__}: {str(e)[:120]}"}
+        _yaz(yol, d)
+        return f"doğrula {kip} {type(e).__name__}"
+    say = {x: sum(k["durum"] == x for k in K) for x in ("✓", "✗", "?")}
+    bozuk = [k for k in K if k["durum"] == "✗"]
+    uyarildi = list(d.get("uyarildi", []))
+    yeni = [k for k in bozuk if k["ad"] not in uyarildi]
+    if yeni and uyar:
+        msg = f"seans doğrula ({kip} {an}) {len(yeni)} ✗ · " + " · ".join(f"{k['ad']}: {k['kanit'][:100]}" for k in yeni[:4])
+        if uyar(msg) is not False:
+            uyarildi += [k["ad"] for k in yeni]
+    d["uyarildi"] = uyarildi
+    d[kip] = {"an": an, "say": say, "kontroller": K}
+    _yaz(yol, d)
+    return (f"doğrula {kip} ✓{say['✓']} ✗{say['✗']} ?{say['?']}"
+            + (f" ({', '.join(k['ad'] for k in bozuk)})" if bozuk else ""))
 
 
 def main(argv: list[str]) -> str:

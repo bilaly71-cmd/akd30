@@ -462,6 +462,9 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
         am += "" if nm.endswith("✓") else f" | {nm}"
     except Exception as e:  # noqa: BLE001
         am += f" | nabız {type(e).__name__}"
+    b = _dmg("nabiz", b)   # 17.12: nabız ve doğrula kendi adımında (nabız önce "karne" adımına yazılıyordu)
+    am += dogrula_tur(an)   # 17.12 seans doğrulama: sabah 10:20 sonrası ve kapanış kademesi bitince, günde iki kez
+    b = _dmg("dogrula", b)
     am += karne_tur(an)
     b = _dmg("karne", b)   # A12 (16.12): karne / gün sonu / arsi ayrı ölçülür (önce karne_ta içindeydi)
     am += profil_tur() + ta_bolge_tur(an)
@@ -598,6 +601,19 @@ def karne_tur(an: str) -> str:
     if kapanis:   # A12: gün sonu (G5) ve arsi sonraki turlarda, bu sırayla (_kapanis_adim)
         _karne["bekleyen"] = ["gunsonu", "arsi"]
     return m
+
+
+def dogrula_tur(an: str) -> str:
+    """17.12 (O22): seans doğrulama (araclar/seans_dogrula.py, salt okur, ~3-4 sn) bu turda koşsun mu kararı modülde:
+    sabah 10:20 sonrası ilk tur bir kez, kapanış kademesi (karne -> gün sonu -> arsi) BİTTİKTEN sonraki tur bir kez. Karneden
+    önce çağrılır: arsi turunda bekleyen dolu, koşu bir sonraki tura kalır (aynı turda iki ağır adım yok, A12). ✗ kontrol
+    günde bir Telegram (_uyar). Hata döngüyü durdurmaz. Geri alma: tur() içindeki çağrıyı sil."""
+    try:
+        import seans_dogrula
+        m = seans_dogrula.tur(an, kapanis_bitti=_karne["kapanis"] and not _karne["bekleyen"], uyar=_uyar)
+        return f" | {m}" if m else ""
+    except Exception as e:  # noqa: BLE001
+        return f" | doğrula {type(e).__name__}"
 
 
 class Birak(Exception):
@@ -826,5 +842,12 @@ if __name__ == "__main__":
             _km = kapanis_bitir()
             if _km:
                 _log("kapanış kademesi bitirildi" + _km)
+        except Exception:  # noqa: BLE001
+            pass
+        try:   # 17.12: kapanış bu süreçte olduysa ve akşam doğrulaması koşmadıysa çıkışta bir kez (modül günde bir kez korur)
+            if _karne["kapanis"]:
+                _dm = dogrula_tur(dt.datetime.now().strftime("%H:%M"))
+                if _dm:
+                    _log("seans doğrula" + _dm)
         except Exception:  # noqa: BLE001
             pass
