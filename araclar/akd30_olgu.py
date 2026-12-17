@@ -10,15 +10,24 @@ YALNIZ OLGU olarak gösterilir, getiri iddiası taşımaz. Bu dosya olguyu kartl
   ≥ 0,5 teyitli. Δtakas olcu_b16.takas_zinciri ile (a) T+2 takas geçmişi, (b) Fintables takas dosyası, (c) sonraki
   takas dosyası; T+2 takası henüz yoksa satır yazılmaz.
 
-Çıktı satırı: {hisse, gun, tur: 'yeni_oyuncu'|'takas', metin (çip), aciklama (ipucu), …ham alanlar}. akd30_pano.py
+- hedef_dagitim (B18, 17.12 O30 hakem DÜŞÜR → yalnız olgu): bir kurum T günü (yayın günü; tatilde yayın → sonraki işlem
+  günü) bir hisse için olumlu tavsiyeli hedef fiyat raporu yayınlamış ve aynı gün kendi AKD'sinde o hissede net SATICI,
+  satıcılar arasında ilk 5'te (B18_SIRA).
+  Rapor kaynağı veri/b18_anlik (son tam görüntü + fark.jsonl yeni/revizyon: sonradan ezilen rapor da kalır). Kurum
+  eşleme Fintables kodu = AKD kodu, istisna SNK→BLS. Hat 20:30'da koşar; aksam.cmd'de akd30_pano'dan önce.
+
+Çıktı satırı: {hisse, gun, tur: 'yeni_oyuncu'|'takas'|'hedef_dagitim', metin (çip), aciklama (ipucu), …ham alanlar}. akd30_pano.py
 yazar → akd30_pano/olgu.json → akd30-kopyala → /arsiv/akd30/olgu.json → /akd30 10 gün paneli, kesik çerçeveli çip.
 sinyal.json'a YAZILMAZ: orada kart noktası (kp-sg) ve takas-akd/piyasa sayfalarında 'ipucu' dili yanar.
 Geri alma: bu dosya + akd30_pano.py 'olgu' bloğu + PORTAL akd30.js / akd30-kopyala.mjs / iki HTML'deki 'olgu' satırları.
 """
 from __future__ import annotations
 
+import bisect
 import datetime as dt
 import glob
+import gzip
+import json
 import os
 from pathlib import Path
 
@@ -30,6 +39,14 @@ NOT_B06 = ("Ön kayıtlı test (B06, 17.12): getiri farkı kanıt eşiğini geç
            "al-sat kuralı değil.")
 NOT_B16 = ("Ön kayıtlı test (B16, 17.12): teyitli ile teyitsiz arasında getiri farkı kanıt eşiğini geçmedi (BELİRSİZ); "
            "getiri iddiası yok, al-sat kuralı değil.")
+NOT_B18 = ("Ön kayıt açılmadı (B18, 17.12): yeterli ileri veri 2029'dan önce birikmiyor ve rapor sonrası olağan fiyat "
+           "hareketinden ayrıştırılamıyor; getiri iddiası yok, al-sat kuralı değil.")
+B18_KOK = Path(os.environ.get("AKD30_B18_KOK", str(Path(__file__).resolve().parent.parent / "veri" / "b18_anlik")))
+B18_OLUMLU = {"al": "AL", "guclu_al": "güçlü AL", "endeks_ustu": "endeks üstü getiri", "endeks_uzeri": "endeks üstü getiri",
+              "ekle": "ekle", "outperform": "endeks üstü getiri"}
+B18_ISTISNA = {"SNK": "BLS"}          # Fintables kodu → AKD kodu (b18_G_dondur.py ile aynı)
+B18_BOS = (None, "", "NULL", "null", "None")
+B18_SIRA = 5   # yalnız satıcılar arasında ilk 5 (B06 'ilk 5' ölçüsü): 10.-21. sıradaki %0,0'lık satış dağıtım değil (O30 kuru koşu)
 KAYNAK = {"a": "T+2 takas geçmişi", "b": "Fintables T+2 takas tablosu", "c": "sonraki günün takas geçmişi (T+2 satırı)"}
 GUN_AD = ("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
 
@@ -144,6 +161,100 @@ def takas_teyidi(akd: dict, gunler, hisseler, takvim: list[str], gidx: dict, bug
     return out
 
 
+def b18_raporlar(kok: Path | None = None) -> list[dict]:
+    """veri/b18_anlik: son tam görüntünün satırları + fark.jsonl'deki yeni/revizyon kayıtları (ezilen eski rapor da kalsın).
+    Hat yoksa boş liste."""
+    kok = B18_KOK if kok is None else kok
+    out: list[dict] = []
+    gz = sorted((kok / "anlik").glob("*.json.gz")) if (kok / "anlik").exists() else []
+    if gz:
+        with gzip.open(gz[-1], "rt", encoding="utf-8") as f:
+            g = json.load(f)
+        out += list(g.values()) if isinstance(g, dict) else list(g)
+    fy = kok / "fark.jsonl"
+    if fy.exists():
+        for s in fy.read_text(encoding="utf-8").splitlines():
+            if not s.strip():
+                continue
+            x = json.loads(s)
+            if x.get("tur") in ("yeni", "revizyon") and isinstance(x.get("yeni"), dict):
+                out.append(x["yeni"])
+    return out
+
+
+def _utc_tsi(s: str) -> dt.datetime:
+    """Fintables yayın damgası UTC ('...Z') → TSİ (b18_sayim.utc_tsi ile aynı)."""
+    u = dt.datetime.fromisoformat(str(s).strip().replace("Z", "+00:00"))
+    if u.tzinfo is not None:
+        u = u.astimezone(dt.timezone.utc).replace(tzinfo=None)
+    return u + dt.timedelta(hours=3)
+
+
+def _tl(x) -> str:
+    v = float(x)
+    return (f"{v:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")) + " TL"
+
+
+def hedef_dagitim(akd: dict, gunler, hisseler, takvim: list[str], raporlar: list[dict]) -> list[dict]:
+    """B18 olgusu: olumlu tavsiyeli hedef raporu günü (T) raporu veren kurum kendi AKD'sinde o hissede net satıcı.
+    T = yayın gününe eşit ya da sonraki ilk işlem günü. Aynı (hisse, kurum, T) için en erken rapor."""
+    gs, hs, tk = set(gunler), set(hisseler), sorted(takvim)
+    sec: dict = {}
+    for r in raporlar:
+        tav = str(r.get("tavsiye") or "").strip().lower()
+        h, k, y = r.get("hisse_senedi_kodu"), r.get("araci_kurum_kodu"), r.get("yayin_tarihi_europe_istanbul")
+        if tav not in B18_OLUMLU or h not in hs or k in B18_BOS or y in B18_BOS:
+            continue
+        try:
+            tsi = _utc_tsi(y)
+        except (TypeError, ValueError):
+            continue
+        i = bisect.bisect_left(tk, tsi.date().isoformat())
+        if i >= len(tk) or tk[i] not in gs:
+            continue
+        T, kod = tk[i], B18_ISTISNA.get(k, k)
+        a = (h, kod, T)
+        if a not in sec or tsi < sec[a][0]:
+            sec[a] = (tsi, tav, r)
+    out = []
+    for (h, kod, T), (tsi, tav, r) in sec.items():
+        satir = akd.get((T, h)) or []
+        net = {s[0]: s[1] for s in satir}
+        if net.get(kod) is None or net[kod] >= 0:
+            continue
+        saticilar = sorted((s for s in satir if s[1] < 0), key=lambda s: s[1])
+        sira = 1 + [s[0] for s in saticilar].index(kod)
+        if sira > B18_SIRA:
+            continue
+        isl = [s[2] for s in satir]
+        hac = sum(isl) / 2 if isl and all(x is not None for x in isl) else None
+        ad = _ad(kod)
+        saat = tsi.strftime("%H:%M")
+        if tsi.date().isoformat() < T:
+            zaman = f"Rapor işlem günü dışında ({_gun(tsi.date().isoformat())} {saat}) yayınlandı: satış rapordan sonraki ilk seansta."
+        elif saat < "09:55":
+            zaman = f"Rapor seans açılmadan ({saat}) yayınlandı: satışın tamamı rapordan sonra."
+        elif saat > "18:10":
+            zaman = f"Rapor seans kapandıktan sonra ({saat}) yayınlandı: satış rapordan önce yapıldı."
+        else:
+            zaman = f"Rapor seans içinde ({saat}) yayınlandı: günün AKD'si raporun öncesini ve sonrasını birlikte içerir."
+        hedef = r.get("hedef_fiyat")
+        try:
+            hedef_s = f", hedef {_tl(hedef)}" if hedef not in B18_BOS else ""
+        except (TypeError, ValueError):
+            hedef_s = ""
+        mp = str(r.get("model_portfoyde") or "").lower() == "true"
+        pay = f", işlem hacmine oranı {_yuzde(abs(net[kod]) / hac)}" if hac else ""
+        ac = (f"{DEGIL} {ad} {_gun(T)} {h} için '{B18_OLUMLU[tav]}' tavsiyeli rapor yayınladı{hedef_s}"
+              f"{' (model portföyünde)' if mp else ''}. Aynı gün kendi AKD'sinde bu hissede net satıcıydı: "
+              f"{_lot(net[kod])} lot, satıcılar arasında {sira}. sırada{pay}. {zaman}")
+        out.append({"hisse": h, "gun": T, "tur": "hedef_dagitim", "metin": f"Hedef AL · {ad} net satıcı",
+                    "aciklama": ac + " " + NOT_B18, "kurum": kod, "tavsiye": tav, "net_lot": net[kod], "sira": sira,
+                    "yayin_tsi": tsi.isoformat(timespec="minutes"),
+                    "hedef": float(hedef) if hedef_s else None, "model_portfoy": mp})
+    return out
+
+
 def uret(gunler, hisseler, gercek_takvim, bugun: str | None = None) -> list[dict]:
     """gunler: pano günleri (olgu bu günler için); gercek_takvim: gerçekleşen XU030 işlem günleri (sonrası öngörü)."""
     bugun = bugun or dt.date.today().isoformat()
@@ -152,6 +263,10 @@ def uret(gunler, hisseler, gercek_takvim, bugun: str | None = None) -> list[dict
     takvim = b16.takvim_birlesik([d for d in gercek_takvim if d <= bugun],
                                  (dt.date.fromisoformat(max(bugun, gunler[-1])) + dt.timedelta(days=30)).isoformat())
     out = yeni_oyuncu(akd, gunler, hisseler) + takas_teyidi(akd, gunler, hisseler, takvim, gecmis_indeks(hisseler), bugun)
+    try:   # B18 hattı bozuksa öbür olgular yine yazılsın
+        out += hedef_dagitim(akd, gunler, hisseler, takvim, b18_raporlar())
+    except Exception as e:  # noqa: BLE001
+        print("olgu b18 HATA", type(e).__name__, str(e)[:200])
     out.sort(key=lambda r: (r["gun"], r["hisse"], r["tur"]))
     return out
 

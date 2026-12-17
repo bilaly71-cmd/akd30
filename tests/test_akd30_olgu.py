@@ -135,3 +135,76 @@ def test_yuzde_ve_lot_bicimi():
     assert O._yuzde(0.004) == "%0,4" and O._yuzde(0.72) == "%72" and O._yuzde(-0.2) == "%−20"
     assert O._lot(1_250_000) == "1,2 mn" or O._lot(1_250_000) == "1,3 mn"
     assert O._lot(690_000) == "690 bin"
+
+
+# ------------------------------------------------------------------ B18 hedef raporu + kurum net satıcı (O30 hakem DÜŞÜR → olgu)
+def _rapor(h="AEFES", k="S", tav="al", y="2026-12-15T08:30:00.000Z", hedef="55.5000000000", mp="false"):
+    return {"hisse_senedi_kodu": h, "araci_kurum_kodu": k, "tavsiye": tav, "yayin_tarihi_europe_istanbul": y,
+            "hedef_fiyat": hedef, "model_portfoyde": mp}
+
+
+def _b18(raporlar, gunler=None, akd=None):
+    tk = takvim_yap(n=120)
+    gunler = gunler or [d for d in tk if "2026-12-08" <= d <= "2026-12-17"]
+    return O.hedef_dagitim(akd or akd_yap(tk), gunler, EV, tk, raporlar)
+
+
+def test_b18_al_raporu_kurum_net_satici_olgu():
+    r = _b18([_rapor()])
+    assert len(r) == 1
+    x = r[0]
+    assert (x["hisse"], x["gun"], x["tur"], x["kurum"], x["sira"]) == ("AEFES", "2026-12-15", "hedef_dagitim", "S", 1)
+    assert x["metin"].startswith("Hedef AL · ") and x["metin"].endswith(" net satıcı")
+    assert x["aciklama"].startswith(O.DEGIL) and O.NOT_B18 in x["aciklama"]
+    assert "seans içinde (11:30)" in x["aciklama"] and "55,50 TL" in x["aciklama"]
+
+
+def test_b18_alici_kurum_ve_olumsuz_tavsiye_yazilmaz():
+    assert _b18([_rapor(k="K1")]) == []                      # kurum net alıcı
+    assert _b18([_rapor(tav="tut")]) == []                   # nötr
+    assert _b18([_rapor(tav="sat")]) == []                   # olumsuz
+    assert _b18([_rapor(k="YOK")]) == []                     # kurum AKD'de yok
+
+
+def test_b18_pano_gunu_disi_ve_evren_disi_yazilmaz():
+    assert _b18([_rapor(y="2026-11-02T08:30:00.000Z")]) == []
+    assert _b18([_rapor(h="THYAO")]) == []
+
+
+def test_b18_snk_bls_esleme_ve_tatil_yayini_sonraki_gun():
+    tk = takvim_yap(n=120)
+    akd = akd_yap(tk)
+    akd[("2026-12-14", "AKBNK")] = list(BAZ) + [("BLS", -50.0, 2000.0)]
+    r = O.hedef_dagitim(akd, [d for d in tk if d >= "2026-12-08"], EV, tk,
+                        [_rapor(h="AKBNK", k="SNK", tav="endeks_ustu", y="2026-12-13T10:00:00.000Z")])   # Pazar
+    assert len(r) == 1 and r[0]["gun"] == "2026-12-14" and r[0]["kurum"] == "BLS" and r[0]["sira"] == 2
+    assert "işlem günü dışında" in r[0]["aciklama"]
+
+
+def test_b18_ayni_gun_iki_rapor_tek_satir_en_erken():
+    r = _b18([_rapor(y="2026-12-15T12:00:00.000Z"), _rapor(y="2026-12-15T05:00:00.000Z")])
+    assert len(r) == 1 and "seans açılmadan (08:00)" in r[0]["aciklama"]
+
+
+def test_b18_raporlar_goruntu_ve_fark(tmp_path):
+    import gzip
+    (tmp_path / "anlik").mkdir()
+    (tmp_path / "anlik" / "20261217_082939.json.gz").write_bytes(
+        gzip.compress(json.dumps({"1": _rapor(), "2": _rapor(h="AKBNK")}).encode("utf-8")))
+    fark = [{"tur": "revizyon", "yeni": _rapor(hedef="60")}, {"tur": "silindi", "yeni": None, "eski": _rapor()},
+            {"tur": "duzeltme", "yeni": _rapor(k="K9")}]
+    (tmp_path / "fark.jsonl").write_text("\n".join(json.dumps(x) for x in fark) + "\n", encoding="utf-8")
+    r = O.b18_raporlar(tmp_path)
+    assert len(r) == 3 and r[-1]["hedef_fiyat"] == "60"
+    assert O.b18_raporlar(tmp_path / "yok") == []
+
+
+def test_b18_satici_siralamasi_ilk5_disi_yazilmaz():
+    tk = takvim_yap(n=120)
+    akd = akd_yap(tk)
+    akd[("2026-12-15", "AEFES")] = [("A1", -900.0, 2000.0), ("A2", -800.0, 2000.0), ("A3", -700.0, 2000.0),
+                                    ("A4", -600.0, 2000.0), ("A5", -500.0, 2000.0), ("A6", -10.0, 2000.0), ("B", 3510.0, 2000.0)]
+    gun = [d for d in tk if d >= "2026-12-08"]
+    assert O.hedef_dagitim(akd, gun, EV, tk, [_rapor(k="A6")]) == []                    # 6. satıcı
+    r = O.hedef_dagitim(akd, gun, EV, tk, [_rapor(k="A5")])
+    assert len(r) == 1 and r[0]["sira"] == 5

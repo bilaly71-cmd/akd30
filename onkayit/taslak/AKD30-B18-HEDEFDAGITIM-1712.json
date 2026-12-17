@@ -1,0 +1,251 @@
+{
+  "kart": "AKD30-B18-HEDEFDAGITIM-1712",
+  "durum": "TASLAK sürüm 1, MÜHÜRSÜZ (işçi 17.12): taze hakem → düzeltme → mühür şefte. Sıradaki: hakem, muhurle, puanlayıcı araclar/olcu_b18.py (kart birebir, veri_muhru ve olay_referansi doğrulaması), b18_anlik hattının sağlık sayacı.",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "BIST30 (AKD30 sabit evren) hissesinde AL ailesi (tavsiye ∈ {al, endeks_ustu}) hedef fiyat raporunun yayımlandığı gün T0, raporu veren eşlenmiş kurum(lar)ın o hissedeki T0 AKD net lot TOPLAMI < 0 ise (kurum net SATICI: 'araştırma AL derken kurumun akışı satıyor = dağıtım'), hisse T+1 açılış → T+5 kapanış XU030 fazlasında AYNI GÜN hiç hedef raporu olmayan uygun AKD30 hisselerinin ALTINDA kalır. Mekanizma: raporun yarattığı alım talebi, aynı kurumun müşteri/portföy akışının çıkışına likidite sağlıyorsa (popüler 'hedef verip mal boşaltma' iddiası) talep sönünce fiyat kontrol hisselerinin gerisinde kalır. Karşı mekanizma (en güçlü karşı tez): rapor günü fiyat sıçrar, müşteriler sıçramada kâr realize eder (net satıcı), T+1..T+5 düşüş mekanik ortalamaya dönüştür, niyet değil (ikincil 5); büyük kurumların AKD net işareti çoğunlukla müşteri akışıdır, araştırma masasının görüşü değil (isci2 fizibilite §3). Kullanım: KABUL çıkarsa /akd30'da 'AL raporu + kurum satıcı' dikkat satırı sinyal adayı (bağlam; açma Bilal'in). BELİRSİZ/RED'de satır yalnız olgu (hangi kurum rapor verdi, AKD'de ne yaptı) olarak gösterilebilir, getiri iddiası taşımaz.",
+  "h0": "gün-eşli fark D'_T = ort r(kontrol) − ort r(bayraklı) ortalaması ≤ 0",
+  "metrik": "Hisse-gün getirisi r (bp, brüt) = [(K_h(T+5) / A_h(T+1) − 1) − (K_X(T+5) / A_X(T+1) − 1)] × 10000; A = günlük mum açılışı (acilis), K = günlük mum kapanışı (kapanis); h = hisse (Fintables mumlar_gunluk_gh), X = XU030 (endeks_mumlar_gunluk_gh); T+k = T0'dan sonraki k. işlem günü (XU030 günlük mum takvimi). Birincil istatistik: her OLAYLI günde D'_T = kontrol hisselerinin r ortalaması − bayraklı hisse-günlerin r ortalaması (hisse eşit ağırlık; gün başı tek değer; KABUL yönü D' > 0). XU030 terimi farkta düşer. Brüt yeterli: iki kol aynı gün, aynı giriş-çıkış, maliyet farkta düşer; kayma-net mutlak yalnız ikincil 10.",
+  "birim": "gün-eşli fark serisi D'_T (olaylı gün başı eşit ağırlık); t = Newey-West (Bartlett, gecikme 4) ortalama t'si = karne_olcu.nw_t(D', 4) (B06 kartıyla aynı formül: e = D' − ort, γ_l = Σ e_t·e_{t−l} / n, S = γ0 + 2·Σ_{l=1..4}(1 − l/5)·γ_l, t = ort/√(S/n)); None ya da S ≤ 0 → o bakışta KABUL yok; gözlem sırası = İ olaylı günleri T0 sırasıyla (5 günlük pencere: ardışık olaylı günler en çok 4 gün örtüşür). Yanında: basit t, pozitif gün oranı, iki yönlü t, hisse-gün kümeli t (bilgi).",
+  "ufuk": "T+1 açılış → T+5 kapanış (5 işlem günü; tek birincil ufuk). Bilgi zamanı: rapor T0'da yayımlanır (G'de saatli olayların çoğu seans içinde), AKD(T0) T0 akşamı (akşam JSON ~20:30), giriş T+1 açılış; ileriye bakış yok. T0 seansındaki rapor tepkisi ufka GİRMEZ (ikincil 5'te kontrol).",
+  "stop": "yok (sabit ufuk; dikkat satırı/bağlam ölçüsü, işlem kuralı değil)",
+  "kapi": {
+    "t_min": 2.9,
+    "kural": "G (keşif; T0 2024-10-14 → 2026-12-09, b18_G_olaylar.json) HÜKÜM VERMEZ: kapi_bakis planında yok; tek koşu (puanlayıcı mühürden sonra), D', NW t ve ikinciller yalnız bilgi + otopsi olarak yazılır, KABUL/RED/BELİRSİZ etiketi almaz; hayatta kalan ve sonuç seçilimi kirliliği (riskler K1-K2) nedeniyle G, İ hükmünü ne değiştirir ne onunla birleşir (B06'dan fark: birleşik seri YOK). HÜKÜM = İ (T0 ≥ 2026-12-18): kapi_bakis plan [[60, 120, 200]] İ olaylı gün, yöntem obf (onkayit.py kapi ile yazıldı; eşik elle yazılmaz). Bakış b: kesim = b. İ olaylı günün T0'ı (dahil); koşu o günün T+5 kapanışından sonra. KABUL (yalnız planlı bakışta) = D' ort > 0 VE NW t (gecikme 4) ≥ onkayit.bakis_esigi(kart, b)['t'] (kapi_bakis satırının t'si ile kapi.t_min'in büyüğü; fiyat elemelerinden sonra kalan olaylı gün n' < b ise ayrıca tek yönlü p(t, serbestlik n' − 1) ≤ satırın alfa'sı) VE iki zaman yarısının (kalan olaylı günler T0 sırasıyla: ilk ⌈n'/2⌉ / kalan) D' ortalaması AYRI AYRI > 0 VE hacim_kontrol regresyonunda BAYRAK katsayısı < 0 (D' > 0 ile aynı yön) VE asgari. KABUL → İ biter. Boşuna-sürme (futility; bağlayıcı DEĞİL, yanlış-KABUL'ü artırmaz): bakış 120'de KABUL yoksa ve D' ort ≤ 0 → RED, İ erken biter. Bakış 60'ta KABUL yoksa izleme sürer (60'ta RED yok). Son bakış 200'de KABUL yoksa: NW t ≤ 0 → RED, aksi BELİRSİZ; bundan sonra bakış yok. NW varyansı ≤ 0, t tanımsız ya da asgari sağlanmamışsa o bakışta KABUL yok (200'de BELİRSİZ). Plan dışı bakış hüküm vermez; bakışa ulaşmadan İ getirisi HESAPLANMAZ (yalnız sayım ve hat sağlığı: olay, eleme, akd_gec, gec_goruldu, hat_kesinti, fark satırı sayıları). İ BAKIŞ SAYIMI: 'İ olaylı gün' = uygunluk, akd_gec, gec_goruldu, hat_kesinti, arife ve endeks elemelerinden sonra en az 1 bayraklı ve en az 5 kontrol hisse-günü kalan T0 (fiyat dosyası açmadan sayılır); fiyat elemeleri (hak, hak şüphesi, fiyat yok) ve gun_esik yalnız hüküm koşusunda; düşen günler kesimi KAYDIRMAZ, kalan n' raporlanır. Kapı hiçbir bakışta gevşetilmez.",
+    "ikincil": "Hüküm vermez (G ve her İ bakışında bilgi): (1) AL∧alıcı kolu (Σnet > 0): A_T = ort r(alıcı) − ort r(kontrol), NW 4; iki kol farkı F_T = ort r(alıcı) − ort r(dağıtım) (iki kolun aynı T0'da bulunduğu günler) — mekanizma: fark dağıtıma mı özgü, yoksa rapora mı; (2) W5 net: AL kurumlarının T0−4..T0 Σnet'i (AKD dosya tarihi ≤ T0) < 0 bayrağıyla aynı D'; (3) doz-yanıt: bayraklı hisse-günlerde |Σnet| / hisse T0 hacmi (hacim = Σislem_lot / 2, aynı AKD satırları) tercilleri (sınırlar bakış anındaki bayraklı kümeden); tercil başı D' ve monotonluk; (4) yayın saati: önce (<09:55) / seans (09:55-18:10) / sonra (≥18:10) / saatsiz ayrı D' (seans sonrası raporda AKD(T0) rapordan önce gerçekleşmiştir); (5) T0 getirisi (rapor sıçraması sonrası dönüş = mekanik açıklama, en güçlü karşı tez): r ~ BAYRAK + r_T0 + |r_T0| + gün sabit etkisi ve r_T0 tercillerinde D'; (6) kovalama: T−5..T0 XU030 fazlası (B06/B16'nın ortak kaybeden izi) kontrollü BAYRAK katsayısı; (7) gün içi permütasyon p: bayrak etiketleri aynı T0'daki (bayraklı ∪ kontrol) hisseler arasında karıştırılır, 10.000 tekrar, tohum 1712, istatistik ort(D'), tek yönlü p; (8) piyasa yönü: D'_T ~ XU030 (A_X(T+1) → K_X(T+5)) eğimi, yükselen/düşen pencere ayrı D'; (9) model portföy: AL raporu model_portfoyde = true olan hisse-günler ayrı D'; (10) bayraklı kol MUTLAK kayma-net XU030 fazlası (veri/islem_maliyet.json, giriş A_h(T+1)'de karne_olcu.kayma_bp, gün portföyü tG, NW 4): kitap bilgisi (B16 dersi: göreli fark ≠ mutlak); (11) canlı alt küme: ilk görülme ≤ T+1 09:55 olan İ olayları ayrı D' (gerçek zamanlı kullanılabilirlik); (12) bileşim: küme boyutu (1 vs ≥ 2 AL raporu), kurum ilk 10, hisse dağılımı, kaynak.",
+    "asgari": "olay (bayraklı hisse-gün) ≥ 30 ve olaylı gün ≥ 20 (TÜM elemelerden sonra, gun_esik dahil)"
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 67,
+    "alfa_toplam": 0.00186644,
+    "alfa_orneklem": 0.00186644,
+    "plan": [
+      [
+        60,
+        120,
+        200
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 60,
+          "alfa": 1.35219e-08,
+          "z": 5.5596,
+          "t": 6.4071
+        },
+        {
+          "n": 120,
+          "alfa": 5.9215e-05,
+          "z": 3.8494,
+          "t": 3.9811
+        },
+        {
+          "n": 200,
+          "alfa": 0.00184584,
+          "z": 2.9034,
+          "t": 2.9381
+        }
+      ]
+    ]
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 410,
+    "sdG_kaynak": "🟢 defter (B18'e bakmadan): B06 G 184 olaylı gün, D +52,3 bp, NW4 t 1,73 → se = 52,3/1,73 = 30,2 bp → sd(D) = 30,2·√184 ≈ 410 bp (aynı ufuk T+1 açılış → T+5 kapanış, aynı gün-eşli bayraklı − kontrol yapısı; NW etkin sd). Duyarlılık 520 bp: B16 G sd(D) 637 bp (8 günlük ufuk) → √(5/8) ölçekle ≈ 504; B18 olaylı günde ort ~2 bayraklı hisse-gün (G: 127/64) → B06'dan geniş sd olası 🔴.",
+    "duyarlilik_sdG_bp": 520,
+    "n": 200,
+    "mde_bp": 109.5,
+    "formul": "MDE80 = (t_eşik + 0,84)·sd/√n, t_eşik = kapi_bakis satırı ile kapi.t_min'in büyüğü (şablonun 2,8·sd/√n'si eşik 1,96 varsayar, çoklu bakışta geçersiz); güç(δ) ≈ Φ(δ·√n/sd − t_eşik)",
+    "bakis_tablosu": [
+      {
+        "n": 60,
+        "t_esik": 6.407,
+        "alfa": 1.35219e-08,
+        "MDE80_sd410": 383.6,
+        "MDE80_sd520": 486.5,
+        "guc_50bp_sd410": 0.0,
+        "guc_70bp_sd410": 0.0,
+        "guc_90bp_sd410": 0.0
+      },
+      {
+        "n": 120,
+        "t_esik": 3.981,
+        "alfa": 5.9215e-05,
+        "MDE80_sd410": 180.4,
+        "MDE80_sd520": 228.9,
+        "guc_50bp_sd410": 0.0,
+        "guc_70bp_sd410": 0.02,
+        "guc_90bp_sd410": 0.06
+      },
+      {
+        "n": 200,
+        "t_esik": 2.938,
+        "alfa": 0.00184584,
+        "MDE80_sd410": 109.5,
+        "MDE80_sd520": 138.9,
+        "guc_50bp_sd410": 0.11,
+        "guc_70bp_sd410": 0.3,
+        "guc_90bp_sd410": 0.57
+      }
+    ],
+    "I_hizi": {
+      "tanim": "getirisiz, G olay setinden (b18_G_olaylar.json, hisse-gün birleşik): olaylı gün (≥1 dağıtım + ≥5 kontrol, arife/endeks/17.11 hariç) / işlem günü",
+      "son60": "22/60 = 0.3667",
+      "son250": "58/250 = 0.232",
+      "not": "🔴 sabit hız varsayımı; G hayatta kalan yanlılığı eski günleri eksik sayar (son 60 günde bile olayların %19,6'sı ezilmiş, ana fizibilite (a)) → İ hızı büyük olasılıkla üstte; son 60 Kasım bilanço sezonunu içerir → üst uç iyimser"
+    },
+    "bakis_tarih_tahmini": {
+      "60": {
+        "son60": "2027-08-24",
+        "son250": "2028-01-06"
+      },
+      "120": {
+        "son60": "2028-04-13",
+        "son250": "2029-01-12"
+      },
+      "200": {
+        "son60": "2029-02-26",
+        "son250": "2030-06-05"
+      },
+      "not": "🔴 başlangıç 2026-12-18 = 1. işlem günü; iş günü = ⌈n/hız⌉ + 5 (T+5); tatiller sabit + yaklaşık bayram günleri (±1 hafta)"
+    },
+    "durust": "Son bakışta (n 200) bile MDE80 ≈ 110 bp (sd 410) / 139 bp (sd 520); gerçek etki B06/B16 düzeyindeyse (50-90 bp) güç 0.11-0.57 (sd 410), en olası sonuç BELİRSİZ.",
+    "neden_acildi": "isci2 DÜŞÜR önerdi (G MDE80 142-215 bp; İ'nin ~100 bp'ye inmesi 9-40 ay). Kart yine de açıldı: (i) G hüküm vermiyor, kirli G'den yanlış KABUL yolu yok; (ii) İ olayları B18 veri altyapısıyla (b18_anlik günlük görüntü hattı) bedava birikiyor, puanlayıcı yalnız planlı bakışta koşar; (iii) popüler 'hedef verip mal boşaltma' iddiasına ön kayıtlı, sonradan eğilemeyen bir cevap; (iv) bakış 120'deki futility ile zombi test yok, toplam yanlış-KABUL α_N ile sınırlı (kapi_bakis)."
+  },
+  "aile": "akd30",
+  "aile_deneme": 67,
+  "kapi_t": 2.9,
+  "deflated_sharpe": {
+    "N": 67,
+    "beklenen_max_t": 2.386,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur (T = İ olaylı gün sayısı, SR = ort(D')/sd(D'))"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: KABUL'ün yön şartı (ayrıca raporlanır): hisse-gün düzeyi (bayraklı ∪ kontrol) r ~ BAYRAK (0/1) + ln(T0 günü hisse işlem TL'si, mumlar_gunluk_gh hacim) + r_{t−1} (K_h(T0)/K_h(T0−1) − 1) + |r_{t−1}| + (K_h(T0)/K_h(T0−5) − 1) + gün sabit etkisi; gün kümeli sd; KABUL için BAYRAK katsayısı < 0 (D' > 0 ile aynı yön); katsayı ve t raporlanır.",
+  "baslangic": "2026-12-18",
+  "muhur_tarihi": "",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43",
+    "proje kararının B18 okuması: T0 = 2026-11-17 olaylı gün değildir (G'de 2 hisse-gün); T+1..T+5 penceresi 2026-11-17'ye denk gelen günler ATILMAZ (B06/B16 emsali); 16.11 aralığı gün içi veri dışlamasıdır, günlük AKD/günlük mum kullanan B18'i etkilemez; 17.11 olan raporlu hisse kontrol de olamaz",
+    "arife: T0 = Borsa İstanbul yarım gün seansı ise gün atılır ('arife', sayılır; B06 gerekçesi: yarım gün AKD akışı normalin %35-77'si). G'de {2025-06-05, 2025-10-28, 2026-03-19, 2026-05-26, 2026-10-28}; İ'de BIST yarım gün takvimi (2027 arifeleri). T+1..T+5 penceresinde arife olan günler atılmaz.",
+    "endeks: T0 = BIST endeks dönem sonu (Mart/Haziran/Eylül/Aralık son işlem günü; endeks fonu dengelemesi kurum net işaretini bozar) → gün atılır ('endeks', sayılır). G'de 2024-12-31, 2025-03-28, 2025-06-30, 2025-09-30, 2025-12-31, 2026-03-31, 2026-06-30, 2026-09-30; İ'de 2026-12-31, 2027-03-31, 2027-06-30, 2027-09-30, 2027-12-31, …",
+    "hak: nakit temettü ya da sermaye artırımı (bedelli/bedelsiz) hak kullanım tarihi (T+1, T+5] aralığında → o hisse-gün atılır (bayraklıysa da kontrolse de; kaynak veri/d18_hak.json, puanlayıcı koşusundan önce araclar/hak_tazele.py; kapsam yıl × hisse kayıt sayısıyla raporlanır)",
+    "hak şüphesi: |A_h(T+1)/K_h(T0) − 1| > %10,5 ya da T+1..T+5 günlerinden birinde |K_h(t)/K_h(t−1) − 1| > %10,5 → o hisse-gün atılır",
+    "fiyat yok: XU030 takviminde T0, T+1, …, T+5 günlerinden birinde hissenin günlük mumu yoksa ya da XU030'un A(T+1) veya K(T+5) değeri yoksa → o hisse-gün atılır",
+    "olaylı gün eşiği: elemelerden sonra T0'da en az 1 bayraklı ve en az 5 kontrol hisse kalmazsa gün atılır ('gun_esik', sayılır)",
+    "akd_gec (yalnız İ): hissenin T0 AKD'si dosya tarihi = T0 olan akşam JSON'da yoksa hisse o gün ne bayraklı ne kontrol (sayılır)",
+    "gec_goruldu (yalnız İ): rapor b18_anlik fark satırında ilk kez T0'dan sonraki 5. işlem gününden SONRA görüldüyse olay düşer (sayılır); o hisse-gün kontrol de olamaz",
+    "hat_kesinti (yalnız İ): [T0, T0+5 işlem günü] boyunca b18_anlik hattının hiç başarılı görüntüsü yoksa T0 günü atılır (raporlar bilinemez, kontrol kirlenir; sayılır)",
+    "Her koşuda eleme sayıları türüne göre raporlanır"
+  ],
+  "kaynak": "C:/dev/_notlar/akd30/GELISIM_4x20.md:57 (B18 satırı) + C:/dev/_notlar/akd30/uygulama_O29/b18/fizibilite.md (ana; hedef görüntü, eşleme, AKD kapsamı, küme %48, hayatta kalma %19,6) + C:/dev/_notlar/akd30/uygulama_O29/b18/isci2/fizibilite.md (DÜŞÜR önerisi, güç gerekçesi, birleşik olay seti) + C:/dev/_notlar/akd30/uygulama_O29/b18/kart_notu.md (bu kartın tasarım notu, güç ve tarih tahmini)",
+  "olay_tanimi": {
+    "evren": "AKD30 sabit evren: olcu_b16.EVREN (AEFES AKBNK ASELS ASTOR BIMAS EKGYO ENKAI EREGL FROTO GARAN GUBRF ISCTR KCHOL KRDMD MGROS PETKM PGSUS SAHOL SASA SISE TAVHL TCELL THYAO TOASO TRALT TRMET TTKOM TUPRS VAKBN YKBNK). Bir hisse T0'da yalnız AKD'si varsa (İ: T0 tarihli JSON) olaya ya da kontrole girer.",
+    "rapor_G": "b18_G_olaylar.json 'olaylar' (1026 BIST30 olayı: Fintables 17.12 ham 702 + PORTAL bülten günlük 72 + PORTAL hedef_fintables 11 + temel-analiz arşivi 241; kaynaklar arası ±3 gün aynı (hisse, kurum, hedef, tavsiye) ikizi düştü). Puanlayıcı olay kümesini yeniden KURMAZ, yalnız bu dosyadan okur (sha veri_muhru'nda).",
+    "rapor_I": "C:/dev/akd30/veri/b18_anlik/ günlük görüntü hattının fark satırları (tur ∈ {yeni, revizyon}; kardeş hat araclar/b18_anlik.py). İ olayı = EVREN satırı, T0 ≥ 2026-12-18 ve ilk görüldüğü görüntünün TSİ tarihi ≤ T0'dan sonraki 5. işlem günü (dahil); daha geç = gec_goruldu. Anahtar (hisse, kurum, T0): ilk görülen satır geçerli, sonraki değişiklik bilgi; aynı (hisse, kurum, hedef, tavsiye) ±3 gün ikizi tek olay (G kuralı). Sonradan geriye doldurma YOK (Fintables geçmiş çekimi, PORTAL/bülten arşivi İ'ye eklenmez).",
+    "T0": "yayın zaman damgasının TSİ takvim günü (Fintables yayin_tarihi_europe_istanbul içindeki UTC damga + 3 saat); hafta sonu/tatil → ilk işlem günü ≥ yayın (G: AKD takvimi CAL 552 gün 2024-10-07 → 2026-12-16; İ: XU030 günlük takvimi, sayımda AKD JSON günleri, fark hüküm koşusunda raporlanır).",
+    "tavsiye": "AL ailesi = {al, endeks_ustu}; olumsuz = {sat, endeks_alti, azalt, underperform}; tut, endekse_paralel, boş (None) = nötr, AL toplamına girmez.",
+    "kurum_esleme": "Fintables araci_kurum_kodu = AKD kodu (G kod kümesi 64, dosyada akd_kod); açık istisna SNK→BLS; kümede olmayan (G AL satırlarında JPM 11, CIM 7, GSI 4; tabloda BAH, MSI da) düşer, sayılır. PORTAL kısa ünvanları olaylari_kur içinde Fintables koduna çevrilir. İ'de kod kümesi = G kümesi ∪ T0'a kadar (dahil) herhangi bir EVREN AKD dosyasında görülen kodlar.",
+    "akd": "T0 günü (hisse, kurum) net lot, tam kurum listesi. G: olcu_b16.akd_yukle (TAKAS_KOK/data/raw/akd/<HISSE>_akd_<YYYYMMDD>.json, dosya tarihi ≤ 2026-12-16; aynı (gün, hisse) iki kaynakta ise JSON; yoksa akd30/veri/akd_geri_2511.csv). İ (nokta-zaman): T0 değeri YALNIZ dosya tarihi = T0 olan JSON'dan (yoksa akd_gec); W5 ikincilinde geriye bakış için dosya tarihi ≤ T0 olan JSON'lar.",
+    "hisse_gun": "Olay birimi hisse-gün (h, T0); aynı gün aynı hissede çok kurum tek olay. Sınıf sırası: haric gün (arife/endeks/17.11) → aynı hisse-günde olumsuz rapor varsa 'olumsuz' (tamamen düşer) → AL raporu yoksa 'notr' (ne kol ne kontrol) → hisse T0 AKD'si yoksa 'akd_yok' (İ: akd_gec) → AL kurumlarının hiçbiri eşlenemiyorsa 'eslenemedi' → eşlenen AL kurumlarının hiçbiri T0 AKD'sinde yoksa 'kayitsiz' (iki koldan da düşer) → Σnet = eşlenen ve T0 AKD'sinde bulunan AL kurumlarının net lot toplamı: < 0 'dagitim' (BAYRAKLI), > 0 'alici' (ikincil 1), = 0 'sifir' (düşer).",
+    "kontrol": "Aynı T0'da EVREN hisselerinden T0 AKD'si olan (İ: T0 tarihli JSON) ve o T0'a eşlenen HİÇ hedef raporu (herhangi tavsiye ve kurum; İ'de gec_goruldu dahil) olmayan hisseler (hisse eşit ağırlık).",
+    "olayli_gun": "≥ 1 bayraklı hisse-gün ve ≥ 5 kontrol hissesi olan T0.",
+    "pencere": "G: T0 2024-10-14 → 2026-12-09 (CAL[5] → CAL[−6]: ilk T0'da T−5 var; son T0'nun T+5'i 2026-12-16 = son fiyat günü, puanlayıcı XU030 takvimiyle yeniden uygular). İ: T0 ≥ 2026-12-18. T0 ∈ [2026-12-10, 2026-12-17] ne G'de ne İ'de (bilerek)."
+  },
+  "olay_referansi": {
+    "dosya": "C:/dev/_notlar/akd30/uygulama_O29/b18/b18_G_olaylar.json",
+    "sha256": "e1b41dbd7bfb12b91bf61e94378fc27ad60d80b71c4a5d7ef8a741718a33ddff",
+    "uretici": "dosyanın uretim.uretici_kaynak alanı (betik kaynağı gömülü) + isci2/b18_sayim.py:126-172 olaylari_kur (değiştirilmeden çağrıldı)",
+    "kullanim": "G puanlayıcısı olay kümesini yalnız bu dosyadan alır; hisse_gun sınıfları referanstır: puanlayıcı AKD'den yeniden kurar, fark varsa satır satır raporlar (kod hatası değilse dosya esas)",
+    "sayim_G": {
+      "hisse_gun_sinif": {
+        "akd_yok": 117,
+        "dagitim": 148,
+        "alici": 149,
+        "notr": 128,
+        "olumsuz": 11,
+        "eslenemedi": 13,
+        "arife": 3,
+        "haric_1117": 2
+      },
+      "olayli_gun": 64,
+      "bayrakli_hisse_gun_olayli": 127,
+      "kontrol_ort": 18.39,
+      "alici_olayli_gun": 79,
+      "olayli_gun_yariyil": {
+        "2024H2": 1,
+        "2025H1": 4,
+        "2025H2": 4,
+        "2026H1": 20,
+        "2026H2": 35
+      },
+      "dagitim_kume_hg": 28,
+      "dagitim_kurum_olay": 285
+    }
+  },
+  "riskler": [
+    "K1 hayatta kalan yanlılığı (G): Fintables hedef tablosu kurum×hisse başına son raporu tutar, eskisi yeni raporla ezilir; son 60 günde bile olayların %19,6'sı kayıp (ana fizibilite (a)), eski aylarda daha çok. G olaylı günlerinin 55/64'ü 2026'da. Bu yüzden G hüküm vermez.",
+    "K2 sonuç seçilimi (G): rapor fiyat hedefe varınca ya da sert harekette yenilenir, eski satır silinir → G'de hayatta kalan raporlar ileri getiriyle ilişkili seçilmiş olabilir. İ'de ilk-görülme kuralı (T0 + 5 işlem günü) ve geriye doldurma yasağıyla kapatılır.",
+    "K3 AKD eksikliği (G): akd_yok 117 hisse-gün; seçici (TCELL, THYAO, TUPRS, TOASO, BIMAS, YKBNK; ana fizibilite (d)). İ'de 30 hissenin akşam JSON'u tam (Kasım 2026'dan beri); akd_gec sayılır.",
+    "K4 seyreltme: kurum netinin hisse hacmine oranı medyanı %0,35 (ana fizibilite (d)); büyük kurumların net işareti çoğunlukla müşteri akışı → bayrak gürültülü, etki küçük olabilir; ikincil 3 (doz-yanıt) ölçer.",
+    "K5 yayın saati: Fintables zaman damgası yükleme anı olabilir (isci2: satırların %27'si aynı dakika kümesinde); seans sonrası raporda AKD(T0) rapordan önce; raporun müşteriye önceden dağıtılıp dağıtılmadığı doğrulanamadı (dok açılmadı). İkincil 4.",
+    "K6 kümelenme: olayların %48'i aynı hisse-gün kümesinde (ana fizibilite (f)) → hisse-gün tek olay; G'de dağıtım hisse-günlerinin 28/148'i ≥ 2 AL raporlu.",
+    "K7 düşük güç: guc.durust; en olası sonuç BELİRSİZ (guc.bakis_tablosu).",
+    "K8 anlık hat sağlığı: hat T0 + 5 işlem gününden uzun durursa o T0'lar hat_kesinti ile düşer; kısa kesintide görülemeyen raporlu hisse kontrole sızabilir → her İ sayımında kesinti günleri ve fark satırı sayıları raporlanır.",
+    "K9 eşleme kırılganlığı: kurum kodu ya da ünvanı değişirse eşleme sessizce kırılır; puanlayıcı eşlenemeyenleri her koşuda listeler.",
+    "K10 piyasa betası: raporlu hisseler kontrollerden farklı beta taşıyabilir → D' piyasa yönüne bağlanır; ikincil 8.",
+    "K11 süre: İ bakış 200'ün tahmini tarihi guc.bakis_tarih_tahmini (yıllar); hat ve AKD tanımı bu süre boyunca değişmemeli, değişirse sürüm 2 + yeni mühür.",
+    "K12 rapor zamanlaması: kurumlar raporu fiyat hareketinden sonra yazıyor olabilir (kovalama) → ikincil 6."
+  ],
+  "otopsi_plani": "D'_T > 0 ve ≤ 0 günler ayrı; olay düzeyinde bayraklı kazanan (r − C_T < 0, yani hipotez yönünde) ve kaybeden: 5 günlük yol MAE/MFE (günlük yüksek/düşük, XU030'a göre, bp), |Σnet|/hacim payı, AL kurum sayısı (küme), kurum, hisse, yayın saati kovası, model portföy, T0 getirisi ve T−5..T0 birikimli fazla (kovalama mı), A(T+1)/K(T0) açılış boşluğu, XU030 pencere yönü, AL kurumunun T+1..T+5 AKD neti (dağıtım sürdü mü; getiri değil, AKD). Ortak özellik tablosu + tekrar riski; ders defterine 'ekle'.",
+  "geriye_donuk": false,
+  "post_hoc": false,
+  "aile_sayim": {
+    "defter_akd30": 57,
+    "son_defter": "C-AKD30-OLCU-1712-MUZAYEDE (B07 mühründen sonra eklendi)",
+    "muhurlu_defterde_yok": [
+      "ALARM-TERS-0312",
+      "D05-STOP-1512",
+      "D07-CIKIS-1512",
+      "F5-C12-1512",
+      "D18T-SATICI-1612",
+      "B04-KONTROL-1612",
+      "B15-MALIYET-1612",
+      "B15S-SAVUNMA-1712",
+      "B07-GERIALIM-1712"
+    ],
+    "bu_kart": 1,
+    "N": 67,
+    "kapi_t": 2.9,
+    "kural": "C:/dev/_notlar/akd30/uygulama_O21/b06/b06_kart_sayim2.py:178-188 (defter 'akd30' + mühürlü ama defterde olmayan hipotez kartları + bu kart)",
+    "sayan": "şef, 17.12 (işçi yeniden saymadı; brief düzeltmesiyle 66 → 67)"
+  },
+  "deneme_notu": "Tek kart, tek birincil (gün-eşli D', NW 4), tek ufuk, tek hüküm örneklemi (İ). Fizibilitede (iki işçi) ve bu kartta yalnız olay/sınıf/gün SAYIMI yapıldı; hiçbir olayın getirisi hesaplanmadı, bu kart için fiyat/XU030 dosyası açılmadı (isci2'nin hedef/fiyat oranı T_eff ≤ T kapanışıyla sınırlı, ileri getiri yok). Kartla aileye +1 (N 67).",
+  "bakislar": [
+    60,
+    120,
+    200
+  ],
+  "bakis_G": "G HÜKÜM VERMEZ ve kapi_bakis planında YOK: tek koşu (puanlayıcı mühürden sonra), ilk koşu sonucu kesin, yeniden koşu yalnız kod hatası düzeltmesinde (eski sonuç + fark kaydedilir); çıktı 'G keşif' etiketi taşır. bakislar = İ olaylı gün hüküm bakışları.",
+  "veri_muhru": {
+    "b18_G_olaylar.json": "e1b41dbd7bfb12b91bf61e94378fc27ad60d80b71c4a5d7ef8a741718a33ddff",
+    "b18_hf_ham.json": "f563533f93dee6876216c91b94ab4a1c9de2b5dfc62136f0a9cfad5c98a78736",
+    "temel_analiz_arsiv": "5ea2a8e4f6a3a102f9cbd66e099387239aee13ff72eef0d5c6c8dfcaa12826d8",
+    "takas_mcp_csv": "59464764c8f82ed4dea9b9ebba4f36a38b6768e817b02e86386fdecc1e4757e3",
+    "bulten_manifest": "5b29a3a5a0a6b308ecf354120858574d58306ba2fdc2194fc4803de8b7e181f1",
+    "portal_anlik_manifest": "c4d1c5d72805b5038fefcd2ae5bd8844803be1392cc2cbcbc0453ad13e51612a",
+    "akd_geri_2511.csv": "d4b9c5ae0c95ab4e1f68d5d80cd8bb25809371b6400074b76a80ef94a3c990e8",
+    "akd_json_manifest": "3f7d45e8feaefde384f617fe1d3f453f8457a0d5a5b8e4e815398ce2b72834db",
+    "uretici_olaylari_kur": "f75602d956eac93d37ca70838137c05bc4ff6b9e33ea787caf530a03c7d70be1",
+    "b18_anlik_klasoru": "C:/dev/akd30/veri/b18_anlik/ (İ olay kaynağı; kardeş hat; mühür anındaki ilk görüntü sha'sı hakem/şef ekler)"
+  },
+  "baslangic_notu": "İ başlangıcı 2026-12-18 (şef kararı; mühür 17.12 seansından sonra): T0 ≥ 2026-12-18.",
+  "hakem": "bekliyor"
+}
