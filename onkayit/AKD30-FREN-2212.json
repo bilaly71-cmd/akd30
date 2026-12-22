@@ -1,0 +1,93 @@
+{
+  "kart": "AKD30-FREN-2212",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "Fren işaretli hisse (L2: BofA satıcı + IYM/GRM/AYX alıcı listesi, ertesi gün açılış→kapanış; G1: patlama sönümü işareti, sonraki 60 dk) aynı pencerede işaretsiz hisselerin gerisinde kalır; yani uyarı varken alım yapmamak kazandırır. Mekanizma: L2'de büyük satıcının karşısını bireysel ağırlıklı kurumlar dolduruyor; G1'de hacimli kovalama yorulmayla bitiyor.",
+  "h0": "F_T ortalaması ≤ 0",
+  "metrik": "araclar/olcu_fren.py: r = [işaretsiz hisselerin eşit ağırlıklı getirisi − işaretli hissenin getirisi] bp, aynı pencere. İşaretsiz = arşivdeki 100 hisse − o gün geçerli L2 listesi − (G1 için) son 60 dk'da G1 almış hisseler. XU030 kıyası KULLANILMAZ (22.12 bulgusu: L2'yi +12 yerine +42 gösteriyordu). Brüt: kaçınma işlem açmaz, maliyet yok. Kontrol < 30 hisse ya da fiyat yoksa olay düşer; olaylı gün = en az bir fiyatlı olayı olan gün; haric işaretli L2/G1 hisseleri kontrolde kalır.",
+  "birim": "F_T = pencere günü T'deki kural ortalamalarının (L2 ort, G1 ort; hangisi varsa) eşit ağırlıklı ortalaması; F_T serisinin t'si, tek yönlü. Yanında NW5, isabet, medyan, en iyi 3 gün çıkarılmış.",
+  "ufuk": "L2: 09:56→18:10; G1: an+1→en geç an+61 (en çok 18:10)",
+  "stop": "yok (işlem değil, kaçınma ölçüsü)",
+  "kapi": {
+    "t_min": 2.929,
+    "asgari": "olaylı gün ≥ 20 ve olay ≥ 30",
+    "kural": "Bakış yalnız kapi_bakis planında (20, 40, 60, 80 olaylı gün); arada F_T hesaplanmaz ve basılmaz (araç yalnız sayım basar); kitap karnesindeki günlük XU030 fazlası görünür kalır, hükme girmez, bakış planını ya da tanımı değiştirmez. Hüküm yuvarlanmamış sayılarla. KABUL = F ort > 0 VE tG ≥ kapi_bakis eşiği (onkayit.bakis_esigi) VE iki yarı ayrı ayrı > 0. RED = olaylı gün ≥ 40 iken F ort ≤ 0 (20. bakış RED vermez: sd 30.9 ile tek başına gürültü), ya da 80. bakışta KABUL yok ve tG < 1. Arası BELİRSİZ; 80'de kapanır. t tanımsızsa BELİRSİZ. Kapı gevşetilmez."
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 73,
+    "alfa_toplam": 0.00169852,
+    "alfa_orneklem": 0.00169852,
+    "plan": [
+      [
+        20,
+        40,
+        60,
+        80
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 20,
+          "alfa": 3.45452e-10,
+          "z": 6.1682,
+          "t": 11.3186
+        },
+        {
+          "n": 40,
+          "alfa": 9.06207e-06,
+          "z": 4.2868,
+          "t": 4.8827
+        },
+        {
+          "n": 60,
+          "alfa": 0.000286941,
+          "z": 3.4437,
+          "t": 3.6409
+        },
+        {
+          "n": 80,
+          "alfa": 0.00160405,
+          "z": 2.9471,
+          "t": 3.04
+        }
+      ]
+    ]
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 30.9,
+    "sdG_kaynak": "F_T, 19.11-21.12, 23 gün (olcu_fren.py --gecmis)",
+    "n": 20,
+    "mde_bp": 19.3,
+    "formul": "MDE = 2,8·sdG/√n; MDE_kapı = (bakış t eşiği + 0,84)·sdG/√n",
+    "mde_kapi_80gun_bp": 13.4,
+    "okuma": "Kart yalnız ≳ 13.4 bp etkiyi %80 güçle görür. Geçmişteki +8 bp gerçekse 80 günde büyük olasılıkla BELİRSİZ kapanır; bu baştan biliniyor. Yararı: L2/G1 işe yaramıyorsa RED ile ekrandan düşürmek."
+  },
+  "aile": "akd30",
+  "aile_deneme": 73,
+  "kapi_t": 2.929,
+  "deflated_sharpe": {
+    "N": 73,
+    "beklenen_max_t": 2.418,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez, bakış anında ayrı betikle: olay düzeyi r ~ 1 + z(ln önceki gün işlem TL) + z(|r_{t−1}|), gün kümeli.",
+  "baslangic": "2026-12-23",
+  "muhur_tarihi": "2026-12-22 07:56:40 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "kaynak": "PROMPT_2212_STRATEJI madde 4a; araclar/olcu_fren.py, olcu_evren_taban.py; defter akd30 sınıfı",
+  "aile_sayim": "22.12.2026: uygulama_O9/l3giris/aile_say.py → defter 64 + mühürlü-defterde-yok 8 + bu kart 1 = 73",
+  "post_hoc": "Tanım 22.12'de, 02.11-21.12 verisi GÖRÜLDÜKTEN sonra yazıldı (35 gün F +10,3 tG 2,10; 19.11-21.12, 23 gün +7,9 tG 1,23). Kural-eşit ağırlık, olay-eşit ağırlık (+4,5 tG 0,87) da görüldükten sonra seçildi. Bu yüzden geçmişin hiçbir günü hükme girmez; hüküm yalnız T ≥ 2026-12-23. G2 dışarıda (evrene göre −0,1 bp).",
+  "eylem": "KABUL → kitap.karar FREN satırları 'ölçüldü' diye sürer. RED → akd30_karar.tur L2/G1 için IZLE döner (tek satır: EVREN['L2'], EVREN['G1'] = (0, 0)). BELİRSİZ → metin değişmez, kanıt sütunu 'belirsiz' kalır.",
+  "otopsi_plani": "Bakış anında ayrı betikle, hükümsüz: L2 ve G1 ayrı; kazanan/kaybeden olayların MFE/MAE, p15, vr, mlb, ters medyanı; en iyi/kötü 3 gün."
+}
