@@ -58,6 +58,21 @@ class T(unittest.TestCase):
         self.assertIn("aynı", K.canli_tur("2026-01-02", gonder=False))
 
 
+    def test_hacim_hizali_ve_fark(self):
+        self.assertNotIn("v", K.site_dosyasi(K.gun_isle("2026-01-02"), lot=False, hacim=True)["h"]["AAA"])   # hacim klasörü yok → alan yok
+        hd = K.KOK / "data/raw/anlik/2026-01-02/seri_hacim"
+        hd.mkdir()
+        for k, v in {"1000": {"AAA": 5_000_000}, "1003": {"AAA": 9_000_400, "BBB": 70_000}}.items():       # 10:01 dosyası eksik
+            (hd / f"{k}.json").write_text(json.dumps(v), encoding="utf-8")
+        r = K.gun_isle("2026-01-02")
+        s = K.site_dosyasi(r, lot=False, hacim=True)
+        self.assertEqual(s["h"]["AAA"]["v"], [5000, 5000, 9000])
+        self.assertEqual(s["h"]["BBB"]["v"], [0, 0, 70])
+        self.assertNotIn("v", K.site_dosyasi(r)["h"]["AAA"])                # arşiv dosyası büyümez
+        K.canli_tur("2026-01-02", gonder=False)
+        d = json.loads((K.KOK / "data/raw/akd30_pano/kurum_canli.json").read_text(encoding="utf-8"))
+        self.assertEqual(d["h"]["AAA"]["v"], [5000, 0, 4000])
+
     def test_kuyruk_ve_imza(self):
         r = K.gun_isle("2026-01-02")
         s = K.site_dosyasi(r, lot=False, alarmlar=[{"an": "10:03", "hisse": "AAA", "tip": "x"}, {"an": "10:00", "hisse": "BBB", "tip": "y"}])
