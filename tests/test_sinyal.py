@@ -49,18 +49,14 @@ def test_gelecek_gormez(ornek, m):
 
 
 @pytest.mark.parametrize("m,yon,stop,hR,ufuk", [(650, 1, 30, 2, 60), (700, -1, 25, 1.5, 45), (900, 1, 40, 2, "kapanis")])
-def test_takip_esit_islem(ornek, m, yon, stop, hR, ufuk):
+def test_takip_esit_islem(ornek, m, yon, stop, hR, ufuk, tmp_path, monkeypatch):
     ref = L.islem(ornek, m, yon, stop, hR, ufuk)
     s = {"durum": "acik", "m": m, "yon": yon, "stop_bp": stop, "hedef_R": hR, "ufuk": ufuk, "giris": None}
-    S.KAYIT, eski = Path(L.KOK / "_test_sinyal.jsonl"), S.KAYIT
-    try:
-        for t in range(m + 1, L.KAPANIS + 1):
-            S.takip(s, ornek, t)
-            if s["durum"] != "acik":
-                break
-    finally:
-        Path(L.KOK / "_test_sinyal.jsonl").unlink(missing_ok=True)
-        S.KAYIT = eski
+    monkeypatch.setattr(S, "KAYIT", tmp_path / "sinyal.jsonl")   # canlı data/raw'a yazmaz (22.12)
+    for t in range(m + 1, L.KAPANIS + 1):
+        S.takip(s, ornek, t)
+        if s["durum"] != "acik":
+            break
     assert s["durum"] == "kapandi"
     assert s["giris"] == pytest.approx(ref["giris"])
     assert s["neden_cikis"] == ref["neden"]

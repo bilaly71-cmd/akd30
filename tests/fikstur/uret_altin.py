@@ -67,8 +67,23 @@ ALARMLAR = [{"hs": "X", "gun": GUN, "m": 640, "yon": 1, "tip": "bofa_alim", "one
             {"hs": "Y", "gun": GUN, "m": 650, "yon": -1, "tip": "bofa_alim", "onem": "orta"}]
 
 
+# Önceki gün (açılış, yüksek, düşük, kapanış), 16.12.2026'da altın dosya üretilirken okunan değer. Canlı 5 dk dosyası
+# sonradan düzeltilince (SASA 14.12: düşük 1,26 -> 1,29, kapanış 1,29 -> 1,30) test kod değişmeden kırılıyordu (22.12).
+# Açılış hesapta kullanılmaz, altın dosyadan geri çıkarılamadı -> NaN.
+ONCEKI_GUN = {"SASA": {"g": ["2026-12-14", GUN], "b": {"2026-12-14": (float("nan"), 1.33, 1.26, 1.29)}}}
+
+
 def hesap_sinyal_f3(S):
     import sinyal_f3 as F3
+    import sinyal_lab as L
+    eski, L.gunluk = L.gunluk, ONCEKI_GUN.__getitem__     # canlı data/raw/tv5m yerine sabit gün
+    try:
+        return _hesap_sinyal_f3(F3, S)
+    finally:
+        L.gunluk = eski
+
+
+def _hesap_sinyal_f3(F3, S):
     idx = F3.alarm_index(ALARMLAR)
     oz = {m: F3.alarm_oz(idx[("X", GUN)], m) for m in (639, 640, 690, 705, 735, 800)}
     s = sd_yap(S[0])

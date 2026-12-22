@@ -94,7 +94,16 @@ def test_ozet_ve_gunluk(tmp_path, monkeypatch):
         f"2026-10-{d:02d}": [_alarm(i, "satis_alisa", "MLB", "11:00", 1, 5, 5, 5) for i in range(3)] for d in range(1, 8)})
     monkeypatch.setattr(R, "KARNE", a)
     monkeypatch.setattr(R, "CIKTI", tmp_path / "alarm_rsi.json")
+    # gunluk() alarm_teknik.jsonl'yi yeniler ve hatayı yutar: sahtesiz test CANLI dosyayı baştan yazıyordu (22.12)
+    import sinyal_f1
+    import sinyal_lab
+    yenileme = []
+    panel = lambda: {"sahte": 1}  # noqa: E731
+    panel.cache_clear = lambda: None
+    monkeypatch.setattr(sinyal_lab, "panel", panel)
+    monkeypatch.setattr(sinyal_f1, "alarm_teknik", yenileme.append)
     m = R.gunluk("2026-10-08")
+    assert yenileme == [{"sahte": 1}]
     assert m.startswith("arsi:") and (tmp_path / "alarm_rsi.json").exists()
     assert R.gunluk(json.loads((tmp_path / "alarm_rsi.json").read_text(encoding="utf-8"))["tarih"][:10]) == "arsi: bugün koştu"
     o = R.ozet()

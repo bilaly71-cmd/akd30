@@ -32,13 +32,17 @@ firsat_canli	akd30
 firsat_dakika	akd30
 firsat_gunici	akd30
 firsat_gunluk	akd30
+hisse_bant	akd30
 holding_analiz	akd30
 karne_olcu	akd30
 kurum_dakika	akd30
+kurum_seyir	akd30
 olcu_b06	akd30
 olcu_b16	akd30
+olcu_bant	akd30
 olcu_ortak	akd30
 onkayit	akd30
+panel_dakika	akd30
 seans_dogrula	akd30
 sinyal_f1	akd30
 sinyal_f2	akd30
