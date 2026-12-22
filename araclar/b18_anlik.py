@@ -85,6 +85,7 @@ def _tablo(metin: str) -> list[dict]:
 def _varsayilan_sorgu():
     if FD_YOL not in sys.path:
         sys.path.insert(0, FD_YOL)
+    os.environ.setdefault("FINTABLES_FREN", "1")   # 23.12 ortak fren pilotu (PORTAL/bulten/v11/fintables_fren.py); kapatma: FINTABLES_FREN=0
     import fintables_dogrudan as fd
     return lambda sql: fd.sorgu(sql, AMAC)
 
