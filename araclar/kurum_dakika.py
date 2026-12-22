@@ -41,14 +41,21 @@ def gun_isle(gun: str) -> dict:
     onceki: dict = {}
     hisseler: set = set()
     saatler = []
+    hac: dict = {}   # 22.12: {hisse: [kümülatif işlem TL]}, kurum dizileriyle hizalı (seri_hacim; o dakika yoksa son bilinen)
+    hacim_var = False
     tum: dict = {}   # 08.11: {hisse: {kurum: [kum_tl ...]}} tüm kurumlar, kayıt sırasıyla (kayıtta yoksa son bilinen); "diğer oyuncular"
     for f in dosyalar:
         hhmm = f.stem
         t = f"{hhmm[:2]}:{hhmm[2:]}"
         saatler.append(t)
         d = _oku(f)
+        hf = kok / "seri_hacim" / f.name
+        hv = _oku(hf) if hf.exists() else {}
+        hacim_var = hacim_var or bool(hv)
         for h, satirlar in d.items():
             hisseler.add(h)
+            hs = hac.setdefault(h, [])
+            hs.append(hv.get(h) or (hs[-1] if hs else 0))
             m = {r[0]: (r[1], r[2]) for r in satirlar}
             j = len(out["MLB"].get(h, ())) + 1   # bu kayıttan sonra hissenin dizi boyu (4 kurum dizisiyle hizalı)
             th = tum.setdefault(h, {})
@@ -70,7 +77,7 @@ def gun_isle(gun: str) -> dict:
     return {"gun": gun, "kurumlar": KURUM, "alanlar": ["an", "kum_lot", "kum_tl", "dk_lot", "dk_tl", "fiyat"],
             "kayit_sayisi": len(saatler), "ilk": saatler[0], "son": saatler[-1], "kayit_bosluklari": bosluk,
             "hisse_sayisi": len(hisseler), "onceki": json.loads((kok / "fiyat_1dk.json").read_text(encoding="utf-8")).get("onceki", {}), "veri": out,
-            "_tum": tum}
+            "_tum": tum, "_hac": hac if hacim_var else {}}
 
 
 def _ad(kod: str) -> str:
@@ -82,10 +89,11 @@ def _ad(kod: str) -> str:
         return kod
 
 
-def site_dosyasi(r: dict, lot: bool = True, ek: int = 3, alarmlar: list | None = None) -> dict:
+def site_dosyasi(r: dict, lot: bool = True, ek: int = 3, alarmlar: list | None = None, hacim: bool = False) -> dict:
     """Sayfa dosyası (kolonsal, bin TL). 08.11: h[HISSE].x = 4 sabit kurum dışında o hissenin günün EN BÜYÜK 3 oyuncusu
     (gün içi en büyük |kümülatif net| ≥ 1 mn; dakikalık), adlar = kod → kısa ad, alarm = o günün AKD30 alarmları
-    [an, hisse, kurum adı, tip, önem, mesaj]. lot=False: canlı yayın (sayfa lot dizisini kullanmıyor; boyut ~yarı)."""
+    [an, hisse, kurum adı, tip, önem, mesaj]. lot=False: canlı yayın (sayfa lot dizisini kullanmıyor; boyut ~yarı).
+    22.12 hacim=True (canlı): h[HISSE].v = kümülatif işlem hacmi, bin TL; /akd30-klasik geçmiş dakikanın rengini o anki hacme böler."""
     ts = sorted({a[0] for s in r["veri"]["MLB"].values() for a in s})
     site = {"gun": r["gun"], "t": ts, "kurumlar": KURUM, "bosluk": r["kayit_bosluklari"], "h": {}}
     adlar: dict = {}
@@ -111,6 +119,8 @@ def site_dosyasi(r: dict, lot: bool = True, ek: int = 3, alarmlar: list | None =
             e[k] = {"t": hz([round(a[2] / 1000) for a in s])}
             if lot:
                 e[k]["l"] = hz([a[1] for a in s])
+        if hacim and h in r.get("_hac", {}):
+            e["v"] = hz([round(v / 1000) for v in r["_hac"][h]])
         th = (r.get("_tum") or {}).get(h) or {}
         if ek and th and all(len(s) == len(kendi) for s in th.values()):
             aday = sorted(((max(abs(v) for v in s), kk) for kk, s in th.items() if kk not in KURUM), reverse=True)[:ek]
@@ -166,7 +176,7 @@ def canli_tur(gun: str, gonder: bool = True, zaman_asimi: float = 20) -> str:
     if not (KOK / "data/raw/anlik" / gun / "seri").is_dir():
         return "kurum: seri yok"
     r = gun_isle(gun)
-    site = site_dosyasi(r, lot=False, alarmlar=_alarmlar(gun))
+    site = site_dosyasi(r, lot=False, alarmlar=_alarmlar(gun), hacim=True)
     site["saat"] = r["son"]
     site["imza"] = imza(site)
     son = kuyruk(site)
@@ -175,6 +185,8 @@ def canli_tur(gun: str, gonder: bool = True, zaman_asimi: float = 20) -> str:
     for e in site["h"].values():
         for k in KURUM:
             e[k]["t"] = fk(e[k]["t"])
+        if "v" in e:
+            e["v"] = fk(e["v"])
         for kk in e.get("x", {}):
             e["x"][kk] = fk(e["x"][kk])
     site["fark"] = 1
@@ -255,7 +267,7 @@ def main(argv=None) -> int:
     CIKTI.mkdir(parents=True, exist_ok=True)
     for g in gunler:
         r = gun_isle(g)
-        (CIKTI / f"{g}.json").write_text(json.dumps({k: v for k, v in r.items() if k != "_tum"}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (CIKTI / f"{g}.json").write_text(json.dumps({k: v for k, v in r.items() if not k.startswith("_")}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         # site dosyasi (kolonsal, kucuk): akd30_pano/gunluk/kurum/<GUN>.json -> akd30-kopyala -> /arsiv/akd30/gunluk/kurum/ -> /akd30-gun
         SITE = KOK / "data/raw/akd30_pano/gunluk/kurum"
         SITE.mkdir(parents=True, exist_ok=True)
