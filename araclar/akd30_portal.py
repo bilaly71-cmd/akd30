@@ -390,6 +390,31 @@ def karar_alanlari(gun: str | None) -> dict:
         return bos
 
 
+# 22.12 (Bilal: "bandı deneme etiketiyle siteye ekle"): hisse bandı (hisse_bant.py, C-AKD30-BANT-2212). Günde bir kez, 10:05'ten sonra
+# hesaplanır (~1 sn), sonra bellekten; hata -> alan yok, 5 dk sonra yeniden. Yön söylemez. Geri alma: BANT = False.
+BANT = True
+BANT_SAAT = "10:05"
+_BANT: dict = {"gun": None, "d": None, "t": 0.0}
+
+
+def bant_yuk(gun: str | None, saat: str) -> dict | None:
+    if not BANT or not gun or (saat or "") < BANT_SAAT:
+        return None
+    if _BANT["gun"] == gun and (_BANT["d"] or time.time() - _BANT["t"] < 300):
+        return _BANT["d"]
+    _BANT.update(gun=gun, d=None, t=time.time())
+    try:
+        import sys
+        if str(AKD / "araclar") not in sys.path:
+            sys.path.insert(0, str(AKD / "araclar"))
+        import hisse_bant
+        b = hisse_bant.site(gun)
+        _BANT["d"] = b if b["h"] else None
+    except Exception as e:  # noqa: BLE001
+        _iz(f"bant yok: {type(e).__name__}")
+    return _BANT["d"]
+
+
 def govde_kur() -> dict:
     """POST gövdesi (eski/tam biçim: yakin + tam pencere üst düzeyde). Dosya okunamazsa OSError/ValueError."""
     anlik = json.loads((CIKTI / "anlik.json").read_text(encoding="utf-8"))
@@ -461,7 +486,7 @@ def govde_kur() -> dict:
     ek.update(karar_alanlari(gun))   # 15.11 S2: gunun_olayi, olaylar, tip_karne (SOZLESME §5; hata → None)
     # 17.11 (T3-4): sayfanın kendi hesabını yapmaması gereken üç alan. Hiçbiri gövdeyi düşürmez; veri yoksa yazılmaz.
     for ad, deger in (("taz", tazelik(gun, saat)), ("snf", sinif_haritasi(ek.get("tip_karne"), ek.get("strateji"))),
-                      ("dun", dun_satiri(gun))):
+                      ("dun", dun_satiri(gun)), ("bant", bant_yuk(gun, saat))):
         if deger:
             ek[ad] = deger
     return {"gun": gun, "saat": saat, "fiyat_zaman": fz, "anlik": anlik, "anlik_ozet": ozet, **ek}

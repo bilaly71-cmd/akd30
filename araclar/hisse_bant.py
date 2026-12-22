@@ -63,10 +63,15 @@ def ihtimal(X, M):
 def bugun(g):
     M = json.loads(MODEL.read_text(encoding="utf-8")); gl, hs, L = veri(g)
     if gl[-1] != g:
-        raise SystemExit(f"{g} için açılış yok (son gün {gl[-1]})")
+        raise ValueError(f"{g} için açılış yok (son gün {gl[-1]})")
     _, X, *_ = B.ozellik(L); p, _ = ihtimal(X[-1], M); o = np.exp(L[-1, :-1])
     return {"gun": g, "yon": "söylemez", "hisse": {h: {"acilis": round(float(o[i, 0]), 2), "yukari": (p[i, 0] * 100).round().astype(int).tolist(), "asagi": (p[i, 1] * 100).round().astype(int).tolist(),
             "simdi": [round(float((o[i, 1] / o[i, 0] - 1) * 100), 2), round(float((o[i, 2] / o[i, 0] - 1) * 100), 2)]} for i, h in enumerate(hs) if np.isfinite(p[i]).all()}}
+
+
+def site(g):
+    """Site gövdesi `bant` (~1,5 KB): {gun, h:{KOD:[açılış, [+1,+2,+3 %], [-1,-2,-3 %]]}}. Açılış yoksa ValueError."""
+    return {"gun": g, "h": {h: [v["acilis"], v["yukari"], v["asagi"]] for h, v in bugun(g)["hisse"].items()}}
 
 
 def karne(bas, son=None):
