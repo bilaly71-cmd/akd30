@@ -1,0 +1,94 @@
+{
+  "kart": "AKD30-BOFA-GERIALIM-2212",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "BIST30'da ekrana düşen 'BofA satıştan alışa döndü' alarmından (tip satis_alisa, kurum MLB) 1 dk sonra başlayan 60 dakikada hisse, bu alarmı almamış BIST30 hisselerinin ortalamasını geçer. Mekanizma: büyük satıcı emrini bitirip geri almaya başlayınca satış baskısı kalkar; metaemir bitişinden sonra kısmi fiyat dönüşü (Bucci 2019).",
+  "h0": "gün portföyü ortalaması ≤ 0",
+  "metrik": "araclar/olcu_bofa_geri_alim.py r (bp, BRÜT) = hissenin an+1 → an+61 getirisi − kontrol hisselerinin eşit ağırlıklı ortalaması. Kontrol = son 60 dk'da bu alarmı (tekilleme öncesi, her görünen satır) almamış BIST30 hisseleri, en az 20. BIST30 = olay gününün dönem listesi (olcu_d18t.EVREN_DONEM; liste yoksa araç hata verir). Fiyatı pencere sonuna ulaşmayan hisse ve olay düşer; olaylı gün = en az bir fiyatlı olayı olan gün. Brüt, çünkü kullanım 'zaten satacaksan bekle': ek işlem doğurmaz. Alım kuralı DEĞİLDİR; 1 adım (~7 bp) düşülünce geçmişte yaklaşık +4 bp kalır.",
+  "birim": "gün portföyü tG (gün başı eşit ağırlık; karne_olcu.gun_portfoyu)",
+  "ufuk": "an+1 → an+61 (an 10:15-17:09); yalnız canlıda üretilmiş alarm (rp=0); aynı hisse 60 dk içinde tek olay (ilki)",
+  "stop": "yok (zamanlama ölçüsü)",
+  "kapi": {
+    "t_min": 2.939,
+    "asgari": "olaylı gün ≥ 20 ve olay ≥ 30",
+    "kural": "Bakış yalnız 20, 40, 60, 80 olaylı günde; 20'den önce araç yalnız sayım basar; her bakış kendi kesimiyle hesaplanır, ilk KABUL/RED nihaidir. KABUL = ort > 0 VE tG ≥ kapi_bakis eşiği VE iki yarı ayrı ayrı > 0. RED = olaylı gün ≥ 40 iken ort ≤ 0, ya da 80. bakışta KABUL yok ve tG < 1. Arası BELİRSİZ; 80'de kapanır. Alarm tanımı (akd30_alarm: DONUS_MIN_TL 150 mn, DONUS_HACIM 0,03, DONUS_ILK 0,20, KADEMELER 0,20/0,40/0,60) değişirse kart BELİRSİZ kapanır; araç bunu denetler. Kapı gevşetilmez."
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 75,
+    "alfa_toplam": 0.00164885,
+    "alfa_orneklem": 0.00164885,
+    "plan": [
+      [
+        20,
+        40,
+        60,
+        80
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 20,
+          "alfa": 3.08892e-10,
+          "z": 6.1858,
+          "t": 11.3948
+        },
+        {
+          "n": 40,
+          "alfa": 8.55872e-06,
+          "z": 4.2995,
+          "t": 4.9008
+        },
+        {
+          "n": 60,
+          "alfa": 0.000276058,
+          "z": 3.4541,
+          "t": 3.6531
+        },
+        {
+          "n": 80,
+          "alfa": 0.00155793,
+          "z": 2.9561,
+          "t": 3.0498
+        }
+      ]
+    ]
+  },
+  "min_gun": 20,
+  "guc": {
+    "sdG_bp": 25.3,
+    "sdG_kaynak": "gün portföyü, 02.11-21.12, 29 olaylı gün",
+    "n": 20,
+    "mde_bp": 15.8,
+    "formul": "MDE = 2,8·sdG/√n; kapıda (t eşiği + 0,84)·sdG/√n",
+    "mde_kapi_80gun_bp": 11.0,
+    "okuma": "Geçmişteki +11 bp gerçekse 80 olaylı günde (≈ 97 işlem günü, Mayıs 2027) KABUL olasılığı yaklaşık %80; gerçek etki +6 bp ise yaklaşık %17 (hakem benzetimi, 40.000 tekrar)."
+  },
+  "aile": "akd30",
+  "aile_deneme": 75,
+  "kapi_t": 2.939,
+  "deflated_sharpe": {
+    "N": 75,
+    "beklenen_max_t": 2.428,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez; bakış anında ayrı betikle olay düzeyi r ~ 1 + z(ln gün işlem TL) + z(alarmdan önceki 30 dk göreli getiri), gün kümeli.",
+  "baslangic": "2026-12-23",
+  "muhur_tarihi": "2026-12-22 08:38:34 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "kaynak": "PROMPT_2212_DAKIKA devamı; olcu_bofa_alarm.py, olcu_bofa_donus.py, olcu_bofa_geri_alim.py; defter C-AKD30-ALARM-RSI-3011",
+  "aile_sayim": "22.12.2026 aile_say.py: defter 66 + mühürlü-defterde-yok 8 + bu kart 1 = 75",
+  "post_hoc": "Tanım 02.11-21.12 verisi GÖRÜLDÜKTEN sonra, 6 BofA alarm türü arasından seçilerek yazıldı: 108 olay, 29 gün, +11,1 bp, tG 2,37; Kasım +10,8 (tG 1,71), Aralık +11,7 (tG 1,58), en iyi 3 gün çıkınca +5,8. Aynı birim 30.11 ve 16.12'de de +10 civarı 'kanıtsız' diye not edilmişti. Ters alarm (alis_satisa) sonrası da hisse yükselmişti (+12 bp): yön mekanizması zayıf olabilir. Geçmişin hiçbir günü hükme girmez.",
+  "eylem": "KABUL → alarm metnine 'satacaksan 60 dk bekle (ölçüldü)' satırı önerilir. RED → satır hiç yazılmaz. Karar çıkana dek ekrana bir şey yazılmaz.",
+  "hakem": "22.12.2026 taze hakem: REVISE, 5 düzeltme ve alarm sabiti denetimi mühürden önce uygulandı.",
+  "otopsi_plani": "Bakış anında ayrı, hükümsüz: kazanan/kaybeden MFE/MAE, saat, önceki 30 dk hareketi, en iyi 3 gün, alis_satisa aynası, en yakın 3 benzer hisse kıyası (olcu_bofa_donus.py)."
+}
