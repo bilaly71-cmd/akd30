@@ -60,6 +60,7 @@ def turlar(blok: list[str]) -> list[tuple[int, str]]:
 
 
 DEVAM_RE = re.compile(r"^\[(\d\d):(\d\d):\d\d\] profil boş, devam")
+AG_RE = re.compile(r"net::ERR_(CONNECTION|INTERNET|NAME|NETWORK|ADDRESS)\w*")
 ISTEK_RE = re.compile(r"^\[(\d\d):(\d\d):(\d\d)\] başka iş profili istedi")
 
 
@@ -69,6 +70,9 @@ def profil_atlama(blok: list[str]) -> list[str]:
     sorun = []
     devam = None
     for s in blok:
+        if AG_RE.search(s):
+            devam = None   # 21.12 10:46→10:50: internet kesikti (Page.goto zaman aşımı), faz hatası değil; nabız ayrıca uyarır
+            continue
         m = DEVAM_RE.match(s)
         if m:
             devam = int(m[1]) * 60 + int(m[2])
@@ -202,7 +206,7 @@ def kontrol(gun: str | None = None) -> dict:
     # 12 A02 profil sonrası atlama
     pa = profil_atlama(blok)
     n_pr = sum("profil boş, devam" in s for s in blok)
-    ekle("A02 profil sonrası dakika atlaması yok", "✓" if not pa else "✗", f"'profil boş, devam' {n_pr} kez; atlama {len(pa)} {pa[:5]}")
+    ekle("A02 profil sonrası dakika atlaması yok", "✓" if not pa else "✗", f"'profil boş, devam' {n_pr} kez; atlama {len(pa)} {pa[:5]}; ağ hatası {sum(bool(AG_RE.search(s)) for s in blok)}")
     return {"gun": gun, "kontroller": R}
 
 

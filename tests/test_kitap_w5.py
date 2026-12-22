@@ -81,6 +81,7 @@ def test_liste_p0_olay_ani_son_fiyati():
 
 @w5
 def test_gorunum_p0_sizmaz_w5_ayrintisi_inmez(arsiv, monkeypatch):
+    monkeypatch.setattr(ak.KR, "gizli", lambda *a: False)   # p0 sızıntısı liste satırı varken sınanır (22.12 gizleme ayrı testte)
     G = _gunler(2)
     arsiv(G, lambda i: [{"k": "G1", "hs": "AAA", "an": "11:00", "fz_bp": 5, "p0": 40.0}],
           lambda i: {"L1": [{"k": "L1", "hs": "BBB", "mlb": 3.0, "ters": 0.0, "boy": "tam", "p0": 12.5}]})

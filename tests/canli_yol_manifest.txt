@@ -8,6 +8,7 @@ akd30_endeks	akd30
 akd30_eylem	akd30
 akd30_gunsonu	akd30
 akd30_kanit	akd30
+akd30_karar	akd30
 akd30_karne	akd30
 akd30_kitap	akd30
 akd30_kurum	akd30

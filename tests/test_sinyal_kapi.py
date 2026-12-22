@@ -58,6 +58,7 @@ def test_es_hesapla_ta_akd_olay_ani():
 # ------------------------------------------------------------------ (b) Telegram iki kademeli kapı
 @pytest.fixture
 def tg(tmp_path, monkeypatch):
+    monkeypatch.setattr(AL, "TG_TOPLU_EN_COK_MESAJ", 2)   # kuyruk mantığı 2 mesajla sınanır; canlı varsayılan 0 (V10)
     """Telegram kapısı için yalıtılmış ortam: gerçek mesaj gitmez, canlı veri dosyasına yazılmaz."""
     gonderilen: list[str] = []
     monkeypatch.setattr(AL, "CIKTI", tmp_path)
@@ -273,3 +274,10 @@ def test_olay_alarmi_yalniz_genel_olayda():
     assert o["genel_olay"]["n"] == 3 > o["genel"]["n"]      # üretilen nüfusta ta_akd'ler puanlanıyor
     assert o["tip_olay"]["ta_akd"]["n"] == 2
     assert "ta_akd" not in {t for t, x in o["tip"].items() if x.get("n")}   # görünende puanlanan ta_akd yok
+
+
+def test_v10_canli_varsayilan_toplu_mesaj_yok():
+    import re
+    from pathlib import Path
+    m = re.search(r"^TG_TOPLU_EN_COK_MESAJ = (\d+)", Path(AL.__file__).read_text(encoding="utf-8"), re.M)
+    assert m and m[1] == "0"

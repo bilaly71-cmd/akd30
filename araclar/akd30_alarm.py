@@ -662,7 +662,7 @@ def bildir(alarmlar: list[dict]) -> None:
 # Gün sonu özetleri (18:10 akd30_gunsonu, 17:55 akd30_strateji) bu kapının DIŞINDADIR (alarm değil, rapor).
 TG_ARALIK = 5
 TG_EN_COK = 8
-TG_TOPLU_EN_COK_MESAJ = 2     # karnesiz koşullar: gün içinde en çok bu kadar toplu mesaj
+TG_TOPLU_EN_COK_MESAJ = 0     # 22.12 V10 (Bilal tam yetki): kanıtsız toplu mesaj kapalı; koşullar sayfada ve durumda. Geri alma: 2
 TG_TOPLU_ARALIK_DK = 120      # iki toplu mesaj arasında en az bu kadar dakika
 TG_TOPLU_MIN = 3              # ilk toplu mesaj için en az bu kadar koşul birikmeli
 TG_TOPLU_SATIR = 12           # toplu listede en çok satır (gerisi "+N daha")

@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import akd30_karar as KR   # noqa: E402  (22.12: kitap.karar + gizli kurallar)
 import bt1511_sinyal as BS   # noqa: E402  (gun_sinyal: PS tanımı)
 try:   # 16.12 W5 ölçü modülü (salt okunur). Yoksa/bozuksa karne eski davranışa düşer (hüküm fz_bp + gün-t): canlı turu durdurmasın
     import karne_olcu as KO   # noqa: E402
@@ -917,11 +918,15 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
     zaman = "açılıştan" if an < LISTE_AN else "açılıştan kapanışa"   # A15: xu = an/açılış (hesapla), önceki kapanışa göre değil
     rejim = {"xu030_gun_bp": xu, "boy": "eşit", "metin": f"XU030 {zaman} {_yuzde(xu)} · yarın liste eşit boy", "sabit": SABIT}
     yarin = []
+    kr = karne()
+    giz = {k for k in kr if KR.gizli(k, kr[k])}   # 22.12: gizli kural sayfaya inmez (arşiv + karne sürer; geri alma akd30_karar.GIZLE)
     for kod in ("L1", "L2", "L3", "L4"):
+        if kod in giz:
+            continue
         for x in ((lst or {}).get(kod) or [])[:SINIR[kod]]:
             yarin.append({k: v for k, v in x.items() if k not in ("fz_bp", "fz_evren_bp", "sonuc_gun", "haric", "haric_neden", "hak", "p0", "boy")})
-    gi = [{k: v for k, v in o.items() if k not in ("fz_bp", "fz_kap_bp", "haric", "p0")} for o in (a.get("gunici") or [])][-40:]
-    kr = karne()
+    gi = [{k: v for k, v in o.items() if k not in ("fz_bp", "fz_kap_bp", "haric", "p0")} for o in (a.get("gunici") or []) if o.get("k") not in giz][-40:]
+    kar = KR.karar(gun, an, yarin, gi, kr)
     # 16.12 W5: kitap.json karnesine yalnız durum_eski + hukum_alan iner; W5 ayrıntısı (W5_DETAY) BUTCE'yi yemesin (karne() tam)
     # 16.12 O7 (portal): + kompakt "hk" = hüküm alanının sayısı (sayfa "XU030 + iken tutmuyor" çelişkisini göstermesin; hafif gzip +~60 B)
     kr = {k: {a_: ({b: w for b, w in v.items() if b not in W5_DETAY} if a_ == "oos" and isinstance(v, dict) else v)
@@ -931,12 +936,15 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
                  "eylem": (TUTMAZ_EYLEM if kr[k].get("durum") == "tutmuyor" else ey)}
                 for k, ad, tur_, yon, kn, ey in KURAL]
     d = {"gun": gun, "saat": an, "surum": SURUM, "rejim": rejim, "yarin": yarin, "liste_kaynak_gun": kaynak,
-         "gunici": gi, "kurallar": kurallar, "kapali": KAPALI}
-    while len(json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > BUTCE and (d["gunici"] or d["yarin"]):
+         "gunici": gi, "kurallar": kurallar, "karar": kar,
+         "kapali": KAPALI + ([f"{', '.join(sorted(giz))}: maliyet sonrası zarar yazıyor; ölçüm sürüyor, şart: {KR.KAPI_METIN}"] if giz else [])}
+    while len(json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > BUTCE and (d["gunici"] or d["yarin"] or kar["satir"]):
         if d["gunici"]:
             d["gunici"] = d["gunici"][5:]
-        else:
+        elif d["yarin"]:
             d["yarin"] = d["yarin"][:-2]
+        else:
+            kar["satir"] = kar["satir"][:-1]
     return d
 
 
