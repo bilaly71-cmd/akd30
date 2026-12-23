@@ -92,7 +92,7 @@ def _ffill(a: np.ndarray) -> np.ndarray:
 def alarmlar() -> list[dict]:
     """Arsivdeki tum alarmlar (tekil id), yon +1/-1, m dakika."""
     out, gor = [], set()
-    for p in sorted(KARNE.glob("2026-*.json")):
+    for p in sorted(KARNE.glob("20??-??-??.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
         g = d.get("gun") or p.stem
         if g in DISLA_GUN:

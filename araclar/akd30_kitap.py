@@ -129,13 +129,14 @@ def _r(v, n=0):
 
 
 def islem_gunleri() -> list[str]:
+    import akd30_viop
     out = []
     for p in ANLIK.iterdir() if ANLIK.exists() else []:
         try:
             g = dt.date.fromisoformat(p.name)
         except ValueError:
             continue
-        if g.weekday() < 5 and (p / "fiyat_1dk.json").exists():
+        if akd30_viop.seans_gunu(g) and (p / "fiyat_1dk.json").exists():
             out.append(p.name)
     return sorted(out)
 

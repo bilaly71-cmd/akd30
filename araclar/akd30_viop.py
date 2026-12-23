@@ -53,11 +53,16 @@ SAPMA_ESIK = 0.5   # yüzde puan
 
 # Resmî tatiller (vade sonu kayarsa): sabit + dini bayramlar 2026-2027. Arife (yarım gün işlem) tatil DEĞİL.
 # 17.12.2026: 2027-08-30 (Pazartesi, Zafer Bayramı) eklendi; 2027 bayramları Diyanet takvimiyle teyitli (Ramazan 9-11 Mart,
-# Kurban 16-19 Mayıs). Sabit tatil denetimi: tests/test_olcu_d18t.py::test_tatil_takvimi (D18T T+1 takvimi bu kümeyi okur).
+# Kurban 16-19 Mayıs). 23.12.2026: 2026-05-26 çıkarıldı (arife: resmî tabloda yarım gün). Sabit tatil denetimi: tests/test_olcu_d18t.py::test_tatil_takvimi (D18T T+1 takvimi bu kümeyi okur).
 TATIL = {dt.date(*x) for x in [
-    (2026, 1, 1), (2026, 3, 20), (2026, 4, 23), (2026, 5, 1), (2026, 5, 19), (2026, 5, 26), (2026, 5, 27), (2026, 5, 28),
+    (2026, 1, 1), (2026, 3, 20), (2026, 4, 23), (2026, 5, 1), (2026, 5, 19), (2026, 5, 27), (2026, 5, 28),
     (2026, 5, 29), (2026, 7, 15), (2026, 10, 29), (2027, 1, 1), (2027, 3, 9), (2027, 3, 10), (2027, 3, 11), (2027, 4, 23),
     (2027, 5, 17), (2027, 5, 18), (2027, 5, 19), (2027, 7, 15), (2027, 8, 30), (2027, 10, 29)]}
+
+def seans_gunu(g: dt.date) -> bool:
+    """Hafta içi ve resmî tatil değil (yarım gün seans sayılır)."""
+    return g.weekday() < 5 and g not in TATIL
+
 
 _durum = {"son": None, "soguma": None, "atlanan": 0}
 

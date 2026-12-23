@@ -12,7 +12,7 @@ import panel_dakika as PD
 
 def olaylar(d: dict) -> list[dict]:
     gi = {g: i for i, g in enumerate(d["gun"])}; hi = {h: i for i, h in enumerate(d["hs"])}; out = []; gor = set()
-    for f in sorted(K.ARSIV.glob("2026-*.json")):
+    for f in sorted(K.ARSIV.glob("20??-??-??.json")):
         j = json.loads(f.read_text(encoding="utf-8")); g = j.get("gun")
         for a in j.get("sonuclar") or []:
             y = {"yukari": 1, "asagi": -1}.get(a.get("yon")); m = K.dk(a["an"]); k = (g, a["hisse"], m, y)

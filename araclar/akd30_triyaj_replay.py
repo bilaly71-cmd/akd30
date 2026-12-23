@@ -406,8 +406,8 @@ def ozet_r(xs):
 
 def calistir(gunler: list[str] | None = None) -> dict:
     if not gunler:
-        g = {p.stem for p in (PANO / "gunluk" / "kurum").glob("2026-*.json")}
-        g |= {p.name for p in ANLIK.glob("2026-*") if (p / "seri").is_dir() and (p / "fiyat_1dk.json").exists()}
+        g = {p.stem for p in (PANO / "gunluk" / "kurum").glob("20??-??-??.json")}
+        g |= {p.name for p in ANLIK.glob("20??-??-??") if (p / "seri").is_dir() and (p / "fiyat_1dk.json").exists()}
         gunler = sorted(g)
     veri = {g: gun_yukle(g) for g in gunler}
     veri = {g: v for g, v in veri.items() if v}

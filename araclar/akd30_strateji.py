@@ -127,6 +127,7 @@ def _xu_seri(gun: str, bugun: str) -> list[tuple[str, float]]:
 
 
 def _islem_gunleri() -> list[str]:
+    import akd30_viop
     """fiyat_1dk.json'u olan hafta içi günler (tatil/kesinti günleri yok sayılır; 5 gün sayımı buna göre)."""
     out = []
     for p in ANLIK.iterdir() if ANLIK.exists() else []:
@@ -134,7 +135,7 @@ def _islem_gunleri() -> list[str]:
             g = dt.date.fromisoformat(p.name)
         except ValueError:
             continue
-        if g.weekday() < 5 and (p / "fiyat_1dk.json").exists():
+        if akd30_viop.seans_gunu(g) and (p / "fiyat_1dk.json").exists():
             out.append(p.name)
     return sorted(out)
 

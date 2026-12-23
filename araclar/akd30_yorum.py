@@ -19,7 +19,7 @@ from pathlib import Path
 KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
 PANO = KOK / "data/raw/akd30_pano"
 AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
-BANKA = {"AKBNK", "GARAN", "ISCTR", "VAKBN", "YKBNK"}
+BANKA = {"AKBNK", "GARAN", "HALKB", "ISCTR", "VAKBN", "YKBNK"}   # HALKB 2027Q1'de BIST30'a giriyor; veride yoksa sayılmaz
 ROL = "BofA ilk 3 alıcıda + Garanti ilk 3 satıcıda"
 
 

@@ -257,7 +257,8 @@ def hak_suphe(gun_fiyat: list, c0: float | None) -> tuple[str, float] | None:
 
 
 def _islem_gunleri() -> list[str]:
-    return sorted(p.name for p in ANLIK.glob("2026-*") if (p / "fiyat_1dk.json").exists()) if ANLIK.exists() else []
+    # 23.12: "2026-*" kalıbı 2027'nin bütün günlerini sessizce düşürürdü
+    return sorted(p.name for p in ANLIK.glob("20??-??-??") if (p / "fiyat_1dk.json").exists()) if ANLIK.exists() else []
 
 
 def _yol_gunici(o: dict, gun: str, i_son: int, esik: float, S: dict) -> None:
@@ -391,7 +392,7 @@ def kitap_olaylari(sab: dict, S: dict) -> dict[str, list]:
 def alarm_olaylari(sab: dict, S: dict, ufuk: str = "60") -> list[dict]:
     """akd30_karne arşivi: yön yukari/asagi alarmların 60 dk XU030 fazlası (% → bp, yönlü). Tekil id."""
     out, gor = [], set()
-    for p in sorted(ALARM.glob("2026-*.json")) if ALARM.exists() else []:
+    for p in sorted(ALARM.glob("20??-??-??.json")) if ALARM.exists() else []:
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):

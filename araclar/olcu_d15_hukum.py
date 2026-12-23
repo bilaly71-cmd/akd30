@@ -134,7 +134,7 @@ def itis_olaylari(S: dict, sab: dict) -> list[dict]:
 # ---------------------------------------------------------------- b) CFAR (U_U2_alarm.md:20-31; +30 dk, XU030 fazlası yönlü)
 def cfar_olaylari(S: dict, sab: dict, ufuk: str = "30") -> list[dict]:
     out, gor = [], set()
-    for p in sorted(KO.ALARM.glob("2026-*.json")):
+    for p in sorted(KO.ALARM.glob("20??-??-??.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
         g = d.get("gun") or p.stem
         for i, r in enumerate(d.get("sonuclar") or []):

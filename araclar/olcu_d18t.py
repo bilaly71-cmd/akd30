@@ -90,7 +90,8 @@ ELEME_SIRA = ("takvim_bosluk", "t1_fiyat_yok", "haric", "ac_yok", "kap_yok", "xu
 EVREN_2026Q4 = ("AEFES", "AKBNK", "ASELS", "ASTOR", "BIMAS", "EKGYO", "ENKAI", "EREGL", "FROTO", "GARAN", "GUBRF", "ISCTR",
                 "KCHOL", "KRDMD", "MGROS", "PETKM", "PGSUS", "SAHOL", "SASA", "SISE", "TAVHL", "TCELL", "THYAO", "TOASO",
                 "TRALT", "TRMET", "TTKOM", "TUPRS", "VAKBN", "YKBNK")   # mühür anı (16.12) evren.BIST30 = olcu_b15.EVREN
-EVREN_DONEM = (("2026-10-01", "2026-12-31", "2026Q4", EVREN_2026Q4),)
+EVREN_2027Q1 = tuple(sorted(set(EVREN_2026Q4) - {"ASTOR"} | {"HALKB"}))   # Borsa İstanbul duyurusu 15665 (19.12.2026)
+EVREN_DONEM = (("2026-10-01", "2026-12-31", "2026Q4", EVREN_2026Q4), ("2027-01-01", "2027-03-31", "2027Q1", EVREN_2027Q1))
 
 
 # ---------------------------------------------------------------- saf parçalar (sentetik testle sınanır)

@@ -825,6 +825,11 @@ if __name__ == "__main__":
     if any(a.startswith("-") for a in arg):   # 26.11: "--help" kod sanılıp anlik.json'u boşaltıyordu; bilinmeyen bayrak = dokunmadan çık
         sys.exit("kullanım: akd30_canli.py [--aralik DK] [--bitis SS:DD] [KOD ...]  (bilinmeyen: "
                  + " ".join(a for a in arg if a.startswith("-")) + ")")
+    import akd30_viop as _vt
+    if not _vt.seans_gunu(dt.date.today()):   # 23.12: tatilde uç boş/bayat döner, boş anlik.json siteye giderdi. İlk hafta içi tatil 01.01.2027
+        if dt.datetime.now().time() < dt.time(10, 5):   # görev 5 dk'da bir dener; günlük şişmesin
+            _log("seans yok (hafta sonu ya da resmî tatil): çıkılıyor")
+        sys.exit(0)
     try:
         gun_basligi()   # A11: günün ilk sürecinde tek başlık satırı (satır biçimi aynı)
     except Exception:  # noqa: BLE001

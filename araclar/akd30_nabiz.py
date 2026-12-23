@@ -225,7 +225,7 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
                   ("seri", lambda: _donuk(pano.parent / "anlik" / simdi.date().isoformat() / "seri") if pencere else []),
                   ("acilis", lambda: _acilis(pano.parent / "anlik", simdi) if seansta else []),
                   ("evren", lambda: [{"kod": "evren_donem", "ne": "BIST30 evreni yeni dönemde doğrulanmadı",
-                                      "ayrinti": f"dönem sonu {evren.DONEM_SON}; araclar/evren.py'yi Fintables XU030 ile güncelle"}]
+                                      "ayrinti": f"tablo {evren.TABLO_SON}'de bitiyor; araclar/evren.py DONEMLER'e yeni dönemi ekle"}]
                    if evren.donem_gecti(simdi) else [])):
         try:
             sorun += f()

@@ -119,8 +119,10 @@ def skor(sat: list, hv: float, fd: float | None = None, faz_esik: float = 2.0, f
     return out
 
 
-def bist100() -> list[str]:
-    return json.loads((KOK / "araclar/bist100.json").read_text(encoding="utf-8-sig"))["kodlar"]
+def bist100(gun: str | None = None) -> list[str]:
+    """gun'ün (yoksa bugünün) BIST100'ü: dosyadaki "sonraki" dönem başladıysa o liste."""
+    d = json.loads((KOK / "araclar/bist100.json").read_text(encoding="utf-8-sig")); s = d.get("sonraki") or {}
+    return s["kodlar"] if s.get("kodlar") and (gun or dt.date.today().isoformat()) >= s["bas"] else d["kodlar"]
 
 
 def diger70() -> list[str]:

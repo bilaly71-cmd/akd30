@@ -53,9 +53,21 @@ def kapanislar(anlik_kok: Path) -> dict[str, dict[str, float]]:
     return out
 
 
-def doldur(fiyat: dict, kap: dict) -> list[str]:
-    """Eksik (sembol, gün) çiftlerini ekler; yalnız fiyat dosyasında zaten olan semboller. Eklenen günleri döner."""
+def _donem_kodlari() -> list[str]:
+    try:
+        import evren
+    except ModuleNotFoundError:
+        sys.path.insert(0, str(Path(__file__).resolve().parent)); import evren  # noqa: E702
+    return sorted({k for d in evren.DONEMLER for k in d[3]})
+
+
+def doldur(fiyat: dict, kap: dict, yeni: list[str] | None = None) -> list[str]:
+    """Eksik (sembol, gün) çiftlerini ekler; fiyat dosyasındaki semboller + evren tablosundaki bütün dönemlerin kodları
+    (23.12: dönem başında giren hisse dosyada yoktu, pano KeyError ile düşerdi). Eklenen günleri döner."""
     eklenen: set[str] = set()
+    for s in (yeni if yeni is not None else _donem_kodlari()):
+        if s not in fiyat and kap.get(s):
+            fiyat[s] = {}
     for s, gunler in fiyat.items():
         for g, v in (kap.get(s) or {}).items():
             if g not in gunler:
