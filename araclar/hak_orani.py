@@ -1,7 +1,7 @@
 """Hak günü düzeltmesi, tek kaynak: temettü, bedelsiz (bölünme) ve bedelli gününde eski fiyatı ve lotu bugünkü ölçeğe çevirir. Ağ yok.
 
 Neden (24.12.2026): günler arası her hesap ham kapanışla yapılıyordu. TCELL 09.12 temettü gününde panel −%6,56 yazdı, gerçek −%1,74;
-GUBRF'nin bekleyen 1'e 4 bedelsizinde gün −%75, 10 günlük BofA maliyeti 263 yerine 757 çıkacaktı (araclar/bolunme_prova.py).
+GUBRF'nin bekleyen 1'e 4 bedelsizinde gün −%75, 10 günlük Bizim (BMK) maliyeti 263 yerine 757 çıkacaktı (araclar/bolunme_prova.py).
 Kaynak kendi içinde: Fintables hak günü SABAHI önceki kapanışı düzeltilmiş verir (fiyat_1dk.json `onceki`), dünkü dosyamız hamdır.
   oran = bugünkü `onceki` / dünkü son fiyat.   Ölçüm 06.11-23.12: 3.434 hisse-günün 3.426'sı tam 1, sapan 8'inin hepsi temettü günü.
 Lot yalnız bedelsizde değişir; oranı sermaye takviminden gelir (takas-analiz data/raw/mcp/sermaye_artirim.csv, her akşam 20:30).
