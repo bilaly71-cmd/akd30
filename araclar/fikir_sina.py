@@ -597,6 +597,7 @@ def ekran(p: dict) -> dict:
         if f["sha"] != kart["fikir_sha"]: raise Hata(f"{y.stem}: fikir dosyası karttan sonra değişmiş")
         v = v or Veri(p); M = oku(f["kosul"], v)
         if puan_mi(M): continue
+        if f["giris"] and not (metin.get(y.stem) or {}).get("sart"): print(f"ekran: {y.stem} giriş koşullu ama ekran.json'da koşul cümlesi yok, gösterilmedi", file=sys.stderr); continue
         s = NOT / f"sonuc_{y.stem}.json"; r = json.loads(s.read_text(encoding="utf-8")) if s.exists() else {}; z = [(r.get("donem", {}).get(d) or {}).get(r.get("bas")) or {} for d in DONEM]
         g = [[x["n"], round(x["net_bp"])] if x.get("n") else None for x in z]; br, W, n = ileri_tasima(f, v, kart["ilk_sinyal"]); e = metin.get(y.stem) or {}
         out[e.get("kod") or y.stem] = {"ad": e.get("ad") or f["ad"], "yon": f["yon"], "N": f["N"], "gecmis": {"TA": g, "TAR": g}, "canli": {"gun": int(B.takvim_hazirla(br, W, f["N"], 0, len(v.D))[3].sum()), "n": n, "acik": 0},
