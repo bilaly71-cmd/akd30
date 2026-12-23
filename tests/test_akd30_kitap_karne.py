@@ -156,7 +156,7 @@ def test_portal_kitap_js_etiketleri():
     s = JS.read_text(encoding="utf-8")
     assert "'açılıştan'" in s and "? 'bugün' : gunAd(K.gun)" not in s           # A15
     assert "c.durum === 'belirsiz'" in s                                          # D02: belirsiz kendi etiketi
-    assert "['✕ tutmuyor'" in s and "kural(k)?.karne?.durum === 'tutmuyor'" in s  # soluk ✕ yalnız tutmuyor (değişmedi)
+    assert "c.durum === 'tutmuyor') return '✕ tutmadı" in s and "kural(k)?.karne?.durum === 'tutmuyor'" in s  # soluk ✕ yalnız tutmuyor (değişmedi)
     node = shutil.which("node")
     if node:
         r = subprocess.run([node, "--check", str(JS)], capture_output=True, text=True)
