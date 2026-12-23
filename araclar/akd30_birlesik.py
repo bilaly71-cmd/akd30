@@ -103,14 +103,16 @@ def eslesme(p: dict, K: dict, cf, i: int) -> dict:
 
 
 def hisse_satirlari(p: dict, t: dict, a: dict, i: int) -> dict:
-    """Panelin Akış ve Teknik satırlarının sayıları (oranlar kesir). s5: 5 günlük göreli getiride kaçıncı (1 = en güçlü)."""
+    """Panelin Akış ve Teknik satırlarının sayıları (oranlar kesir). s5: 5 günlük göreli getiride kaçıncı (1 = en güçlü).
+    m1 / ms: BofA'nın o günkü payı ve sırası (1 = cirosuna göre en çok aldığı); ertesi gün izi AKD30-P01 kartında sınanıyor."""
+    sm = pd.Series(np.where(a["var"][i] == 1, a["m1"][i], np.nan)).rank(ascending=False, method="min")
     s5 = pd.Series(t["rg5"][i]).rank(ascending=False, method="min"); out = {}
     for j, h in enumerate(p["S"]):
         if not np.isfinite(t["c"][i, j]) or a["var"][i, j] != 1:
             continue
         m2, m5, c = t["ma20"][i, j], t["ma50"][i, j], t["c"][i, j]
         tr = 1 if c > m2 > m5 else -1 if c < m2 < m5 else 0
-        out[h] = {"b1": _s(a["b1"][i, j]), "b5": _s(a["b5"][i, j]), "k5": _s(a["k5"][i, j]), "rg5": _s(t["rg5"][i, j]), "s5": int(s5[j]) if np.isfinite(s5[j]) else None,
+        out[h] = {"m1": _s(a["m1"][i, j]), "ms": int(sm[j]) if np.isfinite(sm[j]) else None, "b1": _s(a["b1"][i, j]), "b5": _s(a["b5"][i, j]), "k5": _s(a["k5"][i, j]), "rg5": _s(t["rg5"][i, j]), "s5": int(s5[j]) if np.isfinite(s5[j]) else None,
                   "rg20": _s(t["rg20"][i, j]), "k20": _s(t["konum"][i, j], 2), "tr": tr}
     return out
 
@@ -239,6 +241,14 @@ def uret(gun: str, p: dict | None = None, kayit_yol: Path | None = None, yaz: bo
                     H[h].setdefault("a", []).append(e)
     gc, cn = gecmis(), canli_karne(p, kayit_oku(kayit_yol))
     ad = {k: {"ad": B.AD[k][0], "yon": B.AD[k][1], "N": B.AD[k][2], "gecmis": gc[k], "canli": cn[k], **({"kart": KARTTA[k]} if k in KARTTA else {})} for k in ADAY}
+    try:                                                     # kartı açık yeni fikirler (fikir_sina, 23.12): aynı şema, aynı panel satırı
+        import fikir_sina
+        for k, z in fikir_sina.ekran(p).items():
+            for h in z.pop("hs"):
+                if h in H: H[h].setdefault("a", []).append([k, 1])
+            ad[k] = z
+    except Exception as e:
+        print("birlesik fikir HATA", type(e).__name__, str(e)[:160], file=sys.stderr)
     try:
         ek = ekran_eki(p, gun)
     except Exception as e:                                   # ekran bağlamı eksik kalsın, üç katman ve ileri kayıt durmasın

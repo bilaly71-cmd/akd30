@@ -49,8 +49,13 @@ OZELLIK = ("rg1", "rg5", "rg20", "g1", "konum", "sik")
 AKIS_OZ = ("m1", "b1", "b5", "k5")
 
 
-class Hata(SystemExit):
-    pass
+class Hata(Exception):
+    """Kullanım ya da kural hatası. SystemExit değil: akşam zinciri bir fikrin hatasında durmamalı."""
+
+
+class Tablo(list):
+    """Koşul tabloları + harfleri (T teknik, A akış, R piyasa, G yarınki giriş süzgeci)."""
+    harf = "TAR"
 
 
 # ------------------------------------------------------------------ veri
@@ -140,6 +145,10 @@ FIKIR = {{
 }}
 
 
+# İsteğe bağlı giriş süzgeci: bosluk = yarınki açılış / bugünkü kapanış − 1. Ör. "dünkü kapanıştan pahalıysa alma":
+# def giris(bosluk): return bosluk <= 0
+
+
 def kosul(v):
     """v: araclar/fikir_sina.py Veri. Döner: T | (T, A) | (T, A, R) bool (T teknik, A akış, R piyasa koşulu)
     ya da tek ondalık tablo = PUAN (yüksek puan = yon 1'de iyi). "Bu bilgi hisseleri sıralıyor mu?" sorusunda puan kullan."""
@@ -158,7 +167,7 @@ def fikir_yukle(ad: str, klasor: Path | None = None) -> dict:
     if hatalar:
         raise Hata("fikir dosyası reddedildi: " + "; ".join(hatalar))
     sp = importlib.util.spec_from_file_location(f"fikir_{re.sub(chr(92) + 'W', '_', ad)}", yol); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-    f = dict(m.FIKIR); f.update(kosul=m.kosul, yol=yol, metin=metin, soru=(m.__doc__ or "").strip(), sha=hashlib.sha256(metin.replace("\r\n", "\n").encode()).hexdigest())
+    f = dict(m.FIKIR); f.update(kosul=m.kosul, giris=getattr(m, "giris", None), yol=yol, metin=metin, soru=(m.__doc__ or "").strip(), sha=hashlib.sha256(metin.replace("\r\n", "\n").encode()).hexdigest())
     eksik = [k for k in ("id", "ad", "konu", "yon", "N", "mekanizma", "itiraz") if not f.get(k) or "<" in str(f[k])]
     if eksik or not f["soru"] or "<" in f["soru"]:
         raise Hata(f"doldurulmamış alan: {eksik or ['soru (dosyanın ilk satırı)']}")
@@ -205,13 +214,23 @@ def oku(kosul, v: Veri) -> list[np.ndarray]:
     return maskeler(lambda _: x, v)
 
 
+def tablo(f: dict, v: Veri) -> list[np.ndarray]:
+    """Fikrin bütün tabloları. Giriş süzgeci yarının yalnız AÇILIŞINI görür (limit emir), kapanışını değil; son günde açılış bilinmediği için kapalıdır."""
+    M = oku(f["kosul"], v)
+    if not f.get("giris"):
+        return M
+    if puan_mi(M): raise Hata("puan fikrinde giriş süzgeci olmaz")
+    b = np.vstack([v.o[1:] / v.c[:-1] - 1, np.full((1, v.c.shape[1]), np.nan)]); g = np.asarray(f["giris"](b)); L = Tablo(list(M) + [g & np.isfinite(b)]); L.harf = "TAR"[:len(M)] + "G"
+    return L
+
+
 def puan_mi(M: list[np.ndarray]) -> bool:
     return M[0].dtype != bool
 
 
 def basamaklar(M: list[np.ndarray]) -> dict[str, np.ndarray]:
     out, b = {}, None
-    for h, m in zip("TAR", M):
+    for h, m in zip(getattr(M, "harf", "TAR"), M):
         b = m if b is None else b & m; out[h if not out else list(out)[-1] + h] = b
     return out
 
@@ -289,6 +308,7 @@ def olc(v: Veri, G: dict, M: list, yon: int, N: int, d0: int, d1: int, mal: floa
     for b, m in bas.items():
         E = B.olay_sec(m, N); son = b == list(bas)[-1]
         z = B.olay_ozet(E, yon, G, N, d0, d1, None, v.S, mal); g, t, gun, pt = B.takvim(E.sum(1).astype(float), E.astype(float) * yon, G, N, d0, d1, siralar if son else (), mal)
+        if abs(t) > 100: t = np.nan                                     # bütün hisseleri seçen basamak: fark hep 0, t anlamsız
         z.update(tk_bp=round(g, 2) if np.isfinite(g) else None, tk_t=round(t, 2) if np.isfinite(t) else None, tk_gun=gun)
         if son and len(pt):
             z["p"] = round(float((1 + (np.nan_to_num(pt, nan=-9) >= t).sum()) / (len(pt) + 1)), 4)
@@ -305,8 +325,8 @@ def _fark(M, G, yon, N, d0, d1) -> float:
 
 def katki(f: dict, v: Veri, G: dict, d0: int, d1: int, kez: int, rng) -> dict | None:
     """Akış koşulu tekniğe ne katıyor: ort(T∧A) − ort(T∧¬A); boş dağılım = akış başka hisselere dağıtılır."""
-    M = oku(f["kosul"], v)
-    if len(M) < 2:
+    M = oku(f["kosul"], v)                    # giriş süzgeci katkı sorusunun dışında
+    if puan_mi(M) or len(M) < 2:
         return None
     g = _fark(M, G, f["yon"], f["N"], d0, d1)
     if not np.isfinite(g):
@@ -347,7 +367,7 @@ def kosu(f: dict, V: dict, perm: int = 1000, katki_perm: int = 300) -> dict:
         v = V.get(ev)
         if v is None:
             continue
-        rng = np.random.default_rng(TOHUM); G = B.getiri(v.p, v.a["var"], (N,)); M = oku(f["kosul"], v); d0, d1 = donem_sinir(v.D, bas, son, N)
+        rng = np.random.default_rng(TOHUM); G = B.getiri(v.p, v.a["var"], (N,)); M = tablo(f, v); d0, d1 = donem_sinir(v.D, bas, son, N)
         siralar = [rng.permutation(len(v.S)) for _ in range(perm)]; r["donem"][ad] = olc(v, G, M, yon, N, d0, d1, mal, siralar); b = list(r["donem"][ad])[-1]
         br, W, _ = tasima(M, yon, N); r["donem"][ad][b]["mde_bp"] = mde(br, W, G, N, d0, d1, siralar[:20]) if siralar else None
         if ad != "sinama2":
@@ -371,7 +391,7 @@ def yorum(f: dict, r: dict) -> dict:
     if f["mal"] and kn is not None and kn <= 0 < kn + f["mal"] * 1e4: kok.append("K5"); ned.append("brüt kazancı maliyet yedi")
     if k.get("p") is not None and k["p"] > .05: kok.append("K6"); ned.append(f"hisse etiketleri karıştırılınca bu sonuç %{100 * k['p']:.0f} sıklıkta kendiliğinden çıkıyor")
     ka = r["katki"].get("kesif")
-    if ka: ned.append(f"akış koşulunun katkısı keşifte {tr(ka['bp'])} bp (p {ka['p']:.2f})".replace("0.", "0,"))
+    if ka: ned.append(f"akış koşulunun katkısı keşifte {tr(ka['bp'])} bp (p {'< 0,01' if ka['p'] < .01 else f"{ka['p']:.2f}".replace('.', ',')})")
     if r["hukum"] == "ILERI_TEST": iyi.append("B7" if ka and ka["p"] <= .05 else "B3")
     if b == "PUAN":
         q = [h for h in (ok.get("hal") or {}) if ok["hal"][h] is not None and (os_.get("hal") or {}).get(h) is not None]; q.sort(key=lambda h: ok["hal"][h] + os_["hal"][h])
@@ -392,7 +412,7 @@ def rapor(f: dict, r: dict, ek: str = "") -> str:
             L.append(f"| {DONEM_AD[ad]} | {bb} | {x.get('n', 0)} | {tr(x.get('net_bp'))} | {x.get('isabet', '·')} | {tr(x.get('tk_t'), 2)} | {x.get('p', '·')} | {x.get('mde_bp') or '·'} |")
     for ad, z in r["donem"].items():
         if "PUAN" in z: L.append(f"\n{DONEM_AD[ad]}, puanı en düşük beşte birden en yükseğe: " + " · ".join(tr(x) for x in z["PUAN"]["dilim"]) + " bp (evrene göre, maliyetsiz)")
-    L += ["", "PUAN: 52 hissenin sırası, olay = örtüşmeyen pencere." if b == "PUAN" else "Koşul: T teknik, TA teknik + akış, TAR üstüne piyasa. t: takvim portföyü (örtüşen günler bir kez).", "", "## Otopsi", f"- Neden: {y['neden']}", f"- Kaybedenler: {y['kaybeden']}."]
+    L += ["", "PUAN: 52 hissenin sırası, olay = örtüşmeyen pencere." if b == "PUAN" else "Koşul: T teknik, TA teknik + akış, TAR üstüne piyasa, G yarınki açılış süzgeci. t: takvim portföyü (örtüşen günler bir kez).", "", "## Otopsi", f"- Neden: {y['neden']}", f"- Kaybedenler: {y['kaybeden']}."]
     for ad, o in r["otopsi"].items():
         if o: L.append(f"- {DONEM_AD[ad]}: en iyi 3 hisse çıkınca {tr(o['ilk3_hissesiz_bp'])} bp; artı hisse {o['arti_hisse']}, artı ay {o['arti_ay']}.")
     L += [f"- İtiraz (koşudan önce yazıldı): {f['itiraz']}"] + ([f"- Not: {ek}"] if ek else [])
@@ -424,7 +444,7 @@ def on_kayit_yolu(ad: str) -> Path:
 def denetle(ad: str, V: dict | None = None) -> dict:
     f = fikir_yukle(ad); V = V or {"ana": Veri(paket("ana")), "dis": Veri(paket("dis"))}; r = {"f": f, "V": V, "sizinti": sizinti(f["kosul"], V["ana"].p), "say": {}}
     for d, (ev, bas, son) in DONEM.items():
-        v = V[ev]; M = oku(f["kosul"], v); pn = puan_mi(M); d0, d1 = donem_sinir(v.D, bas, son, f["N"]); br, W, _ = tasima(M, f["yon"], f["N"]); G = B.getiri(v.p, v.a["var"], (f["N"],)); gun = int((br[d0:d1] > 0).sum())
+        v = V[ev]; M = tablo(f, v); pn = puan_mi(M); d0, d1 = donem_sinir(v.D, bas, son, f["N"]); br, W, _ = tasima(M, f["yon"], f["N"]); G = B.getiri(v.p, v.a["var"], (f["N"],)); gun = int((br[d0:d1] > 0).sum())
         m = np.zeros(1) if pn else list(basamaklar(M).values())[-1][d0:d1].sum(1) / np.maximum(v.var[d0:d1].sum(1), 1); rng = np.random.default_rng(TOHUM); olay = gun // f["N"] if pn else int(br[d0:d1].sum())
         r["say"][d] = {"kosul": "PUAN" if pn else list(basamaklar(M))[-1], "olay": olay, "gun": gun, "hepsi_birden": round(float((m > .8).mean()), 2),
                        "mde_bp": mde(br, W, G, f["N"], d0, d1, [rng.permutation(len(v.S)) for _ in range(20)]) if olay >= 10 else None}
@@ -498,7 +518,7 @@ def gun_serisi(v: Veri, br: np.ndarray, W: np.ndarray, N: int, mal: float) -> tu
 
 
 def ileri_tasima(f: dict, v: Veri, ilk: str) -> tuple[np.ndarray, np.ndarray, int]:
-    return tasima(oku(f["kosul"], v), f["yon"], f["N"], ilk=int(np.searchsorted(v.D.values, np.datetime64(ilk))))
+    return tasima(tablo(f, v), f["yon"], f["N"], ilk=int(np.searchsorted(v.D.values, np.datetime64(ilk))))
 
 
 def sonraki_is_gunu(g: dt.date) -> dt.date:
@@ -510,16 +530,16 @@ def sonraki_is_gunu(g: dt.date) -> dt.date:
 def kart_kur(f: dict, v: Veri, ilk: str, n_aile: int, aday: str = "") -> dict:
     import onkayit as O
     import olcu_fren_havuz as FH
-    N = f["N"]; br, W, n = ileri_tasima(f, v, "2024-10-07"); _, x = gun_serisi(v, br, W, N, f["mal"]); z = FH.ozet(x, n); kart = O.sablon(f["id"], "akd30", n_aile, round(z["sdG"], 1), PLAN[0])
+    N = f["N"]; br, W, n = ileri_tasima(f, v, "2024-10-07"); _, x = gun_serisi(v, br, W, N, f["mal"]); z = FH.ozet(x, n); pl = tuple(f.get("plan", PLAN)); kart = O.sablon(f["id"], "akd30", n_aile, round(z["sdG"], 1), pl[0])
     kart.update(hipotez=f"{f['soru']} Mekanizma: {f['mekanizma']}", h0="F_T ortalaması ≤ 0", stop="yok",
                 metrik=f"araclar/fikir_sina.py ileri · tanım fikirler/{f['id']}.py (sha256 {f['sha']}); aynı hissede pencere açıkken yeni sinyal sayılmaz; maliyet {f['mal'] * 1e4:.0f} bp.",
                 birim="F_T = T gününde açık olayların eşit ağırlıklı ortalaması: yön × (hissenin günlük getirisi − 52 hisse ortalaması) − günlük maliyet payı, bp. Karar t'si = min(düz t, Newey-West 5), tek yönlü.",
-                ufuk=f"D+1 açılış → D+{N} kapanış", kapi={"t_min": round(O.kapi_t(n_aile), 3), "asgari": "olaylı gün ≥ 40 ve olay ≥ 30",
-                "kural": "Bakış yalnız 40, 80, 120, 160 olaylı günde; arada yalnız sayım. KABUL = ort > 0 VE karar t'si ≥ kapi_bakis eşiği VE iki yarı ayrı ayrı > 0. RED = olaylı gün ≥ 80 iken ort ≤ 0. Arası BELİRSİZ; 160'ta kapanır."},
-                kapi_bakis=O.cok_bakis_kapi(n_aile, [list(PLAN)]), ilk_sinyal=ilk, baslangic=sonraki_is_gunu(dt.date.fromisoformat(ilk)).isoformat(), fikir_sha=f["sha"],
+                ufuk=f"D+1 açılış → D+{N} kapanış", kapi={"t_min": round(O.kapi_t(n_aile), 3), "asgari": f"olaylı gün ≥ {pl[0]} ve olay ≥ 30",
+                "kural": f"Bakış yalnız {', '.join(map(str, pl))} olaylı günde; arada yalnız sayım. KABUL = ort > 0 VE karar t'si ≥ kapi_bakis eşiği VE iki yarı ayrı ayrı > 0. RED = olaylı gün ≥ 80 iken ort ≤ 0. Arası BELİRSİZ; {pl[-1]} günde kapanır."},
+                kapi_bakis=O.cok_bakis_kapi(n_aile, [list(pl)]), ilk_sinyal=ilk, baslangic=sonraki_is_gunu(dt.date.fromisoformat(ilk)).isoformat(), fikir_sha=f["sha"],
                 hacim_kontrol=O.HACIM_SATIRI + ": ikincil, hüküm vermez; bakış anında olay düzeyi regresyonla.", kaynak=f"fikirler/{f['id']}.py",
                 post_hoc=aday or "Fikir geçmiş koşuyu geçtikten sonra karta alındı; geçmişin hiçbir günü hükme girmez.")
-    kart["guc"].update(n=PLAN[-1], mde_bp=round(O.mde(z["sdG"], PLAN[-1]), 1), sdG_kaynak=f"F_T, geçmiş {z['gun']} olaylı gün", okuma=f"Geçmişte günde {z['ort']:+.1f} bp (t {z['t']:.2f}); görülmüş veri, kanıt değil.")
+    kart["guc"].update(n=pl[-1], mde_bp=round(O.mde(z["sdG"], pl[-1]), 1), sdG_kaynak=f"F_T, geçmiş {z['gun']} olaylı gün", okuma=f"Geçmişte günde {z['ort']:+.1f} bp (t {z['t']:.2f}); görülmüş veri, kanıt değil.")
     return kart
 
 
@@ -543,8 +563,8 @@ def ileri_durum(f: dict, kart: dict, v: Veri) -> dict:
     import onkayit as O
     import olcu_fren_havuz as FH
     if f["sha"] != kart["fikir_sha"]: raise Hata(f"{f['id']}: fikir dosyası karttan sonra değişmiş, sayılmaz")
-    br, W, n = ileri_tasima(f, v, kart["ilk_sinyal"]); ak = B.takvim_hazirla(br, W, f["N"], 0, len(v.D))[3]; gun = np.where(ak)[0]; b = max([q for q in PLAN if q <= len(gun)], default=0)
-    out = {"id": f["id"], "gun": int(len(gun)), "olay": n, "siradaki": next((q for q in PLAN if q > len(gun)), None), "bakis": b}
+    br, W, n = ileri_tasima(f, v, kart["ilk_sinyal"]); ak = B.takvim_hazirla(br, W, f["N"], 0, len(v.D))[3]; gun = np.where(ak)[0]; pl = kart["kapi_bakis"]["plan"][0]; b = max([q for q in pl if q <= len(gun)], default=0)
+    out = {"id": f["id"], "gun": int(len(gun)), "olay": n, "siradaki": next((q for q in pl if q > len(gun)), None), "bakis": b}
     if b:
         kes = gun[b - 1]; q = boz(v.p, int(kes), "kes"); w = Veri(q); _, x = gun_serisi(w, br[:kes + 1], W[:kes + 1], f["N"], f["mal"]); z = FH.ozet(x, int(br[:kes].sum()))
         out.update(ozet=z, hukum=FH.hukum(z, b, O.bakis_esigi(kart, b)["t"]))
@@ -563,6 +583,25 @@ def cmd_ileri():
 
 def FH_yaz(z: dict) -> str:
     return f"(günde {tr(z['ort'], 1)} bp, karar t {tr(z['karar_t'], 2)})"
+
+
+# ------------------------------------------------------------------ akşam ekranı
+def ekran(p: dict) -> dict:
+    """Kartı açık EŞİK fikirlerinin son güne ait eşleşmeleri; akd30_birlesik bunu akşam çıktısına ekler (şema oradaki 'aday' ile aynı). Getiri okumaz.
+    Ekran cümlesi fikirler/ekran.json'dan: fikir dosyası mühürlü olduğu için metin orada değişmez."""
+    import onkayit as O
+    v, out = None, {}; metin = json.loads((FIKIR / "ekran.json").read_text(encoding="utf-8")) if (FIKIR / "ekran.json").exists() else {}
+    for y in sorted(FIKIR.glob("*.py")):
+        if not O.kart_yolu(y.stem).exists(): continue
+        f, kart = fikir_yukle(y.stem), O.kart_oku(y.stem)
+        if f["sha"] != kart["fikir_sha"]: raise Hata(f"{y.stem}: fikir dosyası karttan sonra değişmiş")
+        v = v or Veri(p); M = oku(f["kosul"], v)
+        if puan_mi(M): continue
+        s = NOT / f"sonuc_{y.stem}.json"; r = json.loads(s.read_text(encoding="utf-8")) if s.exists() else {}; z = [(r.get("donem", {}).get(d) or {}).get(r.get("bas")) or {} for d in DONEM]
+        g = [[x["n"], round(x["net_bp"])] if x.get("n") else None for x in z]; br, W, n = ileri_tasima(f, v, kart["ilk_sinyal"]); e = metin.get(y.stem) or {}
+        out[e.get("kod") or y.stem] = {"ad": e.get("ad") or f["ad"], "yon": f["yon"], "N": f["N"], "gecmis": {"TA": g, "TAR": g}, "canli": {"gun": int(B.takvim_hazirla(br, W, f["N"], 0, len(v.D))[3].sum()), "n": n, "acik": 0},
+                                        "kart": y.stem, "plan": kart["kapi_bakis"]["plan"][0], "sart": e.get("sart", ""), "hs": [v.S[j] for j in np.where(list(basamaklar(M).values())[-1][-1])[0]]}
+    return out
 
 
 # ------------------------------------------------------------------ çerçevenin kendi sınavı
@@ -606,4 +645,5 @@ def main(a: list[str]) -> None:
 if __name__ == "__main__":
     try: sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception: pass
-    main(sys.argv[1:])
+    try: main(sys.argv[1:])
+    except Hata as e: print("DURDU:", e); sys.exit(1)

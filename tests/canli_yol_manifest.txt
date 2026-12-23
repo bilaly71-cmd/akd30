@@ -32,6 +32,7 @@ bt1511_dakika_veri	akd30
 bt1511_gunluk	akd30
 bt1511_sinyal	akd30
 evren	akd30
+fikir_sina	akd30
 firsat_canli	akd30
 firsat_dakika	akd30
 firsat_gunici	akd30
@@ -47,6 +48,7 @@ olcu_b06	akd30
 olcu_b16	akd30
 olcu_bant	akd30
 olcu_d2312_takvim	akd30
+olcu_fren_havuz	akd30
 olcu_ortak	akd30
 onkayit	akd30
 panel_dakika	akd30

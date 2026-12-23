@@ -63,8 +63,9 @@ def test_puan_sinamayla_ayni_ve_kart_gizli():
 def test_uret_eksik_gunu_reddeder(tmp_path):
     p = sahte(); p["xu_tam"] = p["xu"]; g = str(p["D"][-1])[:10]; y = tmp_path / "k.jsonl"
     d = A.uret(g, p, y, yaz=True, simdi=dt.datetime.fromisoformat(g) + dt.timedelta(hours=21))
-    assert d["gun"] == g and len(d["h"]) == len(p["S"]) and len(A.kayit_oku(y)) == 1 and set(d["aday"]) == set(A.ADAY)
-    assert {e[0] for h in d["h"].values() for e in h.get("a", [])} == set(A.kayit_oku(y)[0]["olay"])
+    assert d["gun"] == g and len(d["h"]) == len(p["S"]) and len(A.kayit_oku(y)) == 1 and set(d["aday"]) >= set(A.ADAY)
+    fikir = {k for k, z in d["aday"].items() if "sart" in z}; assert set(d["aday"]) - fikir == set(A.ADAY)      # kartı açık fikirler (fikir_sina) aynı şemayla eklenir, kayda girmez
+    assert {e[0] for h in d["h"].values() for e in h.get("a", [])} - fikir == set(A.kayit_oku(y)[0]["olay"])
     q = dict(p, top=p["top"].copy()); q["top"].iloc[-1, :20] = np.nan
     with pytest.raises(ValueError, match="eksik"): A.uret(g, q, y, yaz=True)
     with pytest.raises(ValueError, match="yok"): A.uret("2030-01-01", p, y)

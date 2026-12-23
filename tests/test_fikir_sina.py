@@ -120,3 +120,25 @@ def test_puan_fikri_bastan_sona(yer, monkeypatch):
     r = json.loads((yer / "not" / "sonuc_F-PUAN.json").read_text(encoding="utf-8")); assert r["bas"] == "PUAN" and len(r["donem"]["kesif"]["PUAN"]["dilim"]) == 5 and r["katki"]["kesif"] is None
     assert "beşte birden" in (yer / "not" / "RAPOR_F-PUAN.md").read_text(encoding="utf-8")
     f = F.fikir_yukle(ad); v = F.Veri(F.paket()); D = [str(d)[:10] for d in v.D]; z = F.ileri_durum(f, F.kart_kur(f, v, D[400], 120, "x"), v); assert z["bakis"] in F.PLAN and z["ozet"]["gun"] == z["bakis"]
+
+
+def test_giris_suzgeci_yarinin_yalniz_acilisini_gorur(yer):
+    ad = yaz(yer, "F-LIMIT", metin=FIKIR.format(id="F-LIMIT", yon=1).replace('"N": 3', '"N": 1, "plan": (60, 120)') + "\n\ndef giris(bosluk):\n    return bosluk <= 0\n")
+    f = F.fikir_yukle(ad); v = F.Veri(F.paket()); M = F.tablo(f, v); b = F.basamaklar(M); assert list(b) == ["T", "TA", "TAR", "TARG"] and not b["TARG"][-1].any()
+    d, h = np.where(b["TARG"]); assert len(d) and (v.o[d + 1, h] <= v.c[d, h]).all() and (b["TARG"] <= b["TAR"]).all()
+    q = dict(v.p); q["c"] = q["c"].copy(); q["h"] = q["h"] * 1.0; g = 400; q["c"].iloc[g + 1:] *= 1.7                  # yarının kapanışı değişse de bugünkü karar ve giriş aynı
+    assert np.array_equal(F.basamaklar(F.tablo(f, F.Veri(q)))["TARG"][:g + 1], b["TARG"][:g + 1])
+    k = F.kart_kur(f, v, str(v.D[400])[:10], 120, "x"); assert k["kapi_bakis"]["plan"] == [[60, 120]] and "60, 120" in k["kapi"]["kural"] and O.denetle({**k, "muhur_tarihi": ""}) == []
+
+
+def test_fikir_hatasi_aksam_zincirini_durdurmaz():
+    assert issubclass(F.Hata, Exception) and not issubclass(F.Hata, SystemExit)
+
+
+def test_aksam_ekrani_esik_fikrini_verir_getiri_okumaz(yer, monkeypatch):
+    ad = yaz(yer, "F-EKRAN", metin=FIKIR.format(id="F-EKRAN", yon=1).replace("<= -0.02", "<= 0.02").replace('v.t["xu_ma20"]', 'v.c > 0')); yaz(yer, "F-KARTSIZ")
+    f = F.fikir_yukle(ad); v = F.Veri(F.paket()); k = F.kart_kur(f, v, str(v.D[500])[:10], 120, "x"); O.kart_yolu(ad).write_text(json.dumps(k), encoding="utf-8")
+    monkeypatch.setattr(B, "getiri", lambda *a: pytest.fail("getiri okundu")); z = F.ekran(v.p); assert list(z) == [ad]
+    beklenen = [v.S[j] for j in np.where((v.t["rg5"][-1] <= .02) & (v.pay("MLB", w=3)[-1] >= .01) & v.var[-1])[0]]; assert z[ad]["hs"] == beklenen and z[ad]["kart"] == ad and z[ad]["canli"]["gun"] > 0
+    yaz(yer, ad, metin=f["metin"] + "\n# oynandı\n")
+    with pytest.raises(F.Hata): F.ekran(v.p)

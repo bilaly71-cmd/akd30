@@ -1,0 +1,91 @@
+{
+  "kart": "AKD30-P01-BOFA-YARIN-2312",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "BofA'nın bugün hissenin cirosuna göre aldığı pay, yarın (açılıştan kapanışa) 52 hisseyi sıralıyor mu? Mekanizma: Büyük emir bir günde bitmez: BofA yoğun aldığı hissede ertesi gün %58 yine alıcıydı, alım baskısı sürer.",
+  "h0": "F_T ortalaması ≤ 0",
+  "metrik": "araclar/fikir_sina.py ileri · tanım fikirler/AKD30-P01-BOFA-YARIN-2312.py (sha256 98c222fde5fa2ec9976c3f77c6122a4213e7b576c14725711b1107ac0eaa8343); aynı hissede pencere açıkken yeni sinyal sayılmaz; maliyet 0 bp.",
+  "birim": "F_T = T gününde açık olayların eşit ağırlıklı ortalaması: yön × (hissenin günlük getirisi − 52 hisse ortalaması) − günlük maliyet payı, bp. Karar t'si = min(düz t, Newey-West 5), tek yönlü.",
+  "ufuk": "D+1 açılış → D+1 kapanış",
+  "stop": "yok",
+  "kapi": {
+    "t_min": 3.092,
+    "asgari": "olaylı gün ≥ 40 ve olay ≥ 30",
+    "kural": "Bakış yalnız 40, 80, 120, 160 olaylı günde; arada yalnız sayım. KABUL = ort > 0 VE karar t'si ≥ kapi_bakis eşiği VE iki yarı ayrı ayrı > 0. RED = olaylı gün ≥ 80 iken ort ≤ 0. Arası BELİRSİZ; 160 günde kapanır."
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 119,
+    "alfa_toplam": 0.000995266,
+    "alfa_orneklem": 0.000995266,
+    "plan": [
+      [
+        40,
+        80,
+        120,
+        160
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 40,
+          "alfa": 4.58811e-11,
+          "z": 6.4799,
+          "t": 8.77
+        },
+        {
+          "n": 80,
+          "alfa": 3.23358e-06,
+          "z": 4.5105,
+          "t": 4.8341
+        },
+        {
+          "n": 120,
+          "alfa": 0.000142891,
+          "z": 3.6279,
+          "t": 3.7387
+        },
+        {
+          "n": 160,
+          "alfa": 0.000947874,
+          "z": 3.1061,
+          "t": 3.1589
+        }
+      ]
+    ]
+  },
+  "min_gun": 40,
+  "guc": {
+    "sdG_bp": 35.8,
+    "n": 160,
+    "mde_bp": 7.9,
+    "formul": "MDE = 2,8·sdG/√n",
+    "sdG_kaynak": "F_T, geçmiş 555 olaylı gün",
+    "okuma": "Geçmişte günde +10.3 bp (t 6.78); görülmüş veri, kanıt değil."
+  },
+  "aile": "akd30",
+  "aile_deneme": 119,
+  "kapi_t": 3.092,
+  "deflated_sharpe": {
+    "N": 119,
+    "beklenen_max_t": 2.591,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez; bakış anında olay düzeyi regresyonla.",
+  "baslangic": "2026-12-24",
+  "muhur_tarihi": "2026-12-23 23:20:39 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "kaynak": "fikirler/AKD30-P01-BOFA-YARIN-2312.py",
+  "ilk_sinyal": "2026-12-23",
+  "fikir_sha": "98c222fde5fa2ec9976c3f77c6122a4213e7b576c14725711b1107ac0eaa8343",
+  "post_hoc": "Fikir geçmiş koşuyu geçtikten sonra karta alındı; geçmişin hiçbir günü hükme girmez."
+}

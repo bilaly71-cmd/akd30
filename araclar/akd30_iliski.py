@@ -93,6 +93,12 @@ def getiriler(o, c, xc, var) -> tuple[np.ndarray, np.ndarray]:
     return bir, r5 - np.nanmean(np.where(var, r5, np.nan), axis=1, keepdims=True)
 
 
+def yarin(o, c, var) -> np.ndarray:
+    """Ertesi seans, açılıştan kapanışa − o günkü hisselerin ortalaması. Gece boşluğu girmez: akşam görülen veriyle alınabilecek kısım."""
+    r = kaydir(c, -1) / kaydir(o, -1) - 1
+    return r - np.nanmean(np.where(var, r, np.nan), axis=1, keepdims=True)
+
+
 # ------------------------------------------------------------------ istatistik
 def kesit_sira(P, Y, en_az: int = EN_AZ_HISSE) -> np.ndarray:
     """Her gün için hisseler arası sıra ilişkisi (Spearman). en_az hisseden azsa ya da bir taraf sabitse o gün nan (0 sayılmaz)."""
@@ -126,11 +132,11 @@ def kurum_sec(ciro: pd.Series, n: int = N_KURUM, sabit=SABIT) -> list[str]:
 
 
 def ayna(d: dict, kur: list[str], ad=str) -> list[dict]:
-    var = np.isfinite(d["T"]); bir, bes = getiriler(d["o"], d["c"], d["xu"].c.values, var); out = []
+    var = np.isfinite(d["T"]); bir, bes = getiriler(d["o"], d["c"], d["xu"].c.values, var); ert = yarin(d["o"], d["c"], var); out = []
     for k in kur:
         P = d["X"][:, :, d["K"].index(k)]; dolu = (np.abs(np.nan_to_num(P)) > 0).sum(1) >= EN_AZ_HISSE
-        r = {"kod": k, "ad": ad(k), "ciro_pay": round(100 * float(d["ciro"].get(k, 0)), 1), "ayni": None, "son5": None, "havuz": None, "gun": 0, "gun5": 0}
-        for alan, say, Y in (("ayni", "gun", bir), ("son5", "gun5", bes)):
+        r = {"kod": k, "ad": ad(k), "ciro_pay": round(100 * float(d["ciro"].get(k, 0)), 1), "ayni": None, "yarin": None, "son5": None, "havuz": None, "gun": 0, "gun1": 0, "gun5": 0}
+        for alan, say, Y in (("ayni", "gun", bir), ("yarin", "gun1", ert), ("son5", "gun5", bes)):
             m, se, n = hac(np.where(dolu, kesit_sira(P, Y), np.nan)); r[say] = n
             if n >= EN_AZ_GUN: r[alan] = [round(v, 3) + 0.0 for v in (m, m - 1.96 * se, m + 1.96 * se)]
         if r["ayni"]: r["havuz"] = [round(havuz(P, Y, var), 2) + 0.0 for Y in (bir, bes)]

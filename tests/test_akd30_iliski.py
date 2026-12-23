@@ -133,3 +133,8 @@ def test_benzerlik_bilgi_tasiyorsa_olcum_gorur():
     Y = np.column_stack([s * rng.normal(size=n), s * (1 + np.abs(rng.normal(size=n)))]); Y[-1] = np.nan      # son günün ertesi günü henüz yok
     r, _ = I.kalibrasyon(F, Y, pd.bdate_range("2024-10-07", periods=n), 5)
     for ad in I.SONUC_AD: assert r[ad]["ustun"] and r[ad]["sinama1"]["rastgeleye_t"] > 2 and 35 <= r[ad]["sinama1"]["benzer"]["icerme50"] <= 65, ad
+
+
+def test_yarin_yalniz_ertesi_seansin_ici():
+    o = np.array([[10., 20], [11, 21], [12, 22]]); c = np.array([[10.5, 20], [12.1, 21], [12, 24.2]]); y = I.yarin(o, c, np.ones((3, 2), bool))
+    assert np.allclose(y[0], [.05, -.05]) and np.allclose(y[1], [-.05, .05]) and np.isnan(y[2]).all()          # gece boşluğu (10,5 → 11) girmez
