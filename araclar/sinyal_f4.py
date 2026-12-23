@@ -47,8 +47,11 @@ def _akd():
 
 
 def _gunluk(hs):
+    import xu030_gunluk
     B = KI.bar_yukle(hs)
-    return {s: d.groupby("g").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last")) for s, d in B.items()}
+    G = {s: d.groupby("g").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last")) for s, d in B.items()}
+    G["XU030"] = xu030_gunluk.uzat(G["XU030"], acilis="kapanis")   # 23.12: panelin günleri XU030'dan gelir; seri 18.12'de bitince hisselerin son günleri düşüyordu
+    return G
 
 
 @functools.lru_cache(maxsize=1)

@@ -20,7 +20,6 @@ warnings.filterwarnings("ignore", category=RuntimeWarning); warnings.filterwarni
 NOT = Path("C:/dev/_notlar/akd30/uygulama_BIRLESIK2312")
 ONB = Path("D:/dev/akd30/_tmp/birlesik"); ONB.mkdir(parents=True, exist_ok=True)
 STORE = Path("C:/dev/takas-analiz/data/store")
-XU_EK = Path("D:/dev/akd30/veri/xu030_gunluk.csv")
 MAL, STRES = 0.0010, 0.0020
 KESIF_SON, SINAMA_BAS = pd.Timestamp("2026-05-29"), pd.Timestamp("2026-06-01")
 BUYUK, KARSI = ("MLB", "AKM"), ("IYM", "GRM", "AYX")
@@ -60,11 +59,8 @@ def _akd_tl(a: pd.DataFrame) -> pd.DataFrame:
 def xu030() -> pd.DataFrame:
     import kurum_ikili as KI
     x = KI.bar_yukle([])["XU030"].groupby("g").agg(o=("o", "first"), c=("c", "last"))
-    if XU_EK.exists():
-        e = pd.read_csv(XU_EK, parse_dates=["Date"]).set_index("Date")
-        for g, r in e[e.index > x.index.max()].iterrows():
-            x.loc[g] = (r.Open, r.Close)
-    return x.sort_index()
+    import xu030_gunluk
+    return xu030_gunluk.uzat(x)   # 23.12: saatlik seri geride kalınca eksik günler; CSV okunurken tazelenir
 
 
 def paket(evren: str = "ana", tazele: bool = False) -> dict:
