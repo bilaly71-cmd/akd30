@@ -1,6 +1,6 @@
 """Kurum kurum, dakika dakika AKD kaydi (07.11.2026, Bilal: "kim ne aldi, dakika dakika").
 Kaynak: TAKAS_KOK/data/raw/anlik/<GUN>/seri/<HHMM>.json (gun basindan KUMULATIF {hisse: [[kurum, net_lot, net_tl]]}) + fiyat_1dk.json.
-Kurumlar: MLB=BofA, YKR=Yapi Kredi, GRM=Garanti, IYM=Is Yatirim.
+Kurumlar: MLB=BofA, YKR=Yapi Kredi, GRM=Garanti, IYM=Is Yatirim, AKM=Ak Yatirim (23.12).
 Cikti: C:/dev/_notlar/akd30/dakika/kurum_dakika/<GUN>.json (+ <GUN>.md ozet). LLM yok, ~2 sn/gun.
 Kullanim: python kurum_dakika.py [GUN|--hepsi]   |   seans ici: --canli [GUN] [--yollama]  (akd30_canli her turda canli_tur cagirir)
 Satir: [HH:MM, kum_lot, kum_tl, dk_lot, dk_tl, fiyat]; dk_* = bir onceki kayitla fark (kayit bosluklarinda bosluk boyunca toplam).
@@ -17,7 +17,7 @@ from pathlib import Path
 
 KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
 CIKTI = Path("C:/dev/_notlar/akd30/dakika/kurum_dakika")
-KURUM = {"MLB": "BofA", "YKR": "Yapı Kredi", "GRM": "Garanti", "IYM": "İş Yatırım"}
+KURUM = {"MLB": "BofA", "YKR": "Yapı Kredi", "GRM": "Garanti", "IYM": "İş Yatırım", "AKM": "Ak Yatırım"}   # 23.12: Ak her hissede (eskiden yalnız ilk 3 oyuncudaysa); sona eklenir, sayfadaki renk sırası bozulmaz
 KUYRUK_N = 15   # canlı parça: son 15 dk (sayfa 60 sn'de bir bakar; sekme 15 dk'dan uzun gizli kaldıysa tam dosyayı çeker)
 
 
@@ -57,7 +57,7 @@ def gun_isle(gun: str) -> dict:
             hs = hac.setdefault(h, [])
             hs.append(hv.get(h) or (hs[-1] if hs else 0))
             m = {r[0]: (r[1], r[2]) for r in satirlar}
-            j = len(out["MLB"].get(h, ())) + 1   # bu kayıttan sonra hissenin dizi boyu (4 kurum dizisiyle hizalı)
+            j = len(out["MLB"].get(h, ())) + 1   # bu kayıttan sonra hissenin dizi boyu (kurum dizileriyle hizalı)
             th = tum.setdefault(h, {})
             for kk, (_, ktl) in m.items():
                 th.setdefault(kk, [])
@@ -90,7 +90,7 @@ def _ad(kod: str) -> str:
 
 
 def site_dosyasi(r: dict, lot: bool = True, ek: int = 3, alarmlar: list | None = None, hacim: bool = False) -> dict:
-    """Sayfa dosyası (kolonsal, bin TL). 08.11: h[HISSE].x = 4 sabit kurum dışında o hissenin günün EN BÜYÜK 3 oyuncusu
+    """Sayfa dosyası (kolonsal, bin TL). 08.11: h[HISSE].x = sabit kurumlar dışında o hissenin günün EN BÜYÜK 3 oyuncusu
     (gün içi en büyük |kümülatif net| ≥ 1 mn; dakikalık), adlar = kod → kısa ad, alarm = o günün AKD30 alarmları
     [an, hisse, kurum adı, tip, önem, mesaj]. lot=False: canlı yayın (sayfa lot dizisini kullanmıyor; boyut ~yarı).
     22.12 hacim=True (canlı): h[HISSE].v = kümülatif işlem hacmi, bin TL; /akd30-klasik geçmiş dakikanın rengini o anki hacme böler."""

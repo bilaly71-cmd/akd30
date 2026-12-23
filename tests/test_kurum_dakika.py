@@ -89,3 +89,8 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_ak_her_hissede_sabit_kurum_ve_sonda():
+    """23.12: Ak eskiden yalnız hissenin ilk 3 oyuncusuysa geliyordu; sabit kuruma geçince x'te ikinci kez yazılmaz, renk sırası bozulmaz."""
+    assert list(K.KURUM)[:4] == ["MLB", "YKR", "GRM", "IYM"] and list(K.KURUM)[-1] == "AKM"
