@@ -29,6 +29,7 @@ import glob
 import gzip
 import json
 import os
+import sys
 from pathlib import Path
 
 import olcu_b06 as b06
@@ -295,12 +296,24 @@ def _puan(x: float) -> str:
     return f"{x:+.1f}".replace(".", ",").replace("-", "−")
 
 
+def _takas_takvimi(takvim: list[str]):
+    """Takas günü ↔ işlem günü eşlemesinin tek kaynağı takas_radar.takvim (arifede borsa açık, takas yok; 24.12)."""
+    try:
+        from takas_radar.takvim import Takvim
+    except ModuleNotFoundError:      # pano dışından (test, elle koşu) çağrılınca yol eklenmemiş olabilir
+        sys.path.append(str(Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))))
+        from takas_radar.takvim import Takvim
+    return Takvim(takvim)
+
+
 def bireysel_pay(gunler, hisseler, takvim: list[str], seri: dict) -> list[dict]:
     """B12 olgusu: bireysel takas payının 5 takas günlük değişimi (puan) hissenin önceki 250 günündeki |Δ5| dağılımının
     %98 dilimini (ve 0,5 puanı) aşarsa, son 5 günde aşmamışsa (ilk geçiş) bir satır. Takas tarihi D = T+2 (ölçüldü 17.12:
     Δpay ile Citi+Deutsche+fon saklama Δ'sı aynı takas etiketinde ort. korelasyon −0,49, 30/30 negatif) → satır AKD günü
-    T = takvimde D'den 2 işlem günü önce. Fiyat/getiri okumaz."""
+    T = D takasının içerdiği son işlem günü (arife çevresinde 2 değil 3-4 işlem günü geri). Fiyat/getiri okumaz."""
     ix = {d: i for i, d in enumerate(takvim)}
+    tk = _takas_takvimi(takvim)
+    islem = lambda d: tk.son_islem(d).date().isoformat()  # noqa: E731
     gs = set(gunler)
     out = []
     for h in hisseler:
@@ -324,11 +337,11 @@ def bireysel_pay(gunler, hisseler, takvim: list[str], seri: dict) -> list[dict]:
             D = tar[i]
             if D not in ix or ix[D] < 2:
                 continue
-            T = takvim[ix[D] - 2]
+            T = islem(D)
             if T not in gs:
                 continue
-            D0 = tar[i - B12_PENCERE + 1]
-            Tbas = takvim[ix[D0] - 2] if D0 in ix and ix[D0] >= 2 else None
+            D0 = tar[i - B12_PENCERE]                      # değişim bu tablodan D'ye: ilk yeni işlem günü = onun son gününden sonraki
+            Tbas = takvim[ix[islem(D0)] + 1] if D0 in ix and ix[D0] >= 2 and islem(D0) in ix else None
             yon = "bireysele" if d5[i] > 0 else "kurumsala (fon, yabancı, blok)"
             v1 = lambda x: f"{x:.1f}".replace(".", ",")  # noqa: E731
             ac = (f"{DEGIL} {_gun(Tbas) + '–' if Tbas and Tbas != T else ''}{_gun(T)} işlemleri ({_gun(D)} takası, T+2): "

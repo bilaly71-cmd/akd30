@@ -59,6 +59,18 @@ def test_bireysel_pay_ilk_gecis_ve_T2():
     assert o.NOT_B12 in x["aciklama"]
 
 
+def test_bireysel_pay_arifede_takas_yok():
+    """19.03.2026 arife: 23.03 takası 17.03 işlemleridir (18.03 değil); 24.03 takası 18 ve 19.03 birlikte."""
+    from akd30_viop import TATIL
+    takvim = [d.isoformat() for d in (dt.date(2025, 3, 3) + dt.timedelta(days=i) for i in range(500)) if d.weekday() < 5 and d not in TATIL]
+    for D, T, Tbas in (("2026-03-23", "2026-03-17", "12.03"), ("2026-03-24", "2026-03-19", "13.03"), ("2026-03-18", "2026-03-16", "10.03")):
+        i = takvim.index(D)
+        s = [(t, 40.0 + (0.05 if j % 2 else -0.05) + (3.0 if j >= i else 0.0)) for j, t in enumerate(takvim)]
+        r = o.bireysel_pay(takvim, ["X"], takvim, {"X": s})
+        assert [(x["takas"], x["gun"]) for x in r] == [(D, T)]
+        assert Tbas in r[0]["aciklama"].split("işlemleri")[0], r[0]["aciklama"]
+
+
 def test_bireysel_pay_esik_alti_ve_az_gecmis_satir_yok():
     s = _seri(sicrama_i=255, d=0.3)        # 0,3 puan < taban 0,5
     t = [a for a, _ in s]

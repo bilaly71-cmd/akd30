@@ -13,7 +13,8 @@
            günü art arda artış, (b) 20 günlük pay artışı kesitte üst %10 → 20/40/60 gün fazla getiri.
 3. ucgen : haftalık takas üçlüsü: bireysel vekili pay ↓ + yabancı/fon pay ↑ + AKD haftalık Top-5 skor > 0.
            Bireysel gerçek ölçü (ozet.csv) yalnız ~11 gün → vekil = 'perakende_aday' + kamu bankası aracıları
-           (kurum_adi.rol). Takas tarihi S, işlem günü S−2 (T+2); bilgi S akşamı → giriş S+1 kapanışı.
+           (kurum_adi.rol). Takas tarihi S, son işlem günü takas_radar.takvim.son_islem(S) (T+2; arifede takas
+           yok); bilgi S akşamı → giriş S+1 kapanışı.
 
 Kıyas XU100 (fiyatlar/xu100.csv). |günlük getiri| > %25 olan hisse-günü (sermaye işlemi olasılığı) ileri
 penceresine düşen olay dışlanır. Sonuçlar ipucudur; "kesin" dil yok.
@@ -529,6 +530,11 @@ def haftalik_akd_skor(a: pd.DataFrame, islem_gunleri: list, n: int = 5) -> pd.Se
     return pd.Series(out)
 
 
+def pencere_islem_gunleri(tk, pi: pd.DatetimeIndex, s0, s1) -> list:
+    """(s0, s1] takas değişiminin içerdiği işlem günleri: s0 tablosunun son işlem gününden sonraki günden s1 tablosununkine kadar."""
+    return list(pi[(pi > tk.son_islem(s0)) & (pi <= tk.son_islem(s1))])
+
+
 def ucgen(t=None, a=None, P=None, B=None) -> dict:
     if t is None:
         t = pd.read_csv(KOK / "data/store/takas.csv", usecols=["tarih", "hisse", "kurum", "lot"])
@@ -546,17 +552,12 @@ def ucgen(t=None, a=None, P=None, B=None) -> dict:
     S = tg.groupby(tg.dt.strftime("%G-%V")).max().sort_values().values
     S = pd.DatetimeIndex(S)
     pi = P.index
+    from takas_radar.takvim import Takvim
+    tkv = Takvim(pi)
     satir = []
     for i in range(1, len(S)):
         s0, s1 = S[i - 1], S[i]
-        # takas penceresi (s0, s1] → işlem günleri: her takas günü − 2 işlem günü
-        tk = [g for g in gunler if s0 < g <= s1]
-        islem = []
-        for g in tk:
-            j = int(np.searchsorted(pi, g))
-            if j < len(pi) and pi[j] == g and j - 2 >= 0:
-                islem.append(pi[j - 2])
-        aks = haftalik_akd_skor(a, islem)
+        aks = haftalik_akd_skor(a, pencere_islem_gunleri(tkv, pi, s0, s1))
         db = (bir.pay.xs(s1, level=0) - bir.pay.xs(s0, level=0))
         dy = (yf.pay.xs(s1, level=0) - yf.pay.xs(s0, level=0))
         df = pd.DataFrame({"d_bir": db, "d_yf": dy, "akd": aks})
@@ -592,7 +593,7 @@ def ucgen(t=None, a=None, P=None, B=None) -> dict:
         r["q"] = qq
     return {"hafta": int(W.S.nunique()), "hisse_hafta": int(len(W)),
             "bireysel_vekil": bireysel_vekil_kodlar(), "yabanci_fon": yabanci_fon_kodlar(),
-            "not": "S = haftanın son takas günü; takas Δ (S_önceki, S]; AKD = aynı takas günlerinin işlem günleri (−2); "
+            "not": "S = haftanın son takas günü; takas Δ (S_önceki, S]; AKD = aynı takas değişiminin işlem günleri (T+2, arife hesaplı); "
                    "giriş S+1 kapanışı; fark = sinyal − aynı hafta tüm hisseler; maliyet %0,2", "sonuc": sonuc}
 
 

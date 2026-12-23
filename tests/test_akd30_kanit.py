@@ -137,6 +137,15 @@ class Skor(unittest.TestCase):
             self.assertAlmostEqual(round(sk.loc[(t, h), "duz"], 1), ref, places=1)
             self.assertAlmostEqual(sk.loc[(t, h), "agr"], sk.loc[(t, h), "duz"])   # ağırlık yok → aynı
 
+    def test_ucgen_penceresi_arifeyi_bilir(self):
+        from takas_radar.takvim import Takvim
+        pi = pd.DatetimeIndex([d for d in pd.bdate_range("2026-03-02", "2026-04-10") if d != pd.Timestamp("2026-03-20")])
+        tk = Takvim(pi)
+        g = lambda a, b: [d.strftime("%d.%m") for d in K.pencere_islem_gunleri(tk, pi, pd.Timestamp(a), pd.Timestamp(b))]  # noqa: E731
+        self.assertEqual(g("2026-03-06", "2026-03-13"), ["05.03", "06.03", "09.03", "10.03", "11.03"])      # olağan hafta: her gün − 2
+        self.assertEqual(g("2026-03-13", "2026-03-19"), ["12.03", "13.03", "16.03"])                        # bayram haftası: arife takassız
+        self.assertEqual(g("2026-03-19", "2026-03-27"), ["17.03", "18.03", "19.03", "23.03", "24.03", "25.03"])
+
     def test_haftalik_akd_eksik_gun_dislanir(self):
         a, _, _ = _sentetik(gun=20, tohum=9)
         gunler = sorted(a.tarih.unique())[:5]
