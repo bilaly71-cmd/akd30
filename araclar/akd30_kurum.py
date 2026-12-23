@@ -422,19 +422,24 @@ def yuzdelik_al(hisse: str, kurum: str, net_tl: float) -> float | None:
     return yuzdelik_hesap(e["p"], net_tl) if e else None
 
 
+def kaynak_imza(yol: Path) -> list[int]:
+    st = Path(yol).stat()
+    return [st.st_size, st.st_mtime_ns]
+
+
 def guncelle(zorla: bool = False, akd_yol: Path | None = None, cikti: Path | None = None) -> str:
-    """akd.csv son günü (ya da satır sayısı) profilden yeniyse yeniden üretir. Hata fırlatmaz; tek satır döner."""
+    """akd.csv profilin üretildiği dosya değilse (boyut + yazım anı) yeniden üretir. Hata fırlatmaz; tek satır döner.
+    23.12.2026: çıktının KENDİ dosya saatine bakılmaz. Akşam telefon hesabı (tel_hesap.py) pano klasörünü geri yazınca
+    21.12 profili akd.csv'den "yeni" görünüyordu ve vurguncu/yüzdelik/sınıf iki gün geride kalıyordu."""
     t0 = time.perf_counter()
     akd_yol, cikti = Path(akd_yol or AKD_CSV), Path(cikti or PROFIL_JSON)
     try:
-        if not zorla and cikti.exists() and cikti.stat().st_mtime >= akd_yol.stat().st_mtime:
-            return "kurum_profil: güncel (akd.csv değişmedi)"
+        imza = kaynak_imza(akd_yol)      # okumadan ÖNCE: okurken değişirse sonraki çağrı yeniden üretir
         mevcut = None if zorla else _oku(cikti)
-        a = oku_akd(akd_yol)
-        if mevcut and (mevcut.get("tarih") or "") >= a["tarih"].max() and mevcut.get("satir") == len(a):
-            cikti.touch()
-            return f"kurum_profil: güncel ({mevcut.get('tarih')}, {time.perf_counter() - t0:.1f} sn)"
-        d = uret(a)
+        if mevcut and mevcut.get("kaynak") == imza:
+            return f"kurum_profil: güncel ({mevcut.get('tarih')}, akd.csv değişmedi)"
+        d = uret(oku_akd(akd_yol))
+        d["kaynak"] = imza
         b = _yaz(cikti, d)
         return (f"kurum_profil: {d['tarih']} vurguncu {len(d['vurguncu'])} çift / {len(d['vurguncu_kurum'])} kurum, "
                 f"yüzdelik {len(d['yuzdelik'])}, sınıf {len(d['sinif'])}, blok {len(d['blok'])}, "

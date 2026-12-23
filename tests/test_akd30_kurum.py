@@ -187,3 +187,32 @@ class TestBinomTasma(unittest.TestCase):
         v = K.binom_ust(400, 2000, .15)
         self.assertTrue(0 < v < 1e-6)
         self.assertEqual(K.binom_ust(5, 3, .5), 0.0)
+
+
+class TestBayatProfil(unittest.TestCase):
+    """23.12.2026: telefon hesabı profili geri yazınca dosya saati akd.csv'den yeni oluyor, profil 21.12'de kalıyordu."""
+
+    def _yaz(self, yol, gunler):
+        pd.DataFrame([r for g in gunler for r in _gun(g, "AAA", {"VUR": 1000, "TUT": -1000})],
+                     columns=["tarih", "hisse", "kurum", "net_lot", "maliyet", "islem_lot", "islem_tl"]).to_csv(yol, index=False)
+
+    def test_dosya_saati_yeni_icerik_eski(self):
+        import os
+        with tempfile.TemporaryDirectory() as td:
+            akd, cik = Path(td) / "akd.csv", Path(td) / "p.json"
+            self._yaz(akd, ["2026-01-05", "2026-01-06"])
+            self.assertIn("2026-01-06", K.guncelle(akd_yol=akd, cikti=cik))
+            self._yaz(akd, ["2026-01-05", "2026-01-06", "2026-01-07"])
+            ileri = akd.stat().st_mtime + 600
+            os.utime(cik, (ileri, ileri))            # telefondan dönen kopya: saati yeni, içeriği eski
+            K.guncelle(akd_yol=akd, cikti=cik)
+            self.assertEqual(json.loads(cik.read_text(encoding="utf-8"))["tarih"], "2026-01-07")
+
+    def test_degismeyen_kaynakta_yeniden_uretilmez(self):
+        with tempfile.TemporaryDirectory() as td:
+            akd, cik = Path(td) / "akd.csv", Path(td) / "p.json"
+            self._yaz(akd, ["2026-01-05", "2026-01-06"])
+            K.guncelle(akd_yol=akd, cikti=cik)
+            ilk = cik.stat().st_mtime_ns
+            self.assertIn("güncel", K.guncelle(akd_yol=akd, cikti=cik))
+            self.assertEqual(cik.stat().st_mtime_ns, ilk)
