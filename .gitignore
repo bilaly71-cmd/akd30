@@ -26,3 +26,24 @@ veri/b12_bireysel/
 # B20 fon kolu ham MCP cekimi (b20_fon_kolu.py yeniden uretir, 17.12)
 veri/b20/ham_*.json
 veri/ilk_saat_sabit.json
+
+# --- C11 CIKTI (23.12.2026): komutla yeniden uretilir ve her aksam/gun degisir; git'te tutmak yalniz gurultu. Dosya diskte durur, canli okur.
+# KAYIT (ileri kayit, elle girilmis, disaridan bir kez cekilmis) buraya YAZILMAZ; tests/test_git_sinif.py bekler.
+# sinyal_f1.alarm_teknik (sinandi: 3.232 satir birebir); yalniz dondurulan alarm aramasi okur
+veri/alarm_teknik.jsonl
+# akd30_cfar.py --yaz (aksam.cmd; son 10 gunun gurultu esigi)
+veri/cfar_esik.json
+# akd30_ps.py --yaz (sinandi: ayni); ileri kayit ps_kayit.jsonl IZLENIR
+veri/ps_golge.json
+# firsat_dakika.py --yaz ve firsat_gunluk.py --yaz (aksam.cmd)
+veri/firsat_dakika.json
+veri/firsat_gunluk.json
+# hisse_bant.py (gunluk); donmus model hisse_bant_model.json IZLENIR
+veri/hisse_bant.json
+# akd30_sinyal.py gun ici durumu (ertesi gun sifirdan); ileri kayit sinyal_kayit.jsonl IZLENIR
+veri/sinyal_durum.json
+# gunici_defter_gecmis.json bilerek YOK: onbellek gibi durur ama sinamada 29 gunun biri (13.11) ayni cikmadi, KAYIT sayildi
+# b18 son goruntusu = anlik/<son>.json.gz (sinandi: ayni); kurulum: b18_anlik.py --taban-dosya <gz>. fark/ozet/anlik IZLENIR
+veri/b18_anlik/durum.json
+# PORTAL/scripts/akd30_duman_kapi.mjs damgasi
+veri/duman_gecti.txt

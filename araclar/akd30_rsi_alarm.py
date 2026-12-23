@@ -16,6 +16,7 @@ Alarm KURALI ve yönü değişmez. Bu dosya alarmların karnesinden üç şey ü
      Başarılı mutasyon türünün seçilme ağırlığı ×1,5, başarısızın ×0,9 (taban 0,2: hiçbir yol kapanmaz).
      Şampiyon yokken not YALNIZ bilgi; sayfada "kanıtlamadı" yazar, alarm sırası/sesi değişmez.
 Çoklu deneme (K3): toplam deneme sayısı dosyada tutulur; KAPI_T denemeyle hafif yükselir.
+DONDU (23.12.2026): 3) aramadır ve durdu (ARAMA_DONDU); 1) ve 2) puanlamadır, her akşam sürer. Kanıt ve geri açma: sabitin üstündeki not.
 Hariç: 17.11 tamamen, 16.11 12:40-14:43; 18:00 sonrası alarm (kapanış seansı; fiyat değişmez, puanlanamaz).
 Çıktı: veri/alarm_rsi.json (tam) · özet `ozet()` → akd30_olay.tip_karne["_birim"/"_rsi"] (sayfa okur).
 Kullanım: python akd30_rsi_alarm.py [--yaz] [--rakip 24] [--tohum 7]
@@ -52,6 +53,11 @@ ILK_GUN = 5           # yürüyen pencere: ilk 5 gün yalnız eğitim
 KAPI_T, KAPI_ORAN, KAPI_GUN = 2.5, 0.60, 10
 MUT_TUR = ("ozellik_ekle", "ozellik_cikar", "K", "tavan", "ufuk")
 SURUM = 3   # 03.12: xu (F1/F3: kazanç endeks günü yönünden; alarm endekse karşıyken ters iz)
+
+# C10 (23.12.2026): not ARAMASI donduruldu. 30.11-23.12 arası 268 deneme, en iyi t 1,79 (kapı 3,11), şampiyon hiç çıkmadı; her akşam 9-17 yeni
+# deneme yalnız kendi kapısını yükseltiyordu (defter C-AKD30-ALARM-CANLI: RED). Duran: nesil() ve yalnız onu besleyen alarm_teknik.jsonl tazelemesi.
+# Süren: birim karnesi (puanlama; sayfadaki 'bu tür' satırı). Son adaylar, ağırlık, sayaç ve kapı dosyada aynen taşınır.
+ARAMA_DONDU = "23.12.2026"   # geri açma tek satır: "" yap; arama kaldığı sayaçtan sürer, ilk akşam alarm_teknik.jsonl baştan yazılır
 
 
 # ------------------------------------------------------------------ veri
@@ -422,16 +428,26 @@ def nesil(R: list[dict], eski: dict, rakip: int = 24, tohum: int | None = None) 
             "deneme": deneme, "kapi_t": kapi_t(deneme), "olay": olay}
 
 
+def _dondur(eski: dict) -> dict:
+    """Arama donmuşken nesil() yerine: son arama durumu aynen taşınır; genom sınanmaz, deneme sayacı ve kapı artmaz."""
+    deneme = int(eski.get("deneme", 0))
+    return {"sampiyon": eski.get("sampiyon"), "adaylar": eski.get("adaylar") or [], "agirlik": eski.get("agirlik") or {},
+            "deneme": deneme, "kapi_t": eski.get("kapi_t") or kapi_t(deneme), "olay": []}
+
+
 def calistir(yaz: bool = False, rakip: int = 24, tohum: int | None = None, arsiv: Path | None = None) -> dict:
     R = satirlar(arsiv)
     eski = onceki()
-    N = nesil(R, eski, rakip, tohum)
-    soy = (eski.get("soy") or [])[-29:]
-    en = N["adaylar"][0] if N["adaylar"] else None
-    soy.append({"tarih": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "n": len(R),
-                "gun": len({r["g"] for r in R}), "en_iyi_t": en["sonuc"]["t"] if en else None,
-                "sampiyon": bool(N["sampiyon"]), "olay": N["olay"]})
-    out = {"surum": SURUM, "tarih": soy[-1]["tarih"], "n_alarm": len(R), "gunler": sorted({r["g"] for r in R}),
+    simdi = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    soy = list(eski.get("soy") or [])
+    if ARAMA_DONDU:
+        N = {**_dondur(eski), "arama_dondu": ARAMA_DONDU}
+    else:
+        N = nesil(R, eski, rakip, tohum)
+        en = N["adaylar"][0] if N["adaylar"] else None
+        soy = soy[-29:] + [{"tarih": simdi, "n": len(R), "gun": len({r["g"] for r in R}),
+                            "en_iyi_t": en["sonuc"]["t"] if en else None, "sampiyon": bool(N["sampiyon"]), "olay": N["olay"]}]
+    out = {"surum": SURUM, "tarih": simdi, "n_alarm": len(R), "gunler": sorted({r["g"] for r in R}),
            "birim": birim_karne(R), **N, "soy": soy}
     if yaz:
         CIKTI.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -439,18 +455,21 @@ def calistir(yaz: bool = False, rakip: int = 24, tohum: int | None = None, arsiv
 
 
 def gunluk(bugun: str | None = None) -> str:
-    """Canlı döngünün kapanış turu için: bugün koşmadıysa bir nesil çalıştırır ve yazar. Döner: kısa durum."""
+    """Canlı döngünün kapanış turu için: bugün koşmadıysa karneyi (arama açıksa bir nesli de) çalıştırır ve yazar. Döner: kısa durum."""
     bugun = bugun or dt.date.today().isoformat()
     if str(onceki().get("tarih", ""))[:10] == bugun:
         return "arsi: bugün koştu"
-    try:   # 03.12: xu özelliğinin kaynağı (alarm anı teknik/akış) bugünle yenilenir; hata → eski dosya, özellik 'yok'
-        import sinyal_f1
-        import sinyal_lab
-        sinyal_lab.panel.cache_clear()
-        sinyal_f1.alarm_teknik(sinyal_lab.panel())
-    except Exception:  # noqa: BLE001
-        pass
+    if not ARAMA_DONDU:   # xu özelliğini yalnız arama okur, birim karnesi okumaz: donmuşken bu tazeleme de durur
+        try:   # 03.12: xu özelliğinin kaynağı (alarm anı teknik/akış) bugünle yenilenir; hata → eski dosya, özellik 'yok'
+            import sinyal_f1
+            import sinyal_lab
+            sinyal_lab.panel.cache_clear()
+            sinyal_f1.alarm_teknik(sinyal_lab.panel())
+        except Exception:  # noqa: BLE001
+            pass
     d = calistir(yaz=True)
+    if ARAMA_DONDU:
+        return f"arsi: {d['n_alarm']} alarm puanlandı, alarm araması donduruldu ({ARAMA_DONDU}), deneme {d['deneme']} sabit"
     en = (d.get("adaylar") or [{}])[0].get("sonuc") or {}
     return f"arsi: {d['n_alarm']} alarm, deneme {d['deneme']}, şampiyon {'var' if d['sampiyon'] else 'yok'}, en iyi t {en.get('t')}"
 
@@ -469,14 +488,16 @@ def ozet(d: dict | None = None) -> dict | None:
                 "e": o["etiket"], "d": o["ders"], "u": o.get("en_iyi_ufuk")}
     s = d.get("sampiyon")
     en = (d.get("adaylar") or [{}])[0].get("sonuc") or {}
+    kn = f"kendini kanıtlamadı, arama {d['arama_dondu']} tarihinde donduruldu" if d.get("arama_dondu") else "henüz kendini kanıtlamadı"
     rsi = {"tarih": d.get("tarih"), "deneme": d.get("deneme"), "kapi_t": d.get("kapi_t"), "sampiyon": bool(s),
            "en_iyi_t": en.get("t"), "metin": ("Not şampiyonu var: A/B/C/D risk çarpanı olarak okunabilir." if s else
-                                              f"Kalite notu henüz kendini kanıtlamadı (en iyi A−D t {str(en.get('t')).replace('.', ',')}, kapı {str(d.get('kapi_t')).replace('.', ',')}); not yalnız bilgi.")}
+                                              f"Kalite notu {kn} (en iyi A−D t {str(en.get('t')).replace('.', ',')}, kapı {str(d.get('kapi_t')).replace('.', ',')}); not yalnız bilgi.")}
     return {"_birim": b, "_rsi": rsi}
 
 
 def _yazdir(d: dict) -> None:
-    print(f"{d['n_alarm']} alarm, {len(d['gunler'])} gün · deneme {d['deneme']} · kapı t {d['kapi_t']} · şampiyon: {bool(d['sampiyon'])}")
+    print(f"{d['n_alarm']} alarm, {len(d['gunler'])} gün · deneme {d['deneme']} · kapı t {d['kapi_t']} · şampiyon: {bool(d['sampiyon'])}"
+          + (f" · arama donduruldu ({d['arama_dondu']})" if d.get("arama_dondu") else ""))
     for o in d["olay"]:
         print("  olay:", o)
     print("  ağırlık:", d["agirlik"])

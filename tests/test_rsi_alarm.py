@@ -102,6 +102,7 @@ def test_ozet_ve_gunluk(tmp_path, monkeypatch):
     panel.cache_clear = lambda: None
     monkeypatch.setattr(sinyal_lab, "panel", panel)
     monkeypatch.setattr(sinyal_f1, "alarm_teknik", yenileme.append)
+    monkeypatch.setattr(R, "ARAMA_DONDU", "")   # arama AÇIKKEN davranış (23.12'de donduruldu; anahtar "" olunca bu test o yolu korur)
     m = R.gunluk("2026-10-08")
     assert yenileme == [{"sahte": 1}]
     assert m.startswith("arsi:") and (tmp_path / "alarm_rsi.json").exists()
@@ -118,3 +119,67 @@ def test_kosu_gelecegi_gormez():
     assert a == R._kosu(g, "H1", "10:40", 1) and a["on30"] is not None and a["konum"] == 1.0
     assert R._kosu(f, "H1", "10:40", -1)["konum"] == 0.0 and R._kosu(f, "YOK", "10:40", 1)["on30"] is None
     assert R.ozellik({"on30": None}, "on30") == "yok" and R.ozellik({"konum": 0.9}, "konum") == "yuk"
+
+
+# ------------------------------------------------------------------ C10 (23.12): aramanın dondurulması
+_DONUK = {"tarih": "2026-10-07 18:12", "sampiyon": None, "deneme": 268, "kapi_t": 3.11, "agirlik": {"K": 0.41, "ufuk": 0.2}, "olay": [],
+          "adaylar": [{"genom": {"oz": ["birim"], "K": 80, "tavan": 5, "ufuk": "15"}, "tur": "K",
+                       "sonuc": {"t": 1.79, "oran": 0.59, "n_gun": 32, "yari": [1.0, 2.0]}}],
+          "soy": [{"tarih": "2026-10-06 18:12", "en_iyi_t": 1.51}, {"tarih": "2026-10-07 18:12", "en_iyi_t": 1.79}]}
+
+
+def _donma_ortam(tmp_path, monkeypatch, dondu):
+    """7 günlük sahte karne + yalıtılmış yollar + dünkü arama durumu. Döner: alarm_teknik tazelemesinin çağrı listesi."""
+    k = tmp_path / "karne"
+    k.mkdir(exist_ok=True)
+    _arsiv(k, {f"2026-10-{d:02d}": [_alarm(i, "satis_alisa", "MLB", "11:00", 1, 5, 5 if i else -5, 5) for i in range(3)] for d in range(1, 8)})
+    for ad, yol in (("KARNE", k), ("CIKTI", tmp_path / "alarm_rsi.json"), ("ANLIK", tmp_path / "anlik"), ("XU_DOSYA", tmp_path / "yok.jsonl")):
+        monkeypatch.setattr(R, ad, yol)
+    monkeypatch.setattr(R, "ARAMA_DONDU", dondu)
+    R.CIKTI.write_text(json.dumps(_DONUK), encoding="utf-8")
+    import sinyal_f1
+    import sinyal_lab
+    panel = lambda: {"sahte": 1}  # noqa: E731
+    panel.cache_clear = lambda: None
+    yenileme = []
+    monkeypatch.setattr(sinyal_lab, "panel", panel)
+    monkeypatch.setattr(sinyal_f1, "alarm_teknik", yenileme.append)
+    return yenileme
+
+
+def test_donukken_karne_surer_arama_durur(tmp_path, monkeypatch):
+    """Hiçbir genom sınanmaz; sayaç, kapı, adaylar, ağırlık ve soy aynen kalır; birim karnesi her akşam yazılır; günlük bunu söyler."""
+    yenileme = _donma_ortam(tmp_path, monkeypatch, "23.12.2026")
+
+    def yasak(*a, **k):
+        raise AssertionError("arama donmuşken genom sınandı")
+    monkeypatch.setattr(R, "nesil", yasak)
+    monkeypatch.setattr(R, "yuru", yasak)
+    for aksam in ("2026-10-08", "2026-10-09"):
+        m = R.gunluk(aksam)
+        assert m.startswith("arsi: 21 alarm") and "alarm araması donduruldu (23.12.2026)" in m and "deneme 268" in m
+        d = json.loads(R.CIKTI.read_text(encoding="utf-8"))
+        assert {k: d[k] for k in _DONUK if k != "tarih"} == {k: v for k, v in _DONUK.items() if k != "tarih"}
+        assert d["birim"]["satis_alisa|MLB"]["n_gun"] == 7 and d["tarih"] > _DONUK["tarih"]
+    assert yenileme == []   # alarm_teknik.jsonl'yi yalnız arama okur
+
+
+def test_dondurma_sayfadaki_karneyi_degistirmez(tmp_path, monkeypatch):
+    """Canlı davranış: sayfanın okuduğu `_birim` arama açıkken ve donmuşken birebir aynı; yalnız `_rsi` metni dondurmayı söyler."""
+    o = {}
+    for dondu in ("", "23.12.2026"):
+        _donma_ortam(tmp_path, monkeypatch, dondu)
+        R.calistir(yaz=True, rakip=3, tohum=1)
+        o[dondu] = R.ozet()
+    assert o[""]["_birim"] and o[""]["_birim"] == o["23.12.2026"]["_birim"]
+    assert "donduruldu" in o["23.12.2026"]["_rsi"]["metin"] and "henüz kendini kanıtlamadı" in o[""]["_rsi"]["metin"]
+
+
+def test_geri_acilinca_sayac_kaldigi_yerden(tmp_path, monkeypatch):
+    """Anahtar "" olunca arama 268'den sürer (çoklu deneme hafızası silinmez) ve girdisi önce tazelenir."""
+    yenileme = _donma_ortam(tmp_path, monkeypatch, "")
+    R.CIKTI.write_text(json.dumps({**_DONUK, "arama_dondu": "23.12.2026"}), encoding="utf-8")
+    m = R.gunluk("2026-10-08")
+    d = json.loads(R.CIKTI.read_text(encoding="utf-8"))
+    assert d["deneme"] > 268 and d["kapi_t"] >= 3.11 and len(d["soy"]) == 3 and "arama_dondu" not in d
+    assert yenileme == [{"sahte": 1}] and "donduruldu" not in m
