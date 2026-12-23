@@ -68,6 +68,26 @@ def seans_gunu(g: dt.date) -> bool:
     return g.weekday() < 5 and g not in TATIL
 
 
+def sonraki_seans(g: dt.date) -> dt.date:
+    """g'den sonraki ilk seans günü (hafta sonu ve resmî tatil atlanır)."""
+    g += dt.timedelta(days=1)
+    while not seans_gunu(g):
+        g += dt.timedelta(days=1)
+    return g
+
+
+def onceki_seans(g: dt.date) -> dt.date:
+    """g seans günüyse kendisi, değilse ondan önceki son seans günü."""
+    while not seans_gunu(g):
+        g -= dt.timedelta(days=1)
+    return g
+
+
+def yarim_mola(simdi: dt.datetime) -> bool:
+    """Yarım günde kapanış müzayedesi bitti (12:50), gün sonu işlerinin saati (18:05) gelmedi: canlı döngü çekim yapmaz."""
+    return str(simdi)[:10] in YARIM and dt.time(12, 50) <= simdi.time() < dt.time(18, 5)
+
+
 def kapanis_dk(g) -> int:
     """Sürekli işlemin bittiği dakika: tam gün 18:00, yarım gün 12:30. g: tarih, Timestamp ya da 'YYYY-AA-GG' ile başlayan metin."""
     return 12 * 60 + 30 if str(g)[:10] in YARIM else 18 * 60

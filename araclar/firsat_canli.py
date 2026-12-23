@@ -89,7 +89,7 @@ def bugun_bilanco(gun: str) -> set:
     try:
         import firsat_gunluk as fg
         g = pd.Timestamp(gun)
-        tak = pd.bdate_range(g - pd.Timedelta(days=10), g + pd.Timedelta(days=10))
+        tak = fg.seans_takvimi(g - pd.Timedelta(days=10), g + pd.Timedelta(days=10))
         uye = evren.liste(gun)                    # kural BIST30 için donduruldu: takvimde duran eski üye çağrı üretmesin
         return {h for h, _, z in fg.bilanco_olaylar() if h in uye and fg.tepki_gunu(z, tak) == g}
     except Exception:

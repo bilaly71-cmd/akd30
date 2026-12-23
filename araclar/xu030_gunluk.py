@@ -29,9 +29,8 @@ def beklenen(simdi: dt.datetime | None = None) -> dt.date:
     """Kapanışı yazılmış olması gereken son iş günü (18:30'dan önce bugün sayılmaz)."""
     s = simdi or dt.datetime.now(IST)
     g = s.date() if (s.hour, s.minute) >= (18, 30) else s.date() - dt.timedelta(days=1)
-    while g.weekday() > 4:
-        g -= dt.timedelta(days=1)
-    return g
+    from akd30_viop import onceki_seans      # 23.12: tatilde olmayan mum bekleniyordu, her okumada boşuna sorgu
+    return onceki_seans(g)
 
 
 def _sorgu(sql: str) -> list[dict]:

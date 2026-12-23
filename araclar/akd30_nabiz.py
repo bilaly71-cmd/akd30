@@ -220,6 +220,13 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
             elif dk - son > SINYAL_GEC_DK and dk - (10 * 60 + 14) > SINYAL_GEC_DK:
                 sorun.append({"kod": "sinyal_geri", "ne": "sinyal motoru ilerlemiyor",
                               "ayrinti": f"son_m {son // 60:02d}:{son % 60:02d}, şimdi {simdi:%H:%M}"})
+        for ad in ("piyasa.json", "yakin.json"):      # 23.12: içi dünden kalan dosya yeni görünmesin (dosya saati değil, veri günü)
+            d = _oku(pano / ad) if (pano / ad).exists() else None
+            if d and d.get("gun") != simdi.date().isoformat():
+                sorun.append({"kod": f"eski_{ad}", "ne": f"{ad} dünden kalmış", "ayrinti": f"veri günü {d.get('gun') or 'yazılmamış'}"})
+        yr, xg = _oku(pano / "yorum.json") if (pano / "yorum.json").exists() else None, _oku(pano / "xu030.json") if (pano / "xu030.json").exists() else None
+        if yr and xg and yr[0].get("gun") and yr[0]["gun"] < max(r["gun"] for r in xg):
+            sorun.append({"kod": "yorum_eski", "ne": "pano yorumu geride", "ayrinti": f"yorum {yr[0]['gun']}, veri {max(r['gun'] for r in xg)}"})
         for ad in ("anlik.json", "alarmlar.json", "smot.json"):
             p = pano / ad
             if p.exists() and (simdi.timestamp() - p.stat().st_mtime) / 60 > DOSYA_GEC_DK:

@@ -522,9 +522,8 @@ def ileri_tasima(f: dict, v: Veri, ilk: str) -> tuple[np.ndarray, np.ndarray, in
 
 
 def sonraki_is_gunu(g: dt.date) -> dt.date:
-    g += dt.timedelta(days=1)
-    while g.weekday() > 4: g += dt.timedelta(days=1)
-    return g
+    from akd30_viop import sonraki_seans
+    return sonraki_seans(g)
 
 
 def kart_kur(f: dict, v: Veri, ilk: str, n_aile: int, aday: str = "") -> dict:
@@ -550,7 +549,7 @@ def cmd_kart(ad, aday: str = "", ilk: str | None = None):
         raise Hata("geçmiş koşuyu geçmemiş fikir karta ancak --aday \"<nereden geldiği>\" ile girer")
     v = Veri(paket("ana")); k = sizinti(f["kosul"], v.p)
     if k: raise Hata("gelecek sızıntısı: " + k[0])
-    bugun = dt.datetime.now(); ilk = ilk or (bugun.date() if bugun.weekday() < 5 else sonraki_is_gunu(bugun.date())).isoformat(); y = O.kart_yolu(ad)
+    bugun = dt.datetime.now(); ilk = ilk or sonraki_is_gunu(bugun.date() - dt.timedelta(days=1)).isoformat(); y = O.kart_yolu(ad)
     if y.exists(): raise Hata(f"kart var: {y}")
     if (ilk < bugun.date().isoformat()): raise Hata("ilk sinyal günü geçmişte olamaz")
     y.write_text(json.dumps(kart_kur(f, v, ilk, aile_sayisi(), aday), ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"); h = O.denetle(O.kart_oku(ad))

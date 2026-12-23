@@ -468,6 +468,9 @@ def ilks_yuk(gun: str | None, saat: str) -> dict | None:
     return _ILKS["d"]
 
 
+GUNLU = {"piyasa", "piyasa100", "yakin"}      # "gun" alanı taşıyan canlı bölümler
+
+
 def govde_kur() -> dict:
     """POST gövdesi (eski/tam biçim: yakin + tam pencere üst düzeyde). Dosya okunamazsa OSError/ValueError."""
     _DUSEN.clear()
@@ -486,6 +489,8 @@ def govde_kur() -> dict:
         #    # endeks: F_XU030 nabzı (05.11); G1: 5/20/60 dk, 10 dk önce, fiyat etkisi; yakin: dakika dakika izleme
         try:
             ek[ad] = json.loads((CIKTI / dosya).read_text(encoding="utf-8"))
+            if ad in GUNLU and isinstance(ek[ad], dict) and ek[ad].get("gun") != gun:
+                ek[ad] = None      # 23.12: dünkü akış bugünün başlığıyla gitmesin (günün ilk turu ya da duran modül; duranı nabız uyarır)
         except (OSError, ValueError) as e:
             _dusen(ad, e)
             ek[ad] = [] if ad == "alarmlar" else None

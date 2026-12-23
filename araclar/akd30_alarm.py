@@ -562,6 +562,14 @@ def piyasa_ozet(seriler: list[dict], evren: str, an: str, n: int = 5) -> dict | 
 
 
 # ---------------------------------------------------------------- dosyalar
+def _piyasa_yaz(ad: str, o: dict | None, gun: str) -> None:
+    """Gün damgalı özet. Boş çekimde (ağ koptu) bugünün son özeti durur; dosya dünden kalmaysa boşaltılır (eskiden ikisinde de boşalıyordu)."""
+    yol = CIKTI / ad
+    if o is None and yol.exists() and (_oku(yol) or {}).get("gun") == gun:
+        return
+    yol.write_text(json.dumps({**o, "gun": gun} if o else None, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def _oku(yol: Path):
     try:
         return json.loads(yol.read_text(encoding="utf-8"))
@@ -805,8 +813,7 @@ def tur(an: str, gun: str | None = None, kurum_yeni: bool = False) -> str:
         if p100 and not kurum_yeni:   # son BIST100 anlığından özet (yeniden başlatmada boş kalmasın)
             s = _oku(p100[-1]) or {}
             s30 = _oku(ANLIK / gun / "seri" / p100[-1].name) or {}
-            o = piyasa_ozet([s30, s.get("seri", {})], "BIST100", f"{p100[-1].stem[:2]}:{p100[-1].stem[2:]}")
-            (CIKTI / "piyasa100.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            _piyasa_yaz("piyasa100.json", piyasa_ozet([s30, s.get("seri", {})], "BIST100", f"{p100[-1].stem[:2]}:{p100[-1].stem[2:]}"), gun)
         elif not p100:
             (CIKTI / "piyasa100.json").unlink(missing_ok=True)   # dünün özeti bugüne taşınmasın
         kayip = [a for a in _M.alarmlar if a["id"] not in _BILDIRILEN]   # döngü kapalıyken oluşan / logda olmayan
@@ -830,11 +837,9 @@ def tur(an: str, gun: str | None = None, kurum_yeni: bool = False) -> str:
         _logla([f"{gun} {an} ta hata {type(e).__name__}: {str(e)[:150]}"])
     # piyasa özetleri
     CIKTI.mkdir(parents=True, exist_ok=True)
-    (CIKTI / "piyasa.json").write_text(json.dumps(piyasa_ozet([seri], "BIST30", an), ensure_ascii=False,
-                                                  separators=(",", ":")), encoding="utf-8")
+    _piyasa_yaz("piyasa.json", piyasa_ozet([seri], "BIST30", an), gun)
     if s100:
-        p100 = piyasa_ozet([seri, s100.get("seri", {})], "BIST100", an)
-        (CIKTI / "piyasa100.json").write_text(json.dumps(p100, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        _piyasa_yaz("piyasa100.json", piyasa_ozet([seri, s100.get("seri", {})], "BIST100", an), gun)
     # alarmlar
     hepsi = sorted(_M.alarmlar, key=lambda a: a["an"], reverse=True)
     (CIKTI / "alarmlar.json").write_text(json.dumps(hepsi[:EN_COK], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

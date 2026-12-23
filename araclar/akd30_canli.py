@@ -371,6 +371,12 @@ def tur_defteri_yaz(t0: float, sure: float, hisse: int, hata: int, ok: bool, pm:
         pass
 
 
+def ag_kopuk(seri: dict, hata: list[str]) -> bool:
+    """AKD çekimi tamamen boş ve sebep ağ (zaman aşımı, bağlantı). Seans öncesi "boş" yanıtı ve HTTP hataları kopma değildir.
+    21.12 10:40: AKD 0/30 iken 70 hisse, VİOP ve fiyat kendi zaman aşımlarını sırayla bekledi; tur 327 sn, 10 dk veri boşluğu."""
+    return not seri and bool(hata) and sum(any(x in h for x in ("Timeout", "fetch", "Network")) for h in hata) >= .8 * len(hata)
+
+
 def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[str, dict]:
     t = time.time()
     b = time.monotonic()
@@ -402,10 +408,11 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     if onceki and onceki[0] < an:
         rows = aralik_ozet(onceki[1], seri, onceki[0], an)
         (CIKTI / "anlik_aralik.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    am = " | " + fiyat_tur(o, kodlar + ([KIYAS] if KIYAS not in kodlar else []))
+    kopuk = ag_kopuk(seri, hata)      # 23.12: aynı sunucuya giden fiyat, 70 hisse ve VİOP çekimi bu tur denenmez, sonraki turda kaldığı yerden
+    am = " | ağ koptu, çekimler atlandı" if kopuk else " | " + fiyat_tur(o, kodlar + ([KIYAS] if KIYAS not in kodlar else []))
     b = _dmg("fiyat", b)
     try:   # BIST100 (kurum ucu, 5 dk) + piyasa özeti + alarmlar; hata BIST30 akışını durdurmaz
-        yeni100 = kurum_tur(o, an, gun, seri) if yuz_vakti(kodlar) else False   # A12: oturumun ilk turu hafif
+        yeni100 = kurum_tur(o, an, gun, seri) if not kopuk and yuz_vakti(kodlar) else False   # A12: oturumun ilk turu hafif
         if yeni100:
             am += " | 70 " + fiyat_tur(o, akd30_alarm.diger70())
         am += " | " + akd30_alarm.tur(an, gun, yeni100) + (" | 100✓" if yeni100 else "")
@@ -432,7 +439,7 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     b = _dmg("yakin", b)
     try:   # VİOP farkları (05.11): spot ↔ yakın ↔ t+1, 5 dk'da bir, aynı oturum + aynı uç → portal /viop; hata döngüyü durdurmaz
         import akd30_viop
-        vm = akd30_viop.tur(o, an, _FIYAT)
+        vm = "" if kopuk else akd30_viop.tur(o, an, _FIYAT)
         am += (" | " + vm) if vm else ""
     except Exception as e:  # noqa: BLE001
         am += f" | viop {type(e).__name__}"
@@ -633,6 +640,15 @@ class Birak(Exception):
     """Başka bir iş profili istedi: Chrome kapatılır, döngü bekler."""
 
 
+class YarimGun(Exception):
+    """Yarım gün 12:50: Chrome kapatılır, gün sonu işleri olağan saatinde (18:05 sonrası) yapılır."""
+
+
+def _yarim_mola() -> bool:
+    import akd30_viop
+    return akd30_viop.yarim_mola(dt.datetime.now())
+
+
 def _log(m: str) -> None:
     print(f"[{dt.datetime.now():%H:%M:%S}] {m}", flush=True)
 
@@ -781,6 +797,9 @@ def _bos_bekle(bitis: dt.time, bos_sn: float = BOS_SN, uyari_dk: float = BEKLE_U
 def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
     onceki = None
     while dt.datetime.now().time() < bitis:
+        if aralik > 0 and _yarim_mola():      # 23.12: arifede 5 saat donmuş veri çekip "veri donmuş" uyarısı atıyordu
+            time.sleep(30)
+            continue
         if profil_sira.istek_var() or profil_sira.profil_kilitli():
             _log("profil başka işte; o iş bitince devam")
             _defter.setdefault("bas", "devir")   # B02
@@ -810,6 +829,8 @@ def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
                         hedef = _sonraki(aralik, son_an, t_tur)
                         if hedef.time() > bitis or hedef.date() != dt.date.today():
                             _log("seans bitti, çıkılıyor"); return
+                        if _yarim_mola():
+                            raise YarimGun
                         while dt.datetime.now() < hedef:
                             if profil_sira.istek_var():
                                 raise Birak
@@ -819,6 +840,9 @@ def main(kodlar: list[str], aralik: float, bitis: dt.time) -> None:
         except Birak:
             _log("başka iş profili istedi: Chrome kapatıldı, bekleniyor")
             _defter["bas"] = "devir"   # B02
+        except YarimGun:
+            _log("yarım gün: seans 12:30'da bitti, gün sonu işleri 18:05'te")
+            _defter["bas"] = "yarim gun"
         except GirisYok:
             raise
         except Exception as e:  # noqa: BLE001  (ağ/sayfa hatası tüm günü durdurmasın)

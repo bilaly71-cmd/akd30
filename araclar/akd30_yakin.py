@@ -238,7 +238,7 @@ def tur(an: str) -> str:
         if v is None:
             return "yakın: seri yok"
         CIKTI.mkdir(parents=True, exist_ok=True)
-        s = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+        s = json.dumps({"gun": _gun_dir().name, **v}, ensure_ascii=False, separators=(",", ":"))
         (CIKTI / "yakin.json").write_text(s, encoding="utf-8")
         return f"yakın {len(s) // 1024} KB"
     except Exception as e:  # noqa: BLE001

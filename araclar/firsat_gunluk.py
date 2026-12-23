@@ -250,6 +250,12 @@ def bilanco_olaylar() -> list[tuple[str, str, pd.Timestamp]]:
     return [(h, q, pd.Timestamp(t) + pd.Timedelta(hours=3)) for h, x in tablo.items() for q, t in zip(ceyrek, x) if t]   # UTC -> Istanbul
 
 
+def seans_takvimi(bas, bit) -> pd.DatetimeIndex:
+    """Seans günleri [bas, bit]: hafta içi, resmî tatil değil (tek kaynak akd30_viop.TATIL). bdate_range tatili seans sayıyordu."""
+    from akd30_viop import seans_gunu
+    return pd.DatetimeIndex([g for g in pd.bdate_range(bas, bit) if seans_gunu(g.date())])
+
+
 def tepki_gunu(zaman: pd.Timestamp, takvim: pd.DatetimeIndex) -> pd.Timestamp | None:
     """Seans oncesi ve ici: ayni gun; kapanistan (tam gun 18:00, yarim gun 12:30) sonra: sonraki islem gunu."""
     gun = zaman.normalize()

@@ -144,6 +144,7 @@ def main() -> int:
     except (OSError, ValueError):
         eski = []
     yeni = uret(go, donem, kb, sinyal, xu, eski)
+    yeni[0]["gun"] = max(r["gun"] for r in xu)      # 23.12: hangi güne kadar yazıldığı belli olsun (nabız eskiyeni yakalar)
     (PANO / "yorum.json").write_text(json.dumps(yeni, ensure_ascii=False), encoding="utf-8")
     print("akd30_yorum:", yeni[0]["metin"])
     return 0

@@ -86,9 +86,8 @@ def bolge_gunu(simdi: dt.datetime) -> dt.date:
     g = simdi.date()
     if simdi.weekday() < 5 and simdi.time() >= dt.time(18, 30):
         g += dt.timedelta(days=1)
-    while g.weekday() >= 5:
-        g += dt.timedelta(days=1)
-    return g
+    from akd30_viop import seans_gunu, sonraki_seans      # 23.12: 31.12 akşamı 01.01 (tatil) için bölge üretiliyordu
+    return g if seans_gunu(g) else sonraki_seans(g)
 
 
 def sayi_tr(t: str) -> float:
