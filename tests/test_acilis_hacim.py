@@ -212,3 +212,28 @@ def test_karne_muzayede_tablosu_ust_satira_dokunmaz():
     assert e250["sigan_mz_net"] == (30 + 10) / 2 and e250["sigmayan_kn"] == -30.0
     assert all("_kn_mz" not in o and "_kn_soz" not in o for o in K["L1"])   # geçici alan kalmaz
     assert KO._md_muzayede(KO.muzayede_tablosu(K, {"komisyon_bp": 0.0}))[1].startswith("Müzayede ayağı")
+
+
+def test_sorgu_parcali_ve_parca_duserse_yazilmaz(tmp_path):
+    """23.12.2026: 100 hisselik tek sorgu 504 verdi, 17-22.12 eksik kaldı. En çok PARCA hisse sorulur; bir parça düşerse gün yazılmaz."""
+    import re
+    kod = [f"H{i:03d}" for i in range(60)]
+    (tmp_path / "2026-12-16").mkdir()
+    (tmp_path / "2026-12-16" / "fiyat_1dk.json").write_text(json.dumps({"f": {k: {} for k in kod}}), encoding="utf-8")
+    boy = []
+
+    def sor(q, dus=99):
+        k = re.findall(r"'(H\d{3})'", q)
+        boy.append(len(k))
+        if len(boy) == dus:
+            raise RuntimeError("504")
+        return json.dumps({"table": "| kod | a_tl | gun_tl |\n| --- | --- | --- |\n" + "\n".join(f"| {x} | 10 | 100 |" for x in k)})
+    an = dt.datetime(2026, 12, 17, 1, 0)
+    try:
+        AH.gun_cek("2026-12-16", an, tmp_path, sorgu=lambda q: sor(q, 2))
+        raise AssertionError("hata yükselmeliydi")
+    except RuntimeError:
+        assert not AH.yol("2026-12-16", tmp_path).exists()
+    boy.clear()
+    assert "60/60 hisse" in AH.gun_cek("2026-12-16", an, tmp_path, sorgu=sor)
+    assert boy == [25, 25, 10]

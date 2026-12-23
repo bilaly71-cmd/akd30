@@ -46,6 +46,8 @@ UTC_FARK = 3                   # TR = UTC+3 (yaz saati yok)
 ESIK_IS_GUNU = 10              # geriye bakış: Fintables 1 dk saklaması ~12 işlem günü (16.12 ölçüm), payla 10
 BUGUN_EN_ERKEN = dt.time(10, 20)   # 09:55 mumu 15 dk gecikmeli hacimle 10:10'da oturur
 TAM_SAAT = dt.time(18, 30)     # 18:10 kapanış + 15 dk gecikme + pay
+PARCA = 25                     # sorgu başına hisse: 100 hisse tek sorguda 504 (23.12.2026), 25 hisse ~22 sn; 17-22.12 bu yüzden eksik kaldı
+PARCA_ARA = 5                  # parçalar arası sn (Fintables'ın "çok istek" reddi)
 KIYAS = "XU030"                # endeks: hacim yok, istenmez
 AMAC = "AKD30 acilis seansi hacmi gunluk kaydi (kayma modeli girdisi)"
 SURUM = 2                      # 2 = kapanış seansı alanları (k_*, kf_*) eklendi, 17.12
@@ -141,7 +143,7 @@ def _sorgu(q: str) -> str:
         try:
             return fd.sorgu(q, AMAC)
         except urllib.error.HTTPError as e:
-            if e.code == 429 and den < 3:
+            if e.code in (429, 502, 503, 504) and den < 3:
                 time.sleep(30 * (den + 1))
                 continue
             raise
@@ -184,8 +186,11 @@ def gun_cek(gun: str, simdi: dt.datetime | None = None, anlik: Path = ANLIK, kur
     kod = kodlar(gun, anlik)
     if not kod:
         return f"{gun}: evren yok"
-    sat = ayristir((sorgu or _sorgu)(sql(gun, kod)))
-    sat = [r for r in sat if r.get("kod")]
+    sat = []
+    for i in range(0, len(kod), PARCA):       # parça düşerse hata yükselir: yarım gün diske yazılmaz
+        if i and sorgu is None:
+            time.sleep(PARCA_ARA)
+        sat += [r for r in ayristir((sorgu or _sorgu)(sql(gun, kod[i:i + PARCA]))) if r.get("kod") in kod[i:i + PARCA]]
     if not sat:
         return f"{gun}: veri yok (saklama dışı ya da tatil)"
     d = kayit(gun, sat, simdi)
