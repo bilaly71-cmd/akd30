@@ -65,7 +65,7 @@ def test_takip_esit_islem(ornek, m, yon, stop, hR, ufuk, tmp_path, monkeypatch):
 
 def test_kural_yoksa_kapali(monkeypatch, tmp_path):
     monkeypatch.setattr(S, "KURAL", tmp_path / "yok.json")
-    assert S.tur() == "sinyal kapalı"
+    assert S.tur() == "sinyal kapalı | sinyal_kural FileNotFoundError"   # 23.12: kapalı kalma nedeni artık görünür
 
 
 def test_son_dakika_ileri_doldurmaya_kanmaz():

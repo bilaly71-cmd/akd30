@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import sys
 from pathlib import Path
 
@@ -81,11 +82,33 @@ def is_gunu_fark(eski: dt.date, bugun: dt.date, tatil: set | None = None) -> int
     return n
 
 
+_BOZUK: dict[str, str] = {}   # 23.12: okunamayan dosya "sorun yok" sayılıyordu; kontrol() bunları da sorun olarak döner
+
+
 def _oku(p: Path):
-    try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
-        return None
+    for den in (0, 1):
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None                  # henüz üretilmedi: arıza değil
+        except Exception as e:  # noqa: BLE001
+            if den:
+                _BOZUK[p.name] = type(e).__name__
+                return None
+            time.sleep(0.2)              # tam yazılırken okunmuş olabilir
+
+
+def _takvim(simdi: dt.datetime) -> list[dict]:
+    """Bilanço takvimi: okunamazsa istisna (kontrol 'nabiz_takvim' yazar); biten çeyrekten 60 gün sonra hâlâ sütunu yoksa bayat."""
+    import bilanco_takvim as bt
+    g = simdi.date() - dt.timedelta(days=60)
+    q = (g.month - 1) // 3               # g'den önce tamamlanmış son çeyrek
+    bek = f"{g.year}Q{q}" if q else f"{g.year - 1}Q4"
+    son = max(bt.oku()[0], default="yok")
+    if son != "yok" and son >= bek:
+        return []
+    return [{"kod": "bilanco_takvim_eski", "ne": "bilanço takvimi geride",
+             "ayrinti": f"son çeyrek {son}, beklenen {bek}; python C:\\dev\\akd30\\araclar\\bilanco_tazele.py"}]
 
 
 def seri_donuk(sd: Path, n: int = DONMA_TUR) -> list[str] | None:
@@ -183,6 +206,7 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
     """Bozuk bulunanları döndürür: [{kod, ne, ayrinti}]. Boş liste = sağlıklı.
     anahtar: A08 için token yolu (None = bakma). iki_onceki_t: B01 için iki tur önceki nabızın epoch'u (tur verir)."""
     simdi = simdi or dt.datetime.now()
+    _BOZUK.clear()
     sorun: list[dict] = []
     seansta = simdi.weekday() < 5 and SEANS[0] <= simdi.time() <= SEANS[1]
     dk = simdi.hour * 60 + simdi.minute
@@ -224,6 +248,7 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
                   ("site", lambda: _site(veri, simdi, iki_onceki_t) if seansta else []),
                   ("seri", lambda: _donuk(pano.parent / "anlik" / simdi.date().isoformat() / "seri") if pencere else []),
                   ("acilis", lambda: _acilis(pano.parent / "anlik", simdi) if seansta else []),
+                  ("takvim", lambda: _takvim(simdi)),
                   ("evren", lambda: [{"kod": "evren_donem", "ne": "BIST30 evreni yeni dönemde doğrulanmadı",
                                       "ayrinti": f"tablo {evren.TABLO_SON}'de bitiyor; araclar/evren.py DONEMLER'e yeni dönemi ekle"}]
                    if evren.donem_gecti(simdi) else [])):
@@ -231,6 +256,8 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
             sorun += f()
         except Exception as e:  # noqa: BLE001
             sorun.append({"kod": f"nabiz_{ad}", "ne": "nabız kontrolü çöktü", "ayrinti": f"{ad} {type(e).__name__}"})
+    sorun += [{"kod": f"bozuk_{ad}", "ne": "bekçi dosyayı okuyamadı", "ayrinti": f"{ad} {h}"}
+              for ad, h in sorted(_BOZUK.items()) if anahtar is None or ad != Path(anahtar).name]   # anahtarın kendi uyarısı var
     return sorun
 
 

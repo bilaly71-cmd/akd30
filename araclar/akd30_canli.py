@@ -471,6 +471,7 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     b = _dmg("karne_ta", b)
     try:   # portal /akd30 (KV); hata döngüyü durdurmaz
         ok, pm = akd30_portal.gonder()
+        am += akd30_portal.dusen_satiri()
     except Exception as e:  # noqa: BLE001
         ok, pm = False, f"portal {type(e).__name__}"
     b = _dmg("portal", b)

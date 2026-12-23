@@ -37,10 +37,20 @@ BIST30 = None
 SEVIYE = {"TERFI": "SİNYAL", "ILERI_TEST": "SİNYAL"}   # diğer her durum → İZLEME
 
 
+# 23.12.2026: bozulan bölüm "sinyal yok" gibi görünüyordu. Hata adı tur satırına " | sinyal_<bölüm> <Hata>" diye düşer;
+# akd30_nabiz log deseni (IMZA) 30 dk'da 3 kez görünce uyarır.
+_DUSEN: dict[str, str] = {}
+
+
+def _dusen_satiri() -> str:
+    return "".join(f" | sinyal_{k} {v}" for k, v in sorted(_DUSEN.items()))
+
+
 def kurallar() -> dict:
     try:
         return json.loads(KURAL.read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _DUSEN["kural"] = type(e).__name__
         return {"aileler": {}}
 
 
@@ -190,18 +200,22 @@ def f2_aday(panel: dict, m: int, k: dict) -> list[dict]:
         return []
     try:
         import sinyal_f2
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _DUSEN["f2"] = type(e).__name__
         return []
-    out = []
+    out, dusen = [], []
     for hs, sd in panel.items():
         try:
             s = sinyal_f2.canli_tespit(sd, m)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            dusen.append(type(e).__name__)
             continue
         for x in (s if isinstance(s, list) else [s] if s else []):
             out.append({"aile": "F2", "hs": hs, "yon": int(x["yon"]), "m": m, "stop_bp": x.get("stop_bp"),
                         "hedef_R": x.get("hedef_R"), "ufuk": x.get("ufuk", 60), "iz_bp": x.get("iz_bp"),
                         "neden": x.get("neden", "algo erken tespit"), "kurum": x.get("kurum")})
+    if len(dusen) * 2 > len(panel):           # tek hissenin eksik verisi olağan; çoğu düşüyorsa bölüm bozuk
+        _DUSEN["f2"] = dusen[-1]
     return out
 
 
@@ -211,16 +225,20 @@ def f3_aday(panel: dict, m: int, k: dict) -> list[dict]:
     try:
         import sinyal_f3
         model = json.loads((AKD / "veri" / "sinyal_f3_model.json").read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _DUSEN["f3"] = type(e).__name__
         return []
-    sk = {}
+    sk, dusen = {}, []
     for hs, sd in panel.items():
         try:
             v = sinyal_f3.skor(sd, m, model)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            dusen.append(type(e).__name__)
             continue
         if v is not None and v == v:
             sk[hs] = float(v)
+    if len(dusen) * 2 > len(panel):
+        _DUSEN["f3"] = dusen[-1]
     if len(sk) < 15:
         return []
     srt = sorted(sk, key=sk.get)
@@ -366,9 +384,10 @@ def son_dakika(panel: dict, an: str | None = None) -> int:
 def tur(an: str | None = None) -> str:
     """Canlı tur (akd30_canli). Son işlenen dakikadan şimdiye kadar her dakika için adım atar."""
     gun = dt.date.today().isoformat()
+    _DUSEN.clear()
     kr = kurallar()
     if not any(v.get("aktif") for v in kr.get("aileler", {}).values()):
-        return "sinyal kapalı"
+        return "sinyal kapalı" + _dusen_satiri()
     panel = canli_panel(gun)
     if not panel:
         return "sinyal veri yok"
@@ -384,7 +403,7 @@ def tur(an: str | None = None) -> str:
     DURUM.write_text(json.dumps(d, ensure_ascii=False, default=float), encoding="utf-8")
     yaz(d)
     s = sum(1 for x in yeni if x["seviye"] == "SİNYAL")
-    return f"sinyal +{len(yeni)} ({s} bağıran) açık {len(d['acik'])} kapanan {len(d['kapanan'])}"
+    return f"sinyal +{len(yeni)} ({s} bağıran) açık {len(d['acik'])} kapanan {len(d['kapanan'])}" + _dusen_satiri()
 
 
 def _kisa(s: dict) -> dict:

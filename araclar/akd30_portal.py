@@ -33,6 +33,20 @@ def _env(ad: str, vars_: str = "") -> str:
     return vars_
 
 
+# 23.12.2026: bölüm hatası yutuluyor, sayfa eksik gidip tur "başarılı" sayılıyordu. Düşen bölüm tur satırına
+# " | portal_<bölüm> <Hata>" diye yazılır (akd30_canli -> dusen_satiri), akd30_nabiz log deseni 3 kez görünce uyarır.
+_DUSEN: dict[str, str] = {}
+
+
+def _dusen(bolum: str, e: BaseException) -> None:
+    if not isinstance(e, OSError):            # dosya henüz üretilmemiş olabilir (sabah ilk tur, gün sonu özeti): arıza değil
+        _DUSEN[bolum] = type(e).__name__
+
+
+def dusen_satiri() -> str:
+    return "".join(f" | portal_{k} {v}" for k, v in sorted(_DUSEN.items()))
+
+
 def ta_bolge_yuk(gun: str | None, n: int = 4) -> dict | None:
     """08.11: ta_bolge.json → {hisse: [{tur,yon,tf,lo,hi,guc,durum}]} fiyata en yakın n bölge. Fiyat: bugünün son 1 dk kapanışı,
     yoksa bölge dosyasındaki fiyat. durum: fiyat bölgeyi yönünün tersine geçtiyse "kırıldı". Hata/yok → None (sayfa çizmez)."""
@@ -55,7 +69,8 @@ def ta_bolge_yuk(gun: str | None, n: int = 4) -> dict | None:
                        "durum": "kırıldı" if (z.get("yon") == "long" and p < z["lo"]) or (z.get("yon") == "short" and p > z["hi"]) else "taze"}
                       for z in bl[:n]]
         return out or None
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _dusen("ta_bolge", e)
         return None
 
 
@@ -143,8 +158,10 @@ def _olay():
                 sys.path.insert(0, yol)
             import akd30_olay
             _OLAY["m"] = akd30_olay
-        except Exception:  # noqa: BLE001
-            _OLAY["m"] = None
+        except Exception as e:  # noqa: BLE001
+            _OLAY.update(m=None, hata=type(e).__name__)
+    if _OLAY["m"] is None:                    # import bir kez denenir; arıza her turda görünür kalsın
+        _DUSEN["olay"] = _OLAY.get("hata", "ImportError")
     return _OLAY["m"]
 
 
@@ -386,7 +403,8 @@ def karar_alanlari(gun: str | None) -> dict:
         except (OSError, ValueError):
             al = []
         return akd30_olay.alanlar(gun, al or [])
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _dusen("karar", e)
         return bos
 
 
@@ -417,6 +435,7 @@ def bant_yuk(gun: str | None, saat: str) -> dict | None:
 
 def govde_kur() -> dict:
     """POST gövdesi (eski/tam biçim: yakin + tam pencere üst düzeyde). Dosya okunamazsa OSError/ValueError."""
+    _DUSEN.clear()
     anlik = json.loads((CIKTI / "anlik.json").read_text(encoding="utf-8"))
     ozet = json.loads((CIKTI / "anlik_ozet.json").read_text(encoding="utf-8"))
     fz = None
@@ -432,14 +451,16 @@ def govde_kur() -> dict:
         #    # endeks: F_XU030 nabzı (05.11); G1: 5/20/60 dk, 10 dk önce, fiyat etkisi; yakin: dakika dakika izleme
         try:
             ek[ad] = json.loads((CIKTI / dosya).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError) as e:
+            _dusen(ad, e)
             ek[ad] = [] if ad == "alarmlar" else None
     if isinstance(ek.get("firsat"), dict):
         ek["firsat"].pop("sozluk", None)   # 13.11: sayfa okumuyor
     ek["ta_bolge"] = ta_bolge_yuk(gun)   # 08.11: hisse başına fiyata en yakın ≤4 teknik bölge (sayfa şeridi)
     try:   # 10.12: alarm detay paneli 5 dk mumları (bol() ağıra taşır; sayfa yalnız panel açıkken çeker)
         ek["m5"] = m5_yuk(gun)
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _dusen("m5", e)
         ek["m5"] = None
     try:   # G4: alarm karnesi (akd30_karne.py, 5 dk'da bir); son 30 alarm (yük sınırı), özetler tam
         k = json.loads((CIKTI / "alarm_karne.json").read_text(encoding="utf-8"))
@@ -449,19 +470,23 @@ def govde_kur() -> dict:
         for o in (k.get("cok_gun") or {}).get("ozet", {}).values():   # 13.11: sayfa okumuyor (~37 KB/dk ölü yük)
             o.pop("tip_kurum", None)
         ek["karne"] = k
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        _dusen("karne", e)
         ek["karne"] = None
     try:   # G5: gün sonu özeti (18:10 sonrası yazılır; sayfa ertesi gün 10:30'a kadar "Dün" diye gösterir)
         ek["gunsonu"] = json.loads((CIKTI / "gun_sonu.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as e:
+        _dusen("gunsonu", e)
         ek["gunsonu"] = None
     try:   # strateji defteri (akd30_strateji.py; ≤ 6 KB): 17:55 liste, S1-S5 bugün + birikimli karne
         ek["strateji"] = json.loads((CIKTI / "strateji.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as e:
+        _dusen("strateji", e)
         ek["strateji"] = None
     try:   # strateji kitabı sinyalleri (akd30_kitap.py; ≤ 8 KB, hafif gövdede kalır): yarın listesi, gün içi olaylar, karne
         ek["kitap"] = json.loads((CIKTI / "kitap.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as e:
+        _dusen("kitap", e)
         ek["kitap"] = None
     try:   # 19.11 (tur7 A8): satır eylem notu (akd30_eylem.py; ≤ 1,5 KB ham, hafif gövdede). Hata → None, gövde düşmez
         import sys
@@ -469,14 +494,15 @@ def govde_kur() -> dict:
             sys.path.insert(0, str(AKD / "araclar"))
         import akd30_eylem
         ek["eylem"] = akd30_eylem.hesapla(anlik, ek.get("kitap"), akd30_eylem.tablo_yukle(), saat)
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _dusen("eylem", e)
         ek["eylem"] = None
     try:   # 03.12 SİNYAL motoru (akd30_sinyal.py → smot.json): yalnız bugünün dosyası; hata → yok
         sm = json.loads((CIKTI / "smot.json").read_text(encoding="utf-8"))
         if sm.get("gun") == gun:
             ek["smot"] = sm
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as e:
+        _dusen("smot", e)
     try:   # 15.12 modül nabzı (akd30_nabiz.py -> veri/nabiz.json): sayfada durum çubuğunda tek çip; hata -> yok
         nb = json.loads((AKD / "veri" / "nabiz.json").read_text(encoding="utf-8"))
         if nb.get("gun") == gun:
