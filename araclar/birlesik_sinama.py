@@ -201,13 +201,13 @@ def olay_sec(M: np.ndarray, N: int) -> np.ndarray:
     return out
 
 
-def getiri(p: dict, a_var: np.ndarray) -> dict:
+def getiri(p: dict, a_var: np.ndarray, ufuklar=(3, 5, 10)) -> dict:
     """Günlük evren fazlası (giriş günü açılış→kapanış, sonrası kapanış→kapanış) ve N günlük olay getirileri."""
     O, C, H, L = p["o"], p["c"], p["h"], p["l"]; ev = pd.DataFrame(a_var == 1, index=C.index, columns=C.columns)
     ro, rc = C / O - 1, C / C.shift() - 1
     G = {"ro": ro.sub(ro.where(ev).mean(axis=1), axis=0).values, "rc": rc.sub(rc.where(ev).mean(axis=1), axis=0).values}
     xo, xc = p["xu"].c.shift(), p["xu"].c     # XU030 açılışı = önceki kapanış (F4 notu); yan sütun
-    for N in (3, 5, 10):
+    for N in ufuklar:
         r = C.shift(-N) / O.shift(-1) - 1
         G[f"r{N}"] = r.values; G[f"fz{N}"] = r.sub(r.where(ev).mean(axis=1), axis=0).values
         G[f"xf{N}"] = r.sub(xc.shift(-N) / xo.shift(-1) - 1, axis=0).values
@@ -236,23 +236,23 @@ def takvim_hazirla(E_brut: np.ndarray, W: np.ndarray, N: int, d0: int, d1: int):
     return wo[ak], wh[ak], bol[ak], ak
 
 
-def takvim_t(hz, ro, rc, N: int, q=None) -> tuple[float, float, int]:
+def takvim_t(hz, ro, rc, N: int, q=None, mal: float = MAL) -> tuple[float, float, int]:
     """ro/rc: yalnız açık günlerin evren fazlası (hz[3] ile süzülmüş). q: hisse sütunu karıştırması."""
     wo, wh, bol, _ = hz; n = len(bol)
     if n < 10: return np.nan, np.nan, n
     if q is not None: wo, wh = wo[:, q], wh[:, q]
-    x = (np.einsum("ds,ds->d", wo, ro) + np.einsum("ds,ds->d", wh, rc)) / bol - MAL / N
+    x = (np.einsum("ds,ds->d", wo, ro) + np.einsum("ds,ds->d", wh, rc)) / bol - mal / N
     return float(x.mean() * 1e4), float(x.mean() / x.std(ddof=1) * math.sqrt(n)), n
 
 
-def takvim(E_brut, W, G, N, d0, d1, siralar=()):
+def takvim(E_brut, W, G, N, d0, d1, siralar=(), mal: float = MAL):
     """Takvim portföyü: [d0, d1) sinyal günleri. Döner (günlük ort bp, t, gün, karıştırılmış t'ler)."""
     hz = takvim_hazirla(E_brut, W, N, d0, d1); ro, rc = np.nan_to_num(G["ro"])[hz[3]], np.nan_to_num(G["rc"])[hz[3]]
-    g, t, n = takvim_t(hz, ro, rc, N)
-    return g, t, n, np.array([takvim_t(hz, ro, rc, N, q)[1] for q in siralar]) if np.isfinite(t) else np.array([])
+    g, t, n = takvim_t(hz, ro, rc, N, None, mal)
+    return g, t, n, np.array([takvim_t(hz, ro, rc, N, q, mal)[1] for q in siralar]) if np.isfinite(t) else np.array([])
 
 
-def olay_ozet(E, yon, G, N, d0, d1, cf=None, S=None) -> dict:
+def olay_ozet(E, yon, G, N, d0, d1, cf=None, S=None, mal: float = MAL) -> dict:
     E = E.copy(); E[:d0] = False; E[d1:] = False
     d, h = np.where(E)
     if cf is None:
@@ -266,11 +266,11 @@ def olay_ozet(E, yon, G, N, d0, d1, cf=None, S=None) -> dict:
         mfe = mae = np.full(len(d), np.nan); ad = np.array([f"{S[a]}-{S[b]}" for a, b in zip(i, j)])
     ok = np.isfinite(fz); d, fz, r, xf, mfe, mae, ad = d[ok], fz[ok], r[ok], xf[ok], mfe[ok], mae[ok], ad[ok]
     if len(fz) == 0: return {"n": 0}
-    net = fz - MAL; gm = pd.Series(net).groupby(d).mean(); bp = lambda v: round(float(v) * 1e4, 1)
+    net = fz - mal; gm = pd.Series(net).groupby(d).mean(); bp = lambda v: round(float(v) * 1e4, 1)
     hs = pd.Series(net).groupby(ad).sum().sort_values(ascending=False); y = np.sort(np.unique(d)); ort = y[len(y) // 2] if len(y) > 1 else 0
     return {"n": int(len(net)), "gun": int(len(gm)), "net_bp": bp(net.mean()), "ortanca_bp": bp(np.median(net)), "stres_bp": bp(fz.mean() - STRES),
-            "isabet": round(float((net > 0).mean()) * 100, 1), "ham_isabet": round(float((r - MAL > 0).mean()) * 100, 1),
-            "ham_bp": bp(r.mean() - MAL), "xu_bp": bp(xf.mean() - MAL), "y1_bp": bp(net[d < ort].mean()) if (d < ort).any() else None,
+            "isabet": round(float((net > 0).mean()) * 100, 1), "ham_isabet": round(float((r - mal > 0).mean()) * 100, 1),
+            "ham_bp": bp(r.mean() - mal), "xu_bp": bp(xf.mean() - mal), "y1_bp": bp(net[d < ort].mean()) if (d < ort).any() else None,
             "y2_bp": bp(net[d >= ort].mean()), "mfe_bp": bp(np.nanmean(mfe)) if np.isfinite(mfe).any() else None,
             "mae_bp": bp(np.nanmean(mae)) if np.isfinite(mae).any() else None,
             "ilk3": round(float(hs.iloc[:3].sum() / hs.sum()), 2) if hs.sum() > 0 else None}
@@ -345,10 +345,14 @@ def _karistir(p, t, a, cf, q):
     return kosullar(p, t, {k: (v if k == "var" else v[:, q]) for k, v in a.items()}, cf)
 
 
-def hukum(ke, s1, s12) -> str:
-    a, b, c = ke["TAR"], s1["TAR"], s12
-    if a.get("n", 0) < 30 or b.get("n", 0) < 10: return "BELIRSIZ (n)"
-    if a["net_bp"] <= 0 or b["net_bp"] <= 0: return "RED"
+def hukum(ke, s1, s12, bas: str = "TAR") -> str:
+    """Ön kayıt sırası: örneği yeten dönemde net ≤ 0 → RED; örneği yetmeyen dönem hüküm vermez. (23.12: n kuralı ikisine birden önce bakıyordu,
+    K08 keşifte n 61, −73 bp iken sınamadaki n 6 yüzünden BELİRSİZ çıkıyordu; raporda zaten RED.)"""
+    a, b, c = ke[bas], s1[bas], s12
+    if a.get("n", 0) < 30: return "BELIRSIZ (n)"
+    if a["net_bp"] <= 0: return "RED"
+    if b.get("n", 0) < 10: return "BELIRSIZ (n)"
+    if b["net_bp"] <= 0: return "RED"
     if (a["tk_t"] or 0) >= 1.64 and a.get("p", 1) <= .05 and (b["tk_t"] or 0) >= 1.0 and c["net_bp"] > 0 and (c["t"] or 0) >= 1.64: return "ILERI_TEST"
     return "BELIRSIZ"
 
