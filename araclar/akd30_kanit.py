@@ -18,7 +18,8 @@
 Kıyas XU100 (fiyatlar/xu100.csv). |günlük getiri| > %25 olan hisse-günü (sermaye işlemi olasılığı) ileri
 penceresine düşen olay dışlanır. Sonuçlar ipucudur; "kesin" dil yok.
 
-Kullanım: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_kanit.py [karne|fon|ucgen|hepsi]
+Kullanım: C:/dev/takas-analiz/.venv/Scripts/python.exe C:/dev/akd30/araclar/akd30_kanit.py [karne|fon|ucgen|hepsi] [--haftalik]
+--haftalik: karnenin son AKD günü 7 günden yeniyse hiçbir şey yapmadan çıkar (aksam.cmd her akşam çağırır).
 """
 from __future__ import annotations
 
@@ -600,11 +601,25 @@ def _yuzde(x):
     return "–" if x is None or not np.isfinite(x) else f"{x * 100:+.2f}"
 
 
+def karne_taze(bugun: dt.date | None = None, gun: int = 7) -> str | None:
+    """Karnenin içindeki son AKD günü `gun` günden yeniyse o tarih, değilse None. Dosya saatine bakmaz: klasörü geri
+    yazan bir eşitleme eski karneyi yeni gösterebilir (kurum_profil'de öyle olmuştu)."""
+    try:
+        son = json.loads(CIKTI.read_text(encoding="utf-8"))["tarih"]
+        return son if ((bugun or dt.date.today()) - dt.date.fromisoformat(son)).days < gun else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def main(argv=None) -> int:
     argv = list(argv or sys.argv[1:])
     birlesik = "--yalniz-akd" not in argv
+    haftalik = "--haftalik" in argv
     argv = [x for x in argv if not x.startswith("--")]
     is_ = (argv[0] if argv else "hepsi").lower()
+    if haftalik and (son := karne_taze()):
+        print(f"kurum_karne: taze ({son})")
+        return 0
     rapor = json.loads(RAPOR.read_text(encoding="utf-8")) if RAPOR.exists() else {}
     if is_ in ("karne", "hepsi"):
         o = karne(yaz=birlesik, birlesik=birlesik)   # JSON yalnız varsayılan (birleşik) koşuda yazılır

@@ -146,5 +146,52 @@ class Skor(unittest.TestCase):
         self.assertIn("H1", s.index)
 
 
+class Haftalik(unittest.TestCase):
+    """23.12.2026: karne 03.11'de kalmıştı (kimse çağırmıyordu). aksam.cmd her akşam --haftalik ile çağırır."""
+
+    def _dosya(self, metin):
+        import tempfile
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        p = Path(d.name) / "kurum_karne.json"
+        if metin is not None:
+            p.write_text(metin, encoding="utf-8")
+        eski = K.CIKTI
+        K.CIKTI = p
+        self.addCleanup(setattr, K, "CIKTI", eski)
+        return p
+
+    def test_tazelik_icerikteki_gune_bakar_dosya_saatine_degil(self):
+        import datetime as dt
+        self._dosya('{"tarih": "2026-12-16"}')                                   # dosya şimdi yazıldı ama içi eski
+        self.assertEqual(K.karne_taze(dt.date(2026, 12, 22)), "2026-12-16")      # 6 gün
+        self.assertIsNone(K.karne_taze(dt.date(2026, 12, 23)))                   # 7 gün: yeniden üret
+
+    def test_yok_ya_da_bozuk_dosya_bayat_sayilir(self):
+        for m in (None, "{", "{}", '{"tarih": null}', "[]"):
+            self._dosya(m)
+            self.assertIsNone(K.karne_taze())
+
+    def test_taze_karne_yeniden_uretilmez_bayatsa_uretilir(self):
+        import datetime as dt
+        import tempfile
+        cagri = []
+        ozet = {"Z": 0.02, "olay": 1, "kurum_sayisi": 1, "kurum_hisse": 0, "q_lt_010": {}, "stil_say": {}, "sinama": {}}
+        eski_k, eski_r = K.karne, K.RAPOR
+        K.karne = lambda **k: cagri.append(k) or {"ozet": ozet}
+        with tempfile.TemporaryDirectory() as d:
+            K.RAPOR = Path(d) / "rapor.json"
+            try:
+                self._dosya('{"tarih": "%s"}' % dt.date.today())
+                self.assertEqual(K.main(["karne", "--haftalik"]), 0)
+                self.assertEqual(cagri, [])
+                self.assertFalse(K.RAPOR.exists())
+                self._dosya('{"tarih": "2026-11-03"}')
+                self.assertEqual(K.main(["karne", "--haftalik"]), 0)
+                self.assertEqual(cagri, [{"yaz": True, "birlesik": True}])
+            finally:
+                K.karne, K.RAPOR = eski_k, eski_r
+
+
 if __name__ == "__main__":
     unittest.main()
