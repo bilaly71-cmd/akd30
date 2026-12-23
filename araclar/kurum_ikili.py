@@ -3,6 +3,8 @@
 Aşamalar:
   kesif   : tüm aileler yalnız keşif penceresinde -> aday listesi + otopsi + meta-filtre (otomatik, ön kayıtlı kural) -> ADAY.json (mühür)
   holdout : ADAY.json'daki dondurulmuş adaylar holdout'ta TEK açılış -> HOLDOUT.json
+  ileri   : mühürlü PERAKENDE kuralının (25.11) çapa sonrası olayları -> veri/ileri_perakende.jsonl; yalnız SAYAÇ basar,
+            hüküm ileri_kapi.py'de (kapı açılmadan ortalama hesaplanmaz)
 Giriş t+1 ilk 1H mum açılışı (AKD t kapanışından sonra bilinir). 1R = %0,70. Aynı mumda hedef+stop -> kayıp. Maliyet 0,20R.
 Kullanım: C:/dev/takas-analiz/.venv/Scripts/python.exe kurum_ikili.py kesif|holdout
 """
@@ -121,11 +123,13 @@ def yaris(mum, i, H, yon):
     return float(r), "sure", mfe / ESIK, mae / ESIK, 0
 
 
-def evren_kur():
+def evren_kur(bas=None, hisseler=None):
+    """bas verilirse yalnız o günden sonraki AKD günleri, önbelleksiz (ileri test); verilmezse backtest evreni (önbellekli)."""
     pk = ONB / "evren.pkl"
-    if pk.exists():
+    if bas is None and pk.exists():
         return pd.read_pickle(pk)
     P = akd_pay()
+    if hisseler: P = P[P.hisse.isin(hisseler)]
     hs = sorted(P.hisse.unique())
     B = bar_yukle(hs)
     xu = B.pop("XU030")
@@ -139,6 +143,7 @@ def evren_kur():
         Hh = np.array([m[:, 1].max() for m in mum]); Ll = np.array([m[:, 2].min() for m in mum])
         Ps = P[P.hisse == s]
         hac_med = Ps.set_index("tarih").hacim_tl.rolling(20, min_periods=5).median().shift(1)
+        if bas is not None: Ps = Ps[Ps.tarih >= bas]
         for _, r in Ps.iterrows():
             t = r.tarih
             if t not in gi: continue
@@ -146,7 +151,8 @@ def evren_kur():
             if k < 21 or k + 1 >= len(mum): continue
             i = k + 1  # t+1
             if (gunler[i] - t).days > 5: continue  # veri deliği
-            rec = {"t": t, "g1": gunler[i], "hisse": s}
+            rec = {"t": t, "g1": gunler[i], "hisse": s, "sonra": len(mum) - 1 - i,
+                   "s5": -(C[i + 4] / O[i] - 1) * 1e4 if i + 4 < len(mum) else np.nan}   # 5. seans kapanışına short, bp
             for ku in KUR: rec[ku] = float(r[ku])
             rec["toplam6"] = float(sum(r[ku] for ku in KUR))
             rec["getiri_5g"] = C[k] / C[k - 5] - 1
@@ -177,7 +183,7 @@ def evren_kur():
         for ys in "LS":
             E[f"K_{ys}{H}"] = E.groupby("g1")[f"R_{ys}{H}"].transform("mean")
             E[f"KI_{ys}{H}"] = (E[f"R_{ys}{H}"] + MAL > 0).astype(float).where(E[f"R_{ys}{H}"].notna()).groupby(E["g1"]).transform("mean")
-    E.to_pickle(pk)
+    if bas is None: E.to_pickle(pk)
     return E
 
 
@@ -419,5 +425,68 @@ def holdout():
     print("taban holdout:", json.dumps(taban, ensure_ascii=False))
 
 
+# ------------------------------------------------------------------ ileri test (23.12.2026)
+# Kart AKD30-PERAKENDE-0412 25.11'de mühürlendi ama ileri olayları toplayan kod yoktu (kapı "JSONL degil" diyordu).
+# Kural mühürdekiyle aynı; eski pencerede n/gün/fazla R/t birebir üretildi (892/292/+0,059/0,97 ve 288/99/+0,182/4,70).
+ILERI = Path(__file__).resolve().parents[1] / "veri" / "ileri_perakende.jsonl"
+ILERI_CAPA = pd.Timestamp("2026-11-25")
+ILERI_KURAL = ("AKD t: (GRM|IYM net AL >=%3) & (MLB|AKM net SAT >=%3); gap>0 & konum_20g<0,67; t+1 acilis short; kontrol = ayni gun 52 hisse; "
+               "fazlaR: +-%0,70 yarisi (brut fark), f5g: 5. seans kapanisina short fazlasi bp; sonuc bir kez dondurulur")
+ILERI_EVREN = ("AEFES AKBNK AKSEN ALARK ASELS ASTOR BIMAS BRSAN BTCIM CANTE CCOLA CIMSA CVKMD CWENE DOAS DOHOL ECILC EKGYO ENERY ENKAI "
+               "EREGL FROTO GARAN GLRMK GUBRF HALKB HEKTS ISCTR KCHOL KRDMD MAVI MGROS OYAKC PETKM PGSUS SAHOL SASA SISE TAVHL TCELL "
+               "THYAO TOASO TRALT TRMET TSKB TTKOM TUPRS TURSG ULKER VAKBN YKBNK ZOREN").split()
+ILERI_EN_AZ = 45      # kontrol ortalaması için o gün en az bu kadar hisse; altındaki gün bekletilir
+
+
+def perakende(E):
+    al = (E.GRM >= 0.03) | (E.IYM >= 0.03)
+    sat = (E.MLB <= -0.03) | (E.AKM <= -0.03)
+    return al & sat & (E.gap > 0) & (E.konum_20g < 0.67)
+
+
+def ileri_satir(E, eski, en_az=ILERI_EN_AZ):
+    """Deftere eklenecek satırlar. Olay günü ancak ertesi seansın mumu da varsa kapanmış sayılır (yarım gün donmasın)."""
+    h = hashlib.sha256(ILERI_KURAL.encode()).hexdigest()[:8]
+    var = {x["id"]: x for x in eski if x.get("tip") == "sinyal"}
+    son = {}
+    for x in eski:
+        if x.get("tip") == "sonuc": son[x["id"]] = x
+    yeni = []
+    if not any(x.get("tip") == "seri" and x.get("hash") == h for x in eski):
+        yeni.append({"tip": "seri", "hash": h, "aile": "akd-perakende", "capa_gun": (ILERI_CAPA - pd.Timestamp(0)).days, "kural": ILERI_KURAL})
+    E = E[E.g1 > ILERI_CAPA]
+    for g1, X in E.groupby("g1", sort=True):
+        R, S5 = X[X.sonra >= 1], X[X.sonra >= 5]
+        kR = R.R_S1.mean() if len(R) >= en_az else None
+        k5 = S5.s5.mean() if len(S5) >= en_az else None
+        if kR is None: continue
+        for r in R[perakende(R)].itertuples():
+            i = f"{h}|{r.hisse}|{r.t:%Y-%m-%d}"
+            if i not in var:
+                yeni.append({"tip": "sinyal", "id": i, "varyant": "PERAKENDE", "gun": (g1 - pd.Timestamp(0)).days, "hisse": r.hisse})
+            o = son.get(i, {})
+            f, f5 = o.get("fazlaR"), o.get("f5g")
+            if f is None: f = round(float(r.R_S1 - kR), 4)
+            if f5 is None and k5 is not None and r.sonra >= 5: f5 = round(float(r.s5 - k5), 2)
+            if o.get("fazlaR") != f or o.get("f5g") != f5:
+                yeni.append({"tip": "sonuc", "id": i, "fazlaR": f, "f5g": f5})
+    return yeni
+
+
+def ileri():
+    eski = [json.loads(x) for x in ILERI.read_text(encoding="utf-8").splitlines() if x.strip()] if ILERI.exists() else []
+    E = evren_kur(ILERI_CAPA, ILERI_EVREN)
+    yeni = ileri_satir(E, eski)
+    if yeni:
+        with open(ILERI, "a", encoding="utf-8", newline="\n") as f:
+            f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in yeni)
+    hep = eski + yeni
+    say = E[E.sonra >= 1].groupby("g1").hisse.nunique()
+    eksik = [f"{g:%d.%m}" for g, n in say.items() if n < ILERI_EN_AZ and g > ILERI_CAPA]
+    print(f"ileri_perakende: {sum(x['tip'] == 'sinyal' for x in hep)} olay ({sum(x['tip'] == 'sinyal' for x in yeni)} yeni), "
+          f"5g'si dolan {len({x['id'] for x in hep if x['tip'] == 'sonuc' and x['f5g'] is not None})}, son gün {E[E.sonra >= 1].g1.max():%d.%m.%Y}"
+          + (f", hisse eksik gün: {', '.join(eksik)}" if eksik else ""))
+
+
 if __name__ == "__main__":
-    {"kesif": kesif, "holdout": holdout, "geri": geri_doldur_yaz}[sys.argv[1]]()
+    {"kesif": kesif, "holdout": holdout, "geri": geri_doldur_yaz, "ileri": ileri}[sys.argv[1]]()

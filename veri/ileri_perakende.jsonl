@@ -1,0 +1,119 @@
+{"tip": "seri", "hash": "95b14a0b", "aile": "akd-perakende", "capa_gun": 20782, "kural": "AKD t: (GRM|IYM net AL >=%3) & (MLB|AKM net SAT >=%3); gap>0 & konum_20g<0,67; t+1 acilis short; kontrol = ayni gun 52 hisse; fazlaR: +-%0,70 yarisi (brut fark), f5g: 5. seans kapanisina short fazlasi bp; sonuc bir kez dondurulur"}
+{"tip": "sinyal", "id": "95b14a0b|AKBNK|2026-11-25", "varyant": "PERAKENDE", "gun": 20783, "hisse": "AKBNK"}
+{"tip": "sonuc", "id": "95b14a0b|AKBNK|2026-11-25", "fazlaR": 1.3462, "f5g": 459.57}
+{"tip": "sinyal", "id": "95b14a0b|CANTE|2026-11-25", "varyant": "PERAKENDE", "gun": 20783, "hisse": "CANTE"}
+{"tip": "sonuc", "id": "95b14a0b|CANTE|2026-11-25", "fazlaR": -0.6538, "f5g": 417.84}
+{"tip": "sinyal", "id": "95b14a0b|EREGL|2026-11-25", "varyant": "PERAKENDE", "gun": 20783, "hisse": "EREGL"}
+{"tip": "sonuc", "id": "95b14a0b|EREGL|2026-11-25", "fazlaR": -0.6538, "f5g": -164.46}
+{"tip": "sinyal", "id": "95b14a0b|FROTO|2026-11-25", "varyant": "PERAKENDE", "gun": 20783, "hisse": "FROTO"}
+{"tip": "sonuc", "id": "95b14a0b|FROTO|2026-11-25", "fazlaR": 1.3462, "f5g": 180.48}
+{"tip": "sinyal", "id": "95b14a0b|GARAN|2026-11-25", "varyant": "PERAKENDE", "gun": 20783, "hisse": "GARAN"}
+{"tip": "sonuc", "id": "95b14a0b|GARAN|2026-11-25", "fazlaR": -0.6538, "f5g": 61.93}
+{"tip": "sinyal", "id": "95b14a0b|KRDMD|2026-11-25", "varyant": "PERAKENDE", "gun": 20783, "hisse": "KRDMD"}
+{"tip": "sonuc", "id": "95b14a0b|KRDMD|2026-11-25", "fazlaR": 1.3462, "f5g": -323.13}
+{"tip": "sinyal", "id": "95b14a0b|CANTE|2026-11-26", "varyant": "PERAKENDE", "gun": 20784, "hisse": "CANTE"}
+{"tip": "sonuc", "id": "95b14a0b|CANTE|2026-11-26", "fazlaR": 0.9615, "f5g": 438.9}
+{"tip": "sinyal", "id": "95b14a0b|GARAN|2026-11-27", "varyant": "PERAKENDE", "gun": 20787, "hisse": "GARAN"}
+{"tip": "sonuc", "id": "95b14a0b|GARAN|2026-11-27", "fazlaR": 1.0769, "f5g": -285.77}
+{"tip": "sinyal", "id": "95b14a0b|CIMSA|2026-11-30", "varyant": "PERAKENDE", "gun": 20788, "hisse": "CIMSA"}
+{"tip": "sonuc", "id": "95b14a0b|CIMSA|2026-11-30", "fazlaR": -0.1923, "f5g": -336.34}
+{"tip": "sinyal", "id": "95b14a0b|DOAS|2026-11-30", "varyant": "PERAKENDE", "gun": 20788, "hisse": "DOAS"}
+{"tip": "sonuc", "id": "95b14a0b|DOAS|2026-11-30", "fazlaR": -0.1923, "f5g": -86.39}
+{"tip": "sinyal", "id": "95b14a0b|EREGL|2026-12-01", "varyant": "PERAKENDE", "gun": 20789, "hisse": "EREGL"}
+{"tip": "sonuc", "id": "95b14a0b|EREGL|2026-12-01", "fazlaR": 0.5769, "f5g": -284.34}
+{"tip": "sinyal", "id": "95b14a0b|AEFES|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "AEFES"}
+{"tip": "sonuc", "id": "95b14a0b|AEFES|2026-12-02", "fazlaR": -1.5769, "f5g": -133.07}
+{"tip": "sinyal", "id": "95b14a0b|AKSEN|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "AKSEN"}
+{"tip": "sonuc", "id": "95b14a0b|AKSEN|2026-12-02", "fazlaR": 0.4231, "f5g": -447.0}
+{"tip": "sinyal", "id": "95b14a0b|CIMSA|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "CIMSA"}
+{"tip": "sonuc", "id": "95b14a0b|CIMSA|2026-12-02", "fazlaR": 0.4231, "f5g": -601.01}
+{"tip": "sinyal", "id": "95b14a0b|CVKMD|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "CVKMD"}
+{"tip": "sonuc", "id": "95b14a0b|CVKMD|2026-12-02", "fazlaR": 0.4231, "f5g": -254.05}
+{"tip": "sinyal", "id": "95b14a0b|DOAS|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "DOAS"}
+{"tip": "sonuc", "id": "95b14a0b|DOAS|2026-12-02", "fazlaR": 0.4231, "f5g": 406.45}
+{"tip": "sinyal", "id": "95b14a0b|DOHOL|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "DOHOL"}
+{"tip": "sonuc", "id": "95b14a0b|DOHOL|2026-12-02", "fazlaR": 0.4231, "f5g": 307.35}
+{"tip": "sinyal", "id": "95b14a0b|GUBRF|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "GUBRF"}
+{"tip": "sonuc", "id": "95b14a0b|GUBRF|2026-12-02", "fazlaR": 0.4231, "f5g": -187.93}
+{"tip": "sinyal", "id": "95b14a0b|HEKTS|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "HEKTS"}
+{"tip": "sonuc", "id": "95b14a0b|HEKTS|2026-12-02", "fazlaR": 0.4231, "f5g": -109.16}
+{"tip": "sinyal", "id": "95b14a0b|PGSUS|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "PGSUS"}
+{"tip": "sonuc", "id": "95b14a0b|PGSUS|2026-12-02", "fazlaR": 0.4231, "f5g": -90.8}
+{"tip": "sinyal", "id": "95b14a0b|SAHOL|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "SAHOL"}
+{"tip": "sonuc", "id": "95b14a0b|SAHOL|2026-12-02", "fazlaR": 0.4231, "f5g": 206.97}
+{"tip": "sinyal", "id": "95b14a0b|SASA|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "SASA"}
+{"tip": "sonuc", "id": "95b14a0b|SASA|2026-12-02", "fazlaR": 0.4231, "f5g": 200.48}
+{"tip": "sinyal", "id": "95b14a0b|TURSG|2026-12-02", "varyant": "PERAKENDE", "gun": 20790, "hisse": "TURSG"}
+{"tip": "sonuc", "id": "95b14a0b|TURSG|2026-12-02", "fazlaR": 0.4231, "f5g": -85.99}
+{"tip": "sinyal", "id": "95b14a0b|BTCIM|2026-12-04", "varyant": "PERAKENDE", "gun": 20794, "hisse": "BTCIM"}
+{"tip": "sonuc", "id": "95b14a0b|BTCIM|2026-12-04", "fazlaR": 0.3462, "f5g": -347.91}
+{"tip": "sinyal", "id": "95b14a0b|GUBRF|2026-12-04", "varyant": "PERAKENDE", "gun": 20794, "hisse": "GUBRF"}
+{"tip": "sonuc", "id": "95b14a0b|GUBRF|2026-12-04", "fazlaR": 0.3462, "f5g": 173.47}
+{"tip": "sinyal", "id": "95b14a0b|TSKB|2026-12-04", "varyant": "PERAKENDE", "gun": 20794, "hisse": "TSKB"}
+{"tip": "sonuc", "id": "95b14a0b|TSKB|2026-12-04", "fazlaR": 0.3462, "f5g": 198.71}
+{"tip": "sinyal", "id": "95b14a0b|CANTE|2026-12-07", "varyant": "PERAKENDE", "gun": 20795, "hisse": "CANTE"}
+{"tip": "sonuc", "id": "95b14a0b|CANTE|2026-12-07", "fazlaR": 0.7692, "f5g": 177.62}
+{"tip": "sinyal", "id": "95b14a0b|ECILC|2026-12-07", "varyant": "PERAKENDE", "gun": 20795, "hisse": "ECILC"}
+{"tip": "sonuc", "id": "95b14a0b|ECILC|2026-12-07", "fazlaR": 0.7692, "f5g": -284.63}
+{"tip": "sinyal", "id": "95b14a0b|HALKB|2026-12-07", "varyant": "PERAKENDE", "gun": 20795, "hisse": "HALKB"}
+{"tip": "sonuc", "id": "95b14a0b|HALKB|2026-12-07", "fazlaR": -1.2308, "f5g": -305.18}
+{"tip": "sinyal", "id": "95b14a0b|PGSUS|2026-12-07", "varyant": "PERAKENDE", "gun": 20795, "hisse": "PGSUS"}
+{"tip": "sonuc", "id": "95b14a0b|PGSUS|2026-12-07", "fazlaR": -1.2308, "f5g": -728.77}
+{"tip": "sinyal", "id": "95b14a0b|TCELL|2026-12-07", "varyant": "PERAKENDE", "gun": 20795, "hisse": "TCELL"}
+{"tip": "sonuc", "id": "95b14a0b|TCELL|2026-12-07", "fazlaR": -1.2308, "f5g": 260.22}
+{"tip": "sinyal", "id": "95b14a0b|TSKB|2026-12-07", "varyant": "PERAKENDE", "gun": 20795, "hisse": "TSKB"}
+{"tip": "sonuc", "id": "95b14a0b|TSKB|2026-12-07", "fazlaR": 0.7692, "f5g": 148.67}
+{"tip": "sinyal", "id": "95b14a0b|CCOLA|2026-12-08", "varyant": "PERAKENDE", "gun": 20796, "hisse": "CCOLA"}
+{"tip": "sonuc", "id": "95b14a0b|CCOLA|2026-12-08", "fazlaR": 1.4231, "f5g": 255.35}
+{"tip": "sinyal", "id": "95b14a0b|PGSUS|2026-12-08", "varyant": "PERAKENDE", "gun": 20796, "hisse": "PGSUS"}
+{"tip": "sonuc", "id": "95b14a0b|PGSUS|2026-12-08", "fazlaR": -0.5769, "f5g": -1120.66}
+{"tip": "sinyal", "id": "95b14a0b|ZOREN|2026-12-08", "varyant": "PERAKENDE", "gun": 20796, "hisse": "ZOREN"}
+{"tip": "sonuc", "id": "95b14a0b|ZOREN|2026-12-08", "fazlaR": 1.4231, "f5g": 21.67}
+{"tip": "sinyal", "id": "95b14a0b|DOHOL|2026-12-11", "varyant": "PERAKENDE", "gun": 20801, "hisse": "DOHOL"}
+{"tip": "sonuc", "id": "95b14a0b|DOHOL|2026-12-11", "fazlaR": -0.3846, "f5g": -1998.03}
+{"tip": "sinyal", "id": "95b14a0b|ENKAI|2026-12-11", "varyant": "PERAKENDE", "gun": 20801, "hisse": "ENKAI"}
+{"tip": "sonuc", "id": "95b14a0b|ENKAI|2026-12-11", "fazlaR": -0.3846, "f5g": -392.01}
+{"tip": "sinyal", "id": "95b14a0b|FROTO|2026-12-11", "varyant": "PERAKENDE", "gun": 20801, "hisse": "FROTO"}
+{"tip": "sonuc", "id": "95b14a0b|FROTO|2026-12-11", "fazlaR": -0.3846, "f5g": -299.3}
+{"tip": "sinyal", "id": "95b14a0b|KCHOL|2026-12-11", "varyant": "PERAKENDE", "gun": 20801, "hisse": "KCHOL"}
+{"tip": "sonuc", "id": "95b14a0b|KCHOL|2026-12-11", "fazlaR": 1.6154, "f5g": -58.65}
+{"tip": "sinyal", "id": "95b14a0b|PETKM|2026-12-11", "varyant": "PERAKENDE", "gun": 20801, "hisse": "PETKM"}
+{"tip": "sonuc", "id": "95b14a0b|PETKM|2026-12-11", "fazlaR": -0.3846, "f5g": -242.18}
+{"tip": "sinyal", "id": "95b14a0b|SISE|2026-12-11", "varyant": "PERAKENDE", "gun": 20801, "hisse": "SISE"}
+{"tip": "sonuc", "id": "95b14a0b|SISE|2026-12-11", "fazlaR": -0.3846, "f5g": -363.98}
+{"tip": "sinyal", "id": "95b14a0b|TUPRS|2026-12-11", "varyant": "PERAKENDE", "gun": 20801, "hisse": "TUPRS"}
+{"tip": "sonuc", "id": "95b14a0b|TUPRS|2026-12-11", "fazlaR": -0.3846, "f5g": -848.26}
+{"tip": "sinyal", "id": "95b14a0b|ULKER|2026-12-11", "varyant": "PERAKENDE", "gun": 20801, "hisse": "ULKER"}
+{"tip": "sonuc", "id": "95b14a0b|ULKER|2026-12-11", "fazlaR": -0.3846, "f5g": 173.43}
+{"tip": "sinyal", "id": "95b14a0b|TRALT|2026-12-14", "varyant": "PERAKENDE", "gun": 20802, "hisse": "TRALT"}
+{"tip": "sonuc", "id": "95b14a0b|TRALT|2026-12-14", "fazlaR": 1.0577, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|ZOREN|2026-12-14", "varyant": "PERAKENDE", "gun": 20802, "hisse": "ZOREN"}
+{"tip": "sonuc", "id": "95b14a0b|ZOREN|2026-12-14", "fazlaR": 1.0577, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|CCOLA|2026-12-15", "varyant": "PERAKENDE", "gun": 20803, "hisse": "CCOLA"}
+{"tip": "sonuc", "id": "95b14a0b|CCOLA|2026-12-15", "fazlaR": -1.3115, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|MAVI|2026-12-15", "varyant": "PERAKENDE", "gun": 20803, "hisse": "MAVI"}
+{"tip": "sonuc", "id": "95b14a0b|MAVI|2026-12-15", "fazlaR": -1.3115, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|SAHOL|2026-12-15", "varyant": "PERAKENDE", "gun": 20803, "hisse": "SAHOL"}
+{"tip": "sonuc", "id": "95b14a0b|SAHOL|2026-12-15", "fazlaR": 0.6885, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|VAKBN|2026-12-15", "varyant": "PERAKENDE", "gun": 20803, "hisse": "VAKBN"}
+{"tip": "sonuc", "id": "95b14a0b|VAKBN|2026-12-15", "fazlaR": 0.6885, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|ASTOR|2026-12-16", "varyant": "PERAKENDE", "gun": 20804, "hisse": "ASTOR"}
+{"tip": "sonuc", "id": "95b14a0b|ASTOR|2026-12-16", "fazlaR": 1.2692, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|BTCIM|2026-12-16", "varyant": "PERAKENDE", "gun": 20804, "hisse": "BTCIM"}
+{"tip": "sonuc", "id": "95b14a0b|BTCIM|2026-12-16", "fazlaR": -0.7308, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|CCOLA|2026-12-16", "varyant": "PERAKENDE", "gun": 20804, "hisse": "CCOLA"}
+{"tip": "sonuc", "id": "95b14a0b|CCOLA|2026-12-16", "fazlaR": -0.7308, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|DOAS|2026-12-16", "varyant": "PERAKENDE", "gun": 20804, "hisse": "DOAS"}
+{"tip": "sonuc", "id": "95b14a0b|DOAS|2026-12-16", "fazlaR": 1.2692, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|EREGL|2026-12-16", "varyant": "PERAKENDE", "gun": 20804, "hisse": "EREGL"}
+{"tip": "sonuc", "id": "95b14a0b|EREGL|2026-12-16", "fazlaR": -0.7308, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|HEKTS|2026-12-16", "varyant": "PERAKENDE", "gun": 20804, "hisse": "HEKTS"}
+{"tip": "sonuc", "id": "95b14a0b|HEKTS|2026-12-16", "fazlaR": 1.2692, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|SAHOL|2026-12-16", "varyant": "PERAKENDE", "gun": 20804, "hisse": "SAHOL"}
+{"tip": "sonuc", "id": "95b14a0b|SAHOL|2026-12-16", "fazlaR": -0.7308, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|TAVHL|2026-12-16", "varyant": "PERAKENDE", "gun": 20804, "hisse": "TAVHL"}
+{"tip": "sonuc", "id": "95b14a0b|TAVHL|2026-12-16", "fazlaR": -0.7308, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|HALKB|2026-12-17", "varyant": "PERAKENDE", "gun": 20805, "hisse": "HALKB"}
+{"tip": "sonuc", "id": "95b14a0b|HALKB|2026-12-17", "fazlaR": 0.9231, "f5g": null}
+{"tip": "sinyal", "id": "95b14a0b|TAVHL|2026-12-17", "varyant": "PERAKENDE", "gun": 20805, "hisse": "TAVHL"}
+{"tip": "sonuc", "id": "95b14a0b|TAVHL|2026-12-17", "fazlaR": 0.9231, "f5g": null}
