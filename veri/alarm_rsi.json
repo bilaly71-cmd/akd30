@@ -1,7 +1,7 @@
 {
- "surum": 2,
- "tarih": "2026-11-30 21:02",
- "n_alarm": 1103,
+ "surum": 3,
+ "tarih": "2026-12-23 18:17",
+ "n_alarm": 2388,
  "gunler": [
   "2026-11-02",
   "2026-11-03",
@@ -22,42 +22,60 @@
   "2026-11-25",
   "2026-11-26",
   "2026-11-27",
-  "2026-11-30"
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18",
+  "2026-12-21",
+  "2026-12-22",
+  "2026-12-23"
  ],
  "birim": {
   "alis_satisa|AKM": {
-   "n": 19,
-   "n_gun": 11,
+   "n": 47,
+   "n_gun": 18,
    "15": {
-    "fz_bp": 4.5,
-    "isabet": 42,
-    "t_gun": 0.12,
-    "gun_arti": "5/11"
+    "fz_bp": 1.2,
+    "isabet": 49,
+    "t_gun": 0.18,
+    "gun_arti": "7/18"
    },
    "30": {
-    "fz_bp": -5.3,
-    "isabet": 42,
-    "t_gun": -0.72,
-    "gun_arti": "5/11"
+    "fz_bp": 2.9,
+    "isabet": 51,
+    "t_gun": -0.1,
+    "gun_arti": "11/18"
    },
    "60": {
-    "fz_bp": 0.5,
-    "isabet": 58,
-    "t_gun": -0.22,
-    "gun_arti": "5/11"
+    "fz_bp": 6.7,
+    "isabet": 60,
+    "t_gun": 0.37,
+    "gun_arti": "11/18"
    },
    "yari": [
-    -22.5,
-    5.9
+    -11.7,
+    9.9
    ],
    "otopsi": {
-    "hic": 42,
-    "temiz": 37,
-    "gec": 21
+    "temiz": 40,
+    "hic": 38,
+    "gec": 19,
+    "geri_aldi": 2
    },
-   "en_iyi_ufuk": "15",
+   "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
-   "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +60 dk."
   },
   "alis_satisa|DZY": {
    "n": 3,
@@ -94,109 +112,143 @@
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
   "alis_satisa|GRM": {
-   "n": 14,
-   "n_gun": 8,
+   "n": 17,
+   "n_gun": 10,
    "15": {
-    "fz_bp": 3.8,
-    "isabet": 57,
-    "t_gun": 0.09,
-    "gun_arti": "5/8"
+    "fz_bp": -1.1,
+    "isabet": 53,
+    "t_gun": -0.59,
+    "gun_arti": "5/10"
    },
    "30": {
-    "fz_bp": 2.5,
+    "fz_bp": 0.2,
     "isabet": 71,
-    "t_gun": -0.04,
-    "gun_arti": "5/8"
+    "t_gun": -0.48,
+    "gun_arti": "6/10"
    },
    "60": {
-    "fz_bp": 1.2,
-    "isabet": 46,
-    "t_gun": -0.05,
-    "gun_arti": "3/7"
+    "fz_bp": -2.0,
+    "isabet": 50,
+    "t_gun": -0.43,
+    "gun_arti": "4/9"
    },
    "yari": [
-    -31.4,
-    12.3
+    -27.9,
+    -2.9
    ],
    "otopsi": {
     "temiz": 38,
-    "geri_aldi": 31,
-    "hic": 23,
-    "gec": 8
+    "hic": 25,
+    "geri_aldi": 25,
+    "gec": 12
    },
-   "en_iyi_ufuk": "15",
+   "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
-   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +60 dk."
   },
   "alis_satisa|IYM": {
-   "n": 42,
-   "n_gun": 12,
+   "n": 52,
+   "n_gun": 18,
    "15": {
-    "fz_bp": -5.3,
-    "isabet": 38,
-    "t_gun": -1.29,
-    "gun_arti": "5/12"
+    "fz_bp": -4.2,
+    "isabet": 40,
+    "t_gun": -1.27,
+    "gun_arti": "8/18"
    },
    "30": {
-    "fz_bp": -5.9,
-    "isabet": 43,
-    "t_gun": -1.12,
-    "gun_arti": "5/12"
+    "fz_bp": -5.2,
+    "isabet": 40,
+    "t_gun": -1.34,
+    "gun_arti": "7/18"
    },
    "60": {
-    "fz_bp": -8.7,
-    "isabet": 44,
-    "t_gun": -1.18,
-    "gun_arti": "6/12"
+    "fz_bp": -6.2,
+    "isabet": 49,
+    "t_gun": -0.69,
+    "gun_arti": "10/18"
    },
    "yari": [
-    -4.2,
-    -27.7
+    -13.7,
+    -10.5
    ],
    "otopsi": {
-    "hic": 44,
+    "hic": 41,
     "temiz": 27,
-    "gec": 17,
-    "geri_aldi": 12
+    "gec": 22,
+    "geri_aldi": 10
    },
-   "en_iyi_ufuk": "30",
+   "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
   "alis_satisa|MLB": {
-   "n": 52,
-   "n_gun": 15,
+   "n": 108,
+   "n_gun": 31,
    "15": {
-    "fz_bp": -6.7,
-    "isabet": 45,
-    "t_gun": -1.0,
-    "gun_arti": "6/15"
+    "fz_bp": -3.8,
+    "isabet": 47,
+    "t_gun": -1.6,
+    "gun_arti": "12/31"
    },
    "30": {
-    "fz_bp": -2.3,
+    "fz_bp": -0.9,
     "isabet": 52,
-    "t_gun": -0.22,
-    "gun_arti": "6/15"
+    "t_gun": -0.38,
+    "gun_arti": "15/31"
    },
    "60": {
-    "fz_bp": -8.1,
-    "isabet": 41,
-    "t_gun": -1.02,
-    "gun_arti": "6/14"
+    "fz_bp": -4.8,
+    "isabet": 42,
+    "t_gun": -1.45,
+    "gun_arti": "13/30"
    },
    "yari": [
-    -15.5,
-    -0.7
+    -7.6,
+    -3.0
    ],
    "otopsi": {
-    "hic": 36,
+    "hic": 35,
+    "temiz": 26,
     "geri_aldi": 24,
-    "temiz": 22,
-    "gec": 18
+    "gec": 15
    },
    "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
+  },
+  "alis_satisa|PHC": {
+   "n": 7,
+   "n_gun": 3,
+   "15": {
+    "fz_bp": -13.2,
+    "isabet": 43,
+    "t_gun": -0.72,
+    "gun_arti": "1/3"
+   },
+   "30": {
+    "fz_bp": -15.5,
+    "isabet": 57,
+    "t_gun": -0.87,
+    "gun_arti": "2/3"
+   },
+   "60": {
+    "fz_bp": -11.0,
+    "isabet": 57,
+    "t_gun": -0.05,
+    "gun_arti": "2/3"
+   },
+   "yari": [
+    3.6,
+    -19.8
+   ],
+   "otopsi": {
+    "temiz": 43,
+    "hic": 43,
+    "gec": 14
+   },
+   "en_iyi_ufuk": "60",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +60 dk."
   },
   "alis_satisa|YAT": {
    "n": 6,
@@ -232,108 +284,142 @@
    "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
   },
   "alis_satisa|YKR": {
-   "n": 36,
-   "n_gun": 11,
+   "n": 68,
+   "n_gun": 22,
    "15": {
-    "fz_bp": -8.9,
-    "isabet": 42,
-    "t_gun": -1.46,
-    "gun_arti": "4/11"
+    "fz_bp": -4.5,
+    "isabet": 48,
+    "t_gun": -1.69,
+    "gun_arti": "9/21"
    },
    "30": {
-    "fz_bp": -10.2,
-    "isabet": 28,
-    "t_gun": -1.75,
-    "gun_arti": "1/11"
+    "fz_bp": -1.6,
+    "isabet": 43,
+    "t_gun": -1.0,
+    "gun_arti": "7/22"
    },
    "60": {
-    "fz_bp": -11.5,
-    "isabet": 42,
-    "t_gun": -1.31,
-    "gun_arti": "4/11"
+    "fz_bp": -2.7,
+    "isabet": 50,
+    "t_gun": -1.14,
+    "gun_arti": "10/22"
    },
    "yari": [
-    -10.2,
-    -15.7
+    -13.2,
+    3.1
    ],
    "otopsi": {
-    "hic": 42,
-    "gec": 28,
-    "geri_aldi": 17,
-    "temiz": 14
+    "hic": 31,
+    "temiz": 27,
+    "gec": 24,
+    "geri_aldi": 18
    },
-   "en_iyi_ufuk": "60",
+   "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
   "ani_alis|AKM": {
-   "n": 9,
-   "n_gun": 5,
+   "n": 37,
+   "n_gun": 16,
    "15": {
-    "fz_bp": 5.8,
-    "isabet": 44,
-    "t_gun": 0.56,
-    "gun_arti": "3/5"
+    "fz_bp": 3.2,
+    "isabet": 51,
+    "t_gun": 1.1,
+    "gun_arti": "9/16"
    },
    "30": {
-    "fz_bp": 9.4,
-    "isabet": 56,
-    "t_gun": 1.23,
-    "gun_arti": "3/5"
+    "fz_bp": 5.2,
+    "isabet": 57,
+    "t_gun": 1.97,
+    "gun_arti": "11/16"
    },
    "60": {
-    "fz_bp": 5.1,
-    "isabet": 56,
-    "t_gun": 0.4,
-    "gun_arti": "3/5"
+    "fz_bp": -0.5,
+    "isabet": 43,
+    "t_gun": 0.33,
+    "gun_arti": "6/16"
    },
    "yari": [
-    37.5,
-    81.3
+    44.6,
+    6.7
    ],
    "otopsi": {
-    "hic": 44,
-    "temiz": 44,
-    "gec": 11
+    "hic": 30,
+    "temiz": 27,
+    "geri_aldi": 27,
+    "gec": 16
    },
    "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
   "ani_alis|FNY": {
-   "n": 10,
-   "n_gun": 6,
+   "n": 13,
+   "n_gun": 8,
    "15": {
-    "fz_bp": -6.4,
-    "isabet": 50,
-    "t_gun": -0.57,
-    "gun_arti": "2/6"
+    "fz_bp": -3.7,
+    "isabet": 54,
+    "t_gun": -0.31,
+    "gun_arti": "4/8"
    },
    "30": {
-    "fz_bp": -3.2,
-    "isabet": 50,
-    "t_gun": 0.24,
-    "gun_arti": "3/6"
+    "fz_bp": -1.3,
+    "isabet": 54,
+    "t_gun": 0.59,
+    "gun_arti": "4/8"
    },
    "60": {
-    "fz_bp": -0.1,
-    "isabet": 50,
-    "t_gun": 0.55,
-    "gun_arti": "3/6"
+    "fz_bp": 7.7,
+    "isabet": 54,
+    "t_gun": 1.46,
+    "gun_arti": "5/8"
    },
    "yari": [
-    -20.2,
-    24.2
+    -12.8,
+    23.5
    ],
    "otopsi": {
-    "hic": 30,
-    "temiz": 30,
-    "gec": 20,
-    "geri_aldi": 20
+    "temiz": 38,
+    "hic": 31,
+    "gec": 15,
+    "geri_aldi": 15
    },
    "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
-   "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +60 dk."
+  },
+  "ani_alis|GDK": {
+   "n": 3,
+   "n_gun": 3,
+   "15": {
+    "fz_bp": 13.8,
+    "isabet": 67,
+    "t_gun": 0.47,
+    "gun_arti": "2/3"
+   },
+   "30": {
+    "fz_bp": 22.0,
+    "isabet": 67,
+    "t_gun": 0.58,
+    "gun_arti": "2/3"
+   },
+   "60": {
+    "fz_bp": 15.6,
+    "isabet": 67,
+    "t_gun": 0.41,
+    "gun_arti": "2/3"
+   },
+   "yari": [
+    -54.1,
+    132.5
+   ],
+   "otopsi": {
+    "temiz": 67,
+    "hic": 33
+   },
+   "en_iyi_ufuk": "30",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +30 dk."
   },
   "ani_alis|HSY": {
    "n": 6,
@@ -370,137 +456,138 @@
    "ders": "Geç çalışıyor: ilk 15 dk ters gidebilir, karar için 60 dk bekle."
   },
   "ani_alis|IYM": {
-   "n": 7,
-   "n_gun": 4,
+   "n": 8,
+   "n_gun": 5,
    "15": {
-    "fz_bp": 3.1,
-    "isabet": 43,
-    "t_gun": 0.94,
-    "gun_arti": "2/4"
+    "fz_bp": 3.2,
+    "isabet": 50,
+    "t_gun": 1.06,
+    "gun_arti": "3/5"
    },
    "30": {
-    "fz_bp": 2.6,
-    "isabet": 57,
-    "t_gun": 1.24,
-    "gun_arti": "3/4"
+    "fz_bp": 6.4,
+    "isabet": 62,
+    "t_gun": 1.82,
+    "gun_arti": "4/5"
    },
    "60": {
-    "fz_bp": 9.5,
-    "isabet": 57,
-    "t_gun": 1.76,
-    "gun_arti": "3/4"
+    "fz_bp": 7.6,
+    "isabet": 50,
+    "t_gun": 1.54,
+    "gun_arti": "3/5"
    },
    "yari": [
     39.2,
-    -5.4
+    7.4
    ],
    "otopsi": {
-    "gec": 29,
-    "temiz": 29,
-    "hic": 29,
-    "geri_aldi": 14
+    "gec": 25,
+    "temiz": 25,
+    "hic": 25,
+    "geri_aldi": 25
    },
-   "en_iyi_ufuk": "60",
+   "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Geç çalışıyor: ilk 15 dk ters gidebilir, karar için 60 dk bekle."
   },
   "ani_alis|MLB": {
-   "n": 10,
-   "n_gun": 4,
+   "n": 17,
+   "n_gun": 10,
    "15": {
-    "fz_bp": -1.2,
-    "isabet": 40,
-    "t_gun": -0.77,
-    "gun_arti": "2/4"
+    "fz_bp": 5.9,
+    "isabet": 53,
+    "t_gun": 0.75,
+    "gun_arti": "6/10"
    },
    "30": {
-    "fz_bp": -0.4,
-    "isabet": 40,
-    "t_gun": -0.51,
+    "fz_bp": 1.2,
+    "isabet": 47,
+    "t_gun": -0.15,
+    "gun_arti": "5/10"
+   },
+   "60": {
+    "fz_bp": 11.8,
+    "isabet": 71,
+    "t_gun": 0.66,
+    "gun_arti": "6/10"
+   },
+   "yari": [
+    -5.6,
+    4.1
+   ],
+   "otopsi": {
+    "temiz": 41,
+    "gec": 29,
+    "hic": 18,
+    "geri_aldi": 12
+   },
+   "en_iyi_ufuk": "15",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
+  },
+  "ani_alis|YAT": {
+   "n": 5,
+   "n_gun": 4,
+   "15": {
+    "fz_bp": 2.0,
+    "isabet": 60,
+    "t_gun": 0.67,
+    "gun_arti": "3/4"
+   },
+   "30": {
+    "fz_bp": 5.9,
+    "isabet": 60,
+    "t_gun": 0.11,
     "gun_arti": "2/4"
    },
    "60": {
-    "fz_bp": 9.6,
-    "isabet": 70,
-    "t_gun": 0.07,
-    "gun_arti": "2/4"
+    "fz_bp": 12.2,
+    "isabet": 80,
+    "t_gun": 0.51,
+    "gun_arti": "3/4"
    },
    "yari": [
-    3.4,
-    -8.5
+    1.2,
+    1.8
    ],
    "otopsi": {
     "gec": 40,
-    "temiz": 30,
-    "hic": 20,
-    "geri_aldi": 10
+    "temiz": 40,
+    "geri_aldi": 20
    },
-   "en_iyi_ufuk": "60",
-   "etiket": "belirsiz",
-   "ders": "Geç çalışıyor: ilk 15 dk ters gidebilir, karar için 60 dk bekle."
-  },
-  "ani_alis|YAT": {
-   "n": 4,
-   "n_gun": 3,
-   "15": {
-    "fz_bp": 2.1,
-    "isabet": 50,
-    "t_gun": 0.51,
-    "gun_arti": "2/3"
-   },
-   "30": {
-    "fz_bp": 13.3,
-    "isabet": 75,
-    "t_gun": 0.63,
-    "gun_arti": "2/3"
-   },
-   "60": {
-    "fz_bp": 25.5,
-    "isabet": 100,
-    "t_gun": 2.4,
-    "gun_arti": "3/3"
-   },
-   "yari": [
-    23.7,
-    2.9
-   ],
-   "otopsi": {
-    "gec": 50,
-    "temiz": 50
-   },
-   "en_iyi_ufuk": "60",
+   "en_iyi_ufuk": "15",
    "etiket": "belirsiz",
    "ders": "Geç çalışıyor: ilk 15 dk ters gidebilir, karar için 60 dk bekle."
   },
   "ani_alis|YKR": {
-   "n": 8,
-   "n_gun": 4,
+   "n": 17,
+   "n_gun": 11,
    "15": {
-    "fz_bp": -4.7,
-    "isabet": 38,
-    "t_gun": -1.59,
-    "gun_arti": "0/4"
+    "fz_bp": -4.0,
+    "isabet": 41,
+    "t_gun": -1.4,
+    "gun_arti": "2/11"
    },
    "30": {
-    "fz_bp": -14.5,
-    "isabet": 25,
-    "t_gun": -1.31,
-    "gun_arti": "2/4"
+    "fz_bp": -10.3,
+    "isabet": 35,
+    "t_gun": -0.82,
+    "gun_arti": "5/11"
    },
    "60": {
-    "fz_bp": -9.5,
-    "isabet": 25,
-    "t_gun": -0.21,
-    "gun_arti": "2/4"
+    "fz_bp": -2.0,
+    "isabet": 47,
+    "t_gun": 0.37,
+    "gun_arti": "7/11"
    },
    "yari": [
-    -10.2,
-    -16.6
+    -13.5,
+    -5.4
    ],
    "otopsi": {
-    "hic": 50,
-    "geri_aldi": 25,
-    "gec": 12,
+    "hic": 35,
+    "gec": 35,
+    "geri_aldi": 18,
     "temiz": 12
    },
    "en_iyi_ufuk": "60",
@@ -508,630 +595,901 @@
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
   "ani_satis|AKM": {
-   "n": 17,
-   "n_gun": 6,
+   "n": 27,
+   "n_gun": 11,
    "15": {
-    "fz_bp": 3.9,
-    "isabet": 53,
-    "t_gun": 0.39,
-    "gun_arti": "3/6"
+    "fz_bp": 3.1,
+    "isabet": 59,
+    "t_gun": 0.89,
+    "gun_arti": "6/11"
    },
    "30": {
-    "fz_bp": 0.1,
-    "isabet": 41,
-    "t_gun": -0.4,
-    "gun_arti": "2/6"
+    "fz_bp": 5.8,
+    "isabet": 56,
+    "t_gun": 1.2,
+    "gun_arti": "6/11"
    },
    "60": {
-    "fz_bp": 7.4,
-    "isabet": 47,
-    "t_gun": 0.63,
-    "gun_arti": "3/6"
+    "fz_bp": 8.6,
+    "isabet": 48,
+    "t_gun": 1.33,
+    "gun_arti": "6/11"
    },
    "yari": [
-    -3.1,
-    -3.6
+    -2.1,
+    20.9
    ],
    "otopsi": {
-    "geri_aldi": 35,
-    "gec": 29,
-    "hic": 18,
-    "temiz": 18
+    "geri_aldi": 37,
+    "temiz": 26,
+    "gec": 22,
+    "hic": 15
    },
    "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
    "ders": "Önce veriyor sonra geri alıyor: varsa kârı 15-30 dk içinde al, 60 dk taşıma."
   },
-  "ani_satis|IYM": {
-   "n": 8,
-   "n_gun": 4,
+  "ani_satis|GRM": {
+   "n": 6,
+   "n_gun": 5,
    "15": {
-    "fz_bp": -4.5,
-    "isabet": 38,
-    "t_gun": -0.14,
-    "gun_arti": "1/4"
+    "fz_bp": -7.2,
+    "isabet": 33,
+    "t_gun": -0.23,
+    "gun_arti": "1/5"
    },
    "30": {
-    "fz_bp": 7.7,
-    "isabet": 62,
-    "t_gun": 0.89,
-    "gun_arti": "2/4"
+    "fz_bp": 4.4,
+    "isabet": 67,
+    "t_gun": 0.59,
+    "gun_arti": "3/5"
    },
    "60": {
-    "fz_bp": 13.8,
-    "isabet": 50,
-    "t_gun": 1.42,
-    "gun_arti": "2/4"
+    "fz_bp": -17.6,
+    "isabet": 33,
+    "t_gun": -0.87,
+    "gun_arti": "1/5"
    },
    "yari": [
-    47.2,
-    -14.8
+    -5.2,
+    22.2
    ],
    "otopsi": {
-    "hic": 38,
-    "temiz": 25,
-    "gec": 25,
-    "geri_aldi": 12
+    "temiz": 33,
+    "hic": 33,
+    "geri_aldi": 33
+   },
+   "en_iyi_ufuk": "30",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +30 dk."
+  },
+  "ani_satis|HSY": {
+   "n": 9,
+   "n_gun": 5,
+   "15": {
+    "fz_bp": -6.7,
+    "isabet": 22,
+    "t_gun": -1.26,
+    "gun_arti": "2/5"
+   },
+   "30": {
+    "fz_bp": -2.3,
+    "isabet": 33,
+    "t_gun": -0.46,
+    "gun_arti": "3/5"
+   },
+   "60": {
+    "fz_bp": 6.2,
+    "isabet": 56,
+    "t_gun": -0.01,
+    "gun_arti": "3/5"
+   },
+   "yari": [
+    17.9,
+    -23.9
+   ],
+   "otopsi": {
+    "hic": 44,
+    "gec": 33,
+    "temiz": 22
    },
    "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
-  "ani_satis|MLB": {
-   "n": 14,
-   "n_gun": 3,
+  "ani_satis|IYM": {
+   "n": 9,
+   "n_gun": 5,
    "15": {
-    "fz_bp": -2.1,
-    "isabet": 50,
-    "t_gun": -0.56,
-    "gun_arti": "1/3"
+    "fz_bp": 2.6,
+    "isabet": 44,
+    "t_gun": 0.92,
+    "gun_arti": "2/5"
    },
    "30": {
-    "fz_bp": -5.8,
-    "isabet": 43,
-    "t_gun": -0.16,
-    "gun_arti": "1/3"
+    "fz_bp": 13.5,
+    "isabet": 67,
+    "t_gun": 1.5,
+    "gun_arti": "3/5"
    },
    "60": {
-    "fz_bp": -11.2,
-    "isabet": 21,
-    "t_gun": -1.31,
-    "gun_arti": "1/3"
+    "fz_bp": 19.0,
+    "isabet": 56,
+    "t_gun": 2.09,
+    "gun_arti": "3/5"
    },
    "yari": [
-    -25.8,
-    9.6
+    47.2,
+    17.7
    ],
    "otopsi": {
-    "geri_aldi": 57,
-    "hic": 21,
-    "gec": 14,
-    "temiz": 7
+    "temiz": 33,
+    "hic": 33,
+    "gec": 22,
+    "geri_aldi": 11
+   },
+   "en_iyi_ufuk": "60",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +60 dk."
+  },
+  "ani_satis|MLB": {
+   "n": 17,
+   "n_gun": 5,
+   "15": {
+    "fz_bp": -1.0,
+    "isabet": 47,
+    "t_gun": 0.28,
+    "gun_arti": "2/5"
+   },
+   "30": {
+    "fz_bp": -1.9,
+    "isabet": 47,
+    "t_gun": 0.36,
+    "gun_arti": "2/5"
+   },
+   "60": {
+    "fz_bp": -1.8,
+    "isabet": 35,
+    "t_gun": -0.01,
+    "gun_arti": "3/5"
+   },
+   "yari": [
+    -2.0,
+    6.9
+   ],
+   "otopsi": {
+    "geri_aldi": 47,
+    "gec": 24,
+    "hic": 18,
+    "temiz": 12
    },
    "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Önce veriyor sonra geri alıyor: varsa kârı 15-30 dk içinde al, 60 dk taşıma."
   },
   "ani_satis|TBY": {
-   "n": 10,
-   "n_gun": 7,
+   "n": 38,
+   "n_gun": 18,
    "15": {
-    "fz_bp": -16.0,
-    "isabet": 20,
-    "t_gun": -1.8,
-    "gun_arti": "1/7"
+    "fz_bp": -6.0,
+    "isabet": 37,
+    "t_gun": -1.97,
+    "gun_arti": "7/18"
    },
    "30": {
-    "fz_bp": -22.6,
-    "isabet": 20,
-    "t_gun": -2.13,
-    "gun_arti": "1/7"
+    "fz_bp": -10.8,
+    "isabet": 32,
+    "t_gun": -3.04,
+    "gun_arti": "2/18"
    },
    "60": {
-    "fz_bp": -25.5,
-    "isabet": 20,
-    "t_gun": -4.17,
-    "gun_arti": "1/7"
+    "fz_bp": -9.8,
+    "isabet": 45,
+    "t_gun": -2.83,
+    "gun_arti": "6/18"
    },
    "yari": [
-    -40.5,
-    -13.5
+    -21.4,
+    -12.4
    ],
    "otopsi": {
-    "hic": 80,
-    "temiz": 20
+    "hic": 39,
+    "gec": 24,
+    "temiz": 21,
+    "geri_aldi": 16
    },
    "en_iyi_ufuk": "15",
    "etiket": "ters",
    "ders": "Fiyat çoğunlukla alarmın tersine gitti: yön sinyali değil, kalabalığın son hamlesi gibi oku."
   },
-  "ayrisma|": {
-   "n": 92,
-   "n_gun": 18,
+  "ani_satis|UNS": {
+   "n": 3,
+   "n_gun": 3,
    "15": {
-    "fz_bp": 4.4,
-    "isabet": 59,
-    "t_gun": 0.05,
-    "gun_arti": "12/18"
+    "fz_bp": 1.4,
+    "isabet": 67,
+    "t_gun": 0.04,
+    "gun_arti": "2/3"
    },
    "30": {
-    "fz_bp": 1.7,
-    "isabet": 54,
-    "t_gun": -0.62,
-    "gun_arti": "9/18"
+    "fz_bp": -13.9,
+    "isabet": 33,
+    "t_gun": -0.37,
+    "gun_arti": "1/3"
    },
    "60": {
-    "fz_bp": -1.6,
-    "isabet": 50,
-    "t_gun": -1.48,
-    "gun_arti": "8/18"
+    "fz_bp": -33.9,
+    "isabet": 33,
+    "t_gun": -1.65,
+    "gun_arti": "1/3"
    },
    "yari": [
-    9.4,
-    -7.9
+    -177.5,
+    20.0
    ],
    "otopsi": {
-    "temiz": 41,
-    "hic": 31,
+    "hic": 33,
+    "temiz": 33,
+    "geri_aldi": 33
+   },
+   "en_iyi_ufuk": "15",
+   "etiket": "belirsiz",
+   "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
+  },
+  "ani_satis|YAT": {
+   "n": 5,
+   "n_gun": 3,
+   "15": {
+    "fz_bp": 11.7,
+    "isabet": 100,
+    "t_gun": 4.44,
+    "gun_arti": "3/3"
+   },
+   "30": {
+    "fz_bp": 11.5,
+    "isabet": 80,
+    "t_gun": 1.95,
+    "gun_arti": "2/3"
+   },
+   "60": {
+    "fz_bp": 30.4,
+    "isabet": 60,
+    "t_gun": 2.86,
+    "gun_arti": "3/3"
+   },
+   "yari": [
+    22.5,
+    8.7
+   ],
+   "otopsi": {
+    "temiz": 60,
+    "geri_aldi": 40
+   },
+   "en_iyi_ufuk": "15",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
+  },
+  "ayrisma|": {
+   "n": 154,
+   "n_gun": 35,
+   "15": {
+    "fz_bp": 5.6,
+    "isabet": 65,
+    "t_gun": 0.65,
+    "gun_arti": "25/35"
+   },
+   "30": {
+    "fz_bp": 4.2,
+    "isabet": 58,
+    "t_gun": 0.22,
+    "gun_arti": "22/35"
+   },
+   "60": {
+    "fz_bp": 2.8,
+    "isabet": 55,
+    "t_gun": 0.14,
+    "gun_arti": "19/35"
+   },
+   "yari": [
+    5.4,
+    1.0
+   ],
+   "otopsi": {
+    "temiz": 43,
+    "hic": 25,
     "geri_aldi": 19,
-    "gec": 10
+    "gec": 12
    },
    "en_iyi_ufuk": "15",
    "etiket": "belirsiz",
    "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
   },
   "faz_degisimi|": {
-   "n": 38,
-   "n_gun": 16,
+   "n": 55,
+   "n_gun": 26,
    "15": {
-    "fz_bp": -1.6,
+    "fz_bp": -3.7,
     "isabet": 45,
-    "t_gun": -0.15,
-    "gun_arti": "7/16"
+    "t_gun": -0.86,
+    "gun_arti": "11/26"
    },
    "30": {
-    "fz_bp": 1.8,
-    "isabet": 50,
-    "t_gun": 0.42,
-    "gun_arti": "10/16"
+    "fz_bp": -0.8,
+    "isabet": 45,
+    "t_gun": -0.23,
+    "gun_arti": "13/26"
    },
    "60": {
-    "fz_bp": -4.9,
-    "isabet": 38,
-    "t_gun": -0.22,
-    "gun_arti": "6/16"
+    "fz_bp": -3.2,
+    "isabet": 43,
+    "t_gun": -0.33,
+    "gun_arti": "11/26"
    },
    "yari": [
-    9.5,
-    -14.2
+    0.8,
+    -12.2
    ],
    "otopsi": {
-    "hic": 38,
-    "geri_aldi": 24,
-    "temiz": 19,
-    "gec": 19
+    "hic": 39,
+    "temiz": 22,
+    "gec": 20,
+    "geri_aldi": 19
    },
    "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
   "satis_alisa|AKM": {
-   "n": 23,
-   "n_gun": 8,
+   "n": 39,
+   "n_gun": 16,
    "15": {
-    "fz_bp": -4.0,
-    "isabet": 57,
-    "t_gun": 0.45,
-    "gun_arti": "5/8"
+    "fz_bp": -2.3,
+    "isabet": 56,
+    "t_gun": 0.89,
+    "gun_arti": "10/16"
    },
    "30": {
-    "fz_bp": -3.3,
-    "isabet": 61,
-    "t_gun": 0.0,
-    "gun_arti": "4/8"
+    "fz_bp": 0.6,
+    "isabet": 59,
+    "t_gun": 0.8,
+    "gun_arti": "9/16"
    },
    "60": {
-    "fz_bp": -1.0,
-    "isabet": 48,
-    "t_gun": 0.26,
-    "gun_arti": "4/8"
+    "fz_bp": 0.4,
+    "isabet": 49,
+    "t_gun": 0.45,
+    "gun_arti": "7/16"
    },
    "yari": [
-    -12.3,
-    6.8
+    -2.8,
+    8.7
    ],
    "otopsi": {
-    "temiz": 39,
-    "hic": 35,
-    "geri_aldi": 17,
-    "gec": 9
+    "temiz": 38,
+    "hic": 31,
+    "geri_aldi": 21,
+    "gec": 10
    },
    "en_iyi_ufuk": "15",
    "etiket": "belirsiz",
    "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
   },
-  "satis_alisa|IYM": {
-   "n": 26,
-   "n_gun": 9,
+  "satis_alisa|DZY": {
+   "n": 4,
+   "n_gun": 3,
    "15": {
-    "fz_bp": 0.4,
-    "isabet": 54,
-    "t_gun": -0.28,
-    "gun_arti": "5/9"
+    "fz_bp": 24.7,
+    "isabet": 100,
+    "t_gun": 2.12,
+    "gun_arti": "3/3"
    },
    "30": {
-    "fz_bp": 0.7,
-    "isabet": 58,
-    "t_gun": 0.06,
-    "gun_arti": "5/9"
+    "fz_bp": 10.4,
+    "isabet": 75,
+    "t_gun": 1.14,
+    "gun_arti": "3/3"
    },
    "60": {
-    "fz_bp": -3.8,
-    "isabet": 42,
-    "t_gun": -0.96,
-    "gun_arti": "3/9"
+    "fz_bp": 21.3,
+    "isabet": 75,
+    "t_gun": 1.46,
+    "gun_arti": "2/3"
    },
    "yari": [
-    4.6,
-    -3.8
+    1.0,
+    19.8
    ],
    "otopsi": {
-    "temiz": 35,
-    "hic": 31,
-    "geri_aldi": 27,
-    "gec": 8
+    "temiz": 67,
+    "geri_aldi": 33
+   },
+   "en_iyi_ufuk": "15",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
+  },
+  "satis_alisa|FNY": {
+   "n": 3,
+   "n_gun": 3,
+   "15": {
+    "fz_bp": -10.8,
+    "isabet": 67,
+    "t_gun": -0.44,
+    "gun_arti": "2/3"
+   },
+   "30": {
+    "fz_bp": 5.9,
+    "isabet": 67,
+    "t_gun": 0.18,
+    "gun_arti": "2/3"
+   },
+   "60": {
+    "fz_bp": 1.0,
+    "isabet": 67,
+    "t_gun": 0.03,
+    "gun_arti": "2/3"
+   },
+   "yari": [
+    -109.0,
+    38.8
+   ],
+   "otopsi": {
+    "temiz": 67,
+    "hic": 33
+   },
+   "en_iyi_ufuk": "30",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +30 dk."
+  },
+  "satis_alisa|IYM": {
+   "n": 45,
+   "n_gun": 18,
+   "15": {
+    "fz_bp": 1.6,
+    "isabet": 53,
+    "t_gun": 0.34,
+    "gun_arti": "10/18"
+   },
+   "30": {
+    "fz_bp": 1.6,
+    "isabet": 53,
+    "t_gun": 0.43,
+    "gun_arti": "8/18"
+   },
+   "60": {
+    "fz_bp": 1.1,
+    "isabet": 53,
+    "t_gun": 0.01,
+    "gun_arti": "7/18"
+   },
+   "yari": [
+    -0.1,
+    2.9
+   ],
+   "otopsi": {
+    "temiz": 33,
+    "hic": 27,
+    "geri_aldi": 20,
+    "gec": 20
    },
    "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +30 dk."
   },
   "satis_alisa|MLB": {
-   "n": 126,
-   "n_gun": 19,
+   "n": 203,
+   "n_gun": 33,
    "15": {
-    "fz_bp": 3.0,
-    "isabet": 52,
-    "t_gun": -0.02,
-    "gun_arti": "11/19"
+    "fz_bp": 2.6,
+    "isabet": 50,
+    "t_gun": 0.15,
+    "gun_arti": "20/33"
    },
    "30": {
-    "fz_bp": 4.7,
-    "isabet": 52,
-    "t_gun": -0.53,
-    "gun_arti": "9/19"
+    "fz_bp": 3.0,
+    "isabet": 49,
+    "t_gun": -0.65,
+    "gun_arti": "16/33"
    },
    "60": {
-    "fz_bp": 11.1,
-    "isabet": 60,
-    "t_gun": 1.16,
-    "gun_arti": "13/19"
+    "fz_bp": 9.1,
+    "isabet": 58,
+    "t_gun": 1.37,
+    "gun_arti": "20/33"
    },
    "yari": [
-    7.2,
-    -5.2
+    0.2,
+    -0.3
    ],
    "otopsi": {
-    "temiz": 35,
+    "temiz": 33,
     "hic": 27,
-    "gec": 24,
-    "geri_aldi": 14
+    "gec": 25,
+    "geri_aldi": 16
    },
    "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
    "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +60 dk."
   },
   "satis_alisa|TBY": {
-   "n": 14,
-   "n_gun": 3,
+   "n": 17,
+   "n_gun": 5,
    "15": {
-    "fz_bp": 12.0,
+    "fz_bp": 9.7,
     "isabet": 69,
-    "t_gun": 4.49,
-    "gun_arti": "3/3"
+    "t_gun": 2.19,
+    "gun_arti": "4/5"
    },
    "30": {
-    "fz_bp": 16.0,
-    "isabet": 64,
-    "t_gun": 1.1,
-    "gun_arti": "2/3"
+    "fz_bp": 12.0,
+    "isabet": 59,
+    "t_gun": 0.53,
+    "gun_arti": "2/5"
    },
    "60": {
-    "fz_bp": 14.2,
-    "isabet": 64,
-    "t_gun": 0.91,
-    "gun_arti": "2/3"
+    "fz_bp": 10.4,
+    "isabet": 59,
+    "t_gun": 0.38,
+    "gun_arti": "2/5"
    },
    "yari": [
-    -8.8,
-    29.5
+    4.0,
+    8.8
    ],
    "otopsi": {
-    "temiz": 46,
-    "geri_aldi": 23,
-    "gec": 15,
-    "hic": 15
+    "temiz": 44,
+    "geri_aldi": 25,
+    "hic": 19,
+    "gec": 12
+   },
+   "en_iyi_ufuk": "15",
+   "etiket": "belirsiz",
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
+  },
+  "satis_alisa|YAT": {
+   "n": 5,
+   "n_gun": 5,
+   "15": {
+    "fz_bp": 2.9,
+    "isabet": 60,
+    "t_gun": 0.19,
+    "gun_arti": "3/5"
+   },
+   "30": {
+    "fz_bp": -0.2,
+    "isabet": 40,
+    "t_gun": -0.02,
+    "gun_arti": "2/5"
+   },
+   "60": {
+    "fz_bp": -12.1,
+    "isabet": 40,
+    "t_gun": -0.65,
+    "gun_arti": "2/5"
+   },
+   "yari": [
+    3.4,
+    -2.6
+   ],
+   "otopsi": {
+    "temiz": 40,
+    "hic": 40,
+    "geri_aldi": 20
    },
    "en_iyi_ufuk": "15",
    "etiket": "belirsiz",
    "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
   },
   "satis_alisa|YKR": {
-   "n": 26,
-   "n_gun": 8,
+   "n": 35,
+   "n_gun": 11,
    "15": {
-    "fz_bp": 12.5,
-    "isabet": 81,
-    "t_gun": 4.24,
-    "gun_arti": "7/8"
+    "fz_bp": 8.9,
+    "isabet": 69,
+    "t_gun": 2.69,
+    "gun_arti": "8/11"
    },
    "30": {
-    "fz_bp": 5.5,
-    "isabet": 58,
-    "t_gun": 1.39,
-    "gun_arti": "6/8"
+    "fz_bp": 2.9,
+    "isabet": 49,
+    "t_gun": 1.05,
+    "gun_arti": "7/11"
    },
    "60": {
-    "fz_bp": -7.2,
-    "isabet": 38,
-    "t_gun": 0.7,
-    "gun_arti": "5/8"
+    "fz_bp": -7.6,
+    "isabet": 40,
+    "t_gun": 0.37,
+    "gun_arti": "7/11"
    },
    "yari": [
-    2.1,
-    19.8
+    -0.9,
+    12.6
    ],
    "otopsi": {
-    "geri_aldi": 50,
-    "temiz": 23,
-    "gec": 15,
-    "hic": 12
+    "geri_aldi": 40,
+    "gec": 20,
+    "hic": 20,
+    "temiz": 20
    },
    "en_iyi_ufuk": "15",
    "etiket": "belirsiz",
    "ders": "Önce veriyor sonra geri alıyor: varsa kârı 15-30 dk içinde al, 60 dk taşıma."
   },
-  "ta_akd|K1": {
-   "n": 43,
-   "n_gun": 9,
+  "satis_alisa|ZRY": {
+   "n": 3,
+   "n_gun": 3,
    "15": {
-    "fz_bp": -2.3,
-    "isabet": 53,
-    "t_gun": -0.92,
-    "gun_arti": "3/9"
+    "fz_bp": -0.5,
+    "isabet": 67,
+    "t_gun": -0.08,
+    "gun_arti": "2/3"
    },
    "30": {
-    "fz_bp": 4.6,
-    "isabet": 53,
-    "t_gun": 1.11,
-    "gun_arti": "6/9"
+    "fz_bp": -4.6,
+    "isabet": 33,
+    "t_gun": -0.89,
+    "gun_arti": "1/3"
    },
    "60": {
-    "fz_bp": 4.9,
-    "isabet": 53,
-    "t_gun": 0.71,
-    "gun_arti": "6/9"
+    "fz_bp": 23.5,
+    "isabet": 67,
+    "t_gun": 1.16,
+    "gun_arti": "2/3"
    },
    "yari": [
-    1.1,
-    12.5
+    -0.3,
+    -6.8
    ],
    "otopsi": {
-    "temiz": 33,
-    "hic": 28,
-    "gec": 21,
-    "geri_aldi": 19
+    "geri_aldi": 33,
+    "gec": 33,
+    "temiz": 33
+   },
+   "en_iyi_ufuk": "60",
+   "etiket": "belirsiz",
+   "ders": "Önce veriyor sonra geri alıyor: varsa kârı 15-30 dk içinde al, 60 dk taşıma."
+  },
+  "ta_akd|K1": {
+   "n": 113,
+   "n_gun": 25,
+   "15": {
+    "fz_bp": -0.0,
+    "isabet": 55,
+    "t_gun": -0.73,
+    "gun_arti": "11/25"
+   },
+   "30": {
+    "fz_bp": 5.1,
+    "isabet": 54,
+    "t_gun": 1.26,
+    "gun_arti": "15/25"
+   },
+   "60": {
+    "fz_bp": 0.7,
+    "isabet": 50,
+    "t_gun": -0.3,
+    "gun_arti": "12/25"
+   },
+   "yari": [
+    3.3,
+    14.0
+   ],
+   "otopsi": {
+    "temiz": 31,
+    "hic": 26,
+    "geri_aldi": 24,
+    "gec": 19
    },
    "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +30 dk."
   },
   "ta_akd|K2": {
-   "n": 47,
-   "n_gun": 9,
+   "n": 165,
+   "n_gun": 26,
    "15": {
-    "fz_bp": 4.6,
-    "isabet": 64,
-    "t_gun": 0.12,
-    "gun_arti": "5/9"
+    "fz_bp": 0.6,
+    "isabet": 55,
+    "t_gun": -0.55,
+    "gun_arti": "12/26"
    },
    "30": {
-    "fz_bp": 4.5,
-    "isabet": 57,
-    "t_gun": 0.25,
-    "gun_arti": "6/9"
+    "fz_bp": 2.8,
+    "isabet": 53,
+    "t_gun": 0.66,
+    "gun_arti": "16/26"
    },
    "60": {
-    "fz_bp": -1.6,
-    "isabet": 55,
-    "t_gun": -0.79,
-    "gun_arti": "4/9"
+    "fz_bp": 3.4,
+    "isabet": 58,
+    "t_gun": 0.61,
+    "gun_arti": "16/26"
    },
    "yari": [
-    0.7,
-    3.2
+    2.3,
+    3.0
    ],
    "otopsi": {
-    "temiz": 43,
+    "temiz": 39,
     "hic": 30,
-    "geri_aldi": 15,
-    "gec": 13
+    "gec": 19,
+    "geri_aldi": 12
    },
    "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +30 dk."
   },
   "ta_akd|K3": {
-   "n": 51,
-   "n_gun": 9,
+   "n": 150,
+   "n_gun": 26,
    "15": {
-    "fz_bp": -3.1,
-    "isabet": 53,
-    "t_gun": -0.69,
-    "gun_arti": "3/9"
+    "fz_bp": -3.7,
+    "isabet": 47,
+    "t_gun": -1.51,
+    "gun_arti": "9/26"
    },
    "30": {
-    "fz_bp": 1.1,
-    "isabet": 53,
-    "t_gun": 0.05,
-    "gun_arti": "4/9"
+    "fz_bp": -2.6,
+    "isabet": 45,
+    "t_gun": -0.93,
+    "gun_arti": "10/26"
    },
    "60": {
-    "fz_bp": -6.9,
-    "isabet": 45,
-    "t_gun": -1.02,
-    "gun_arti": "4/9"
+    "fz_bp": -5.9,
+    "isabet": 44,
+    "t_gun": -1.45,
+    "gun_arti": "9/26"
    },
    "yari": [
-    1.6,
-    -5.3
+    -3.5,
+    -6.2
    ],
    "otopsi": {
-    "temiz": 33,
-    "hic": 31,
-    "geri_aldi": 24,
-    "gec": 12
+    "hic": 36,
+    "temiz": 29,
+    "geri_aldi": 20,
+    "gec": 15
    },
    "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
-   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +30 dk."
+   "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
   "ta_akd|K4": {
-   "n": 33,
-   "n_gun": 9,
+   "n": 93,
+   "n_gun": 25,
    "15": {
-    "fz_bp": 5.2,
-    "isabet": 62,
-    "t_gun": 1.07,
-    "gun_arti": "5/9"
+    "fz_bp": 4.3,
+    "isabet": 63,
+    "t_gun": 1.31,
+    "gun_arti": "14/25"
    },
    "30": {
-    "fz_bp": 0.8,
-    "isabet": 48,
-    "t_gun": -0.04,
-    "gun_arti": "4/9"
+    "fz_bp": 4.6,
+    "isabet": 56,
+    "t_gun": 1.6,
+    "gun_arti": "16/25"
    },
    "60": {
-    "fz_bp": 2.4,
-    "isabet": 55,
-    "t_gun": 0.99,
-    "gun_arti": "5/9"
+    "fz_bp": 5.7,
+    "isabet": 57,
+    "t_gun": 2.76,
+    "gun_arti": "19/25"
    },
    "yari": [
-    -6.4,
-    3.5
+    2.3,
+    10.7
    ],
    "otopsi": {
-    "temiz": 31,
-    "geri_aldi": 25,
-    "hic": 22,
-    "gec": 22
+    "temiz": 38,
+    "geri_aldi": 23,
+    "hic": 21,
+    "gec": 18
    },
-   "en_iyi_ufuk": "15",
+   "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
-   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +15 dk."
+   "ders": "Çalıştığında temiz çalışıyor; en iyi ufuk +60 dk."
   },
   "ta_akd|K5": {
-   "n": 8,
-   "n_gun": 5,
+   "n": 25,
+   "n_gun": 14,
    "15": {
-    "fz_bp": 0.6,
-    "isabet": 57,
-    "t_gun": 0.32,
-    "gun_arti": "3/5"
+    "fz_bp": 4.4,
+    "isabet": 58,
+    "t_gun": 0.49,
+    "gun_arti": "8/14"
    },
    "30": {
-    "fz_bp": 2.7,
-    "isabet": 62,
-    "t_gun": 0.07,
-    "gun_arti": "3/5"
+    "fz_bp": 1.8,
+    "isabet": 52,
+    "t_gun": -0.04,
+    "gun_arti": "8/14"
    },
    "60": {
-    "fz_bp": -11.7,
-    "isabet": 50,
-    "t_gun": -0.47,
-    "gun_arti": "2/5"
+    "fz_bp": -7.1,
+    "isabet": 44,
+    "t_gun": -1.49,
+    "gun_arti": "4/14"
    },
    "yari": [
-    -2.7,
-    3.0
+    -1.7,
+    -2.4
    ],
    "otopsi": {
-    "geri_aldi": 43,
-    "gec": 29,
-    "hic": 14,
-    "temiz": 14
+    "geri_aldi": 33,
+    "hic": 25,
+    "temiz": 25,
+    "gec": 17
    },
    "en_iyi_ufuk": "15",
    "etiket": "belirsiz",
    "ders": "Önce veriyor sonra geri alıyor: varsa kârı 15-30 dk içinde al, 60 dk taşıma."
   },
   "ta_akd|K7": {
-   "n": 163,
-   "n_gun": 9,
+   "n": 501,
+   "n_gun": 26,
    "15": {
-    "fz_bp": -1.5,
-    "isabet": 53,
-    "t_gun": -0.87,
-    "gun_arti": "5/9"
+    "fz_bp": -1.1,
+    "isabet": 50,
+    "t_gun": -1.05,
+    "gun_arti": "14/26"
    },
    "30": {
-    "fz_bp": -2.6,
-    "isabet": 53,
-    "t_gun": -1.02,
-    "gun_arti": "4/9"
+    "fz_bp": -0.9,
+    "isabet": 50,
+    "t_gun": -0.7,
+    "gun_arti": "15/26"
    },
    "60": {
-    "fz_bp": -2.8,
-    "isabet": 46,
-    "t_gun": -0.63,
-    "gun_arti": "4/9"
+    "fz_bp": -1.7,
+    "isabet": 48,
+    "t_gun": -0.74,
+    "gun_arti": "14/26"
    },
    "yari": [
-    -4.0,
-    -4.2
+    -4.4,
+    2.2
    ],
    "otopsi": {
-    "hic": 32,
-    "temiz": 30,
-    "geri_aldi": 22,
-    "gec": 16
+    "hic": 33,
+    "temiz": 31,
+    "geri_aldi": 19,
+    "gec": 17
    },
-   "en_iyi_ufuk": "60",
+   "en_iyi_ufuk": "30",
    "etiket": "belirsiz",
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   },
   "ta_akd|K8": {
-   "n": 59,
-   "n_gun": 9,
+   "n": 172,
+   "n_gun": 26,
    "15": {
-    "fz_bp": -1.8,
-    "isabet": 46,
-    "t_gun": -0.33,
-    "gun_arti": "4/9"
+    "fz_bp": -2.7,
+    "isabet": 44,
+    "t_gun": -1.26,
+    "gun_arti": "10/26"
    },
    "30": {
-    "fz_bp": -4.7,
-    "isabet": 49,
-    "t_gun": -0.6,
-    "gun_arti": "2/9"
+    "fz_bp": -5.0,
+    "isabet": 48,
+    "t_gun": -1.47,
+    "gun_arti": "6/26"
    },
    "60": {
-    "fz_bp": -11.9,
-    "isabet": 39,
-    "t_gun": -0.72,
-    "gun_arti": "2/9"
+    "fz_bp": -6.9,
+    "isabet": 46,
+    "t_gun": -0.97,
+    "gun_arti": "9/26"
    },
    "yari": [
-    -4.4,
-    -2.8
+    -4.3,
+    -6.1
    ],
    "otopsi": {
-    "hic": 39,
-    "temiz": 29,
-    "geri_aldi": 22,
-    "gec": 10
+    "hic": 37,
+    "temiz": 28,
+    "gec": 18,
+    "geri_aldi": 17
    },
-   "en_iyi_ufuk": "15",
+   "en_iyi_ufuk": "60",
    "etiket": "belirsiz",
    "ders": "Çoğu hiç çalışmadı: tek başına işlem nedeni değil, başka teyit ara."
   }
@@ -1145,88 +1503,40 @@
      "kurum",
      "saat",
      "es",
-     "ilk",
      "yon"
     ],
-    "K": 20,
+    "K": 80,
     "tavan": 5,
     "ufuk": "15"
    },
    "sonuc": {
-    "n_gun": 15,
-    "t": 0.93,
-    "oran": 0.53,
+    "n_gun": 32,
+    "t": 1.79,
+    "oran": 0.59,
     "yari": [
-     6.5,
-     0.3
+     6.0,
+     2.0
     ],
     "not": {
      "A": {
-      "n": 216,
-      "fz_bp": 2.2,
+      "n": 490,
+      "fz_bp": 2.5,
+      "isabet": 56
+     },
+     "B": {
+      "n": 514,
+      "fz_bp": -2.6,
+      "isabet": 46
+     },
+     "C": {
+      "n": 544,
+      "fz_bp": 1.3,
       "isabet": 53
      },
-     "B": {
-      "n": 208,
+     "D": {
+      "n": 615,
       "fz_bp": -0.9,
-      "isabet": 52
-     },
-     "C": {
-      "n": 234,
-      "fz_bp": 0.3,
-      "isabet": 54
-     },
-     "D": {
-      "n": 223,
-      "fz_bp": -2.1,
-      "isabet": 50
-     }
-    }
-   },
-   "tur": "ufuk"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "es",
-     "ilk",
-     "yon"
-    ],
-    "K": 20,
-    "tavan": 15,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 15,
-    "t": 0.9,
-    "oran": 0.53,
-    "yari": [
-     7.8,
-     -0.3
-    ],
-    "not": {
-     "A": {
-      "n": 204,
-      "fz_bp": 3.0,
-      "isabet": 55
-     },
-     "B": {
-      "n": 220,
-      "fz_bp": -1.5,
-      "isabet": 50
-     },
-     "C": {
-      "n": 235,
-      "fz_bp": 0.3,
-      "isabet": 54
-     },
-     "D": {
-      "n": 222,
-      "fz_bp": -2.1,
-      "isabet": 50
+      "isabet": 51
      }
     }
    },
@@ -1239,92 +1549,227 @@
      "kurum",
      "saat",
      "es",
-     "ilk",
      "yon"
     ],
-    "K": 20,
-    "tavan": 25,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 15,
-    "t": 0.9,
-    "oran": 0.53,
-    "yari": [
-     7.8,
-     -0.3
-    ],
-    "not": {
-     "A": {
-      "n": 204,
-      "fz_bp": 3.0,
-      "isabet": 55
-     },
-     "B": {
-      "n": 220,
-      "fz_bp": -1.5,
-      "isabet": 50
-     },
-     "C": {
-      "n": 235,
-      "fz_bp": 0.3,
-      "isabet": 54
-     },
-     "D": {
-      "n": 222,
-      "fz_bp": -2.1,
-      "isabet": 50
-     }
-    }
-   },
-   "tur": "tavan"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "es",
-     "ilk",
-     "yon"
-    ],
-    "K": 20,
+    "K": 80,
     "tavan": 10,
     "ufuk": "15"
    },
    "sonuc": {
-    "n_gun": 15,
-    "t": 0.9,
-    "oran": 0.53,
+    "n_gun": 32,
+    "t": 1.79,
+    "oran": 0.59,
     "yari": [
-     7.8,
-     -0.3
+     6.0,
+     2.0
     ],
     "not": {
      "A": {
-      "n": 204,
-      "fz_bp": 3.0,
-      "isabet": 55
+      "n": 490,
+      "fz_bp": 2.5,
+      "isabet": 56
      },
      "B": {
-      "n": 220,
-      "fz_bp": -1.5,
-      "isabet": 50
+      "n": 514,
+      "fz_bp": -2.6,
+      "isabet": 46
      },
      "C": {
-      "n": 235,
-      "fz_bp": 0.3,
-      "isabet": 54
+      "n": 544,
+      "fz_bp": 1.3,
+      "isabet": 53
      },
      "D": {
-      "n": 222,
-      "fz_bp": -2.1,
-      "isabet": 50
+      "n": 615,
+      "fz_bp": -0.9,
+      "isabet": 51
      }
     }
    },
    "tur": "tavan"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "kurum",
+     "saat",
+     "es",
+     "yon"
+    ],
+    "K": 80,
+    "tavan": 15,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 32,
+    "t": 1.79,
+    "oran": 0.59,
+    "yari": [
+     6.0,
+     2.0
+    ],
+    "not": {
+     "A": {
+      "n": 490,
+      "fz_bp": 2.5,
+      "isabet": 56
+     },
+     "B": {
+      "n": 514,
+      "fz_bp": -2.6,
+      "isabet": 46
+     },
+     "C": {
+      "n": 544,
+      "fz_bp": 1.3,
+      "isabet": 53
+     },
+     "D": {
+      "n": 615,
+      "fz_bp": -0.9,
+      "isabet": 51
+     }
+    }
+   },
+   "tur": "tavan"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "kurum",
+     "saat",
+     "es",
+     "yon"
+    ],
+    "K": 80,
+    "tavan": 25,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 30,
+    "t": 1.43,
+    "oran": 0.57,
+    "yari": [
+     5.0,
+     1.5
+    ],
+    "not": {
+     "A": {
+      "n": 471,
+      "fz_bp": 2.1,
+      "isabet": 55
+     },
+     "B": {
+      "n": 481,
+      "fz_bp": -2.6,
+      "isabet": 46
+     },
+     "C": {
+      "n": 500,
+      "fz_bp": 1.0,
+      "isabet": 52
+     },
+     "D": {
+      "n": 577,
+      "fz_bp": -0.4,
+      "isabet": 52
+     }
+    }
+   },
+   "tur": "tavan"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "kurum",
+     "saat",
+     "es",
+     "yon"
+    ],
+    "K": 160,
+    "tavan": 5,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 30,
+    "t": 1.42,
+    "oran": 0.53,
+    "yari": [
+     5.3,
+     1.3
+    ],
+    "not": {
+     "A": {
+      "n": 482,
+      "fz_bp": 1.8,
+      "isabet": 55
+     },
+     "B": {
+      "n": 476,
+      "fz_bp": -2.1,
+      "isabet": 47
+     },
+     "C": {
+      "n": 496,
+      "fz_bp": 0.6,
+      "isabet": 52
+     },
+     "D": {
+      "n": 575,
+      "fz_bp": -0.2,
+      "isabet": 52
+     }
+    }
+   },
+   "tur": "K"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "kurum",
+     "saat",
+     "yon"
+    ],
+    "K": 80,
+    "tavan": 5,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 31,
+    "t": 1.32,
+    "oran": 0.58,
+    "yari": [
+     4.6,
+     1.5
+    ],
+    "not": {
+     "A": {
+      "n": 486,
+      "fz_bp": 1.4,
+      "isabet": 53
+     },
+     "B": {
+      "n": 516,
+      "fz_bp": -2.3,
+      "isabet": 48
+     },
+     "C": {
+      "n": 498,
+      "fz_bp": 1.5,
+      "isabet": 52
+     },
+     "D": {
+      "n": 585,
+      "fz_bp": -0.8,
+      "isabet": 52
+     }
+    }
+   },
+   "tur": "ozellik_cikar"
   },
   {
    "genom": {
@@ -1341,84 +1786,223 @@
     "ufuk": "15"
    },
    "sonuc": {
-    "n_gun": 15,
-    "t": 0.89,
-    "oran": 0.6,
+    "n_gun": 29,
+    "t": 1.09,
+    "oran": 0.62,
     "yari": [
-     6.7,
-     0.5
+     4.8,
+     0.2
     ],
     "not": {
      "A": {
-      "n": 233,
-      "fz_bp": 2.8,
+      "n": 450,
+      "fz_bp": 1.4,
+      "isabet": 53
+     },
+     "B": {
+      "n": 442,
+      "fz_bp": -1.4,
+      "isabet": 48
+     },
+     "C": {
+      "n": 538,
+      "fz_bp": 0.6,
+      "isabet": 53
+     },
+     "D": {
+      "n": 525,
+      "fz_bp": -0.4,
+      "isabet": 52
+     }
+    }
+   },
+   "tur": "tavan"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "kurum",
+     "saat",
+     "es",
+     "ilk",
+     "yon"
+    ],
+    "K": 80,
+    "tavan": 15,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 29,
+    "t": 1.09,
+    "oran": 0.62,
+    "yari": [
+     4.8,
+     0.2
+    ],
+    "not": {
+     "A": {
+      "n": 450,
+      "fz_bp": 1.4,
+      "isabet": 53
+     },
+     "B": {
+      "n": 442,
+      "fz_bp": -1.4,
+      "isabet": 48
+     },
+     "C": {
+      "n": 538,
+      "fz_bp": 0.6,
+      "isabet": 53
+     },
+     "D": {
+      "n": 525,
+      "fz_bp": -0.4,
+      "isabet": 52
+     }
+    }
+   },
+   "tur": "yeniden"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "kurum",
+     "saat",
+     "es",
+     "ilk",
+     "yon"
+    ],
+    "K": 80,
+    "tavan": 10,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 29,
+    "t": 1.09,
+    "oran": 0.62,
+    "yari": [
+     4.8,
+     0.2
+    ],
+    "not": {
+     "A": {
+      "n": 450,
+      "fz_bp": 1.4,
+      "isabet": 53
+     },
+     "B": {
+      "n": 442,
+      "fz_bp": -1.4,
+      "isabet": 48
+     },
+     "C": {
+      "n": 538,
+      "fz_bp": 0.6,
+      "isabet": 53
+     },
+     "D": {
+      "n": 525,
+      "fz_bp": -0.4,
+      "isabet": 52
+     }
+    }
+   },
+   "tur": "yeniden"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "saat",
+     "es",
+     "yon"
+    ],
+    "K": 80,
+    "tavan": 5,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 32,
+    "t": 1.01,
+    "oran": 0.53,
+    "yari": [
+     4.4,
+     0.2
+    ],
+    "not": {
+     "A": {
+      "n": 461,
+      "fz_bp": 1.7,
       "isabet": 54
      },
      "B": {
-      "n": 192,
-      "fz_bp": -1.7,
-      "isabet": 51
+      "n": 555,
+      "fz_bp": -1.2,
+      "isabet": 49
      },
      "C": {
-      "n": 230,
-      "fz_bp": -1.6,
-      "isabet": 52
+      "n": 538,
+      "fz_bp": -0.4,
+      "isabet": 51
      },
      "D": {
-      "n": 226,
+      "n": 609,
+      "fz_bp": 0.3,
+      "isabet": 52
+     }
+    }
+   },
+   "tur": "ozellik_cikar"
+  },
+  {
+   "genom": {
+    "oz": [
+     "birim",
+     "kurum",
+     "saat",
+     "es",
+     "ilk",
+     "yon"
+    ],
+    "K": 80,
+    "tavan": 25,
+    "ufuk": "15"
+   },
+   "sonuc": {
+    "n_gun": 28,
+    "t": 0.98,
+    "oran": 0.61,
+    "yari": [
+     4.8,
+     -0.3
+    ],
+    "not": {
+     "A": {
+      "n": 433,
+      "fz_bp": 1.3,
+      "isabet": 53
+     },
+     "B": {
+      "n": 421,
+      "fz_bp": -1.2,
+      "isabet": 48
+     },
+     "C": {
+      "n": 514,
+      "fz_bp": 0.5,
+      "isabet": 54
+     },
+     "D": {
+      "n": 516,
       "fz_bp": -0.3,
       "isabet": 52
      }
     }
    },
-   "tur": "K"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "es",
-     "ilk",
-     "yon"
-    ],
-    "K": 160,
-    "tavan": 5,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 14,
-    "t": 0.75,
-    "oran": 0.57,
-    "yari": [
-     6.4,
-     -0.2
-    ],
-    "not": {
-     "A": {
-      "n": 231,
-      "fz_bp": 2.5,
-      "isabet": 54
-     },
-     "B": {
-      "n": 201,
-      "fz_bp": -2.9,
-      "isabet": 49
-     },
-     "C": {
-      "n": 219,
-      "fz_bp": 0.1,
-      "isabet": 53
-     },
-     "D": {
-      "n": 230,
-      "fz_bp": -0.6,
-      "isabet": 52
-     }
-    }
-   },
-   "tur": "K"
+   "tur": "tavan"
   },
   {
    "genom": {
@@ -1429,273 +2013,37 @@
      "es",
      "yon"
     ],
-    "K": 20,
+    "K": 40,
     "tavan": 5,
     "ufuk": "15"
    },
    "sonuc": {
-    "n_gun": 15,
-    "t": 0.75,
-    "oran": 0.53,
+    "n_gun": 31,
+    "t": 0.93,
+    "oran": 0.55,
     "yari": [
-     5.8,
-     0.5
+     4.5,
+     0.2
     ],
     "not": {
      "A": {
-      "n": 219,
-      "fz_bp": 3.6,
+      "n": 461,
+      "fz_bp": 1.8,
       "isabet": 55
      },
      "B": {
-      "n": 223,
-      "fz_bp": -4.2,
-      "isabet": 49
-     },
-     "C": {
-      "n": 194,
-      "fz_bp": 1.7,
-      "isabet": 54
-     },
-     "D": {
-      "n": 245,
-      "fz_bp": -1.2,
-      "isabet": 51
-     }
-    }
-   },
-   "tur": "ozellik_cikar"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "trend",
-     "es",
-     "ilk",
-     "yon"
-    ],
-    "K": 20,
-    "tavan": 15,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 15,
-    "t": 0.73,
-    "oran": 0.53,
-    "yari": [
-     4.8,
-     1.2
-    ],
-    "not": {
-     "A": {
-      "n": 228,
-      "fz_bp": 1.7,
-      "isabet": 53
-     },
-     "B": {
-      "n": 171,
-      "fz_bp": -3.2,
-      "isabet": 50
-     },
-     "C": {
-      "n": 278,
-      "fz_bp": 1.2,
-      "isabet": 56
-     },
-     "D": {
-      "n": 204,
-      "fz_bp": -1.4,
-      "isabet": 48
-     }
-    }
-   },
-   "tur": "K"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "es",
-     "ilk"
-    ],
-    "K": 20,
-    "tavan": 5,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 14,
-    "t": 0.73,
-    "oran": 0.5,
-    "yari": [
-     6.4,
-     1.5
-    ],
-    "not": {
-     "A": {
-      "n": 211,
-      "fz_bp": 2.7,
-      "isabet": 55
-     },
-     "B": {
-      "n": 223,
+      "n": 523,
       "fz_bp": -2.3,
-      "isabet": 51
+      "isabet": 47
      },
      "C": {
-      "n": 184,
-      "fz_bp": 2.4,
-      "isabet": 53
-     },
-     "D": {
-      "n": 263,
-      "fz_bp": -2.2,
-      "isabet": 51
-     }
-    }
-   },
-   "tur": "ozellik_cikar"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "trend",
-     "es",
-     "ilk",
-     "yon"
-    ],
-    "K": 20,
-    "tavan": 5,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 15,
-    "t": 0.69,
-    "oran": 0.53,
-    "yari": [
-     4.3,
-     1.4
-    ],
-    "not": {
-     "A": {
-      "n": 230,
-      "fz_bp": 1.7,
-      "isabet": 53
-     },
-     "B": {
-      "n": 170,
-      "fz_bp": -3.6,
-      "isabet": 50
-     },
-     "C": {
-      "n": 274,
-      "fz_bp": 1.6,
-      "isabet": 57
-     },
-     "D": {
-      "n": 207,
-      "fz_bp": -1.5,
-      "isabet": 48
-     }
-    }
-   },
-   "tur": "ozellik_ekle"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "es",
-     "ilk",
-     "yon"
-    ],
-    "K": 40,
-    "tavan": 15,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 14,
-    "t": 0.67,
-    "oran": 0.57,
-    "yari": [
-     6.1,
-     -0.7
-    ],
-    "not": {
-     "A": {
-      "n": 232,
-      "fz_bp": 3.0,
-      "isabet": 55
-     },
-     "B": {
-      "n": 186,
-      "fz_bp": -1.4,
-      "isabet": 51
-     },
-     "C": {
-      "n": 234,
-      "fz_bp": -1.6,
+      "n": 516,
+      "fz_bp": -0.0,
       "isabet": 51
      },
      "D": {
-      "n": 229,
-      "fz_bp": -0.7,
-      "isabet": 52
-     }
-    }
-   },
-   "tur": "K"
-  },
-  {
-   "genom": {
-    "oz": [
-     "birim",
-     "kurum",
-     "saat",
-     "es",
-     "ilk",
-     "yon"
-    ],
-    "K": 40,
-    "tavan": 5,
-    "ufuk": "15"
-   },
-   "sonuc": {
-    "n_gun": 14,
-    "t": 0.67,
-    "oran": 0.57,
-    "yari": [
-     6.1,
-     -0.7
-    ],
-    "not": {
-     "A": {
-      "n": 232,
-      "fz_bp": 3.0,
-      "isabet": 55
-     },
-     "B": {
-      "n": 186,
-      "fz_bp": -1.4,
-      "isabet": 51
-     },
-     "C": {
-      "n": 234,
-      "fz_bp": -1.6,
-      "isabet": 51
-     },
-     "D": {
-      "n": 229,
-      "fz_bp": -0.7,
+      "n": 585,
+      "fz_bp": 0.2,
       "isabet": 52
      }
     }
@@ -1704,17 +2052,15 @@
   }
  ],
  "agirlik": {
-  "ozellik_ekle": 0.81,
-  "ozellik_cikar": 0.523,
-  "K": 0.645,
-  "tavan": 0.886,
-  "ufuk": 0.717
+  "ozellik_ekle": 0.2,
+  "ozellik_cikar": 0.2,
+  "K": 0.2,
+  "tavan": 0.2,
+  "ufuk": 0.2
  },
- "deneme": 52,
- "kapi_t": 2.93,
- "olay": [
-  "30.11 elle: on30/konum 12 genom (KOVALAMA_KAYIT_3011), en iyi konum+saat 15dk t 1.45 < kapi"
- ],
+ "deneme": 268,
+ "kapi_t": 3.11,
+ "olay": [],
  "soy": [
   {
    "tarih": "2026-11-30 19:06",
@@ -1729,6 +2075,142 @@
    "n": 1103,
    "gun": 20,
    "en_iyi_t": 0.93,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-01 18:10",
+   "n": 1181,
+   "gun": 21,
+   "en_iyi_t": 1.28,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-02 18:10",
+   "n": 1267,
+   "gun": 22,
+   "en_iyi_t": 1.16,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-03 18:13",
+   "n": 1340,
+   "gun": 23,
+   "en_iyi_t": 1.14,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-04 18:13",
+   "n": 1405,
+   "gun": 24,
+   "en_iyi_t": 1.04,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-07 18:11",
+   "n": 1478,
+   "gun": 25,
+   "en_iyi_t": 1.25,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-08 18:11",
+   "n": 1549,
+   "gun": 26,
+   "en_iyi_t": 1.2,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-09 18:11",
+   "n": 1622,
+   "gun": 27,
+   "en_iyi_t": 1.27,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-10 18:11",
+   "n": 1704,
+   "gun": 28,
+   "en_iyi_t": 1.26,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-11 18:11",
+   "n": 1782,
+   "gun": 29,
+   "en_iyi_t": 1.21,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-14 18:12",
+   "n": 1871,
+   "gun": 30,
+   "en_iyi_t": 1.05,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-15 18:10",
+   "n": 1951,
+   "gun": 31,
+   "en_iyi_t": 0.93,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-16 18:14",
+   "n": 2040,
+   "gun": 32,
+   "en_iyi_t": 0.92,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-17 18:14",
+   "n": 2109,
+   "gun": 33,
+   "en_iyi_t": 0.98,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-18 18:14",
+   "n": 2180,
+   "gun": 34,
+   "en_iyi_t": 1.42,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-21 18:14",
+   "n": 2254,
+   "gun": 35,
+   "en_iyi_t": 1.43,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-22 18:16",
+   "n": 2310,
+   "gun": 36,
+   "en_iyi_t": 1.51,
+   "sampiyon": false,
+   "olay": []
+  },
+  {
+   "tarih": "2026-12-23 18:17",
+   "n": 2388,
+   "gun": 37,
+   "en_iyi_t": 1.79,
    "sampiyon": false,
    "olay": []
   }

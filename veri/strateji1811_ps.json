@@ -1,0 +1,1759 @@
+{
+ "on_kayit": "C:/dev/_notlar/akd30/strateji_1811/E_PS_KAYIT.md",
+ "gunler": [
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-09",
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-16"
+ ],
+ "sayac": {
+  "sinyal": 131,
+  "bozuk_atilan": 0,
+  "stop_disi": 102,
+  "tv_eksik": 0,
+  "veri_eksik": 0,
+  "stop_dar": 100,
+  "stop_genis": 2,
+  "BIST30": 32,
+  "BIST100": 99,
+  "F1_tum": 75,
+  "F2_tum": 45,
+  "F3_tum": 7
+ },
+ "tv_P_uyum_medyan_bp": 0.0,
+ "tablo": {
+  "BIST30": {
+   "A|0|yok": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.162,
+    "medR": 1.0,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.361,
+    "arti_gun": 3,
+    "t": 0.9,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "A|0|F1": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.162,
+    "medR": 1.0,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.361,
+    "arti_gun": 3,
+    "t": 0.9,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "A|0|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 1.0,
+    "medR": 1.0,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 1.0,
+    "arti_gun": 2,
+    "t": null,
+    "cikis": {
+     "stop": 0,
+     "hedef": 2,
+     "zaman": 0
+    },
+    "gecer": false
+   },
+   "A|0|F3": {
+    "n": 0
+   },
+   "A|6|yok": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.066,
+    "medR": 0.884,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.267,
+    "arti_gun": 3,
+    "t": 0.67,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "A|6|F1": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.066,
+    "medR": 0.884,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.267,
+    "arti_gun": 3,
+    "t": 0.67,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "A|6|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 0.91,
+    "medR": 0.91,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 0.91,
+    "arti_gun": 2,
+    "t": 35.77,
+    "cikis": {
+     "stop": 0,
+     "hedef": 2,
+     "zaman": 0
+    },
+    "gecer": true
+   },
+   "A|6|F3": {
+    "n": 0
+   },
+   "A|12|yok": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": -0.031,
+    "medR": 0.769,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.174,
+    "arti_gun": 3,
+    "t": 0.44,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "A|12|F1": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": -0.031,
+    "medR": 0.769,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.174,
+    "arti_gun": 3,
+    "t": 0.44,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "A|12|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 0.82,
+    "medR": 0.82,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 0.82,
+    "arti_gun": 2,
+    "t": 16.11,
+    "cikis": {
+     "stop": 0,
+     "hedef": 2,
+     "zaman": 0
+    },
+    "gecer": true
+   },
+   "A|12|F3": {
+    "n": 0
+   },
+   "B|0|yok": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.448,
+    "medR": 1.5,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.694,
+    "arti_gun": 3,
+    "t": 1.37,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "B|0|F1": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.448,
+    "medR": 1.5,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.694,
+    "arti_gun": 3,
+    "t": 1.37,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "B|0|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 1.5,
+    "medR": 1.5,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 1.5,
+    "arti_gun": 2,
+    "t": null,
+    "cikis": {
+     "stop": 0,
+     "hedef": 2,
+     "zaman": 0
+    },
+    "gecer": false
+   },
+   "B|0|F3": {
+    "n": 0
+   },
+   "B|6|yok": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.351,
+    "medR": 1.384,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.601,
+    "arti_gun": 3,
+    "t": 1.19,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "B|6|F1": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.351,
+    "medR": 1.384,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.601,
+    "arti_gun": 3,
+    "t": 1.19,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "B|6|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 1.41,
+    "medR": 1.41,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 1.41,
+    "arti_gun": 2,
+    "t": 55.43,
+    "cikis": {
+     "stop": 0,
+     "hedef": 2,
+     "zaman": 0
+    },
+    "gecer": true
+   },
+   "B|6|F3": {
+    "n": 0
+   },
+   "B|12|yok": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.254,
+    "medR": 1.269,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.507,
+    "arti_gun": 3,
+    "t": 1.01,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "B|12|F1": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.254,
+    "medR": 1.269,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.507,
+    "arti_gun": 3,
+    "t": 1.01,
+    "cikis": {
+     "stop": 2,
+     "hedef": 4,
+     "zaman": 1
+    },
+    "gecer": false
+   },
+   "B|12|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 1.32,
+    "medR": 1.32,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 1.32,
+    "arti_gun": 2,
+    "t": 25.94,
+    "cikis": {
+     "stop": 0,
+     "hedef": 2,
+     "zaman": 0
+    },
+    "gecer": true
+   },
+   "B|12|F3": {
+    "n": 0
+   },
+   "C|0|yok": {
+    "n": 7,
+    "isabet": 0.429,
+    "ortR": 0.257,
+    "medR": -0.863,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.396,
+    "arti_gun": 2,
+    "t": 0.58,
+    "cikis": {
+     "stop": 3,
+     "hedef": 0,
+     "zaman": 4
+    },
+    "gecer": false
+   },
+   "C|0|F1": {
+    "n": 7,
+    "isabet": 0.429,
+    "ortR": 0.257,
+    "medR": -0.863,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.396,
+    "arti_gun": 2,
+    "t": 0.58,
+    "cikis": {
+     "stop": 3,
+     "hedef": 0,
+     "zaman": 4
+    },
+    "gecer": false
+   },
+   "C|0|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 1.964,
+    "medR": 1.964,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 1.964,
+    "arti_gun": 2,
+    "t": 3.38,
+    "cikis": {
+     "stop": 0,
+     "hedef": 0,
+     "zaman": 2
+    },
+    "gecer": true
+   },
+   "C|0|F3": {
+    "n": 0
+   },
+   "C|6|yok": {
+    "n": 7,
+    "isabet": 0.429,
+    "ortR": 0.16,
+    "medR": -0.945,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.302,
+    "arti_gun": 2,
+    "t": 0.44,
+    "cikis": {
+     "stop": 3,
+     "hedef": 0,
+     "zaman": 4
+    },
+    "gecer": false
+   },
+   "C|6|F1": {
+    "n": 7,
+    "isabet": 0.429,
+    "ortR": 0.16,
+    "medR": -0.945,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.302,
+    "arti_gun": 2,
+    "t": 0.44,
+    "cikis": {
+     "stop": 3,
+     "hedef": 0,
+     "zaman": 4
+    },
+    "gecer": false
+   },
+   "C|6|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 1.874,
+    "medR": 1.874,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 1.874,
+    "arti_gun": 2,
+    "t": 3.09,
+    "cikis": {
+     "stop": 0,
+     "hedef": 0,
+     "zaman": 2
+    },
+    "gecer": true
+   },
+   "C|6|F3": {
+    "n": 0
+   },
+   "C|12|yok": {
+    "n": 7,
+    "isabet": 0.429,
+    "ortR": 0.064,
+    "medR": -1.026,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.209,
+    "arti_gun": 2,
+    "t": 0.3,
+    "cikis": {
+     "stop": 3,
+     "hedef": 0,
+     "zaman": 4
+    },
+    "gecer": false
+   },
+   "C|12|F1": {
+    "n": 7,
+    "isabet": 0.429,
+    "ortR": 0.064,
+    "medR": -1.026,
+    "MFE": 2.21,
+    "MAE": 1.04,
+    "gun": 5,
+    "gun_ortR": 0.209,
+    "arti_gun": 2,
+    "t": 0.3,
+    "cikis": {
+     "stop": 3,
+     "hedef": 0,
+     "zaman": 4
+    },
+    "gecer": false
+   },
+   "C|12|F2": {
+    "n": 2,
+    "isabet": 1.0,
+    "ortR": 1.784,
+    "medR": 1.784,
+    "MFE": 2.83,
+    "MAE": 0.46,
+    "gun": 2,
+    "gun_ortR": 1.784,
+    "arti_gun": 2,
+    "t": 2.82,
+    "cikis": {
+     "stop": 0,
+     "hedef": 0,
+     "zaman": 2
+    },
+    "gecer": true
+   },
+   "C|12|F3": {
+    "n": 0
+   }
+  },
+  "BIST100": {
+   "A|0|yok": {
+    "n": 22,
+    "isabet": 0.545,
+    "ortR": 0.073,
+    "medR": 0.239,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": 0.263,
+    "arti_gun": 7,
+    "t": 1.15,
+    "cikis": {
+     "stop": 4,
+     "hedef": 8,
+     "zaman": 10
+    },
+    "gecer": false
+   },
+   "A|0|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": 0.195,
+    "medR": 0.353,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": 0.208,
+    "arti_gun": 4,
+    "t": 0.71,
+    "cikis": {
+     "stop": 1,
+     "hedef": 4,
+     "zaman": 6
+    },
+    "gecer": false
+   },
+   "A|0|F2": {
+    "n": 7,
+    "isabet": 0.714,
+    "ortR": 0.603,
+    "medR": 1.0,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": 0.705,
+    "arti_gun": 4,
+    "t": 4.1,
+    "cikis": {
+     "stop": 0,
+     "hedef": 4,
+     "zaman": 3
+    },
+    "gecer": true
+   },
+   "A|0|F3": {
+    "n": 0
+   },
+   "A|6|yok": {
+    "n": 22,
+    "isabet": 0.545,
+    "ortR": -0.012,
+    "medR": 0.192,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": 0.18,
+    "arti_gun": 7,
+    "t": 0.79,
+    "cikis": {
+     "stop": 4,
+     "hedef": 8,
+     "zaman": 10
+    },
+    "gecer": false
+   },
+   "A|6|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": 0.105,
+    "medR": 0.283,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": 0.12,
+    "arti_gun": 3,
+    "t": 0.41,
+    "cikis": {
+     "stop": 1,
+     "hedef": 4,
+     "zaman": 6
+    },
+    "gecer": false
+   },
+   "A|6|F2": {
+    "n": 7,
+    "isabet": 0.714,
+    "ortR": 0.523,
+    "medR": 0.884,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": 0.615,
+    "arti_gun": 4,
+    "t": 3.85,
+    "cikis": {
+     "stop": 0,
+     "hedef": 4,
+     "zaman": 3
+    },
+    "gecer": true
+   },
+   "A|6|F3": {
+    "n": 0
+   },
+   "A|12|yok": {
+    "n": 22,
+    "isabet": 0.545,
+    "ortR": -0.098,
+    "medR": 0.14,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": 0.097,
+    "arti_gun": 6,
+    "t": 0.42,
+    "cikis": {
+     "stop": 4,
+     "hedef": 8,
+     "zaman": 10
+    },
+    "gecer": false
+   },
+   "A|12|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": 0.015,
+    "medR": 0.213,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": 0.032,
+    "arti_gun": 3,
+    "t": 0.11,
+    "cikis": {
+     "stop": 1,
+     "hedef": 4,
+     "zaman": 6
+    },
+    "gecer": false
+   },
+   "A|12|F2": {
+    "n": 7,
+    "isabet": 0.714,
+    "ortR": 0.442,
+    "medR": 0.767,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": 0.525,
+    "arti_gun": 4,
+    "t": 3.55,
+    "cikis": {
+     "stop": 0,
+     "hedef": 4,
+     "zaman": 3
+    },
+    "gecer": true
+   },
+   "A|12|F3": {
+    "n": 0
+   },
+   "B|0|yok": {
+    "n": 22,
+    "isabet": 0.545,
+    "ortR": 0.164,
+    "medR": 0.239,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": 0.367,
+    "arti_gun": 7,
+    "t": 1.42,
+    "cikis": {
+     "stop": 4,
+     "hedef": 6,
+     "zaman": 12
+    },
+    "gecer": false
+   },
+   "B|0|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": 0.195,
+    "medR": 0.353,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": 0.208,
+    "arti_gun": 4,
+    "t": 0.71,
+    "cikis": {
+     "stop": 1,
+     "hedef": 2,
+     "zaman": 8
+    },
+    "gecer": false
+   },
+   "B|0|F2": {
+    "n": 7,
+    "isabet": 0.714,
+    "ortR": 0.889,
+    "medR": 1.5,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": 1.018,
+    "arti_gun": 4,
+    "t": 3.53,
+    "cikis": {
+     "stop": 0,
+     "hedef": 4,
+     "zaman": 3
+    },
+    "gecer": true
+   },
+   "B|0|F3": {
+    "n": 0
+   },
+   "B|6|yok": {
+    "n": 22,
+    "isabet": 0.545,
+    "ortR": 0.079,
+    "medR": 0.192,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": 0.284,
+    "arti_gun": 7,
+    "t": 1.1,
+    "cikis": {
+     "stop": 4,
+     "hedef": 6,
+     "zaman": 12
+    },
+    "gecer": false
+   },
+   "B|6|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": 0.105,
+    "medR": 0.283,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": 0.12,
+    "arti_gun": 3,
+    "t": 0.41,
+    "cikis": {
+     "stop": 1,
+     "hedef": 2,
+     "zaman": 8
+    },
+    "gecer": false
+   },
+   "B|6|F2": {
+    "n": 7,
+    "isabet": 0.714,
+    "ortR": 0.808,
+    "medR": 1.384,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": 0.928,
+    "arti_gun": 4,
+    "t": 3.35,
+    "cikis": {
+     "stop": 0,
+     "hedef": 4,
+     "zaman": 3
+    },
+    "gecer": true
+   },
+   "B|6|F3": {
+    "n": 0
+   },
+   "B|12|yok": {
+    "n": 22,
+    "isabet": 0.545,
+    "ortR": -0.007,
+    "medR": 0.121,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": 0.201,
+    "arti_gun": 7,
+    "t": 0.78,
+    "cikis": {
+     "stop": 4,
+     "hedef": 6,
+     "zaman": 12
+    },
+    "gecer": false
+   },
+   "B|12|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": 0.016,
+    "medR": 0.175,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": 0.032,
+    "arti_gun": 3,
+    "t": 0.11,
+    "cikis": {
+     "stop": 1,
+     "hedef": 2,
+     "zaman": 8
+    },
+    "gecer": false
+   },
+   "B|12|F2": {
+    "n": 7,
+    "isabet": 0.714,
+    "ortR": 0.728,
+    "medR": 1.267,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": 0.838,
+    "arti_gun": 4,
+    "t": 3.16,
+    "cikis": {
+     "stop": 0,
+     "hedef": 4,
+     "zaman": 3
+    },
+    "gecer": true
+   },
+   "B|12|F3": {
+    "n": 0
+   },
+   "C|0|yok": {
+    "n": 22,
+    "isabet": 0.455,
+    "ortR": -0.23,
+    "medR": 0.0,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": -0.309,
+    "arti_gun": 5,
+    "t": -0.92,
+    "cikis": {
+     "stop": 6,
+     "hedef": 0,
+     "zaman": 16
+    },
+    "gecer": false
+   },
+   "C|0|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": 0.121,
+    "medR": 0.353,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": 0.141,
+    "arti_gun": 4,
+    "t": 0.53,
+    "cikis": {
+     "stop": 1,
+     "hedef": 0,
+     "zaman": 10
+    },
+    "gecer": false
+   },
+   "C|0|F2": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.32,
+    "medR": 0.353,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": 0.161,
+    "arti_gun": 3,
+    "t": 0.26,
+    "cikis": {
+     "stop": 1,
+     "hedef": 0,
+     "zaman": 6
+    },
+    "gecer": false
+   },
+   "C|0|F3": {
+    "n": 0
+   },
+   "C|6|yok": {
+    "n": 22,
+    "isabet": 0.455,
+    "ortR": -0.315,
+    "medR": -0.066,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": -0.392,
+    "arti_gun": 5,
+    "t": -1.16,
+    "cikis": {
+     "stop": 6,
+     "hedef": 0,
+     "zaman": 16
+    },
+    "gecer": false
+   },
+   "C|6|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": 0.031,
+    "medR": 0.283,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": 0.052,
+    "arti_gun": 3,
+    "t": 0.2,
+    "cikis": {
+     "stop": 1,
+     "hedef": 0,
+     "zaman": 10
+    },
+    "gecer": false
+   },
+   "C|6|F2": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.24,
+    "medR": 0.283,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": 0.071,
+    "arti_gun": 3,
+    "t": 0.11,
+    "cikis": {
+     "stop": 1,
+     "hedef": 0,
+     "zaman": 6
+    },
+    "gecer": false
+   },
+   "C|6|F3": {
+    "n": 0
+   },
+   "C|12|yok": {
+    "n": 22,
+    "isabet": 0.455,
+    "ortR": -0.4,
+    "medR": -0.131,
+    "MFE": 0.88,
+    "MAE": 1.19,
+    "gun": 9,
+    "gun_ortR": -0.475,
+    "arti_gun": 4,
+    "t": -1.39,
+    "cikis": {
+     "stop": 6,
+     "hedef": 0,
+     "zaman": 16
+    },
+    "gecer": false
+   },
+   "C|12|F1": {
+    "n": 11,
+    "isabet": 0.545,
+    "ortR": -0.058,
+    "medR": 0.175,
+    "MFE": 0.64,
+    "MAE": 0.95,
+    "gun": 6,
+    "gun_ortR": -0.036,
+    "arti_gun": 3,
+    "t": -0.14,
+    "cikis": {
+     "stop": 1,
+     "hedef": 0,
+     "zaman": 10
+    },
+    "gecer": false
+   },
+   "C|12|F2": {
+    "n": 7,
+    "isabet": 0.571,
+    "ortR": 0.159,
+    "medR": 0.213,
+    "MFE": 1.41,
+    "MAE": 0.89,
+    "gun": 4,
+    "gun_ortR": -0.019,
+    "arti_gun": 3,
+    "t": -0.03,
+    "cikis": {
+     "stop": 1,
+     "hedef": 0,
+     "zaman": 6
+    },
+    "gecer": false
+   },
+   "C|12|F3": {
+    "n": 0
+   }
+  }
+ },
+ "uzun_kar_al": {
+  "BIST30": {
+   "tut_bp": {
+    "n": 25,
+    "ort": -67.9,
+    "med": -66.2,
+    "tut_iyi_oran": 0.04,
+    "gun": 7,
+    "arti_gun": 0,
+    "t": -3.85
+   },
+   "tut_fazla_bp": {
+    "n": 25,
+    "ort": -20.5,
+    "med": -24.6,
+    "tut_iyi_oran": 0.32,
+    "gun": 7,
+    "arti_gun": 0,
+    "t": -4.41
+   },
+   "ort_max_bp": 66.4,
+   "ort_min_bp": -120.5
+  },
+  "BIST100": {
+   "tut_bp": {
+    "n": 65,
+    "ort": -41.6,
+    "med": -35.1,
+    "tut_iyi_oran": 0.354,
+    "gun": 11,
+    "arti_gun": 3,
+    "t": -2.55
+   },
+   "tut_fazla_bp": {
+    "n": 65,
+    "ort": -40.9,
+    "med": -32.9,
+    "tut_iyi_oran": 0.354,
+    "gun": 11,
+    "arti_gun": 2,
+    "t": -2.53
+   },
+   "ort_max_bp": 64.3,
+   "ort_min_bp": -105.3
+  }
+ },
+ "sd_dagilim": {
+  "BIST30": {
+   "n_islem": 7,
+   "sd_medyan_pct": 0.608
+  },
+  "BIST100": {
+   "n_islem": 22,
+   "sd_medyan_pct": 0.656
+  }
+ },
+ "islemler": [
+  {
+   "gun": "2026-11-02",
+   "hs": "MPARK",
+   "saat": "14:00",
+   "evren": "BIST100",
+   "sd": 0.01204,
+   "R": {
+    "A": 0.323,
+    "B": 0.323,
+    "C": 0.323
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.86,
+   "mae": 0.7,
+   "F1": false,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-02",
+   "hs": "KORDS",
+   "saat": "15:55",
+   "evren": "BIST100",
+   "sd": 0.00515,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": -1.61
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "stop"
+   },
+   "mfe": 3.22,
+   "mae": 3.22,
+   "F1": false,
+   "F2": true,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-02",
+   "hs": "TRMET",
+   "saat": "16:50",
+   "evren": "BIST30",
+   "sd": 0.00608,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": -1.0
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "stop"
+   },
+   "mfe": 3.17,
+   "mae": 1.25,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-03",
+   "hs": "SASA",
+   "saat": "13:30",
+   "evren": "BIST30",
+   "sd": 0.00763,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": 1.736
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "zaman"
+   },
+   "mfe": 2.6,
+   "mae": 0.0,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-03",
+   "hs": "VAKBN",
+   "saat": "16:35",
+   "evren": "BIST30",
+   "sd": 0.00501,
+   "R": {
+    "A": -1.0,
+    "B": -1.0,
+    "C": -1.0
+   },
+   "neden": {
+    "A": "stop",
+    "B": "stop",
+    "C": "stop"
+   },
+   "mfe": 1.2,
+   "mae": 2.67,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-03",
+   "hs": "SNGYO",
+   "saat": "16:40",
+   "evren": "BIST100",
+   "sd": 0.00545,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": 0.816
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "zaman"
+   },
+   "mfe": 1.63,
+   "mae": 0.82,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-03",
+   "hs": "YKBNK",
+   "saat": "16:40",
+   "evren": "BIST30",
+   "sd": 0.00503,
+   "R": {
+    "A": -1.0,
+    "B": -1.0,
+    "C": -1.0
+   },
+   "neden": {
+    "A": "stop",
+    "B": "stop",
+    "C": "stop"
+   },
+   "mfe": 1.94,
+   "mae": 1.6,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-03",
+   "hs": "KCAER",
+   "saat": "16:50",
+   "evren": "BIST100",
+   "sd": 0.00524,
+   "R": {
+    "A": 1.0,
+    "B": 0.404,
+    "C": 0.404
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 1.01,
+   "mae": 0.2,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-04",
+   "hs": "ENTRA",
+   "saat": "13:15",
+   "evren": "BIST100",
+   "sd": 0.00743,
+   "R": {
+    "A": -1.729,
+    "B": -1.729,
+    "C": -1.729
+   },
+   "neden": {
+    "A": "stop",
+    "B": "stop",
+    "C": "stop"
+   },
+   "mfe": 0.29,
+   "mae": 2.88,
+   "F1": false,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-04",
+   "hs": "ENERY",
+   "saat": "13:30",
+   "evren": "BIST100",
+   "sd": 0.00592,
+   "R": {
+    "A": 0.593,
+    "B": 0.593,
+    "C": 0.593
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.95,
+   "mae": 0.0,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-04",
+   "hs": "TTRAK",
+   "saat": "13:45",
+   "evren": "BIST100",
+   "sd": 0.00712,
+   "R": {
+    "A": -0.477,
+    "B": -0.477,
+    "C": -0.477
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.38,
+   "mae": 0.76,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-04",
+   "hs": "ASTOR",
+   "saat": "15:05",
+   "evren": "BIST30",
+   "sd": 0.00926,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": 2.546
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "zaman"
+   },
+   "mfe": 3.12,
+   "mae": 0.0,
+   "F1": true,
+   "F2": true,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-06",
+   "hs": "ENTRA",
+   "saat": "14:00",
+   "evren": "BIST100",
+   "sd": 0.0116,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": 1.095
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "zaman"
+   },
+   "mfe": 1.83,
+   "mae": 0.73,
+   "F1": false,
+   "F2": true,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-06",
+   "hs": "TCKRC",
+   "saat": "14:40",
+   "evren": "BIST100",
+   "sd": 0.006,
+   "R": {
+    "A": -1.388,
+    "B": -1.388,
+    "C": -1.388
+   },
+   "neden": {
+    "A": "stop",
+    "B": "stop",
+    "C": "stop"
+   },
+   "mfe": -1.39,
+   "mae": 5.0,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-06",
+   "hs": "KCAER",
+   "saat": "14:55",
+   "evren": "BIST100",
+   "sd": 0.00591,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": 1.162
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "zaman"
+   },
+   "mfe": 1.83,
+   "mae": 0.33,
+   "F1": false,
+   "F2": true,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-06",
+   "hs": "SASA",
+   "saat": "15:35",
+   "evren": "BIST30",
+   "sd": 0.00734,
+   "R": {
+    "A": -0.863,
+    "B": -0.863,
+    "C": -0.863
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.86,
+   "mae": 0.86,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-06",
+   "hs": "KORDS",
+   "saat": "16:50",
+   "evren": "BIST100",
+   "sd": 0.0087,
+   "R": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 0.0
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.44,
+   "mae": 0.44,
+   "F1": false,
+   "F2": true,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-06",
+   "hs": "CWENE",
+   "saat": "16:55",
+   "evren": "BIST100",
+   "sd": 0.01261,
+   "R": {
+    "A": -0.131,
+    "B": -0.131,
+    "C": -0.131
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.18,
+   "mae": 0.66,
+   "F1": true,
+   "F2": true,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-09",
+   "hs": "TUKAS",
+   "saat": "14:50",
+   "evren": "BIST100",
+   "sd": 0.00598,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": -2.496
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "stop"
+   },
+   "mfe": 1.66,
+   "mae": 3.33,
+   "F1": false,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-10",
+   "hs": "VESTL",
+   "saat": "12:40",
+   "evren": "BIST100",
+   "sd": 0.00857,
+   "R": {
+    "A": 0.353,
+    "B": 0.353,
+    "C": 0.353
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.71,
+   "mae": 0.88,
+   "F1": true,
+   "F2": true,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-11",
+   "hs": "ENTRA",
+   "saat": "17:20",
+   "evren": "BIST100",
+   "sd": 0.01381,
+   "R": {
+    "A": 0.154,
+    "B": 0.154,
+    "C": 0.154
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.46,
+   "mae": 0.0,
+   "F1": false,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-12",
+   "hs": "ECZYT",
+   "saat": "12:55",
+   "evren": "BIST100",
+   "sd": 0.00537,
+   "R": {
+    "A": -0.232,
+    "B": -0.232,
+    "C": -0.232
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.46,
+   "mae": 0.93,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-12",
+   "hs": "FENER",
+   "saat": "14:05",
+   "evren": "BIST100",
+   "sd": 0.00581,
+   "R": {
+    "A": -1.654,
+    "B": -1.654,
+    "C": -1.654
+   },
+   "neden": {
+    "A": "stop",
+    "B": "stop",
+    "C": "stop"
+   },
+   "mfe": 0.83,
+   "mae": 1.65,
+   "F1": false,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-12",
+   "hs": "AEFES",
+   "saat": "15:25",
+   "evren": "BIST30",
+   "sd": 0.00519,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": 1.382
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "zaman"
+   },
+   "mfe": 2.53,
+   "mae": 0.92,
+   "F1": true,
+   "F2": true,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-12",
+   "hs": "ENERY",
+   "saat": "16:10",
+   "evren": "BIST100",
+   "sd": 0.00728,
+   "R": {
+    "A": -0.574,
+    "B": -0.574,
+    "C": -0.574
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.29,
+   "mae": 0.96,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-12",
+   "hs": "TUKAS",
+   "saat": "16:20",
+   "evren": "BIST100",
+   "sd": 0.00549,
+   "R": {
+    "A": -1.634,
+    "B": -1.634,
+    "C": -1.634
+   },
+   "neden": {
+    "A": "stop",
+    "B": "stop",
+    "C": "stop"
+   },
+   "mfe": 0.0,
+   "mae": 2.45,
+   "F1": false,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-13",
+   "hs": "KATMR",
+   "saat": "11:45",
+   "evren": "BIST100",
+   "sd": 0.00963,
+   "R": {
+    "A": 0.0,
+    "B": 0.0,
+    "C": 0.0
+   },
+   "neden": {
+    "A": "zaman",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 0.9,
+   "mae": 0.0,
+   "F1": false,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-13",
+   "hs": "TURSG",
+   "saat": "13:20",
+   "evren": "BIST100",
+   "sd": 0.01005,
+   "R": {
+    "A": 1.0,
+    "B": 0.6,
+    "C": 0.6
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "zaman",
+    "C": "zaman"
+   },
+   "mfe": 1.2,
+   "mae": 0.3,
+   "F1": true,
+   "F2": false,
+   "F3": false
+  },
+  {
+   "gun": "2026-11-13",
+   "hs": "BRSAN",
+   "saat": "17:15",
+   "evren": "BIST100",
+   "sd": 0.00566,
+   "R": {
+    "A": 1.0,
+    "B": 1.5,
+    "C": 1.371
+   },
+   "neden": {
+    "A": "hedef",
+    "B": "hedef",
+    "C": "zaman"
+   },
+   "mfe": 1.65,
+   "mae": 0.0,
+   "F1": true,
+   "F2": true,
+   "F3": false
+  }
+ ]
+}
