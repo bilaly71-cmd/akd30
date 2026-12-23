@@ -51,7 +51,7 @@ UFUK = {"G1": 60, "G2": 15, "G3": 60}
 YON = {"L1": 1, "L2": -1, "L3": 1, "L4": -1, "G1": -1, "G2": -1, "G3": 1}
 KURAL = [  # kod, ad, tur, yon, kanit, eylem
     ("L1", "BofA listesi", "gunsonu", "long", "g", "Yarın uzun açacaksan: bunlar (hisse seçimi, endeks değil). Boy: eşit"),
-    ("L2", "Ters akış alıcı, BofA satıcı", "gunsonu", "short", "s", "Zayıf: uzun açma"),
+    ("L2", "Ters akış alıcı, BofA satıcı", "gunsonu", "short", "s", "Zayıf: yeni alım yapma"),
     ("L3", "BofA satış serisi bitti", "gunsonu", "long", "s", "Satış serisi bitti: kısa varsa kapat"),
     ("L4", "Bilanço tepki günü", "gunsonu", "short", "s", "Bilanço günü: açılıştan kapanışa kısa eğilim"),
     ("G1", "Patlama sönümü (PS)", "gunici", "short", "g", "Koşmuş: uzundaysan kâr al (60 dk)"),
@@ -908,6 +908,23 @@ def _hk(d: dict) -> dict:
     return {"hk": [float(d[al]), None if t is None else round(float(t), 1)]}
 
 
+_EV: dict = {}
+
+
+def evren_fark() -> dict:
+    """{kod: (bp, gün-t, gün)}: kısa kuralın listesi aynı pencerede işaretsiz hisselere göre ne yaptı (+ = geride kaldı). Akşam
+    ölçümü (olcu_evren_taban.py --yaz); dosya yok/bozuksa akd30_karar.EVREN sabiti. Eksik kural da sabitten dolar."""
+    p = PANO / "evren_fark.json"
+    try:
+        im = p.stat().st_mtime_ns
+        if _EV.get("im") != im:
+            k = json.loads(p.read_text(encoding="utf-8"))["kural"]
+            _EV.update(im=im, d={**KR.EVREN, **{x: (float(v[0]), float(v[1]), int(v[2])) for x, v in k.items() if x in KR.EVREN}})
+        return _EV["d"]
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError):
+        return KR.EVREN
+
+
 def gorunum(gun: str, an: str, a: dict) -> dict:
     gunler = islem_gunleri()
     if a.get("liste"):
@@ -928,11 +945,13 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
         for x in ((lst or {}).get(kod) or [])[:SINIR[kod]]:
             yarin.append({k: v for k, v in x.items() if k not in ("fz_bp", "fz_evren_bp", "sonuc_gun", "haric", "haric_neden", "hak", "p0", "boy")})
     gi = [{k: v for k, v in o.items() if k not in ("fz_bp", "fz_kap_bp", "haric", "p0")} for o in (a.get("gunici") or []) if o.get("k") not in giz][-40:]
-    kar = KR.karar(gun, an, yarin, gi, kr)
+    evf = evren_fark()
+    kar = KR.karar(gun, an, yarin, gi, kr, evf)
     # 16.12 W5: kitap.json karnesine yalnız durum_eski + hukum_alan iner; W5 ayrıntısı (W5_DETAY) BUTCE'yi yemesin (karne() tam)
     # 16.12 O7 (portal): + kompakt "hk" = hüküm alanının sayısı (sayfa "XU030 + iken tutmuyor" çelişkisini göstermesin; hafif gzip +~60 B)
     kr = {k: {a_: ({b: w for b, w in v.items() if b not in W5_DETAY} if a_ == "oos" and isinstance(v, dict) else v)
-              for a_, v in d.items() if a_ not in W5_DETAY + D11_DETAY} | _hk(d) | _gk(d) for k, d in kr.items()}
+              for a_, v in d.items() if a_ not in W5_DETAY + D11_DETAY} | _hk(d) | _gk(d)
+          | ({"ev": list(evf[k])} if k in evf else {}) for k, d in kr.items()}   # 23.12: Klasik ile Kitap aynı sayıyı yazsın
     # 15.12.2026: ≥20 gün karnede tutmayan kural "bunları al" diye önerilmez; hüküm eylem metnine iner (sayfa vurgular)
     kurallar = [{"k": k, "ad": ad, "tur": tur_, "yon": yon, "kanit": kn, "karne": kr[k],
                  "eylem": (TUTMAZ_EYLEM if kr[k].get("durum") == "tutmuyor" else ey)}

@@ -59,3 +59,37 @@ def test_gercek_karne_karari():
 def test_a02_ag_kesintisi_faz_hatasi_sayilmaz():
     b = ["[10:46:27] profil boş, devam", "[10:46:50] hata: Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at x", "[10:50] 30/30 hisse, 27.0 sn"]
     assert SD.profil_atlama(b) == [] and SD.profil_atlama([b[0], b[2]])
+
+
+def test_isaretsiz_hisse_farki_disaridan_gelir_ve_freni_belirler():
+    """23.12: sayı elle sabit değil, akşam ölçümü. Fark sıfırın altına inerse aynı kural FREN üretmez."""
+    kr = {**{k: _d("tutmuyor") for k in KR.NEDEN}, "L2": _d("belirsiz")}
+    s = KR.karar("g", "11:05", L, [], kr, {"L2": (16.5, 1.51, 24)})["satir"]
+    assert [(x["h"], x["tur"]) for x in s] == [("BBB", "FREN")]
+    assert (s[0]["kanit"]["evren_bp"], s[0]["kanit"]["evren_gun"]) == (16.5, 24)
+    assert KR.karar("g", "11:05", L, [], kr, {"L2": (-1.0, -0.1, 24)})["satir"][0]["tur"] == "IZLE"
+    assert KR.tur("L2", _d("belirsiz")) == "FREN"      # dosya yoksa yedek sabit
+
+
+def test_evren_fark_dosyasi_okunur_bozuksa_sabite_duser(tmp_path, monkeypatch):
+    monkeypatch.setattr(AK, "PANO", tmp_path)
+    monkeypatch.setattr(AK, "_EV", {})
+    assert AK.evren_fark() == KR.EVREN                                      # dosya yok
+    p = tmp_path / "evren_fark.json"
+    p.write_text('{"gun":"2026-12-23","kural":{"L2":[16.5,1.51,24],"L9":[1,1,1]}}', encoding="utf-8")
+    ev = AK.evren_fark()
+    assert ev["L2"] == (16.5, 1.51, 24) and ev["G1"] == KR.EVREN["G1"] and "L9" not in ev
+    monkeypatch.setattr(AK, "_EV", {})
+    for bozuk in ("{", "[]", '{"kural":{"L2":[1]}}', '{"kural":{"L2":[null,1,2]}}'):
+        p.write_text(bozuk, encoding="utf-8")
+        assert AK.evren_fark() == KR.EVREN
+
+
+def test_olcum_ozeti_az_gunde_susar():
+    import olcu_evren_taban as OE
+    k = AK.KESIF_BITIS["L2"]
+    R = {x: [] for x in OE.KURALLAR}
+    R["L2"] = [("2026-01-01", 0, 99.0)] * 30 + [(f"2027-01-{i:02d}", 0, float(i)) for i in range(1, OE.MIN_GUN + 1)]   # keşif günleri sayılmaz
+    assert k < "2027" and OE.ozet(R) == {"L2": [5.5, OE.t(range(1, 11))[1], 10]}
+    R["L2"] = R["L2"][:-1]
+    assert OE.ozet(R) == {}
