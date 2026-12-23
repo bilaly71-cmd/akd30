@@ -63,6 +63,7 @@ _YOK = object()           # kontra_tetik(yuz=_YOK): S8 hesaplanmaz (eski çağr�
 SONUC_KURAL = ("S1", "S2", "S3", "S6", "S7", "S8")
 NOT = "Eğitim amaçlıdır, yatırım tavsiyesi değildir."
 _FC: dict = {}            # geçmiş gün fiyat_1dk önbelleği {gun: (imza, f)}
+_XC: dict = {}            # geçmiş günün yalnız XU030 serisi {gun: (imza, [(HH:MM, fiyat)])}; gün başına ~480 nokta, hepsi bellekte kalır
 _DURUM = {"son_dolum": ""}
 
 
@@ -104,11 +105,25 @@ def _fiyat(gun: str, bugun: str) -> dict:
         return {}
     im = (st.st_mtime_ns, st.st_size)
     if gun not in _FC or _FC[gun][0] != im:
-        d = _oku(yol) or {}
-        _FC[gun] = (im, d.get("f", {}) or {})
-        for g in sorted(_FC)[:-8]:   # bellek: en çok 8 gün
+        f = (_oku(yol) or {}).get("f", {}) or {}
+        _FC[gun] = (im, f)
+        _XC[gun] = (im, _seri(f, "XU030"))
+        for g in [g for g in sorted(_FC) if g != gun][:-7]:   # bellek: en çok 8 gün; az önce yüklenen gün atılmaz (23.12: atılınca KeyError, karnenin XU030 farkı sonuçların %19-35'inden hesaplanıyordu)
             _FC.pop(g, None)
+        return f
     return _FC[gun][1]
+
+
+def _xu_seri(gun: str, bugun: str) -> list[tuple[str, float]]:
+    """Günün XU030 dakika serisi. Geçmiş gün bir kez okunur; dosya değişirse (imza) yenilenir."""
+    if gun != bugun and gun in _XC:
+        try:
+            st = (ANLIK / gun / "fiyat_1dk.json").stat()
+            if _XC[gun][0] == (st.st_mtime_ns, st.st_size):
+                return _XC[gun][1]
+        except OSError:
+            pass
+    return _seri(_fiyat(gun, bugun), "XU030")
 
 
 def _islem_gunleri() -> list[str]:
@@ -512,8 +527,7 @@ def sonuclari_doldur(an: str, gun: str | None = None) -> str:
 def _xu_r(k: dict, kid: str, v: dict, bugun: str) -> float | None:
     """13.11: aynı pencerede XU030 getirisi (%) → karnede 'fz' = ort − XU030 (yükselen piyasada ham ort şişer)."""
     try:
-        g = _seri(_fiyat(k["gun"], bugun), "XU030")
-        d = _seri(_fiyat(v["gun"], bugun), "XU030")
+        g, d = _xu_seri(k["gun"], bugun), _xu_seri(v["gun"], bugun)
         if not g or not d:
             return None
         giris = [p for t, p in g if t <= "18:10"][-1]
