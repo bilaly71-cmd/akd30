@@ -25,6 +25,7 @@ akd30_strateji	akd30
 akd30_ta_olay	akd30
 akd30_viop	akd30
 akd30_yakin	akd30
+bilanco_takvim	akd30
 bt1511_dakika_veri	akd30
 bt1511_sinyal	akd30
 evren	akd30

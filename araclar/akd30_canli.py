@@ -564,6 +564,17 @@ def kapanis_bitir() -> str:
     return m
 
 
+def bilanco_tur(sn: int = 90) -> str:
+    """23.12: gece açıklanan bilanço (20:30 sonrası) sabah tepki günü sayılsın. Sorgu yapan modül canlı zincire girmez: ayrı süreç."""
+    try:
+        r = subprocess.run([sys.executable, str(AKD / "araclar/bilanco_tazele.py")], capture_output=True, timeout=sn,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+        ln = r.stdout.decode("utf-8", "replace").strip().splitlines()
+        return ln[-1][:160] if ln else f"bilanco_tazele: HATA çıkış {r.returncode}"
+    except Exception as e:  # noqa: BLE001
+        return f"bilanco_tazele: HATA {type(e).__name__}"
+
+
 def profil_tur() -> str:
     """Dünya 03.11: kurum profili (vurguncu, yüzdelik, sınıf; akd30_kurum) ilk turda arka planda tazelenir (akd.csv
     akşam 20:30'da değişir; yeniden üretim 5-25 sn, döngüyü bekletmesin). Sonuç bir sonraki turun logunda bir kez."""
@@ -574,6 +585,7 @@ def profil_tur() -> str:
                 _profil["sonuc"] = akd30_kurum.guncelle()
             except Exception as e:  # noqa: BLE001
                 _profil["sonuc"] = f"kurum_profil {type(e).__name__}"
+            _profil["sonuc"] += " | " + bilanco_tur()
         _profil["is"] = threading.Thread(target=_calis, daemon=True)
         _profil["is"].start()
         return ""

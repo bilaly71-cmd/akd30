@@ -27,8 +27,13 @@ def test_tepki_gunu_seans_sonrasi_ertesi_gun():
 
 
 def test_bilanco_tarih_dosyasi_tam():
+    import bilanco_takvim as bt
+    import evren
+    c, t = bt.oku()
+    assert {k for d in evren.DONEMLER for k in d[3]} <= set(t)          # her dönemin her üyesi (HALKB dahil) takvimde
+    assert all(len(x) == len(c) for x in t.values()) and c == sorted(c)
     ol = fg.bilanco_olaylar()
-    assert len(ol) == 30 * 9 and all(isinstance(z, pd.Timestamp) for _, _, z in ol)
+    assert len(ol) >= 31 * 9 and all(isinstance(z, pd.Timestamp) for _, _, z in ol)
 
 
 def test_ozellik_alicilar_baskin_pozitif_kons():

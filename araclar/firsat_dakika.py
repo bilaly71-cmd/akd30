@@ -6,9 +6,12 @@ Hedef: +15/+30/+60 dk ve kapanis getirisi, BIST30 esit agirlikli sepete gore FAZ
 Durustluk: yalniz 7-8 islem gunu -> hukum degil IPUCU; esik 'bir gun disarida' (leave-one-day-out); rastgele kaydirma (permutation) p;
 gun bazli yon tutarliligi. Canli kullanim icin skor(seri,hacim,fiyat,t) fonksiyonu (firsat_canli) ayni mantigi tek dakikaya uygular.
 Cikti: veri/firsat_dakika.json ; python firsat_dakika.py [--yaz]
+23.12.2026: gun satirlari veri/_onbellek/firsat_dakika/<GUN>.json.gz'de durur (kapanmis gun degismez), eksik gunler paralel uretilir,
+permutasyon vektorel: 37 gun 7 dk 07 sn suruyordu. Aksam zinciri her gun --yaz ile kosar; ekrandaki "N/M gun" kaniti buradan gelir.
 """
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import os
@@ -21,6 +24,8 @@ import numpy as np
 KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz")) / "data/raw/anlik"
 AKD = Path(__file__).resolve().parents[1]
 CIKTI = AKD / "veri/firsat_dakika.json"
+ONB = AKD / "veri/_onbellek/firsat_dakika"
+SURUM = 1                    # gun_yukle / ozellik / gun_satir hesabi degisirse artir (onbellek yeniden uretilir)
 W_LIST = (15, 30)
 UFUK = (15, 30, 60, "kapanis")
 TOPK = 5
@@ -150,37 +155,101 @@ def ileri(fa: np.ndarray, i: int, h) -> float | None:
     return fa[j] / fa[i] - 1
 
 
-def topla() -> list[dict]:
+def gun_satir(g: str) -> list[dict]:
+    T, D = gun_yukle(g)
+    if len(D) < 10:
+        return []
     satir = []
-    for g in gunler():
-        T, D = gun_yukle(g)
-        if len(D) < 10:
-            continue
-        # esit agirlikli sepet fiyat serisi (sepet getirisi = hisse getirilerinin ortalamasi)
-        P = np.vstack([v["fiyat"] for v in D.values()])
-        for W in W_LIST:
-            for i in range(max(W, 30), len(T) - 1, W):           # ortusmeyen
-                if T[i] < 10 * 60 + 15 or T[i] > 17 * 60 + 30:      # acilis gurultusu ve kapanis ayni
+    for W in W_LIST:
+        for i in range(max(W, 30), len(T) - 1, W):           # ortusmeyen
+            if T[i] < 10 * 60 + 15 or T[i] > 17 * 60 + 30:      # acilis gurultusu ve kapanis ayni
+                continue
+            # esit agirlikli sepetin ileri getirisi (hisse getirilerinin ortalamasi)
+            bench = {}
+            for h in UFUK:
+                r = [ileri(v["fiyat"], i, h) for v in D.values()]
+                r = [x for x in r if x is not None]
+                bench[h] = np.mean(r) if len(r) > 10 else None
+            for hs, v in D.items():
+                o = ozellik(v["net"], v["hacim"], i, W)
+                if o is None:
                     continue
-                # sepet ileri getirisi
-                bench = {}
+                kons, algo = o
+                gp = v["fiyat"][i] / v["fiyat"][i - W] - 1 if not np.isnan(v["fiyat"][i - W]) else np.nan
+                row = {"gun": g, "hisse": hs, "W": W, "t": int(T[i]), "kons": float(kons), "gp": float(gp),
+                       "algo": None if algo is None else {"k": algo[0], "oran": float(algo[1]), "pay": float(algo[2]), "yon": int(algo[3])}}
                 for h in UFUK:
-                    r = [ileri(v["fiyat"], i, h) for v in D.values()]
-                    r = [x for x in r if x is not None]
-                    bench[h] = np.mean(r) if len(r) > 10 else None
-                for hs, v in D.items():
-                    o = ozellik(v["net"], v["hacim"], i, W)
-                    if o is None:
-                        continue
-                    kons, algo = o
-                    gp = v["fiyat"][i] / v["fiyat"][i - W] - 1 if not np.isnan(v["fiyat"][i - W]) else np.nan
-                    row = {"gun": g, "hisse": hs, "W": W, "t": int(T[i]), "kons": kons, "gp": gp,
-                           "algo": None if algo is None else {"k": algo[0], "oran": algo[1], "pay": algo[2], "yon": algo[3]}}
-                    for h in UFUK:
-                        f = ileri(v["fiyat"], i, h)
-                        row[f"r{h}"] = None if f is None or bench[h] is None else f - bench[h]
-                    satir.append(row)
+                    f = ileri(v["fiyat"], i, h)
+                    row[f"r{h}"] = None if f is None or bench[h] is None else float(f - bench[h])
+                satir.append(row)
     return satir
+
+
+def gun_imza(g: str) -> list:
+    """Ham gunun imzasi: dosya sayisi + toplam boyut (seri, seri_hacim, fiyat) + hesap surumu."""
+    n = b = 0
+    for alt in ("seri", "seri_hacim"):
+        try:
+            with os.scandir(KOK / g / alt) as it:
+                for e in it:
+                    n += 1
+                    b += e.stat().st_size
+        except OSError:
+            pass
+    f = KOK / g / "fiyat_1dk.json"
+    return [SURUM, n, b + (f.stat().st_size if f.exists() else 0)]
+
+
+def _onb_oku(g: str, imza: list) -> list[dict] | None:
+    try:
+        d = json.loads(gzip.decompress((ONB / f"{g}.json.gz").read_bytes()))
+        return d["satir"] if d["imza"] == imza else None
+    except (OSError, ValueError, KeyError, EOFError):
+        return None
+
+
+def _onb_uret(g: str) -> str:
+    """Alt surecte: gunu hesaplar, onbellege yazar (tam sayi hassasiyeti: json float gidis-donusu birebir)."""
+    imza = gun_imza(g)
+    ONB.mkdir(parents=True, exist_ok=True)
+    gec = ONB / f"{g}.tmp"
+    gec.write_bytes(gzip.compress(json.dumps({"imza": imza, "satir": gun_satir(g)}, separators=(",", ":")).encode("utf-8"), 5))
+    os.replace(gec, ONB / f"{g}.json.gz")
+    return g
+
+
+def topla(isci: int = 4) -> list[dict]:
+    gl = gunler()
+    eksik = [g for g in gl if _onb_oku(g, gun_imza(g)) is None]
+    if len(eksik) > 1 and isci > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=min(isci, len(eksik))) as ex:
+            list(ex.map(_onb_uret, eksik))
+    else:
+        for g in eksik:
+            _onb_uret(g)
+    return [r for g in gl for r in (_onb_oku(g, gun_imza(g)) or [])]
+
+
+class Kaydirici:
+    """Grup icinde dairesel kaydirma (np.roll) tek dizi islemiyle: grup basina rastgele 1..L-1; 3 ve daha kisa grup yerinde kalir."""
+
+    def __init__(self, gruplar):
+        g = [np.asarray(ix) for ix in gruplar if len(ix) > 3]
+        self.L = np.array([len(x) for x in g], dtype=np.int64)
+        self.sira = np.concatenate(g) if g else np.zeros(0, dtype=np.int64)
+        self.gid = np.repeat(np.arange(len(g)), self.L)
+        bas = np.cumsum(self.L) - self.L
+        self.bas = bas[self.gid] if len(g) else np.zeros(0, dtype=np.int64)
+        self.poz = np.arange(len(self.sira)) - self.bas
+
+    def __call__(self, x: np.ndarray, kay: np.ndarray | None = None) -> np.ndarray:
+        if not len(self.L):
+            return x.copy()
+        kay = RNG.integers(1, self.L) if kay is None else np.asarray(kay)
+        y = x.copy()
+        y[self.sira] = x[self.sira[self.bas + (self.poz - kay[self.gid]) % self.L[self.gid]]]
+        return y
 
 
 def tut(satir, W, h, esik_q=0.8):
@@ -211,12 +280,9 @@ def perm_p(satir, W, h, b=300, esik_q=0.8):
     grup = {}
     for ix, s in enumerate(d):
         grup.setdefault((s["gun"], s["hisse"]), []).append(ix)
-    sp = []
+    sp, kaydir = [], Kaydirici(grup.values())
     for _ in range(b):
-        k2 = kons.copy()
-        for ixs in grup.values():
-            if len(ixs) > 3:
-                k2[ixs] = np.roll(kons[ixs], int(RNG.integers(1, len(ixs))))
+        k2 = kaydir(kons)
         sp.append(np.r_[ret[k2 >= hi], -ret[k2 <= lo]].mean())
     return float((np.array(sp) >= gercek).mean())
 
@@ -259,12 +325,9 @@ def ayrisma(satir, W=15, h=30, b=300):
     grup = {}
     for ix, s in enumerate(d):
         grup.setdefault((s["gun"], s["hisse"]), []).append(ix)
-    sp = []
+    sp, kaydir = [], Kaydirici(grup.values())
     for _ in range(b):
-        g2 = gg.copy()
-        for ixs in grup.values():
-            if len(ixs) > 3:
-                g2[ixs] = np.roll(gg[ixs], int(RNG.integers(1, len(ixs))))
+        g2 = kaydir(gg)
         s2 = z(kk) - z(g2)
         sp.append(np.r_[rr[s2 >= hi], -rr[s2 <= lo]].mean())
     gk = [v for v in gunsonuc.values() if v is not None]

@@ -12,6 +12,7 @@ import ast
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -124,16 +125,32 @@ print("IMPORT_OK", len(ihlal))
 """
 
 
-@pytest.mark.parametrize("modul", sorted(kapanis()))
-def test_modul_alt_surecte_import(modul, tmp_path):
+@pytest.fixture(scope="module")
+def importlar(request, tmp_path_factory):
+    """Seçili modüllerin importu 4 kolda (her biri yine AYRI alt süreç + boş cwd). 23.12: sırayla 87 sn sürüyordu."""
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8",
                PYTHONPATH=os.pathsep.join([str(ARACLAR), str(KOK)]))
-    r = subprocess.run([sys.executable, "-c", _KORUMA, modul, str(AKD), str(KOK)], cwd=tmp_path, env=env,
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
-    hata = (r.stderr or "")[-1500:]
-    assert r.returncode == 0 and "IMPORT_OK 0" in r.stdout, f"{modul} import edilemedi:\n{hata}"
-    assert "CANLI_YAZIM" not in r.stderr and "AG_DENEMESI" not in r.stderr, f"{modul} import yan etkisi:\n{hata}"
-    assert not any(tmp_path.iterdir()), f"{modul} import sırasında cwd'ye dosya yazdı: {list(tmp_path.iterdir())}"
+    secili = sorted({i.callspec.params["modul"] for i in request.session.items
+                     if i.fspath == request.fspath and "modul" in getattr(getattr(i, "callspec", None), "params", {})})
+    klasor = {m: tmp_path_factory.mktemp("yol") for m in secili}
+
+    def kos(m):
+        try:
+            r = subprocess.run([sys.executable, "-c", _KORUMA, m, str(AKD), str(KOK)], cwd=klasor[m], env=env,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+            return r.returncode, r.stdout or "", r.stderr or ""
+        except subprocess.TimeoutExpired:
+            return -1, "", "120 sn'de bitmedi"
+    with ThreadPoolExecutor(4) as ex:
+        return {m: (*r, [str(x) for x in klasor[m].iterdir()]) for m, r in zip(secili, ex.map(kos, secili))}
+
+
+@pytest.mark.parametrize("modul", sorted(kapanis()))
+def test_modul_alt_surecte_import(modul, importlar):
+    rc, cikti, hata, dosya = importlar[modul]
+    assert rc == 0 and "IMPORT_OK 0" in cikti, f"{modul} import edilemedi:\n{hata[-1500:]}"
+    assert "CANLI_YAZIM" not in hata and "AG_DENEMESI" not in hata, f"{modul} import yan etkisi:\n{hata[-1500:]}"
+    assert not dosya, f"{modul} import sırasında cwd'ye dosya yazdı: {dosya}"
 
 
 if __name__ == "__main__" and "--yaz" in sys.argv:

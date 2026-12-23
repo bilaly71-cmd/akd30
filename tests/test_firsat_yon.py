@@ -43,9 +43,9 @@ def test_karne_dondurma_oncesi_oos_sayilmaz(monkeypatch):
     P = _P()
     d0 = P["kapanis"].index[40]
     monkeypatch.setattr(fk.fg, "bilanco_olaylar", lambda: [("AAA", "2026Q3", d0 - pd.Timedelta(hours=1)), ("AAA", "2026Q4", P["kapanis"].index[50] - pd.Timedelta(hours=1))])
-    k = fk.karne(P, {"dondurma": str(d0.date()), "kurallar": [{"id": "K_BILANCO_IC_KISA", "maliyet": 0.002}]})
+    k = fk.karne(P, {"dondurma": str(d0.date()), "kurallar": [{"id": "K_BILANCO_IC_KISA", "maliyet": 0.002}]}, uye=False)
     assert k["dondurma_gunu_gozlem"]["n"] == 1 and k["oos"]["n"] == 1
-    assert fk.karne(P, {"dondurma": "2030-01-01", "kurallar": [{"id": "K_BILANCO_IC_KISA", "maliyet": 0.002}]})["durum"].startswith("bekliyor")
+    assert fk.karne(P, {"dondurma": "2030-01-01", "kurallar": [{"id": "K_BILANCO_IC_KISA", "maliyet": 0.002}]}, uye=False)["durum"].startswith("bekliyor")
 
 
 def test_yon_varsayilan_pozisyonsuz(monkeypatch, tmp_path):

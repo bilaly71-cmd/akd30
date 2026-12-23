@@ -37,3 +37,33 @@ def test_bellek_ve_yenileme(tmp_path, monkeypatch):
     assert F.gun_yukle("2026-01-05")[1]["AAA"]["net"]["MLB"][-1] == 7777777
     F.gun_yukle("2026-01-06")
     assert F._GUN["g"] == "2026-01-06" and len(F._GUN["d"]) == 240
+
+
+def test_kaydirici_np_roll_ile_ayni():
+    import numpy as np
+    x = np.random.default_rng(1).normal(size=60)
+    grup = [[0, 3, 6, 9, 12], [1, 4, 7], [2, 5, 8, 11, 14, 17, 20], list(range(30, 60))]     # üçlü grup yerinde kalır
+    k = F.Kaydirici(grup)
+    kay = [2, 5, 11]
+    bek = x.copy()
+    for ix, s in zip([g for g in grup if len(g) > 3], kay):
+        bek[ix] = np.roll(x[ix], s)
+    assert np.array_equal(k(x, kay), bek)
+    y = k(x)
+    assert np.array_equal(y[[1, 4, 7]], x[[1, 4, 7]]) and sorted(y) == sorted(x) and not np.array_equal(y, x)
+
+
+def test_gun_onbellegi_ham_degisince_yenilenir(tmp_path, monkeypatch):
+    monkeypatch.setattr(F, "KOK", tmp_path / "anlik")
+    monkeypatch.setattr(F, "ONB", tmp_path / "onb")
+    monkeypatch.setattr(F, "gunler", lambda: ["2026-01-05"])
+    d = tmp_path / "anlik/2026-01-05/seri"
+    d.mkdir(parents=True)
+    (d / "1000.json").write_text("{}", encoding="utf-8")
+    sayac = []
+    monkeypatch.setattr(F, "gun_satir", lambda g: sayac.append(g) or [{"gun": g, "gp": float("nan"), "r30": 0.1 + 0.2}])
+    a, b = F.topla(), F.topla()
+    assert len(sayac) == 1 and a[0]["r30"] == b[0]["r30"] == 0.1 + 0.2
+    (d / "1001.json").write_text("{}", encoding="utf-8")
+    F.topla()
+    assert len(sayac) == 2

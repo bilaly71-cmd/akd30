@@ -8,7 +8,7 @@ gidis-donus maliyet %0,2 ayri gosterilir (net = ham - maliyet). Sermaye islemi s
 Istatistik durustlugu: gun-blok bootstrap CI (hisse ayni gun korele), BH-FDR, rastgele kaydirma (permutation) kontrolu; hisse bazli sonuc YALNIZ
 egitim yariminda secilip test yariminda sinanir (ileriye bakis yok). n kucukse etiket "ipucu".
 Cikti: akd30/veri/firsat_gunluk.json (tum sayilar) + takas-analiz/data/raw/akd30_pano/firsat_profil.json (site, kucuk).
-Kullanim: python firsat_gunluk.py [--yaz]   (--yaz yoksa yalniz ozet basar)
+Kullanim: python firsat_gunluk.py [--yaz] [--haftalik]   (--yaz yoksa yalniz ozet basar; --haftalik: kayit 7 gunden tazeyse cikar, aksam zinciri)
 """
 from __future__ import annotations
 
@@ -243,15 +243,10 @@ def kurum_bilgi(A: pd.DataFrame, T: pd.DataFrame, hisseler: list[str]) -> dict:
 
 # ------------------------------------------------------------------ 3) bilanco
 def bilanco_olaylar() -> list[tuple[str, str, pd.Timestamp]]:
-    ceyrek = ["2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2", "2026Q3"]
-    out = []
-    for ln in BIL_TARIH.read_text(encoding="utf-8").splitlines():
-        if not ln or ln.startswith("#"):
-            continue
-        p = ln.split()
-        for q, t in zip(ceyrek, p[1:]):
-            out.append((p[0], q, pd.Timestamp(t) + pd.Timedelta(hours=3)))   # UTC -> Istanbul
-    return out
+    """(kod, çeyrek, İstanbul yayın anı). Çeyrekler dosyanın başlığından (23.12: burada 2026Q3'te sabitti, 4Ç26 kesilirdi)."""
+    import bilanco_takvim as bt
+    ceyrek, tablo = bt.oku(BIL_TARIH)
+    return [(h, q, pd.Timestamp(t) + pd.Timedelta(hours=3)) for h, x in tablo.items() for q, t in zip(ceyrek, x) if t]   # UTC -> Istanbul
 
 
 def tepki_gunu(zaman: pd.Timestamp, takvim: pd.DatetimeIndex) -> pd.Timestamp | None:
@@ -333,6 +328,14 @@ def bilanco(P: dict, A: pd.DataFrame, T: pd.DataFrame) -> dict:
 # ------------------------------------------------------------------ ana
 def main(argv=None) -> int:
     arg = list(argv if argv is not None else sys.argv[1:])
+    if "--haftalik" in arg:
+        try:
+            son = json.loads(CIKTI_AYRINTI.read_text(encoding="utf-8"))["veri"]["akd_son"]
+            if (pd.Timestamp.now() - pd.Timestamp(son)).days < 7:
+                print(f"firsat_gunluk: taze ({son})")
+                return 0
+        except (OSError, ValueError, KeyError):
+            pass
     hisseler = list(BIST30)
     a = kanit.akd_yukle(True)
     P = fiyat_yukle()

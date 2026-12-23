@@ -1,6 +1,6 @@
 """FIRSAT KARNE: veri/firsat_kural.json'daki donmus kural K_BILANCO_IC_KISA'yi yalniz dondurma tarihinden SONRAKI tepki gunlerinde puanlar (OOS).
 Dondurma oncesi gozlemler ayri satir (sayilmaz). python firsat_karne.py [--yaz]  ->  veri/firsat_karne.json
-Not: bilanco_tarih.txt yeni ceyrek yayinlariyla guncellenmedikce yeni olay gorunmez; bos karne 'bekliyor' der, uydurmaz."""
+Not: bilanco_tarih.txt'yi bilanco_tazele.py her aksam ve sabah tazeler (23.12); bos karne 'bekliyor' der, uydurmaz."""
 from __future__ import annotations
 
 import json
@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evren  # noqa: E402
 import firsat_gunluk as fg  # noqa: E402
 
 AKD = Path(__file__).resolve().parents[1]
@@ -27,7 +28,7 @@ def ic_getiri(P: dict, h: str, i: int) -> float | None:
     return v if np.isfinite(v) and abs(v) <= 0.25 else None
 
 
-def karne(P: dict, kural: dict | None = None) -> dict:
+def karne(P: dict, kural: dict | None = None, uye: bool = True) -> dict:
     kural = kural or json.loads(KURAL.read_text(encoding="utf-8"))
     don = pd.Timestamp(kural["dondurma"])
     mal = next(k["maliyet"] for k in kural["kurallar"] if k["id"] == "K_BILANCO_IC_KISA")
@@ -37,7 +38,7 @@ def karne(P: dict, kural: dict | None = None) -> dict:
         if h not in C.columns:
             continue
         r = fg.tepki_gunu(z, C.index)
-        if r is None or r not in C.index or r < don:
+        if r is None or r not in C.index or r < don or (uye and h not in evren.liste(r)):   # kural BIST30 içindir: o günün listesi
             continue
         x = ic_getiri(P, h, C.index.get_loc(r))
         if x is None:

@@ -463,13 +463,14 @@ def _son_pay(sd: list[dict]) -> dict:
 def _bilanco_yarin(gun: str) -> list[tuple[str, str]]:
     try:
         import pandas as pd
+        import evren
         import firsat_gunluk as fg
         g = pd.Timestamp(gun)
         yarin = g + pd.offsets.BDay(1)
         tak = pd.bdate_range(g - pd.Timedelta(days=10), g + pd.Timedelta(days=12))
         out = []
         for h, _, z in fg.bilanco_olaylar():
-            if fg.tepki_gunu(z, tak) == yarin:
+            if fg.tepki_gunu(z, tak) == yarin and h in evren.liste(yarin):
                 out.append((h, f"bilanço {z:%d.%m %H:%M}"))
         return sorted(set(out))
     except Exception:  # noqa: BLE001

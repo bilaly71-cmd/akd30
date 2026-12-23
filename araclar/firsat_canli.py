@@ -1,6 +1,6 @@
 """FIRSAT canli anlik goruntu (10.11.2026): her 2 dk'da bir bugunun dakika serisinden 30 hisse icin akis payi, fiyat-akis ayrismasi, ALGO imzasi,
 hisse profili (gunluk calisma) ve KANIT ozeti -> data/raw/akd30_pano/firsat.json (~8 KB) ; akd30_portal ayni POST'ta 'firsat' diye yollar.
-Dil: gozlem, emir degil. Kanit dururken (7 gun, ayrisma ort ~+2-3 bp << maliyet 20 bp) kart 'ipucu' der; Telegram/alarm yok.
+Dil: gozlem, emir degil. Kanit cumlesi veri/firsat_dakika.json'dan kurulur (aksam tazelenir; etki ~2 bp << maliyet 20 bp) kart 'ipucu' der; Telegram/alarm yok.
 Hesap firsat_dakika ile ayni (ozellik, kons, algo). python firsat_canli.py  (elle calistirir, JSON'u yazar ve ozet basar)
 """
 from __future__ import annotations
@@ -14,11 +14,14 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evren  # noqa: E402
 import firsat_dakika as fd  # noqa: E402
 
 AKD = Path(__file__).resolve().parents[1]
 KOK = Path(os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
 CIKTI = KOK / "data/raw/akd30_pano/firsat.json"
+SEZON = Path(os.environ.get("ROBOT_KOK", "C:/dev/robot")) / "kayit/sezon/sonuc.json"   # robot sezon defteri: gerçekleşen - beklenti
+IYI_SAPMA, IYI_GUN = 20.0, 30   # beklentiyi en az %20 aşan ve son 30 günde açıklanan
 _son = {"t": 0.0}
 ARALIK = 110  # sn
 
@@ -28,6 +31,22 @@ def _oku(p: Path):
         return json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def kanit_metin(ay: dict, sn: dict, al: dict, r3_p, maliyet: float = 20) -> str:
+    """Kanıt cümlesi ölçümden kurulur (23.12: "7/7 günde" elle yazılıydı, 37 gün birikince 27/37 oldu)."""
+    son = "Yani: okuma aracı, al-sat kuralı değil."
+    if ay.get("ort") is None:
+        return "Dakika kanıtı henüz hesaplanmadı. " + son
+    bp = ay["ort"] * 1e4
+    ayr = "rastgele kaydırmadan ayrışıyor" if (ay.get("perm_p") if ay.get("perm_p") is not None else 1) < 0.05 else "rastgele kaydırmadan ayrışmıyor"
+    c = [f"Fiyat-akış ayrışması {ay.get('gun_pozitif')} günde aynı yönde ve {ayr}; ortalama etkisi {bp:.0f} baz puan, gidiş-dönüş maliyet ~{maliyet:.0f}."]
+    zayif = [ad for ad, d in (("tek başına akış", sn), ("algo imzası", al)) if d.get("ort") is not None and abs(d["ort"]) * 1e4 < maliyet]
+    if zayif:
+        c.append(f"{' ve '.join(zayif)} için de sonraki 30 dakikanın ortalaması maliyetin altında.".capitalize())
+    if r3_p is not None and r3_p >= 0.05:
+        c.append("Günlük AKD sonraki 3 gün için öngörü vermiyor.")
+    return " ".join(c + [son])
 
 
 def kanit_ozet() -> dict:
@@ -47,8 +66,7 @@ def kanit_ozet() -> dict:
         "gunluk_perm_p": gs.get("ust_alt_fark_perm_p"),
         "maliyet_bp": 20,
         "hukum": "ipucu",
-        "metin": ("Fiyat-akış ayrışması 7/7 günde aynı yönde ve rastgele kaydırmadan anlamlı ayrışıyor ama ortalama etkisi ~2-3 baz puan; gidiş-dönüş maliyet ~20. "
-                  "Yalnız akış (tek başına) ve algo imzası ileriyi öngörmüyor; günlük AKD ertesi gün/3 gün için öngörü vermiyor. Yani: okuma aracı, al-sat kuralı değil."),
+        "metin": kanit_metin(ay, sn, al, gs.get("ust_alt_fark_perm_p")),
     }
 
 
@@ -72,7 +90,8 @@ def bugun_bilanco(gun: str) -> set:
         import firsat_gunluk as fg
         g = pd.Timestamp(gun)
         tak = pd.bdate_range(g - pd.Timedelta(days=10), g + pd.Timedelta(days=10))
-        return {h for h, _, z in fg.bilanco_olaylar() if fg.tepki_gunu(z, tak) == g}
+        uye = evren.liste(gun)                    # kural BIST30 için donduruldu: takvimde duran eski üye çağrı üretmesin
+        return {h for h, _, z in fg.bilanco_olaylar() if h in uye and fg.tepki_gunu(z, tak) == g}
     except Exception:
         return set()
 
@@ -112,14 +131,29 @@ def gunici_oneri(T, D, gun: str) -> dict:
         return {"hata": str(e)[:80], "uzun": [], "kisa": [], "acik": GUNICI_ACIK, "neden": GUNICI_NEDEN}
 
 
-def izleme() -> dict:
+def iyi_bilanco(gun: str, yol: Path | None = None) -> list[str]:
+    """BIST30'da son 30 günde açıklanan, beklentiyi ≥ %20 aşan bilançolar (sapma büyükten). 23.12: liste 10.11'de elle yazılmış
+    dosyadan geliyordu, altı hafta sonra hâlâ taze gibi duruyordu. Sezon dışında boş döner, satır çizilmez."""
+    import datetime as dt
+    b = _oku(yol or SEZON) or {}
+    uye, son = evren.liste(gun), dt.date.fromisoformat(gun)
+    ls = []
+    for h, x in b.items():
+        sp, t = (x.get("sapma_yuzde"), x.get("acik_tarih")) if isinstance(x, dict) else (None, None)
+        if h not in uye or sp is None or sp < IYI_SAPMA or not t:
+            continue
+        try:
+            yas = (son - dt.date.fromisoformat(str(t)[:10])).days
+        except ValueError:
+            continue
+        if 0 <= yas <= IYI_GUN:
+            ls.append((sp, h))
+    return [f"{h} +%{sp:.0f}" for sp, h in sorted(ls, reverse=True)]
+
+
+def izleme(gun: str) -> dict:
     """Cok iyi bilanco izleme listesi + KAP tur calismasi ozeti (yon cagrisi degil)."""
-    out: dict = {}
-    try:
-        b = json.loads((AKD / "veri/iyi_bilanco.json").read_text(encoding="utf-8"))
-        out["iyi"] = [f"{x['h']} +%{x['sapma']:.0f}" for x in b.get("cok_iyi_b30", [])]
-    except (OSError, ValueError):
-        pass
+    out: dict = {"iyi": iyi_bilanco(gun)}
     try:
         k = json.loads((AKD / "veri/firsat_kap.json").read_text(encoding="utf-8"))
         out["kap"] = {"olay": k.get("olay"), "cagri": [g for g, v in k.get("gruplar", {}).items() if any(w.get("hukum") == "CAGRI ADAYI" for w in v.get("pencere", {}).values())]}
@@ -201,7 +235,7 @@ def tur(zorla: bool = False) -> str:
             c.append(f"{a['k']} son 15 dk'dır düzenli {'alıyor' if a['yon'] > 0 else 'satıyor'} (dakikaların %{a['oran'] * 100:.0f}'inde aynı yön, hacmin %{a['pay'] * 100:.0f}'i) - algo imzası")
         if c:
             notlar.append({"h": r["h"], "ayr": r["ayr"], "c": " · ".join(c)})
-    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "yon": yon_cagri(liste, gun), "izleme": izleme(), "gunici": gunici_oneri(T, D, gun), "liste": liste, "notlar": notlar[:8],
+    veri = {"gun": gun, "saat": saat, "n": len(liste), "kanit": kanit_ozet(), "yon": yon_cagri(liste, gun), "izleme": izleme(gun), "gunici": gunici_oneri(T, D, gun), "liste": liste, "notlar": notlar[:8],
             "sozluk": {"k15": "son 15 dk: (ilk 5 alıcı net TL − ilk 5 satıcı net TL) / hisse işlem TL", "ayr": "akış z − fiyat z (30 hisse kesiti); + = akış fiyattan güçlü",
                        "algo": "tek kurumun 15 dk'da ≥%70 dakikada aynı yönde, ≥%8 hacim payıyla birikmesi"}}
     CIKTI.parent.mkdir(parents=True, exist_ok=True)
