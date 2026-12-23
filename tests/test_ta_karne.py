@@ -128,3 +128,26 @@ def test_canli_gun_jsonl_olcer(tmp_path, monkeypatch):
     d = json.loads((tmp_path / "gun" / "2026-11-09.json").read_text(encoding="utf-8"))
     r = d["satir"][0]
     assert r["kural"] == "K4" and r["r30"] == 1.0 and r["ilk"] == "hedef" and r["kova"] == "aynı"
+
+
+def test_hukum_ilk_20_gunle_kilitli(tmp_path, monkeypatch):
+    """23.12: 20. günden sonra gelen iyi günler hükmü değiştirmemeli (ön kayıt: süre uzatılmaz)."""
+    gunler = [f"2026-11-{i:02d}" for i in range(1, 26)]
+    satir = [{"gun": g, "r": -1.0 if i < 20 else 50.0} for i, g in enumerate(gunler)]
+    monkeypatch.setattr(KR, "_oku_kip", lambda kip: (satir, gunler) if kip == "canli" else ([], []))
+    monkeypatch.setattr(KR.TO, "kural_yukle", lambda: [{"ad": "K4"}])
+    monkeypatch.setattr(KR, "CIKTI", tmp_path)
+    monkeypatch.setattr(KR, "KARNE", tmp_path / "k.json")
+    monkeypatch.setattr(KR, "KARNE_MD", tmp_path / "k.md")
+    monkeypatch.setattr(KR, "md_yaz", lambda K: "")
+    for r in satir:
+        r.update(kume="gercek", kayit="alarm")
+
+    def ozet(L, _):
+        o = sum(r["r"] for r in L) / len(L)
+        return {"gun": len({r["gun"] for r in L}), "kural": {"K4": {"alarm": {"r30": {"n": 40, "ort": o}}, "z_kaydir": {"r30": 3.0 if o > 0 else -3.0},
+                                                                  "olay": {"r30": {"ort": 0}}}}}
+    monkeypatch.setattr(KR, "kip_ozet", ozet)
+    K = KR.birlestir()["canli"]
+    assert K["kural"]["K4"]["alarm"]["r30"]["ort"] > 0 and K["kural"]["K4"]["hukum"] == "geçmedi"
+    assert K["hukum_gunleri"] == gunler[:20]

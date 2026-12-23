@@ -541,7 +541,7 @@ def md_yaz(K: dict) -> str:
         if not S.get("gun"):
             continue
         sat += [f"## {ad}: {S['gun']} gün", "",
-                "| kural | n | +30 ort | kaydır. ort | z kaydır | olay ort (akışsız) | z olay | z rnd | hüküm |",
+                "| kural | n | +30 ort | kaydır. ort | z kaydır | olay ort (akışsız) | z olay | z rnd | hüküm (ilk 20 gün) |",
                 "|---|---|---|---|---|---|---|---|---|"]
         for kr, m in S["kural"].items():
             a, ak, o = m["alarm"]["r30"], m["kaydir"]["r30"], m["olay"]["r30"]
@@ -572,8 +572,13 @@ def birlestir() -> dict:
         S = kip_ozet(satir, kurallar) if satir else {"gun": 0}
         S["gunler"] = gunler
         if kip == "canli" and satir:
+            # 23.12: hüküm ön kayıttaki gibi İLK 20 canlı günle kilitli ("süre uzatılmaz"). Eskiden her akşam bütün günlerle yeniden
+            # hesaplanıyordu: beklendikçe şansla "geçti" çıkabilirdi (K5 n 20 iken "hüküm yok", 31. günde n 34 "geçmedi" olmuştu).
+            ilk = sorted(gunler)[:HUKUM_GUN]
+            H = kip_ozet([r for r in satir if r["gun"] in set(ilk)], kurallar)["kural"] if len(gunler) > HUKUM_GUN else S["kural"]
             for kr, m in S["kural"].items():
-                m["hukum"] = hukum(kr, len(gunler), m)
+                m["hukum"] = hukum(kr, len(ilk), H.get(kr) or {})
+            S["hukum_gunleri"] = ilk
         if kip == "canli":
             S["alarmlar"] = [r for r in satir if r["kume"] == "gercek" and r["kayit"] == "alarm"][-400:]
         K[kip] = S
