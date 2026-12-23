@@ -54,3 +54,5 @@ def test_csv_kapanislari_resmi_gunluk_mumla_ayni():
     m = {r[0]: r[4] for r in json.loads((X.CSV.parent / "b06_mum.json").read_text(encoding="utf-8"))["xu030"]}     # d, açılış, yüksek, düşük, kapanış
     ort = [g for g in c.index if g in m]
     assert len(ort) > 400 and not {g: (c[g], m[g]) for g in ort if abs(c[g] - m[g]) > 1}
+    # 24.12: 25.12.2024 ve 25.12.2025 eksikti (ilk kaynak Yahoo o günleri yazmamış); ertesi günün getirisi iki günlük çıkıyordu
+    assert not [g for g in m if c.index[0] <= g <= c.index[-1] and g not in c.index]

@@ -20,7 +20,7 @@ ONB = VERI / "oyun2_onbellek.pkl"
 KOK = Path("C:/dev/takas-analiz/data/raw/anlik")
 AD = {"MLB": "BofA", "YKR": "Yapı Kredi", "GRM": "Garanti", "IYM": "İş Yat.", "AKM": "Ak Yat.", "TAC": "Tacirler", "YAT": "Yatırım Fin.",
       "FNY": "QNB", "MDS": "Midas", "TBY": "TEB", "VKY": "Vakıf Yat.", "DZY": "Deniz Yat.", "COL": "Kuzey", "GLB": "Global",
-      "HLY": "Halk Yat.", "ZRY": "Ziraat Yat.", "OYY": "Oyak Yat.", "INF": "İnfo", "GDK": "Gedik", "A1C": "A1 Capital", "IYF": "İş Yat. (F)"}
+      "HLY": "Halk Yat.", "ZRY": "Ziraat Yat.", "OYY": "Oyak Yat.", "INF": "İnfo", "GDK": "Gedik", "A1C": "A1 Capital", "IYF": "İnfo"}
 
 FEAT = ["vwap", "ema9", "ema21", "ema50", "ema21_5", "ma20", "ma50", "ma20_5", "rsi1", "rsi5", "rsi15", "acilis", "onceki", "aralik_konum",
         "fib_yakin", "yuvarlak", "xu1", "xu5", "r5", "r15", "r60", "hacim5", "dk"]

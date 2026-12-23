@@ -214,3 +214,28 @@ def test_gece_seans_kapali_hatasiz_ve_durust(tarayici):
         assert "anlık ·" not in fyn, f"gece: fiyat notu 'anlık' diyor: {fyn[:200]!r}"
     finally:
         ctx.close()
+
+
+@pytest.mark.parametrize("yol,gen", [("/akd30-klasik", 390), ("/akd30", 1280)], ids=["klasik_telefon", "masa"])
+def test_resmi_tatil_yanlis_alarm_vermez(tarayici, yol, gen):
+    """24.12.2026: sayfa yalnız hafta sonunu biliyordu. 1 Ocak 2027 Cuma 12:00 TSİ (veri önceki seanstan):
+    'bugün hiç gelmedi' alarmı yok, alt başlık 'Seans kapalı' der, 'canlı' damgası yok."""
+    ctx = tarayici.new_context(viewport={"width": gen, "height": 900}, device_scale_factor=1)
+    try:
+        ctx.add_init_script(f"try{{localStorage.setItem('akd30-duzen',{json.dumps('masa' if yol == '/akd30' else 'klasik')})}}catch(e){{}}")
+        ctx.clock.set_fixed_time(dt.datetime.fromisoformat("2027-01-01T12:00:00+03:00"))
+        ctx.route("**/*", _yonlendir)
+        sayfa = ctx.new_page()
+        sayfa.set_default_timeout(20_000)
+        hatalar: list[str] = []
+        sayfa.on("pageerror", lambda e: hatalar.append(str(e)))
+        sayfa.goto(TABAN + yol, wait_until="domcontentloaded")
+        sayfa.wait_for_function("document.querySelector('#dur-saat')?.textContent.includes('AKD')", timeout=15_000)
+        sayfa.wait_for_timeout(1_000)
+        durum = sayfa.evaluate("document.querySelector('#dur-saat').textContent")
+        alt = sayfa.evaluate("document.querySelector('.giris .alt-baslik')?.textContent || ''")
+        assert not hatalar, f"tatil: sayfa JS hatası atıyor: {hatalar[:3]}"
+        assert "hiç gelmedi" not in durum and "canlı" not in durum, f"tatil: durum şeridi seansı açık sanıyor: {durum!r}"
+        assert "Seans kapalı" in alt, f"tatil: alt başlık seansı açık sanıyor: {alt!r}"
+    finally:
+        ctx.close()

@@ -409,7 +409,8 @@ def rapor(f: dict, r: dict, ek: str = "") -> str:
         f"{'al' if f['yon'] > 0 else 'alma (kaçın)'}, {f['N']} gün, maliyet {f['mal'] * 1e4:.0f} bp · kaynak sha {f['sha'][:12]}", "", "| Dönem | Koşul | Olay | Net bp | Kazanan % | t | p | Görülebilen en küçük kenar |", "|---|---|---|---|---|---|---|---|"]
     for ad, z in r["donem"].items():
         for bb, x in z.items():
-            L.append(f"| {DONEM_AD[ad]} | {bb} | {x.get('n', 0)} | {tr(x.get('net_bp'))} | {x.get('isabet', '·')} | {tr(x.get('tk_t'), 2)} | {x.get('p', '·')} | {x.get('mde_bp') or '·'} |")
+            tt = x.get("tk_t"); tt = None if tt is not None and abs(tt) > 100 else tt      # 24.12: eski kayıtlarda bütün hisseleri seçen basamağın t'si (fark hep 0) dev sayı
+            L.append(f"| {DONEM_AD[ad]} | {bb} | {x.get('n', 0)} | {tr(x.get('net_bp'))} | {x.get('isabet', '·')} | {tr(tt, 2)} | {x.get('p', '·')} | {x.get('mde_bp') or '·'} |")
     for ad, z in r["donem"].items():
         if "PUAN" in z: L.append(f"\n{DONEM_AD[ad]}, puanı en düşük beşte birden en yükseğe: " + " · ".join(tr(x) for x in z["PUAN"]["dilim"]) + " bp (evrene göre, maliyetsiz)")
     L += ["", "PUAN: 52 hissenin sırası, olay = örtüşmeyen pencere." if b == "PUAN" else "Koşul: T teknik, TA teknik + akış, TAR üstüne piyasa, G yarınki açılış süzgeci. t: takvim portföyü (örtüşen günler bir kez).", "", "## Otopsi", f"- Neden: {y['neden']}", f"- Kaybedenler: {y['kaybeden']}."]
