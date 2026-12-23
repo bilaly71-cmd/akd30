@@ -215,6 +215,13 @@ def main(n_gun: int = 10) -> None:
         print("olgu", len(olgu))
     except Exception as e:  # noqa: BLE001
         print("olgu HATA", type(e).__name__, str(e)[:200])
+    # 23.12 (4x15 B1-B4): hisse panelinin üç satırı (Akış · Teknik · Piyasa) + izlenen birleşimlerin ileri kaydı. Hata panoyu durdurmaz.
+    try:
+        import subprocess   # ayrı süreç: sorgu yapan modül canlı döngünün bağımlılık zincirine girmesin
+        c = subprocess.run([sys.executable, str(AKD / "araclar/akd30_birlesik.py"), gunler[-1], "--yaz"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+        print((c.stdout.strip() or "birlesik HATA " + c.stderr.strip()[-200:]))
+    except Exception as e:  # noqa: BLE001
+        print("birlesik HATA", type(e).__name__, str(e)[:200])
     eksik =[(r["hisse"], r["gun"]) for r in ozet if r["veri"] == "yok"]
     print("gunler", gunler[0], "->", gunler[-1], "| eksik hisse-gun", len(eksik), eksik)
     print("sinyal ozet", [(s["hisse"], s["gun"], s["sinyal"]) for s in sinyal if s["gun"] == gunler[-1]])

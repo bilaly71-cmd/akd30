@@ -63,17 +63,23 @@ def xu030() -> pd.DataFrame:
     return xu030_gunluk.uzat(x)   # 23.12: saatlik seri geride kalınca eksik günler; CSV okunurken tazelenir
 
 
-def paket(evren: str = "ana", tazele: bool = False) -> dict:
-    """ana = 52 hisse (1H→günlük) · dis = 52'nin dışındaki hisseler (evren_ohlcv). Önbellek _tmp/birlesik."""
-    pk = ONB / f"{evren}.pkl"
-    if pk.exists() and not tazele: return pd.read_pickle(pk)
+def paket(evren: str = "ana", tazele: bool = False, son_gun: str | None = None) -> dict:
+    """ana = 52 hisse (1H→günlük) · dis = 52'nin dışındaki hisseler (evren_ohlcv). Önbellek _tmp/birlesik.
+    son_gun: canlı kullanım (akd30_birlesik). Saatlik mum ertesi 04:40'ta geldiği için eksik son günler fiyat_1dk'dan eklenir, gün son_gun'da
+    kesilir; ayrı önbellek guncel.pkl. Sınamanın dondurulmuş ana.pkl'ine dokunmaz."""
+    pk = ONB / ("guncel.pkl" if son_gun else f"{evren}.pkl")
+    if pk.exists() and not tazele and not son_gun: return pd.read_pickle(pk)
     import sinyal_f4 as F
     akd, hs = F._akd()
     if evren == "ana":
         G = F._gunluk(hs); X = xu030(); S = [s for s in hs if s in G]
+        if son_gun:
+            import akd30_birlesik as AB
+            G, X = AB.gun_ekle({s: G[s] for s in S}, X, son_gun)
         D = G[S[0]].index
         for s in S: D = D.union(G[s].index)
         D = D[D >= "2024-06-01"]
+        if son_gun: D = D[D <= son_gun]
         P = {k: pd.DataFrame({s: G[s][k].reindex(D) for s in S}) for k in "ohlc"}
     else:
         a, _ = F.KI.BG.yukle(); a = _akd_tl(a[~a.hisse.isin(hs)]); akd = a

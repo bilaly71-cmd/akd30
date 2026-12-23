@@ -1,0 +1,93 @@
+{
+  "kart": "AKD30-FRENHAVUZ-2312",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "K12 (beklenmeyen BofA satışı) ya da K02 (perakende kovaladı, büyükler sattı) uyarısı alan hisse, sonraki 5 işlem gününde 52 hisselik eşit ağırlıklı evrenin gerisinde kalır; yani uyarı varken alım yapmamak kazandırır. Mekanizma: fiyattan ve kurumun kendi alışkanlığından gelmeyen büyük satış ya da büyük oyuncunun çıkışını bireysel ağırlıklı kurumların karşılaması.",
+  "h0": "F_T ortalaması ≤ 0",
+  "metrik": "araclar/olcu_fren_havuz.py: olay = veri/birlesik_kayit.jsonl'de K12 ya da K02 eşleşmesi (teknik ve akış birlikte, piyasa koşulu aranmaz; tanım birlesik_sinama.kosullar, 23.12 mührü f87b4f33). Kayıt her akşam sonuç bilinmeden yazılır; 'gec' damgalı kayıt sayılmaz. Aynı hissede pencere açıkken yeni sinyal sayılmaz. Brüt: kaçınma işlem açmaz, maliyet yok.",
+  "birim": "F_T = T gününde açık olayların eşit ağırlıklı ortalaması: −(hissenin günlük getirisi − evren ortalaması), bp. Karar t'si = min(düz t, Newey-West 5); tek yönlü. Yanında isabet, iki yarı, en iyi 3 gün çıkarılmış.",
+  "ufuk": "D+1 açılış → D+5 kapanış",
+  "stop": "yok (işlem değil, kaçınma ölçüsü)",
+  "kapi": {
+    "t_min": 3.051,
+    "asgari": "olaylı gün ≥ 40 ve olay ≥ 30",
+    "kural": "Bakış yalnız 40, 80, 120, 160 olaylı günde; arada F_T hesaplanmaz, araç ve site yalnız sayım basar. KABUL = ort > 0 VE karar t'si ≥ kapi_bakis eşiği VE iki yarı ayrı ayrı > 0. RED = olaylı gün ≥ 80 iken ort ≤ 0. Arası BELİRSİZ; 160'ta kapanır. Kapı gevşetilmez."
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 105,
+    "alfa_toplam": 0.00114083,
+    "alfa_orneklem": 0.00114083,
+    "plan": [
+      [
+        40,
+        80,
+        120,
+        160
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 40,
+          "alfa": 7.68953e-11,
+          "z": 6.4016,
+          "t": 8.5977
+        },
+        {
+          "n": 80,
+          "alfa": 4.20814e-06,
+          "z": 4.4543,
+          "t": 4.7659
+        },
+        {
+          "n": 120,
+          "alfa": 0.000170767,
+          "z": 3.5816,
+          "t": 3.6884
+        },
+        {
+          "n": 160,
+          "alfa": 0.0010843,
+          "z": 3.0661,
+          "t": 3.117
+        }
+      ]
+    ]
+  },
+  "min_gun": 40,
+  "guc": {
+    "sdG_bp": 59.3,
+    "sdG_kaynak": "F_T, 07.10.2024-22.12.2026, 554 gün (olcu_fren_havuz.py --gecmis)",
+    "n": 160,
+    "mde_bp": 13.1,
+    "formul": "MDE = 2,8·sdG/√n",
+    "mde_kapi_160gun_bp": 18.6,
+    "okuma": "Geçmişteki etki günde +6,6 bp. Kart bu boyda bir etkiyi 160 günde KANITLAYAMAZ (~1.200 gün gerekir); baştan biliniyor. Yararı çürütmek: etki yoksa RED ile ekrandan düşürmek."
+  },
+  "aile": "akd30",
+  "aile_deneme": 105,
+  "kapi_t": 3.051,
+  "deflated_sharpe": {
+    "N": 105,
+    "beklenen_max_t": 2.548,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez, bakış anında ayrı betikle: olay düzeyi r ~ 1 + z(ln önceki gün işlem TL) + z(|r_{t−1}|), gün kümeli.",
+  "baslangic": "2026-12-24",
+  "muhur_tarihi": "2026-12-23 20:08:23 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "kaynak": "PROMPT_2312_4x15 D1; uygulama_BIRLESIK2312/RAPOR.md; araclar/olcu_fren_havuz.py",
+  "aile_sayim": "23.12.2026: aile_say.py 89 (defter 80 + mühürlü-defterde-yok 8 + bu kart 1) + defterde tek satır sayılan 15 birleşim ve 2 havuz testinin kalan 16'sı = 105",
+  "post_hoc": "K12 ve K02, 23.12 sınamasının sonucu GÖRÜLDÜKTEN sonra 15 birleşim arasından seçildi (geçmiş F +6,6 bp, t 2,62, NW5 2,37). Geçmişin hiçbir günü hükme girmez; yalnız T ≥ 2026-12-24.",
+  "eylem": "KABUL → panelde 'ölçüldü' yazılır. RED ya da 160'ta BELİRSİZ → K12 ve K02 akd30_birlesik.ADAY'dan çıkar, panelde görünmez.",
+  "otopsi_plani": "Bakış anında ayrı betikle, hükümsüz: K12 ve K02 ayrı; kazanan/kaybeden MFE/MAE, piyasa koşulu tutan ve tutmayan; en iyi/kötü 3 gün."
+}
