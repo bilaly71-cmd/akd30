@@ -151,6 +151,12 @@ def kur(kok: Path = KOK) -> dict:
                 cift.append([hi[h], ki[k], pr])
     hacim = [[round(veri[g][2].get(h, 0) / 1e6) for g in gunler] for h in hisseler]
     px = [fiyat_gun(anlik / g, hisseler) for g in gunler]              # [gün][hisse]
+    if Path(kok) == KOK:                                               # 24.12: bölünmeden önceki günler bugünkü pay ölçeğinde
+        import hak_orani as hak
+        for g, sat in zip(gunler, px):
+            for i, h in enumerate(hisseler):
+                if sat[i] and (c := hak.olcek(h, g, gunler[-1])) != 1:
+                    sat[i] = [None if v is None else round(v * c, 3) for v in sat[i]]
     px = [[px[g][i] for g in range(n)] for i in range(len(hisseler))]  # [hisse][gün] (hacimle aynı eksen); K6 eki, eski okuyucular yoksayar
     return {"v": SURUM, "px": px, "uretim": dt.datetime.now().strftime("%Y-%m-%dT%H:%M"), "gunler": gunler, "son": gunler[-1],
             "h": hisseler, "k": kurumlar, "ka": [_ad(k) for k in kurumlar], "kt": [tur(k) for k in kurumlar],

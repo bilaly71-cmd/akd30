@@ -32,6 +32,7 @@ import os
 import sys
 from pathlib import Path
 
+import hak_orani as hak
 import olcu_b06 as b06
 import olcu_b16 as b16
 
@@ -126,7 +127,7 @@ def yeni_oyuncu(akd: dict, gunler, hisseler) -> list[dict]:
             adlar = [_ad(y["kurum"]) for y in yeni]
             parca = []
             for y, a in zip(yeni, adlar):
-                p = f"{a} {y['sira']}. sırada, net {_lot(y['net_lot'])} lot"
+                p = f"{a} {y['sira']}. sırada, net {_lot(y['net_lot'] * hak.lot_kat(h, T, gunler[-1]))} lot"
                 if y.get("hacim_payi_akd"):
                     p += f", işlem hacmine oranı {_yuzde(y['hacim_payi_akd'])}"
                 parca.append(p)
@@ -155,14 +156,17 @@ def takas_teyidi(akd: dict, gunler, hisseler, takvim: list[str], gidx: dict, bug
                 continue
             i = ix[T]
             T1, T2, T4 = takvim[i + 1], takvim[i + 2], takvim[i + 4]
+            if hak.lot_kat(h, T, T4) != 1:        # 24.12: arada bedelsiz var, bakiye yeni payla şişer; teyit ölçülemez
+                continue
+            lk = hak.lot_kat(h, T, gunler[-1])
             z = b16.takas_zinciri(h, kod, T1, T2, T4, gidx, raw, bugun, onb)
             if z["durum"] != "ok":
                 continue
             oran = z["delta"] / x
             teyit = z["delta"] >= b16.TEYIT_ORAN * x
             a = _ad(kod)
-            ac = (f"{DEGIL} {_gun(T)} en büyük net alıcı {a} (yüksek saklama kurumu): net {_lot(x)} lot. {_gun(T2)} takasında "
-                  f"(T+2) {a} bakiyesi {'+' if z['delta'] >= 0 else '−'}{_lot(z['delta'])} lot değişti; saklamada kalan pay "
+            ac = (f"{DEGIL} {_gun(T)} en büyük net alıcı {a} (yüksek saklama kurumu): net {_lot(x * lk)} lot. {_gun(T2)} takasında "
+                  f"(T+2) {a} bakiyesi {'+' if z['delta'] >= 0 else '−'}{_lot(z['delta'] * lk)} lot değişti; saklamada kalan pay "
                   f"{_yuzde(oran)} (%50 ve üstü = teyitli). Kaynak: {KAYNAK[z['kaynak']]}.")
             out.append({"hisse": h, "gun": T, "tur": "takas", "metin": f"Takas {'teyitli' if teyit else 'teyitsiz'} · {a} {_yuzde(oran)}",
                         "aciklama": ac + " " + NOT_B16, "kurum": kod, "oran": round(oran, 3), "teyit": bool(teyit),
@@ -249,6 +253,7 @@ def hedef_dagitim(akd: dict, gunler, hisseler, takvim: list[str], raporlar: list
             zaman = f"Rapor seans içinde ({saat}) yayınlandı: günün AKD'si raporun öncesini ve sonrasını birlikte içerir."
         hedef = r.get("hedef_fiyat")
         try:
+            hedef = float(hedef) * hak.olcek(h, T, gunler[-1]) if hedef not in B18_BOS else hedef
             hedef_s = f", hedef {_tl(hedef)}" if hedef not in B18_BOS else ""
         except (TypeError, ValueError):
             hedef_s = ""
@@ -256,7 +261,7 @@ def hedef_dagitim(akd: dict, gunler, hisseler, takvim: list[str], raporlar: list
         pay = f", işlem hacmine oranı {_yuzde(abs(net[kod]) / hac)}" if hac else ""
         ac = (f"{DEGIL} {ad} {_gun(T)} {h} için '{B18_OLUMLU[tav]}' tavsiyeli rapor yayınladı{hedef_s}"
               f"{' (model portföyünde)' if mp else ''}. Aynı gün kendi AKD'sinde bu hissede net satıcıydı: "
-              f"{_lot(net[kod])} lot, satıcılar arasında {sira}. sırada{pay}. {zaman}")
+              f"{_lot(net[kod] * hak.lot_kat(h, T, gunler[-1]))} lot, satıcılar arasında {sira}. sırada{pay}. {zaman}")
         out.append({"hisse": h, "gun": T, "tur": "hedef_dagitim", "metin": f"Hedef AL · {ad} net satıcı",
                     "aciklama": ac + " " + NOT_B18, "kurum": kod, "tavsiye": tav, "net_lot": net[kod], "sira": sira,
                     "yayin_tsi": tsi.isoformat(timespec="minutes"),

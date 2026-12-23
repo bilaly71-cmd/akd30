@@ -41,6 +41,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hak_orani as hak  # noqa: E402
 
 AKD = Path(__file__).resolve().parents[1]   # bu depo (kod)
 KOK = Path(__import__("os").environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))   # veri + takas_radar paketi
@@ -382,6 +383,12 @@ def _giris(k: dict, x: dict, bugun: str) -> float:
     return s[-1][1] if s and s[-1][0] >= "18:00" else float(x["g"])
 
 
+def _olcekli(sr: list[tuple[str, float]], h: str, a: str, d: str) -> list[tuple[str, float]]:
+    """24.12: d gününün serisi a gününün (giriş) fiyat ölçeğinde; arada temettü ya da bölünme varsa sahte düşüş sonuç sayılmaz."""
+    k = hak.fiyat_kat(h, a, d) if sr else 1.0
+    return sr if k == 1 else [(t, p / k) for t, p in sr]
+
+
 def _r(v: float) -> float:
     return round(v, 3)
 
@@ -404,7 +411,7 @@ def _doldur_gun(k: dict, gunler: list[str], bugun: str, an: str) -> bool:
             for x in t.get(kid, []):
                 if x["h"] in s.setdefault(kid, {}):
                     continue
-                sr = _seri(f1, x["h"])
+                sr = _olcekli(_seri(f1, x["h"]), x["h"], k["gun"], d1)
                 if sr:
                     g = _giris(k, x, bugun)
                     s[kid][x["h"]] = {"gun": d1, "c": sr[0][1], "an": sr[0][0], "r": _r((sr[0][1] / g - 1) * 100)}
@@ -413,7 +420,7 @@ def _doldur_gun(k: dict, gunler: list[str], bugun: str, an: str) -> bool:
         for x in t.get("S6", []):   # ertesi seans açılış → kapanış (seans bitince) + açılış boşluğu
             if x["h"] in s.setdefault("S6", {}) or not bitti1:
                 continue
-            sr = _seri(f1, x["h"])
+            sr = _olcekli(_seri(f1, x["h"]), x["h"], k["gun"], d1)
             if not sr:
                 s["S6"][x["h"]] = {"gun": d1, "yok": 1}
                 continue
@@ -422,7 +429,7 @@ def _doldur_gun(k: dict, gunler: list[str], bugun: str, an: str) -> bool:
         for x in t.get("S3", []):
             if x["h"] in s.setdefault("S3", {}):
                 continue
-            sr, g = _seri(f1, x["h"]), _giris(k, x, bugun)
+            sr, g = _olcekli(_seri(f1, x["h"]), x["h"], k["gun"], d1), _giris(k, x, bugun)
             y = _ilk_dokunus([sr], g)
             if y or (bitti1 and sr):
                 s["S3"][x["h"]] = {"gun": d1, "y": y or "yok", "r": _r((sr[-1][1] / g - 1) * 100)}
@@ -434,7 +441,7 @@ def _doldur_gun(k: dict, gunler: list[str], bugun: str, an: str) -> bool:
                 if x["h"] in s.setdefault("S8", {}):
                     continue
                 g = _giris(k, x, bugun)
-                ser = [_seri(_fiyat(d, bugun), x["h"]) for d in sonra[:S8_GUN]]
+                ser = [_olcekli(_seri(_fiyat(d, bugun), x["h"]), x["h"], k["gun"], d) for d in sonra[:S8_GUN]]
                 if not ser[-1]:
                     s["S8"][x["h"]] = {"gun": d3, "yok": 1}
                     continue
@@ -446,7 +453,7 @@ def _doldur_gun(k: dict, gunler: list[str], bugun: str, an: str) -> bool:
                 if x["h"] in s.setdefault("S2", {}):
                     continue
                 g = _giris(k, x, bugun)
-                ser = [_seri(_fiyat(d, bugun), x["h"]) for d in sonra]
+                ser = [_olcekli(_seri(_fiyat(d, bugun), x["h"]), x["h"], k["gun"], d) for d in sonra]
                 if not ser[-1]:
                     s["S2"][x["h"]] = {"gun": son, "yok": 1}
                     continue
@@ -459,16 +466,16 @@ def _doldur_gun(k: dict, gunler: list[str], bugun: str, an: str) -> bool:
 
 def _s5_bugun(gun: str, an: str, bugun: str, dun: dict | None) -> list[dict]:
     """Dünden devreden 3 maliyet; bugün ilk %0,3 yakınlaşma ve 60 dk sonra üstünde mi."""
-    dev = (dun or {}).get("devreden")
+    dev, gd = (dun or {}).get("devreden"), (dun or {}).get("gun")
     if not dev:   # ilk gün / arşiv yok: akd.json son günü (gun_sonu ile aynı tanım)
         a = _oku(PANO / "akd.json") or []
-        gg = max((r["gun"] for r in a if r.get("gun", "") < gun), default=None)
+        gg = gd = max((r["gun"] for r in a if r.get("gun", "") < gun), default=None)
         dev = _devreden([r for r in a if r.get("gun") == gg]) if gg else []
     f = _fiyat(gun, bugun)
     out = []
     for d in dev:
         sr = _seri(f, d["h"])
-        m = float(d["m"])
+        m = float(d["m"]) * (hak.olcek(d["h"], gd, gun) if gd else 1)      # 24.12: bölünme günü dünkü maliyet yeni ölçekte
         hit = next(((a, p) for a, p in sr if abs(p / m - 1) * 100 <= S5_YAKIN), None)
         r = {"h": d["h"], "k": d["k"], "m": round(m, 2)}
         if hit:

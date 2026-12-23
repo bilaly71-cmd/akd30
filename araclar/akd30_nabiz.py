@@ -265,6 +265,13 @@ def kontrol(simdi: dt.datetime | None = None, pano: Path = PANO, veri: Path = AK
             sorun.append({"kod": f"nabiz_{ad}", "ne": "nabız kontrolü çöktü", "ayrinti": f"{ad} {type(e).__name__}"})
     sorun += [{"kod": f"bozuk_{ad}", "ne": "bekçi dosyayı okuyamadı", "ayrinti": f"{ad} {h}"}
               for ad, h in sorted(_BOZUK.items()) if anahtar is None or ad != Path(anahtar).name]   # anahtarın kendi uyarısı var
+    if pano == PANO:
+        try:   # 24.12: fiyat bölünmüş ama sermaye takviminde satır yoksa lot düzeltmesi varsayımla yapılır, bir kez uyar
+            import hak_orani
+            sorun += [{"kod": f"bolunme_{h}", "ne": f"{h} bölünmüş görünüyor, sermaye takviminde yok", "ayrinti": "takas-analiz araclar/sermaye_tazele.py koşulmalı"}
+                      for h in hak_orani.takvimsiz(simdi.date().isoformat())]
+        except Exception:  # noqa: BLE001  (nabız turu durdurmaz)
+            pass
     return sorun
 
 

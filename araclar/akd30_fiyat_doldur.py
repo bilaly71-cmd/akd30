@@ -3,8 +3,9 @@
 Sorun: akd30_pano.py (10 gün paneli) yalnız akd30_fiyat.json'daki günleri kullanır; dosya elle (Claude oturumu)
 doldurulduğu için 30.10'dan sonra pano donmuştu. Kaynak: TAKAS_KOK/data/raw/anlik/<GUN>/fiyat_1dk.json
 (akd30_canli yazar; Fintables udf 1 dk). Kapanış önceliği:
-  1) ertesi işlem gününün dosyasındaki "onceki" (o günün resmi önceki kapanışı, onceki_tarih == gün ise)
-  2) o günün 1 dk serisinin 18:15'e kadarki son değeri (kapanış seansı 18:00-18:10 dahil)
+  1) o günün 1 dk serisinin 18:15'e kadarki son değeri, kapanış müzayedesi kayıtlıysa (son dakika ≥ 18:05)
+  2) değilse ertesi işlem gününün dosyasındaki "onceki" (onceki_tarih == gün ise)
+  24.12: "onceki" temettü/bölünme gününde DÜZELTİLMİŞ gelir (TCELL 08.12: 81,55 yerine 77,55); dosya ham kapanış tutar, düzeltme hak_orani'nda.
 Var olan değer DEĞİŞMEZ (yalnız eksik gün eklenir). Hafta sonu / dosyasız gün atlanır.
 
 Kullanım: <python> C:/dev/akd30/araclar/akd30_fiyat_doldur.py   (aksam.cmd, akd30_pano.py'den önce)
@@ -34,6 +35,7 @@ def kapanislar(anlik_kok: Path) -> dict[str, dict[str, float]]:
     """{sembol: {gun: kapanış}} — anlik/<gun>/fiyat_1dk.json dosyalarından."""
     dosyalar = sorted(p for p in anlik_kok.glob("*/fiyat_1dk.json") if len(p.parent.name) == 10)
     out: dict[str, dict[str, float]] = {}
+    kesin: set = set()
     for p in dosyalar:
         d = _oku(p)
         if not isinstance(d, dict):
@@ -44,11 +46,13 @@ def kapanislar(anlik_kok: Path) -> dict[str, dict[str, float]]:
                 continue
             dk = [t for t in seri if t <= SON_DK]
             if dk:
+                if max(dk) >= "18:05":
+                    kesin.add((s, gun)); out.setdefault(s, {})[gun] = float(seri[max(dk)])
                 out.setdefault(s, {}).setdefault(gun, float(seri[max(dk)]))
         ot = d.get("onceki_tarih") or {}
         for s, v in (d.get("onceki") or {}).items():   # 1) resmi önceki kapanış (üstüne yazar: daha güvenilir)
             g = ot.get(s) if isinstance(ot, dict) else None
-            if g and isinstance(v, (int, float)) and v > 0:
+            if g and isinstance(v, (int, float)) and v > 0 and (s, g) not in kesin:
                 out.setdefault(s, {})[g] = float(v)
     return out
 

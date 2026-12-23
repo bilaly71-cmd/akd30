@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import akd30_hikaye as H  # noqa: E402
+import hak_orani as hak  # noqa: E402
 
 KARNE_2Y = H.KOK / "data/raw/akd30_pano/kurum_karne.json"
 NOTR = 0.05
@@ -117,6 +118,7 @@ def hesapla() -> dict:
             son = H.dk(x["son_an"])
             kap_h, kap_x = H.fiyat_an(f, son + 30), H.fiyat_an(xu, son + 30) if xu else None
             e_h, e_x = (ert.get(h) or (None, None))[1], (ert.get("XU030") or (None, None))[1]
+            e_h = e_h and e_h / hak.oran(h, sonraki)      # 24.12: ertesi gün temettü ya da bölünmeyse fiyat bugünün ölçeğine
             # ---- A: evreler
             for a in x["aktorler"]:
                 for e in a["evreler"]:

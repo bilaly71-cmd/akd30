@@ -37,6 +37,7 @@ firsat_canli	akd30
 firsat_dakika	akd30
 firsat_gunici	akd30
 firsat_gunluk	akd30
+hak_orani	akd30
 hisse_bant	akd30
 holding_analiz	akd30
 ilk_saat	akd30

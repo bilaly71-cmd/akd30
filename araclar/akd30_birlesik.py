@@ -69,6 +69,9 @@ def gun_ekle(G: dict, X: pd.DataFrame, son_gun: str, kok: Path | None = None) ->
             if x.index.max() > T:
                 continue
             m = gun_mumu(d, h); x = x[x.index < T]
+            on = (d.get("onceki") or {}).get(h)
+            if on and len(x) and str(x.index[-1].date()) == str((d.get("onceki_tarih") or {}).get(h)) and abs(on / float(x.c.iloc[-1]) - 1) > SICRAMA:
+                x = x * (on / float(x.c.iloc[-1])); G[h] = x      # 24.12: bölünme günü, kaynak dünkü kapanışı böldü ama mum arşivi henüz eski ölçekte
             if m and len(x) and abs(m["c"] / float(x.c.iloc[-1]) - 1) <= SICRAMA:
                 G[h] = pd.concat([x, pd.DataFrame([{k: m[k] for k in x.columns}], index=pd.DatetimeIndex([T], name=x.index.name))])
         if X.index.max() < T:

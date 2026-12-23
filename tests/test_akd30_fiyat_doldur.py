@@ -12,11 +12,13 @@ def _yaz(kok: Path, gun: str, f: dict, onceki: dict | None = None, ot: dict | No
     (d / "fiyat_1dk.json").write_text(json.dumps({"f": f, "onceki": onceki or {}, "onceki_tarih": ot or {}}), encoding="utf-8")
 
 
-def test_resmi_onceki_gun_ici_son_degerin_onunde(tmp_path):
-    _yaz(tmp_path, "2026-11-03", {"XU030": {"10:00": 100.0, "18:10": 101.0, "18:20": 999.0}})
-    _yaz(tmp_path, "2026-11-04", {"XU030": {"10:00": 102.0, "18:11": 103.0}}, {"XU030": 101.5}, {"XU030": "2026-11-03"})
+def test_resmi_onceki_yalniz_kapanis_kaydi_eksikse(tmp_path):
+    _yaz(tmp_path, "2026-11-03", {"XU030": {"10:00": 100.0, "18:00": 101.0, "18:20": 999.0}, "TCELL": {"10:00": 80.0, "18:10": 81.55}})
+    _yaz(tmp_path, "2026-11-04", {"XU030": {"10:00": 102.0, "18:11": 103.0}}, {"XU030": 101.5, "TCELL": 77.55},
+         {"XU030": "2026-11-03", "TCELL": "2026-11-03"})
     k = fd.kapanislar(tmp_path)
-    assert k["XU030"]["2026-11-03"] == 101.5   # ertesi günün resmi önceki kapanışı
+    assert k["XU030"]["2026-11-03"] == 101.5   # 18:05 sonrası kayıt yok: ertesi günün resmi önceki kapanışı
+    assert k["TCELL"]["2026-11-03"] == 81.55   # 24.12: temettü günü "onceki" düzeltilmiş gelir; ham kapanış tutulur
     assert k["XU030"]["2026-11-04"] == 103.0   # 18:15 sonrası (999) alınmaz; son gün için gün içi son değer
 
 

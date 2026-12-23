@@ -26,6 +26,7 @@ try:
     import evren  # noqa: E402  A20: BIST30 tek kaynak (araclar/evren.py)
 except ModuleNotFoundError:   # dosya yoluyla yüklenince araclar/ sys.path'te olmayabilir
     sys.path.insert(0, str(Path(__file__).resolve().parent)); import evren  # noqa: E402,E702
+import hak_orani as hak  # noqa: E402
 
 BIST30 = list(evren.BIST30)
 AKD_TUM = Path("C:/dev/akd-backtest/veri/akd_tum.csv")
@@ -75,6 +76,23 @@ def canli_gun_sonu(k: str, kok: Path | None = None) -> dict[str, list]:
         out[gun] = [[r["kurum"], r["net_lot"], r.get("net_mal"), (r["hacim"] / r["mal"]) if r.get("mal") else 0, r.get("hacim") or 0]
                     for r in d["satirlar"]]
     return out
+
+
+def bugunku_olcek(veri: dict, fiyat: dict, kodlar, gunler: list[str]) -> dict[tuple, float | None]:
+    """24.12.2026: eski günlerin lotu ve kapanışı son günün pay adedine çevrilir (bedelsiz; yerinde). Döner: {(hisse, gün): günlük değişim %};
+    taban kaynağın düzeltilmiş önceki kapanışıdır, temettü ve bölünme günü sahte düşüş yazmaz (TCELL 09.12: −6,56 yerine −1,74)."""
+    son, deg = gunler[-1], {}
+    for k in kodlar:
+        fk = fiyat.get(k) or {}
+        for a, g in zip(gunler, gunler[1:]):
+            deg[(k, g)] = round((fk[g] / (fk[a] * hak.oran(k, g)) - 1) * 100, 2) if fk.get(a) and fk.get(g) else None
+        for g in gunler:
+            lk, fo = hak.lot_kat(k, g, son), hak.olcek(k, g, son)
+            if lk != 1 and veri.get(k, {}).get(g):
+                veri[k][g] = [hak.akd_satir(s, lk) for s in veri[k][g]]
+            if fo != 1 and fk.get(g):
+                fk[g] = round(fk[g] * fo, 4)
+    return deg
 
 
 def net_tl(s) -> float:
@@ -141,6 +159,7 @@ def main(n_gun: int = 10) -> None:
     tum_gunler = sorted({g for k in BIST30 for g in veri[k]} & set(fiyat["XU030"]))
     gunler = tum_gunler[-n_gun:]
     onceki = {g: tum_gunler[tum_gunler.index(g) - 1] for g in gunler}
+    degisim = bugunku_olcek(veri, fiyat, BIST30, sorted({onceki[gunler[0]], *gunler}))
 
     akd, ozet, donem, sinyal = [], [], [], []
     kurum_top: dict[str, float] = defaultdict(float)
@@ -148,8 +167,7 @@ def main(n_gun: int = 10) -> None:
     for k in BIST30:
         dsum: dict[str, float] = defaultdict(float)
         for g in gunler:
-            f0, f1 = fiyat[k].get(onceki[g]), fiyat[k].get(g)
-            deg = round((f1 / f0 - 1) * 100, 2) if f0 and f1 else None
+            f1, deg = fiyat[k].get(g), degisim.get((k, g))
             satir = veri[k].get(g)
             if not satir:
                 ozet.append({"hisse": k, "gun": g, "kapanis": f1, "degisim": deg, "hacim_tl": None, "veri": "yok"})
