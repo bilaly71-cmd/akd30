@@ -13,6 +13,7 @@ import json
 import math
 import os
 import sys
+from array import array
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +41,25 @@ def gunler() -> list[str]:
     return sorted(p.name for p in KOK.iterdir() if p.is_dir() and (p / "seri").is_dir() and len(list((p / "seri").glob("*.json"))) > 100)
 
 
+_KOD: dict = {}
+_GUN: dict = {"g": None, "d": {}}   # 23.12: canlı döngü her turda günün ~970 dosyasını baştan okuyordu; yalnız SON okunan gün bellekte durur, değişen dosya (imza) yeniden okunur
+
+
+def _dosya(p: Path):
+    try:
+        st = p.stat()
+    except OSError:
+        return None
+    im, k = (st.st_mtime_ns, st.st_size), (p.parent.name, p.name)
+    e = _GUN["d"].get(k)
+    if e is None or e[0] != im:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if p.parent.name == "seri":   # sıkı biçim: {hisse: (kurum kodları, net TL dizisi)}; kod demeti dakikalar arasında ortak
+            d = {h: (_KOD.setdefault(t := tuple(r[0] for r in x), t), array("d", (r[2] for r in x))) for h, x in d.items()}
+        e = _GUN["d"][k] = (im, d)
+    return e[1]
+
+
 def gun_yukle(g: str):
     """-> t (dk dizisi), fiyat[h]: dizi t'ye hizali (ffill), hacim[h]: kumulatif TL, net[h]: {kurum: dizi kumulatif net TL}"""
     d = KOK / g
@@ -47,10 +67,13 @@ def gun_yukle(g: str):
     dosyalar = sorted((d / "seri").glob("*.json"))
     ts = [dk(p.stem) for p in dosyalar]
     seri, hac = [], []
+    if _GUN["g"] != g:
+        _GUN.update(g=g, d={})
+        _KOD.clear()
     for p in dosyalar:
-        seri.append(json.loads(p.read_text(encoding="utf-8")))
         q = d / "seri_hacim" / p.name
-        hac.append(json.loads(q.read_text(encoding="utf-8")) if q.exists() else {})
+        seri.append(_dosya(p) or {})
+        hac.append(_dosya(q) or {})
     hisseler = sorted(set().union(*[set(s) for s in seri]))
     T = np.array(ts)
     out = {}
@@ -66,8 +89,10 @@ def gun_yukle(g: str):
         hv = np.array([x.get(h, np.nan) for x in hac], float)
         kur = {}
         for i, s in enumerate(seri):
-            for k, lot, tl in s.get(h, []):
-                kur.setdefault(k, np.full(len(T), np.nan))[i] = tl
+            for k, tl in zip(*s.get(h, ((), ()))):
+                if k not in kur:   # 23.12: setdefault her satırda boş dizi üretiyordu (günde ~630 bin)
+                    kur[k] = np.full(len(T), np.nan)
+                kur[k][i] = tl
         for k in kur:   # bosluklari doldur (kurum listeden dustuyse son deger)
             a = kur[k]
             m = np.isnan(a)
