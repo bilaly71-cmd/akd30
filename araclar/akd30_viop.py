@@ -58,10 +58,19 @@ TATIL = {dt.date(*x) for x in [
     (2026, 1, 1), (2026, 3, 20), (2026, 4, 23), (2026, 5, 1), (2026, 5, 19), (2026, 5, 27), (2026, 5, 28),
     (2026, 5, 29), (2026, 7, 15), (2026, 10, 29), (2027, 1, 1), (2027, 3, 9), (2027, 3, 10), (2027, 3, 11), (2027, 4, 23),
     (2027, 5, 17), (2027, 5, 18), (2027, 5, 19), (2027, 7, 15), (2027, 8, 30), (2027, 10, 29)]}
+# Yarım gün (arife) seansları, tek küme (23.12.2026). Geçmiş: XU030 saatlik serisinde 4 mumlu günlerin tamamı (2024-09 … 2026-12).
+# 2027: resmî takvim (Ramazan arifesi Pazartesi, 28 Ekim Perşembe; Kurban arifesi 2027-05-15 Cumartesi, seans yok).
+YARIM = {"2024-10-28", "2025-06-05", "2025-10-28", "2026-03-19", "2026-05-26", "2026-10-28", "2027-03-08", "2027-10-28"}
+
 
 def seans_gunu(g: dt.date) -> bool:
     """Hafta içi ve resmî tatil değil (yarım gün seans sayılır)."""
     return g.weekday() < 5 and g not in TATIL
+
+
+def kapanis_dk(g) -> int:
+    """Sürekli işlemin bittiği dakika: tam gün 18:00, yarım gün 12:30. g: tarih, Timestamp ya da 'YYYY-AA-GG' ile başlayan metin."""
+    return 12 * 60 + 30 if str(g)[:10] in YARIM else 18 * 60
 
 
 _durum = {"son": None, "soguma": None, "atlanan": 0}

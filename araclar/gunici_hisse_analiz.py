@@ -24,13 +24,14 @@ import firsat_gunici as gi  # noqa: E402
 AKD = Path(__file__).resolve().parents[1]
 NOT = Path("C:/dev/_notlar/akd30")
 PERAKENDE = ("SKY", "KVY", "TKY", "GNI")
+# Adlar takas_radar.kurum_adi (Fintables araci_kurumlar) ile aynı; 23.12.2026'da 16 satır yanlıştı. Denetim: tests/test_firsat_gunici.py
 AD = {"MLB": "BofA", "YKR": "Yapı Kredi", "GRM": "Garanti", "IYM": "İş Yat.", "AKM": "Ak Yat.", "TAC": "Tacirler", "YAT": "Yatırım Fin.",
       "FNY": "QNB", "MDS": "Midas", "TBY": "TEB", "VKY": "Vakıf Yat.", "DZY": "Deniz Yat.", "COL": "Kuzey", "GLB": "Global",
-      "HLY": "Halk Yat.", "ZRY": "Ziraat Yat.", "OYY": "Oyak Yat.", "INF": "İnfo", "GDK": "Gedik", "A1C": "A1 Capital", "IYF": "İş Yat. (F)",
-      "HSY": "HSBC", "SKY": "Şeker", "KVY": "Kuveyt Türk", "TKY": "Tera", "GNI": "Gün", "ICT": "İnfo", "IKN": "İkon", "PHC": "Phillip",
-      "ACA": "Acar", "MRS": "Marbaş", "ACP": "Alnus", "IAZ": "İntegral", "OMD": "Osmanlı", "EFG": "QNB İnvest", "UNS": "Ünlü", "BLU": "Bulls",
-      "AYX": "Ayvalık", "ATA": "Ata", "INM": "İnfo", "FBY": "Fiba", "AXM": "Ak Portföy", "PIT": "Piramit", "ADY": "Ahlatcı", "AMK": "Ahlatcı",
-      "GCM": "GCM", "DMD": "Deniz", "ELP": "Eliptik", "OYA": "Oyak", "MSA": "Marmara"}
+      "HLY": "Halk Yat.", "ZRY": "Ziraat Yat.", "OYY": "Oyak Yat.", "INF": "İnfo", "GDK": "Gedik", "A1C": "A1 Capital", "IYF": "İnfo",
+      "HSY": "HSBC", "SKY": "Şeker", "KVY": "Kuveyt Türk", "TKY": "Turkish", "GNI": "ING", "ICT": "ICBC", "IKN": "İkon", "PHC": "Phillip",
+      "ACA": "Acar", "MRS": "Marbaş", "ACP": "A1 Capital", "IAZ": "Invest AZ", "OMD": "Osmanlı", "EFG": "Burgan", "UNS": "Ünlü", "BLU": "Neo",
+      "AYX": "Ahlatcı", "ATA": "Ata", "INM": "İntegral", "FBY": "Fiba", "AXM": "Aktif", "PIT": "Piramit", "ADY": "Anadolu", "AMK": "Alternatif",
+      "GCM": "GCM", "DMD": "Destek", "ELP": "BtcTurk", "OYA": "Oyak", "MSA": "Meksa"}
 DILIM = [(595, 720, "10:00-12:00"), (720, 840, "12:00-14:00"), (840, 960, "14:00-16:00"), (960, 1091, "16:00-18:10")]
 
 

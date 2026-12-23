@@ -47,3 +47,15 @@ def test_hukum():
     assert A.hukum(r) == {"B1-B2": "ILERI_TEST"}
     r["perm"]["p"] = .2; assert A.hukum(r) == {"B1-B2": "BELIRSIZ"}
     r["fark"]["B1-B2"][0] = -.0001; assert A.hukum(r) == {"B1-B2": "RED"}
+
+
+def test_endeks_saatlik_mumdan_kurulmaz(monkeypatch, capsys):
+    """Saatlik XU030'un ilk mumu önceki kapanıştan açılıyor: 581 günün 154'ünde yüksek/düşük > 1 puan şişiyordu."""
+    import akd30_iliski as I, kurum_ikili as KI
+    D = pd.to_datetime(["2026-12-21", "2026-12-22", "2026-12-23"])
+    x = pd.DataFrame({"o": [100., 110.], "h": [105., 112.], "l": [99., 108.], "c": [104., 111.]}, index=D[:2])
+    saatlik = pd.DataFrame({"g": D.repeat(2), "o": 90., "h": 120., "l": 80., "c": 100.})
+    monkeypatch.setattr(I, "xu_gunluk", lambda son: x); monkeypatch.setattr(KI, "bar_yukle", lambda h: {"XU030": saatlik})
+    L = A.endeks_ohlc(D)
+    assert L.shape == (3, 1, 4) and np.allclose(np.exp(L[:2, 0]), x.values) and np.isnan(L[2]).all()
+    assert "1 günün endeks mumu yok" in capsys.readouterr().err                # eksik gün sessizce düşmez

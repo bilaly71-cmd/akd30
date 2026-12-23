@@ -49,3 +49,14 @@ def test_kademe_etiket():
     assert v.etiket(r)["tur"] == "kademe"
     r["kademe"] = 0.05
     assert v.etiket(r)["tur"] == "ucuz"
+
+
+def test_yarim_gun_seans_sayilir_ve_12_30_kapanir():
+    """26.05.2026 tam tatil yazılmıştı; o günün resmî günlük mumu var, saatlik seride 4 mum (23.12.2026)."""
+    import olcu_b06 as b6
+    assert v.YARIM == b6.ARIFE_G | b6.ARIFE_I | {"2024-10-28"}                 # ölçü kartlarındaki arife listeleriyle tek küme
+    for g in v.YARIM:
+        d = dt.date.fromisoformat(g)
+        assert v.seans_gunu(d) and v.kapanis_dk(g) == v.kapanis_dk(d) == 12 * 60 + 30, g
+    assert v.kapanis_dk("2026-10-27") == v.kapanis_dk(dt.datetime(2026, 5, 25, 14, 0)) == 18 * 60
+    assert sum(v.seans_gunu(dt.date(2026, 5, g)) for g in range(1, 32)) == 16  # Mayıs 2026'da 16 günlük mum var; 26.05 tatil sayılınca 15

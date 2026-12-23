@@ -19,13 +19,13 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import birlesik_sinama as BS
+from akd30_viop import kapanis_dk   # yarım gün 12:30; tek tanım orada (23.12)
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 NOT = Path("C:/dev/_notlar/akd30/uygulama_D2312")
 SETUP = Path("C:/dev/robot/kayit/setuplar.jsonl")
 TA = Path("C:/dev/temel-analiz")
 MAL, STRES, HAK = BS.MAL, BS.STRES, .115
-YARIM = {"2024-10-28", "2025-06-05", "2025-10-28", "2026-03-19", "2026-05-26", "2026-10-28"}     # XU030 saatlik mum sayısından (4 mum)
 HARIC_AKIS = pd.Timestamp("2026-11-17")
 FREN = ("K12", "K02", "L2")
 ESIK_TEPKI, ESIK_PAY, ESIK_SURPRIZ = .01, .02, 20.0
@@ -33,11 +33,6 @@ nan = float("nan")
 
 
 # ------------------------------------------------------------------ zaman
-def kapanis_dk(g) -> int:
-    """Sürekli işlemin bittiği dakika: tam gün 18:00, yarım gün 12:30."""
-    return 12 * 60 + 30 if str(g)[:10] in YARIM else 18 * 60
-
-
 def son_kapanis(an, D) -> int:
     """an'dan ÖNCE kapanmış son seansın sırası (−1 = yok). Gün sonu akışı kapanıştan 15 dk sonra bilinir sayılır."""
     an = pd.Timestamp(an); g = an.normalize(); i = int(D.searchsorted(g))

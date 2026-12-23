@@ -27,6 +27,7 @@ sys.path.insert(0, str(AKD / "araclar"))
 sys.path.insert(0, str(KOK))
 from akd30_pano import BIST30  # noqa: E402
 import akd30_kanit as kanit  # noqa: E402
+from akd30_viop import kapanis_dk  # noqa: E402
 
 MALIYET = 0.002
 SERMAYE_ESIK = 0.25
@@ -250,9 +251,9 @@ def bilanco_olaylar() -> list[tuple[str, str, pd.Timestamp]]:
 
 
 def tepki_gunu(zaman: pd.Timestamp, takvim: pd.DatetimeIndex) -> pd.Timestamp | None:
-    """Seans ici (<= 17:55) ve seans oncesi: ayni gun; 18:00 sonrasi: sonraki islem gunu."""
+    """Seans oncesi ve ici: ayni gun; kapanistan (tam gun 18:00, yarim gun 12:30) sonra: sonraki islem gunu."""
     gun = zaman.normalize()
-    kapali_sonrasi = zaman.hour * 60 + zaman.minute >= 18 * 60
+    kapali_sonrasi = zaman.hour * 60 + zaman.minute >= kapanis_dk(gun)     # 23.12: yarim gun de 18:00 sayiliyordu
     ix = takvim.searchsorted(gun)
     if ix >= len(takvim):
         return None

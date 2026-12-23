@@ -167,3 +167,16 @@ def test_hisse_analiz_karakter_ve_denge():
     r = ha.hisse("XXX", v, T, [])
     assert r["karakter"].startswith("KURUM BİRİKİMİ") and r["denge"] == 0.0 and r["alici"][0][0] == "BofA"
     assert r["grup_mn"] == 50.0 and r["perakende_mn"] == -20.0 and len(r["dilim"]) == 4
+
+
+def test_hisse_analiz_kurum_adlari_kaynakla_ayni():
+    """AD sözlüğü tek eşleme noktasıyla (takas_radar.kurum_adi, kaynağı Fintables araci_kurumlar) çelişmez; 23.12'de 16 satır yanlıştı."""
+    import os
+    import gunici_hisse_analiz as ha
+    sys.path.insert(0, os.environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))
+    from takas_radar.kurum_adi import bilinen, kisa_ad30
+    duz = lambda s: s.replace("İ", "i").replace("I", "i").replace("ı", "i").lower().replace(" yat.", "").replace(" ", "")      # noqa: E731
+    cift = {k: (a, kisa_ad30(k)) for k, a in ha.AD.items() if bilinen(k)}
+    assert len(cift) >= 40 and not {k: c for k, c in cift.items() if not (duz(c[1]).startswith(duz(c[0])) or duz(c[0]).startswith(duz(c[1])))}
+    assert set(ha.AD) - set(cift) == {"OYY", "INF", "A1C"}                     # kaynakta da AKD verisinde de olmayan kodlar: adı kanıtlanamaz
+    assert (ha.ad("AYX"), ha.ad("ADY"), ha.ad("AMK")) == ("Ahlatcı", "Anadolu", "Alternatif")

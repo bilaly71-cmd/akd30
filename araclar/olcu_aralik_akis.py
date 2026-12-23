@@ -91,10 +91,12 @@ def _ohlc(p):
 
 
 def endeks_ohlc(D):
-    import hisse_bant as HB, kurum_ikili as KI
-    x = KI.bar_yukle([])["XU030"].groupby("g").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last"))
-    gl, _, L = HB.veri(); ek = pd.DataFrame(np.exp(L[:, -1]), index=pd.to_datetime(gl), columns=list("ohlc"))
-    x = pd.concat([x, ek[ek.index > x.index.max()]]).reindex(D)
+    """XU030 günlük OHLC (log), resmî günlük mumdan. Saatlik mumdan KURULMAZ: ilk saatlik mum önceki kapanıştan açıldığı için 581 günün
+    154'ünde yüksek/düşük 1 puandan çok şişiyordu (23.12). Mühürlü sonuc.json eski kaynakla üretildi; hüküm aynı (RAPOR.md sonu)."""
+    from akd30_iliski import xu_gunluk
+    D = pd.DatetimeIndex(D); x = xu_gunluk(str(D[-1])[:10]).reindex(D); eksik = D[x.isna().any(axis=1).values]
+    if len(eksik):
+        print(f"UYARI endeks_ohlc: {len(eksik)} günün endeks mumu yok ({eksik[0]:%d.%m.%Y} … {eksik[-1]:%d.%m.%Y})", file=sys.stderr)
     return np.log(x[list("ohlc")].values.astype(float))[:, None]
 
 

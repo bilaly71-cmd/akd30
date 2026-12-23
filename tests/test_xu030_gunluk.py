@@ -1,5 +1,6 @@
 """xu030_gunluk: eksik gün eklenir, eski satıra dokunulmaz, seansı bitmemiş gün ve bozuk satır yazılmaz, kaynak düşerse dosya aynı kalır."""
 import datetime as dt
+import json
 import sys
 from pathlib import Path
 
@@ -44,3 +45,12 @@ def test_uzat_acilis_tanimi():
     a, b = X.uzat(x, ek=ek), X.uzat(x, acilis="kapanis", ek=ek)
     assert list(a.loc["2026-12-21"]) == [110.0, 110.0, 103.0, 103.0] and list(b.loc["2026-12-21"]) == [104.0, 104.0, 103.0, 103.0]
     assert a.loc["2026-12-18", "c"] == 104.0 and len(x) == 1                     # var olan gün ve girdi değişmez
+
+
+def test_csv_kapanislari_resmi_gunluk_mumla_ayni():
+    """05.11.2026 satırı 14169,91'de kalmıştı; kapanış 14101,00 (Fintables günlük ve saatlik, Yahoo)."""
+    c = pd.read_csv(X.CSV).set_index("Date").Close
+    assert c["2026-11-05"] == 14101.0 and c.index.is_unique and c.index.is_monotonic_increasing
+    m = {r[0]: r[4] for r in json.loads((X.CSV.parent / "b06_mum.json").read_text(encoding="utf-8"))["xu030"]}     # d, açılış, yüksek, düşük, kapanış
+    ort = [g for g in c.index if g in m]
+    assert len(ort) > 400 and not {g: (c[g], m[g]) for g in ort if abs(c[g] - m[g]) > 1}

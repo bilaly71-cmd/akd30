@@ -63,3 +63,11 @@ def test_firsat_canli_kanit_ozeti_yoksa_cokmez(monkeypatch, tmp_path):
     monkeypatch.setattr(fc, "AKD", tmp_path)
     k = fc.kanit_ozet()
     assert k["hukum"] == "ipucu" and k["maliyet_bp"] == 20
+
+
+def test_tepki_gunu_yarim_gun_12_30da_kapanir():
+    tak = pd.DatetimeIndex(["2026-10-27", "2026-10-28", "2026-10-30"])                              # 28.10 yarım gün, 29.10 tatil
+    t = lambda s: fg.tepki_gunu(pd.Timestamp(s), tak)                                               # noqa: E731
+    assert t("2026-10-28 07:30") == t("2026-10-28 12:29") == tak[1]                                 # seans öncesi / içi -> aynı gün
+    assert t("2026-10-28 12:30") == t("2026-10-28 14:00") == t("2026-10-28 20:02") == tak[2]        # kapanıştan sonra -> bayram sonrası ilk seans
+    assert t("2026-10-27 14:00") == t("2026-10-27 17:59") == tak[0] and t("2026-10-27 18:00") == tak[1]   # tam gün eskisi gibi

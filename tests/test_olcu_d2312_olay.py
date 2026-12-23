@@ -94,3 +94,14 @@ def test_destekli_tanimi():
     E = pd.DataFrame({"tepki": [.02, .02, .02, -.02, .005], "pay": [.03, -.03, .01, -.03, .05], "f5": [.01, .02, .03, .04, .05], "gun": list("abcde"), "ceyrek": list("aabbb")})
     g, y, d = O.d7_sec(E); assert list(d) == [True, False, False, True] and np.allclose(y, [.01, .02, .03, -.04])
     assert len(O.d7_sec(E, kati=True)[0]) == 3 and O.d7_hucre(E)["tepki+ BofA al"] == {"n": 1}
+
+
+def test_tepki_gunu_tek_tanim():
+    """firsat_gunluk ile aynı kapanış bilgisi: 23.12'ye kadar o dosya yarım günü 18:00'e kadar açık sayıyordu."""
+    import akd30_viop as V
+    import firsat_gunluk as fg
+    assert O.kapanis_dk is V.kapanis_dk
+    for g in ("2026-10-27", "2026-10-28", "2026-10-29", "2026-10-31", "2026-11-02"):
+        for dk in range(0, 1440, 10):
+            z = pd.Timestamp(g) + pd.Timedelta(minutes=dk); i = O.tepki_seansi(z, GUN)
+            assert fg.tepki_gunu(z, GUN) == (None if i is None else GUN[i]), z
