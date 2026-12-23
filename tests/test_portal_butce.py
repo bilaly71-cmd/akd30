@@ -75,3 +75,14 @@ def test_alarm_satiri_yon_iddiasi_icermez():
 
 def test_strateji_satiri_veri_yoksa_none():
     assert gs._strateji_satiri("1999-01-01") is None
+
+
+def test_hafifte_kalan_alarmlar_en_yenileridir():
+    """alarmlar.json yeniden eskiye gelir (akd30_alarm.py: reverse=True). 23.12'de telefonda 18:06 yerine 11:03-11:20 alarmları duruyordu."""
+    al = [{"id": f"a{i}", "an": f"{17 - i // 6:02d}:{(59 - i * 10) % 60:02d}", "mesaj": "m"} for i in range(45)]
+    al = sorted(al, key=lambda a: a["an"], reverse=True)
+    for girdi in (al, al[::-1]):
+        d = _govde(); d["alarmlar"] = girdi; h, a = ap.bol(d)
+        assert {x["id"] for x in h["alarmlar"]} == {x["id"] for x in al[:len(h["alarmlar"])]} and h["alarmlar"][-1]["an"] == al[0]["an"]
+        tum = [x["an"] for x in a["alarmlar_eski"] + h["alarmlar"]]
+        assert tum == sorted(tum) and len(tum) == 45        # site eskiler + hafif diye ekler: birleşik liste zaman sırasında

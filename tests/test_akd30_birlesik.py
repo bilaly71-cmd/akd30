@@ -68,3 +68,22 @@ def test_uret_eksik_gunu_reddeder(tmp_path):
     q = dict(p, top=p["top"].copy()); q["top"].iloc[-1, :20] = np.nan
     with pytest.raises(ValueError, match="eksik"): A.uret(g, q, y, yaz=True)
     with pytest.raises(ValueError, match="yok"): A.uret("2030-01-01", p, y)
+
+
+def test_ekran_eki():
+    p = sahte(); S = list(p["S"][:30]); g = str(p["D"][-1])[:10]; an = "2026-02-02T15:25"
+    C = [f"{y}Q{q}" for y in (2024, 2025, 2026) for q in (1, 2, 3, 4)]
+    T = {S[0]: [an] * 11 + [None], S[1]: [an] * 3 + [None] * 9, S[2]: [None] * 12, S[3]: [an] * 7 + ["2026-02-02T21:30", an, an, an, None]}
+    d = A.ekran_eki(p, g, S, (C, T)); x = d["gecmis20"]
+    assert x["g"][-1] == g and len(x["g"]) == len(x["MLB"]) == len(x["AKM"]) == 21
+    assert abs(x["MLB"][-1] - p["net"]["MLB"][S].iloc[-1].sum() / 1e6) < .06
+    assert d["bl"] == {S[0]: ["4Ç26", "2026-02-02"], S[3]: ["4Ç26", "2026-02-03"]}      # UTC 21:30 = ertesi gün; geçen yılı bilinmeyen ve hiç kaydı olmayan yazılmaz
+    q = dict(p, top=p["top"].copy()); q["top"].loc[q["D"][-3], S[:5]] = np.nan
+    assert str(p["D"][-3])[:10] not in A.ekran_eki(q, g, S, (C, T))["gecmis20"]["g"]      # eksik gün toplam sayılmaz
+
+
+def test_ekran_sektoru_her_donemde_dolu():
+    import evren
+    ad = {h: k for k, v in A.EKRAN_SEKTOR.items() for h in v.split()}
+    for _, _, _, L in evren.DONEMLER:
+        assert sum(h not in ad for h in L) <= 5, [h for h in L if h not in ad]

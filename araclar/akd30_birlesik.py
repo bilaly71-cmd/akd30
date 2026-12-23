@@ -133,6 +133,34 @@ def gecmis(kok: Path | None = None) -> dict:
     return out
 
 
+# ------------------------------------------------------------------ Klasik ekranın bağlamı (4x15 A9, B11, B13)
+EKRAN_SEKTOR = {"Banka": "AKBNK GARAN HALKB ISCTR VAKBN YKBNK", "Holding": "ENKAI KCHOL SAHOL", "Otomotiv": "FROTO TOASO", "Havacılık": "PGSUS TAVHL THYAO",
+                "Metal ve maden": "EREGL KRDMD TRALT TRMET", "Petrol ve kimya": "GUBRF PETKM SASA TUPRS", "Gıda ve market": "AEFES BIMAS MGROS",
+                "Telekom": "TCELL TTKOM"}                   # birlesik_sinama.SEKTOR ölçüm içindir (dondu); burada tek hisselik gruplar "Sanayi ve diğer"de toplanır
+EKRAN_GUN = 21
+
+
+def ekran_eki(p: dict, gun: str, kodlar=None, takvim=None) -> dict:
+    """gecmis20: BIST30 toplamı, son 21 gün, mn TL (bugünün netinin kaçıncı olduğunu site canlıdan sıralar) · sk: hissenin sektör adı ·
+    bl: sıradaki bilanço [çeyrek, geçen yıl aynı çeyreğin açıklandığı gün]. Hepsi olgu; sinyal değil."""
+    import bilanco_takvim as BT
+    import evren
+    B = [h for h in (kodlar or evren.liste(gun)) if h in p["S"]]
+    tam = (p["top"][B].notna() & (p["top"][B] > 0)).sum(axis=1) >= max(1, len(B) - 2)       # iki hisseden çok eksik gün toplam sayılmaz
+    N = {k: (p["net"][k][B].sum(axis=1)[tam] / 1e6).round(1).iloc[-EKRAN_GUN:] for k in ("MLB", "AKM")}
+    ad = {h: k for k, v in EKRAN_SEKTOR.items() for h in v.split()}
+    ceyrek, T = takvim or BT.oku(); bl = {}
+    for h in B:
+        t = T.get(h) or []; dolu = [i for i, x in enumerate(t) if x]
+        i = dolu[-1] + 1 if dolu else None                                                    # açıklanmamış ilk çeyrek
+        if i is None or i < 4 or not t[i - 4]:
+            continue
+        y, q = int(ceyrek[i - 4][:4]) + 1, ceyrek[i - 4][-1]
+        bl[h] = [f"{q}Ç{y % 100:02d}", (dt.datetime.fromisoformat(t[i - 4]) + dt.timedelta(hours=3)).strftime("%Y-%m-%d")]
+    return {"gecmis20": {"g": [str(d)[:10] for d in N["MLB"].index], **{k: v.tolist() for k, v in N.items()}},
+            "sk": {h: ad.get(h, "Sanayi ve diğer") for h in B}, "bl": bl}
+
+
 # ------------------------------------------------------------------ ileri kayıt
 def kayit_oku(yol: Path | None = None) -> list[dict]:
     try:
@@ -211,7 +239,11 @@ def uret(gun: str, p: dict | None = None, kayit_yol: Path | None = None, yaz: bo
                     H[h].setdefault("a", []).append(e)
     gc, cn = gecmis(), canli_karne(p, kayit_oku(kayit_yol))
     ad = {k: {"ad": B.AD[k][0], "yon": B.AD[k][1], "N": B.AD[k][2], "gecmis": gc[k], "canli": cn[k], **({"kart": KARTTA[k]} if k in KARTTA else {})} for k in ADAY}
-    return {"gun": gun, "uretim": (simdi or dt.datetime.now()).strftime("%Y-%m-%d %H:%M"), "evren": len(p["S"]), "piyasa": piy, "aday": ad, "h": H}
+    try:
+        ek = ekran_eki(p, gun)
+    except Exception as e:                                   # ekran bağlamı eksik kalsın, üç katman ve ileri kayıt durmasın
+        ek = {}; print("birlesik ekran eki HATA", type(e).__name__, str(e)[:160], file=sys.stderr)
+    return {"gun": gun, "uretim": (simdi or dt.datetime.now()).strftime("%Y-%m-%d %H:%M"), "evren": len(p["S"]), "piyasa": piy, "aday": ad, "h": H, **ek}
 
 
 def yaz_json(d: dict, yol: Path | None = None) -> None:

@@ -264,6 +264,8 @@ def bol(d: dict) -> tuple[dict, dict]:
         hafif["pencere"] = pen
     al = hafif.get("alarmlar")
     agir["alarmlar_eski"] = None
+    if isinstance(al, list):
+        al = hafif["alarmlar"] = _eskiden_yeniye(al)
     if isinstance(al, list) and len(al) > HAFIF_ALARM:
         agir["alarmlar_eski"] = al[:-HAFIF_ALARM]
         hafif["alarmlar"] = al[-HAFIF_ALARM:]
@@ -300,6 +302,14 @@ def bol(d: dict) -> tuple[dict, dict]:
         df["satir"] = sat[len(sat) - HAFIF_DEFTER_SATIR:] if HAFIF_DEFTER_SATIR else []
         gi["defter"] = df; fr["gunici"] = gi; hafif["firsat"] = fr
     return _butceye_indir(hafif, agir)
+
+
+def _eskiden_yeniye(al: list) -> list:
+    """alarmlar.json YENİDEN ESKİYE yazılır (akd30_alarm); aşağıdaki kesmeler ise sondan sayar. 16.11-23.12 arası sıra çevrilmediği için hafif
+    gövdede günün en ESKİ alarmları kalıyor, yenileri telefona ve web bildirimine hiç gitmiyordu. Aynı dakikanın kendi sırası korunur."""
+    def an(a) -> str:
+        return str(a.get("an") or "") if isinstance(a, dict) else ""
+    return sorted(al[::-1] if len(al) > 1 and an(al[0]) > an(al[-1]) else al, key=an)
 
 
 def _gz(d: dict) -> int:
