@@ -443,6 +443,31 @@ def bant_yuk(gun: str | None, saat: str) -> dict | None:
     return _BANT["d"]
 
 
+# 23.12 (4x15 D3): ilk saat göstergesi (ilk_saat.py, kart AKD30-ILKSAAT-2312). İlk saatin dakikaları tamamlanınca bir kez hesaplanır, gün boyu
+# aynı kalır; aynı anda ileri kayda yazılır. Hata -> alan yok, 5 dk sonra yeniden. Yön söylemez. Geri alma: ILKS = False.
+ILKS = True
+ILKS_SAAT = "11:05"
+_ILKS: dict = {"gun": None, "d": None, "t": 0.0}
+
+
+def ilks_yuk(gun: str | None, saat: str) -> dict | None:
+    if not ILKS or not gun or (saat or "") < ILKS_SAAT:
+        return None
+    if _ILKS["gun"] == gun and (_ILKS["d"] or time.time() < _ILKS["t"]):
+        return _ILKS["d"]
+    _ILKS.update(gun=gun, d=None, t=0.0)
+    try:
+        import sys
+        if str(AKD / "araclar") not in sys.path:
+            sys.path.insert(0, str(AKD / "araclar"))
+        import ilk_saat
+        _ILKS["d"] = ilk_saat.canli(gun)
+    except Exception as e:  # noqa: BLE001
+        _ILKS["t"] = time.time() + 300
+        _iz(f"ilk saat yok: {type(e).__name__}: {str(e)[:80]}")
+    return _ILKS["d"]
+
+
 def govde_kur() -> dict:
     """POST gövdesi (eski/tam biçim: yakin + tam pencere üst düzeyde). Dosya okunamazsa OSError/ValueError."""
     _DUSEN.clear()
@@ -522,7 +547,7 @@ def govde_kur() -> dict:
     ek.update(karar_alanlari(gun))   # 15.11 S2: gunun_olayi, olaylar, tip_karne (SOZLESME §5; hata → None)
     # 17.11 (T3-4): sayfanın kendi hesabını yapmaması gereken üç alan. Hiçbiri gövdeyi düşürmez; veri yoksa yazılmaz.
     for ad, deger in (("taz", tazelik(gun, saat)), ("snf", sinif_haritasi(ek.get("tip_karne"), ek.get("strateji"))),
-                      ("dun", dun_satiri(gun)), ("bant", bant_yuk(gun, saat))):
+                      ("dun", dun_satiri(gun)), ("bant", bant_yuk(gun, saat)), ("ilks", ilks_yuk(gun, saat))):
         if deger:
             ek[ad] = deger
     return {"gun": gun, "saat": saat, "fiyat_zaman": fz, "anlik": anlik, "anlik_ozet": ozet, **ek}

@@ -2,6 +2,7 @@
 acilis_hacim	akd30
 akd30_alarm	akd30
 akd30_anlik	akd30
+akd30_birlesik	akd30
 akd30_canli	akd30
 akd30_cfar	akd30
 akd30_endeks	akd30
@@ -26,7 +27,9 @@ akd30_ta_olay	akd30
 akd30_viop	akd30
 akd30_yakin	akd30
 bilanco_takvim	akd30
+birlesik_sinama	akd30
 bt1511_dakika_veri	akd30
+bt1511_gunluk	akd30
 bt1511_sinyal	akd30
 evren	akd30
 firsat_canli	akd30
@@ -35,12 +38,15 @@ firsat_gunici	akd30
 firsat_gunluk	akd30
 hisse_bant	akd30
 holding_analiz	akd30
+ilk_saat	akd30
 karne_olcu	akd30
 kurum_dakika	akd30
+kurum_ikili	akd30
 kurum_seyir	akd30
 olcu_b06	akd30
 olcu_b16	akd30
 olcu_bant	akd30
+olcu_d2312_takvim	akd30
 olcu_ortak	akd30
 onkayit	akd30
 panel_dakika	akd30
@@ -48,6 +54,7 @@ seans_dogrula	akd30
 sinyal_f1	akd30
 sinyal_f2	akd30
 sinyal_f3	akd30
+sinyal_f4	akd30
 sinyal_lab	akd30
 takas_radar	takas
 takas_radar.analiz	takas
@@ -71,3 +78,4 @@ takas_radar.toplu	takas
 takas_radar.tuzaklar	takas
 takas_radar.veri	takas
 tur_defteri	akd30
+xu030_gunluk	akd30

@@ -557,7 +557,8 @@ def piyasa_ozet(seriler: list[dict], evren: str, an: str, n: int = 5) -> dict | 
     alici = sorted([x for x in kurum.items() if x[1] > 0], key=lambda x: -x[1])[:n]
     satici = sorted([x for x in kurum.items() if x[1] < 0], key=lambda x: x[1])[:n]
     return {"evren": evren, "an": an, "hisse_sayisi": hs,
-            "alici": [satir(k, v, 1) for k, v in alici], "satici": [satir(k, v, -1) for k, v in satici]}
+            "alici": [satir(k, v, 1) for k, v in alici], "satici": [satir(k, v, -1) for k, v in satici],
+            "tum": {k: round(v) for k, v in kurum.items() if abs(v) >= 5e4}}   # 23.12: ilk 5'te olmayan kurumun tam toplamı (site yuvarlanmışları topluyordu: BofA 305 / doğrusu 307)
 
 
 # ---------------------------------------------------------------- dosyalar
