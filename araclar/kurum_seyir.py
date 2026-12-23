@@ -93,8 +93,7 @@ def veri_imza() -> str:
 def yukle():
     akd = pd.read_csv(GERI, parse_dates=["tarih"])
     oh = pd.read_csv(OHLC, parse_dates=["tarih"])
-    import xu030_gunluk
-    xu = xu030_gunluk.oku()
+    xu = pd.read_csv(XU, parse_dates=["Date"]).set_index("Date")
     return akd, oh, xu
 
 
