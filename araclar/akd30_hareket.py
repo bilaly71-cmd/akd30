@@ -21,6 +21,8 @@ from pathlib import Path
 AKD = Path(__file__).resolve().parents[1]   # bu depo (kod)
 KOK = Path(__import__("os").environ.get("TAKAS_KOK", "C:/dev/takas-analiz"))   # veri + takas_radar paketi
 sys.path.insert(0, str(KOK))
+sys.path.insert(0, str(AKD / "araclar"))
+import hareket_evren  # noqa: E402
 from takas_radar.anlik import GirisYok, Oturum, _bekle, hisse_sade, kurum_adi, piyasa_sade, profil_kilitli_mi  # noqa: E402
 
 HAM = KOK / "data/raw/akd30_hareket"
@@ -49,15 +51,20 @@ def _gun_dogrula(page, gun: str, parca: str) -> bool:
 
 def hareket_listesi(sirketler: Path, n: int) -> tuple[str, list[dict], list[dict]]:
     l = json.loads(sirketler.read_text(encoding="utf-8"))["sirketler"]
+    l, ileri = hareket_evren.ilerlet(l, KOK / "data/store/evren_ohlcv.csv")
+    if ileri:
+        print(f"hareket: site listesi geride, {ileri} fiyat dosyasından hesaplandı")
     son = max(x["t"] for x in l if x.get("t"))
     g = [x for x in l if x.get("g1") is not None and abs(x["g1"]) <= 11 and x.get("t") == son]
     return son, sorted(g, key=lambda x: -x["g1"])[:n], sorted(g, key=lambda x: x["g1"])[:n]
 
 
-def seri(portal: Path, kod: str, n: int = 20) -> list[float]:
+def seri(portal: Path, kod: str, n: int = 20, son: tuple[str, float] | None = None) -> list[float]:
+    """Son n kapanış; site dosyası listenin gününden gerideyse (son = gün, kapanış) o gün sona eklenir."""
     try:
-        c = json.loads((portal / "public/arsiv/hisse" / f"{kod}.json").read_text(encoding="utf-8"))["fiyat"]["c"]
-    except (OSError, ValueError, KeyError, TypeError):
+        f = json.loads((portal / "public/arsiv/hisse" / f"{kod}.json").read_text(encoding="utf-8"))["fiyat"]
+        c = list(f["c"]) + ([son[1]] if son and son[1] is not None and f["t"][-1] < son[0] else [])
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
         return []
     return [x for x in c if x is not None][-n:]
 
@@ -126,7 +133,7 @@ def main() -> int:
         sat = ham["hisse"].get(k) if ham["hisse_gun"].get(k) == son else None
         if not sat:
             akd_yok.append(k)
-        return {"k": k, "g1": x["g1"], "seri": seri(portal, k), "alici": ilk3(sat or [], "net_tl", ad, False),
+        return {"k": k, "g1": x["g1"], "seri": seri(portal, k, son=(son, x.get("c"))), "alici": ilk3(sat or [], "net_tl", ad, False),
                 "satici": ilk3(sat or [], "net_tl", ad, True)}
 
     okuma = dt.datetime.fromisoformat(ham["okuma"])
