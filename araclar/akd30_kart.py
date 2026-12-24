@@ -9,7 +9,7 @@ Mühürlü E01 ileri kartı (stopsuz) ayrı ölçülür; bu dosya onun hükmüne
 Durum her turda bugünün dakikalarından BAŞTAN hesaplanır (artımlı durum yok; süreç yeniden başlarsa aynı sonuç). Aynı dakikada ikisi de değmişse stop.
 Çıktı: akd30_pano/kart.json → POST /api/kart (site, uygulama, widget, anlık bildirim). Sonuçlar veri/kart_kayit.jsonl (kaybedenler dahil).
 Çağrı: akd30_birlesik.aksam → aksam(gun, p) · akd30_canli.tur → tur(an). Hata zinciri durdurmaz.
-Elle: python akd30_kart.py aksam 2026-12-23 | tur | goster | dene 2026-12-22 (o günü yazmadan oynatır)"""
+Elle: python akd30_kart.py aksam 2026-12-23 | tur | goster | instagram (yalnız dosya) | dene 2026-12-22 (o günü yazmadan oynatır)"""
 from __future__ import annotations
 
 import datetime as dt
@@ -293,6 +293,34 @@ def telegram(ks: list[dict]) -> str:
     return f"{n} görsel"
 
 
+def herkese_acik(k: dict) -> dict:
+    """Kartın herkese açık sürümü: kurum adı ve oranı yok (kurum bazlı AKD yeniden yayınlanamaz), yalnız yön. Gerisi aynı."""
+    return {**k, "neden": ["Büyük kurumların net akışı alış yönünde" if k["yon"] > 0 else "Büyük kurumların net akışı satış yönünde"]}
+
+
+def instagram(ks: list[dict], klasor: Path | None = None) -> Path:
+    """Instagram seti: 4:5 JPEG'ler + altyazi.txt. YALNIZ DOSYA yazar, hiçbir yere göndermez; paylaşım Bilal'in hesap onayıyla."""
+    from PIL import Image
+    import akd30_kart_gorsel as G
+    if not ks:
+        raise ValueError("kart yok")
+    kl = klasor or GORSEL / "instagram" / ks[0]["islem_gun"]
+    kl.mkdir(parents=True, exist_ok=True)
+    for eski in kl.glob("*.jpg"):
+        eski.unlink()
+    satir = []
+    for i, k in enumerate(ks, 1):
+        g = G.ciz(herkese_acik(k), kl / f"{i}.png")
+        with Image.open(g) as im:
+            im.convert("RGB").save(kl / f"{i}.jpg", quality=95, subsampling=0)
+        Path(g).unlink()
+        satir.append(f"{k['hs']} {'AL' if k['yon'] > 0 else 'SAT'} · giriş {k['giris_metin']} · stop {tr(k['stop'])} · hedef {tr(k['hedef'])}")
+    g = ks[0]["islem_gun"]
+    (kl / "altyazi.txt").write_text(f"{g[8:]}.{g[5:7]} açılışı için model kartları\n\n" + "\n".join(satir) + "\n\nAçılış fiyatı şarta uymazsa kart geçersiz. Stop ve hedef değmezse kapanışta biter. "
+                                    f"Kaybeden kart da silinmez, sonucu yazılır.\n\n{UYARI}\n\n#bist #borsaistanbul #bist100", encoding="utf-8")
+    return kl
+
+
 def aksam(gun: str, p: dict | None = None, yolla: bool = True) -> str:
     """Dünkü kartları günlük kapanışla kesinleştirir, yarının kartlarını yazar. Aynı günün ikinci koşusu kartları yeniler, görseli yinelemez."""
     ks = kartlar_kur(gun, p)
@@ -353,6 +381,8 @@ if __name__ == "__main__":
         print(aksam(a[1], yolla="--yollama" not in a))
     elif a[0] == "tur":
         print(tur(dt.datetime.now().strftime("%H:%M"), yolla="--yollama" not in a))
+    elif a[0] == "instagram":   # yalnız dosya hazırlar
+        print(instagram((_oku(DURUM, {}) or {}).get("kartlar") or []))
     elif a[0] == "dene":
         for k in kartlar_kur(a[1]):
             y = ilerlet(k, dakikalar(k["islem_gun"], k["hs"]), "18:30")

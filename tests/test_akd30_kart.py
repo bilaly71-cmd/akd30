@@ -139,3 +139,18 @@ def test_seans_alani(tmp_path, monkeypatch):
     assert K.tur("09:56", "2026-12-24", yolla=False) == "kart yok" and K._oku(K.CIKTI)["seans"] is True
     assert K.tur("12:00", "2026-12-24", yolla=False) == "kart -"
     assert K.tur("18:12", "2026-12-24", yolla=False) == "kart yok" and K._oku(K.CIKTI)["seans"] is False
+
+
+def test_instagram_seti_kurum_verisi_tasimaz(tmp_path):
+    """Herkese açık sette kurum adı/oranı yok, ibare var, görsel 4:5 JPEG; asıl kart değişmez."""
+    from PIL import Image
+    mum = [[f"2026-12-{g:02d}", 100, 102, 99, 101] for g in range(1, 24)]
+    k = K.kart("AKBNK", -1, "2026-12-23", "2026-12-24", 101.0, 2.0, -.05, .08, mum)
+    acik = json.dumps(K.herkese_acik(k), ensure_ascii=False)
+    assert not any(x in acik for x in ("BofA", "Garanti", "Ahlatcı", "cironun")) and "BofA" in k["neden"][0]
+    kl = K.instagram([k], tmp_path)
+    m = (kl / "altyazi.txt").read_text(encoding="utf-8")
+    assert "AKBNK SAT" in m and K.UYARI in m and "BofA" not in m
+    with Image.open(kl / "1.jpg") as im:
+        assert im.format == "JPEG" and im.size == (1080, 1350)
+    assert not list(kl.glob("*.png"))
