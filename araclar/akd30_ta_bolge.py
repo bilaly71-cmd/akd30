@@ -52,6 +52,9 @@ except ModuleNotFoundError:   # dosya yoluyla yüklenince araclar/ sys.path'te o
 BIST30 = list(evren.BIST30)   # liste kopyası: aşağıda `+ ["XU030"]` liste ister
 SEMBOLLER = BIST30 + ["XU030"]
 
+# Toplu ön çekim (24.12.2026): Fintables saatlik kotası sembol sembol çekimde her saatin 4. koşusunda bitiyordu. TF -> (tvsiz tablosu,
+# gün atlayınca sorgu başına kod, 15 dakikalık boşlukta sorgu başına kod); cevap 300 satırı aşarsa tvsiz o parçayı kendisi tek tek çeker.
+TOPLU = {"1D": ("gunluk", 60, 60), "1H": ("saatlik", 24, 60), "15m": ("15dk", 7, 60), "5m": ("5dk", 2, 20)}
 TF_TAM = ["1D", "1H", "15m", "5m"]
 TF_HIZLI = ["15m", "5m"]
 TF_AGIRLIK = {"1D": 5, "1H": 4, "15m": 3, "5m": 2}
@@ -522,6 +525,23 @@ def yaz_atomik(yol: Path, veri: dict):
     os.replace(tmp, yol)
 
 
+def toplu_on_cekim(semboller: list[str], tfler: list[str], kip: str) -> bool:
+    """TV askıdayken BIST mum önbelleğini toplu sorguyla tazeler; hepsi olduysa bu süreçte 10 dk taze sayılır (62 istek -> 3). -> oldu mu
+    Hata hiçbir şeyi bozmaz: seri() eskisi gibi sembol sembol çeker."""
+    if len(semboller) < 4 or not TV_ASKIDA.exists():
+        return False
+    try:
+        from tamotor import tvsiz
+        for tf in tfler:
+            ek, gunluk, hizli = TOPLU[tf]
+            tvsiz.toplu_tazele(semboller, ek, hizli if kip == "hizli" else gunluk)
+    except Exception as e:  # noqa: BLE001
+        print(f"UYARI toplu ön çekim olmadı, tek tek çekiliyor: {type(e).__name__}: {str(e)[:100]}", file=sys.stderr)
+        return False
+    os.environ["TVSIZ_TAZE_SN"] = "600"
+    return True
+
+
 def calistir(kip: str, semboller: list[str], kuru: bool, setup_tarih: str | None, yol: Path = CIKTI, isci: int = ISCI) -> dict:
     simdi = dt.datetime.now()
     gun = bolge_gunu(simdi)
@@ -558,6 +578,7 @@ def calistir(kip: str, semboller: list[str], kuru: bool, setup_tarih: str | None
     t0 = time.time()
     klon()      # ağır importu iş parçacıklarından önce bir kez yap
     t_import = round(time.time() - t0, 1)
+    toplu_on_cekim(semboller, tfler, kip)
     with ThreadPoolExecutor(max_workers=isci) as ex:
         sonuc = dict(ex.map(is_, semboller))
     hisseler = dict(eski_dosya.get("hisseler", {})) if (ayni_gun or kip == "hizli") else {}

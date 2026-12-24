@@ -143,5 +143,46 @@ class Yardimci(unittest.TestCase):
             self.assertFalse(y.with_suffix(".json.tmp").exists())
 
 
+class TopluOnCekim(unittest.TestCase):
+    """24.12.2026: Fintables saatlik kotası, sembol sembol çekimde her saatin 4. koşusunda bitiyordu."""
+
+    def _kos(self, semboller, tfler, kip, hata=None, askida=True):
+        import contextlib
+        import io
+        import os
+        import types
+        from unittest import mock
+        cagri = []
+
+        def toplu_tazele(kodlar, ek, parca_boy=60):
+            cagri.append((len(kodlar), ek, parca_boy))
+            if hata:
+                raise hata
+        paket, modul = types.ModuleType("tamotor"), types.ModuleType("tamotor.tvsiz")
+        paket.tvsiz, modul.toplu_tazele = modul, toplu_tazele
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(sys.modules, {"tamotor": paket, "tamotor.tvsiz": modul}), \
+                mock.patch.dict(os.environ), mock.patch.object(B, "TV_ASKIDA", Path(d) / "a.txt"), contextlib.redirect_stderr(io.StringIO()) as h:
+            os.environ.pop("TVSIZ_TAZE_SN", None)
+            if askida:
+                (Path(d) / "a.txt").write_text("x")
+            oldu = B.toplu_on_cekim(semboller, tfler, kip)
+            return oldu, cagri, os.environ.get("TVSIZ_TAZE_SN"), h.getvalue()
+
+    def test_tf_basina_tek_cagri(self):
+        oldu, c, taze, _ = self._kos(B.SEMBOLLER, B.TF_HIZLI, "hizli")
+        self.assertEqual((oldu, c, taze), (True, [(31, "15dk", 60), (31, "5dk", 20)], "600"))
+        c = self._kos(B.SEMBOLLER, B.TF_TAM, "tam")[1]
+        self.assertEqual([x[1:] for x in c], [("gunluk", 60), ("saatlik", 24), ("15dk", 7), ("5dk", 2)])
+
+    def test_hatada_eski_yol(self):
+        oldu, _, taze, uyari = self._kos(B.SEMBOLLER, B.TF_HIZLI, "hizli", RuntimeError("HTTP Error 429"))
+        self.assertEqual((oldu, taze), (False, None))
+        self.assertIn("tek tek", uyari)
+
+    def test_tv_acikken_ve_tek_sembolde_yok(self):
+        self.assertEqual(self._kos(B.SEMBOLLER, B.TF_HIZLI, "hizli", askida=False)[:2], (False, []))
+        self.assertEqual(self._kos(["THYAO"], B.TF_HIZLI, "hizli")[:2], (False, []))
+
+
 if __name__ == "__main__":
     unittest.main()
