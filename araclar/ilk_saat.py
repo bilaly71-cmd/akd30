@@ -52,11 +52,13 @@ def saat_dok(j: dict, h: str) -> np.ndarray:
 
 
 def kutu(S: list[str], son: str) -> tuple[list[str], np.ndarray]:
-    """Son ~50 işlem günü [gün, hisse, saat, ohlcv]: saatlik arşiv; arşivde eksik günler dakika dosyasından (iki kaynak birebir aynı, 23.12 ölçümü)."""
+    """Son ~50 işlem günü [gün, hisse, saat, ohlcv]: saatlik arşiv; arşivde eksik günler dakika dosyasından (iki kaynak birebir aynı, 23.12 ölçümü).
+    Fiyatlar `son` gününün ölçeğinde (24.12: bölünme günü aralık boş sayılıyor, hisse hak günü ve ertesi gün göstergeden düşüyordu). Hacim ham."""
     import pandas as pd
+    import hak_orani as hak
     import kurum_ikili as KI
     bas = str(dt.date.fromisoformat(son) - dt.timedelta(days=GERI_GUN)); par: dict[str, np.ndarray] = {}
-    bos = lambda: np.full((len(S), 10, 5), np.nan)
+    bos = lambda: np.full((len(S), 10, 5), np.nan); dakikadan = set()
     for i, h in enumerate(S):
         d = KI.V.yukle(h, "1H")
         if d is None or not len(d["t"]):
@@ -73,7 +75,14 @@ def kutu(S: list[str], son: str) -> tuple[list[str], np.ndarray]:
             continue
         A = par.setdefault(p.name, bos())
         for i in eksik:
-            A[i] = saat_dok(j, S[i])
+            A[i] = saat_dok(j, S[i]); dakikadan.add((p.name, i))
+    for i, h in enumerate(S):
+        k = 1.0
+        for g in sorted(par, reverse=True) if hak.fiyat_kat(h, bas, "9999") != 1 else ():
+            c = par[g][i, 9, 3] if np.isfinite(par[g][i, 9, 3]) else par[g][i, 8, 3]
+            f = hak.fiyat_kat(h, g, son) if (g, i) in dakikadan else (k := hak.kaynak_kat(h, g, son, float(c), k))
+            if f != 1:
+                par[g][i, :, :4] *= f
     D = sorted(g for g, A in par.items() if np.isfinite(A[:, 1:9, 3]).all(1).sum() >= min(EN_AZ_HISSE, len(S)))      # yarım gün ve boş gün dışarıda
     return D, np.stack([par[g] for g in D])
 
@@ -144,14 +153,16 @@ def bugun(gun: str, sabit: dict | None = None, M: dict | None = None, j: dict | 
         return None
     if not sabit or sabit["son_gun"] != onceki_islem(j, gun):
         raise ValueError(f"sabit {(sabit or {}).get('son_gun')}, önceki işlem günü {onceki_islem(j, gun)}")
-    b, out = M["b"], {}
+    b, out, onc, ot = M["b"], {}, j.get("onceki") or {}, j.get("onceki_tarih") or {}
     for h, (kap, c0, s20, r20) in sabit["h"].items():
+        if onc.get(h) and ot.get(h) == sabit["son_gun"]:
+            kap = onc[h]                   # 24.12: hak günü sabahı kaynak dünkü kapanışı bugünün ölçeğinde verir; öbür günler ikisi aynı
         o, f = ({k: v for k, v in ((j.get(q) or {}).get(h) or {}).items() if k <= "11:00" and v} for q in ("ohl", "f"))
         ilk = [k for k in o if k > "10:00"]
         if len(ilk) < EN_AZ_DK or not f:
             continue
         bosluk = abs(float(np.log(o[min(o)][0] / kap)))
-        if bosluk >= .12:                  # bölünme, bedelsiz ya da bozuk baskı
+        if bosluk >= .12:                  # bozuk baskı ya da kaynağın düzeltmediği sermaye işlemi
             continue
         x2 = float(np.log(max(np.log(max(o[k][1] for k in ilk) / min(o[k][2] for k in ilk)), 1e-4) / r20)); taban = c0 + b[6] * bosluk / s20
         p0, p1 = ihtimal([taban, taban + b[8] * x2 + b[9] * max(x2 - KIRIK, 0)], M)

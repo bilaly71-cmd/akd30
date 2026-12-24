@@ -386,7 +386,7 @@ def _giris(k: dict, x: dict, bugun: str) -> float:
 def _olcekli(sr: list[tuple[str, float]], h: str, a: str, d: str) -> list[tuple[str, float]]:
     """24.12: d gününün serisi a gününün (giriş) fiyat ölçeğinde; arada temettü ya da bölünme varsa sahte düşüş sonuç sayılmaz."""
     k = hak.fiyat_kat(h, a, d) if sr else 1.0
-    return sr if k == 1 else [(t, p / k) for t, p in sr]
+    return sr if k == 1 else [(t, round(p / k, 4)) for t, p in sr]
 
 
 def _r(v: float) -> float:
@@ -462,6 +462,37 @@ def _doldur_gun(k: dict, gunler: list[str], bugun: str, an: str) -> bool:
                                    "r": _r((ser[-1][-1][1] / g - 1) * 100), "eksik": sum(1 for sr in ser if not sr)}
     k["tamam"] = all(len(s.get(r, {})) >= len(t.get(r) or []) for r in SONUC_KURAL)
     return json.dumps(s, sort_keys=True) != once
+
+
+def hak_duzelt(yaz: bool = False) -> list[str]:
+    """24.12'den önce ham fiyatla yazılmış sonuçlar: girişle sonuç arasında temettü/bölünme olan satır yeniden hesaplanır.
+    Eski değer satırda `eski` alanında kalır (geri alma: onu geri koy). Yeni kodla yazılmış satır aynı çıkar, dokunulmaz."""
+    gunler, bugun, an = _islem_gunleri(), dt.date.today().isoformat(), dt.datetime.now().strftime("%H:%M")
+    cik = []
+    for y in sorted(ARSIV.glob("*.json")):
+        k = _oku(y) or {}
+        s, eski = k.get("sonuc") or {}, {}
+        for r in SONUC_KURAL:
+            for h, v in list((s.get(r) or {}).items()):
+                if "r" in v and "eski" not in v and v.get("gun") and hak.fiyat_kat(h, k["gun"], v["gun"]) != 1:
+                    eski[r, h] = s[r].pop(h)
+        if not eski:
+            continue
+        tamam = k.get("tamam")
+        _doldur_gun(k, gunler, bugun, an)
+        n = 0
+        for (r, h), v in eski.items():
+            yeni = s[r].get(h) or {}
+            if "r" not in yeni or yeni == v:
+                s[r][h] = v                      # hesaplanamadı ya da zaten doğru
+                continue
+            yeni["eski"] = {a: b for a, b in v.items() if yeni.get(a) != b}
+            n += 1
+            cik.append(f"{k['gun']} {r} {h}: r {v['r']:+.3f} → {yeni['r']:+.3f}" + (f" · y {v['y']} → {yeni['y']}" if v.get("y") != yeni.get("y") else ""))
+        k["tamam"] = tamam
+        if n and yaz:
+            _yaz(y, k)
+    return cik
 
 
 def _s5_bugun(gun: str, an: str, bugun: str, dun: dict | None) -> list[dict]:

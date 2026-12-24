@@ -374,6 +374,10 @@ def yedek_pivot(sem: str, tazelendi: str) -> dict | None:
             if r.get("hisse") == sem:
                 satir.append((r["tarih"], float(r["yuksek"]), float(r["dusuk"]), float(r["kapanis"])))
     satir.sort()
+    if satir:                    # 24.12: dosya dün akşamki ölçekte; bugün temettü/bölünme varsa bugünün ölçeğine
+        import hak_orani
+        k = hak_orani.fiyat_kat(sem, satir[-1][0], bolge_gunu(dt.datetime.now()).isoformat())
+        satir = [(x[0], *(v * k for v in x[1:])) for x in satir] if k != 1 else satir
     satir = satir[-S.PENCERE:]
     if len(satir) < 25:
         return None

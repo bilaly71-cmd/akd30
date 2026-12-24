@@ -412,7 +412,7 @@ class Motor:
             esik = max(DONUS_MIN_TL, DONUS_HACIM * hv)
             eski = onceki[1].get(h, {}) if onceki else {}
             e15 = o15[1].get(h, {}) if o15 else {}
-            for k in set(kur) | set(eski):
+            for k in sorted(set(kur) | set(eski)):      # 24.12: küme sırası süreçten sürece değişiyor, aynı dakikanın alarmları yer değiştiriyordu
                 net = kur.get(k, 0.0)
                 d = self.cift.setdefault((grup, h, k), {})
                 s15 = net - e15.get(k, 0.0)

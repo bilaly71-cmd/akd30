@@ -9,10 +9,11 @@ FROTO, AYGAZ aynı), bu yüzden GUN'ün `onceki` alanına dokunulmaz; eski günl
 
   python bolunme_prova.py [--hisse GUBRF] [--kat 4] [--gun 2026-12-23] [--saat 20:45] [--ham-mum] betik[:arg,arg] ...
   python bolunme_prova.py                       akşam zincirinin varsayılan betikleri (~1 dk)
+  python bolunme_prova.py --gun 2026-12-18 --kosu 2026-12-23 ilk_saat:--aksam    hak gününden 3 seans sonra kalan iz
   python bolunme_prova.py canli:1412 canli:1005  GUN'ün o dakikasındaki canlı tur (günün durum dosyaları yokmuş gibi, sonraki dakikalar gizli)
 --temel-tut: asıl veri koşusu yeniden yapılmaz (kodda yalnız hak günü davranışı değiştiyse).
 --ham-mum: mum arşivleri (range_*.npz, olcek) kaynakta düzeltilmemiş sayılır. Çıkış: 0 fark yok · 1 fark var · 2 betik çöktü.
-Ayrıntı: _tmp/bolunme_prova/fark_<betik>.txt
+Ayrıntı: _tmp/bolunme_prova/[<hak günü>_<koşu günü>_ham/]fark_<betik>.txt
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
 from pathlib import Path
 
@@ -105,6 +107,8 @@ def cevir_json(yol: str, x, h: str, k: float, gun: str):
         return {**x, "gunler": {g: [akd_satir(s, k) for s in v] if g < gun else v for g, v in x["gunler"].items()}}
     if ad.startswith(f"{h}_gecmis_"):
         return gecmis(x, gun, k)
+    if ad == "b06_mum.json":                  # [tarih, o, h, l, c, TL]
+        return {**x, "hisse": {**x["hisse"], h: [[r[0], *(_c(v, k) for v in r[1:5]), *r[5:]] if r[0] < gun else r for r in x["hisse"].get(h, [])]}}
     if ad == "akd30_fiyat.json":
         return {**x, h: {g: _c(v, k) if g < gun else v for g, v in x.get(h, {}).items()}}
     if dg and dg >= gun:
@@ -264,7 +268,9 @@ def kosucu(a) -> int:
                 import numpy as np
                 with ac0(yol, "rb") as f:
                     z = dict(np.load(f, allow_pickle=True))
-                np.savez(ac := Path(tmp) / f"{abs(hash(p))}.npz", **cevir_npz(z, k, gun))
+                np.savez(b := io.BytesIO(), **cevir_npz(z, k, gun))      # savez'e yol verilirse sanal diske yazar, gerçek dosya hiç oluşmaz
+                with ac0(ac := Path(tmp) / f"{abs(hash(p))}.npz", "wb") as f:
+                    f.write(b.getvalue())
                 return ac
             if p.endswith(".pkl"):
                 import pandas as pd
@@ -303,7 +309,7 @@ def kosucu(a) -> int:
             return y
 
         def ac(self, dosya, mode="r", *x, **kw):
-            if canli and isinstance(dosya, (str, os.PathLike)) and str(dosya).replace("\\", "/").endswith(f"anlik/{gun}/fiyat_1dk.json") and not any(c in mode for c in "wax+"):
+            if canli and isinstance(dosya, (str, os.PathLike)) and str(dosya).replace("\\", "/").endswith(f"anlik/{a.kosu or gun}/fiyat_1dk.json") and not any(c in mode for c in "wax+"):
                 if "kesik" not in self.bellek:
                     j = json.loads(ac0(dosya, encoding="utf-8").read())
                     for q in ("f", "ohl"):
@@ -326,18 +332,20 @@ def kosucu(a) -> int:
 
     if canli:
         ad, a.saat = f"canli_{arg}", canli
-    arg = [y.format(gun=gun) for y in arg.split(",") if y]
+    kosu = a.kosu or gun
+    arg = [y.format(gun=kosu) for y in arg.split(",") if y]
     yol, hedef = str(ARAC / f"{ad}.py"), CIKTI / a.senaryo / ad
     hedef.mkdir(parents=True, exist_ok=True)          # kur() sonrası klasör açma kapalı
     kuru, rc = Prova(), 0
     kuru.silinen.add(yutulan._anahtar(ARAC.parent / "veri/_onbellek/hak_orani.json"))      # önbellek asıl veriden: iki koşu da kendisi ölçsün
     if canli:
-        gelecegi_gizle(kuru, yutulan._anahtar, gun, canli)
+        gelecegi_gizle(kuru, yutulan._anahtar, kosu, canli)
     kuru.kur()
-    yutulan.saat_kur(dt.datetime.fromisoformat(f"{gun} {a.saat}"))
+    yutulan.saat_kur(dt.datetime.fromisoformat(f"{kosu} {a.saat}"))
+    time.sleep = lambda s=0: None                     # ağ kapalı: yeniden deneme beklemeleri (tvsiz 20/45/90 sn) boşa geçer
     sys.argv, sys.path[0] = [yol, *arg], str(ARAC)
     try:
-        canli_tur(gun, canli) if canli else runpy.run_path(yol, run_name="__main__")
+        canli_tur(kosu, canli) if canli else runpy.run_path(yol, run_name="__main__")
     except SystemExit as e:
         rc = e.code if isinstance(e.code, int) else int(bool(e.code))
     except BaseException as e:  # noqa: BLE001
@@ -439,7 +447,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="akd30 bölünme provası")
     ap.add_argument("--hisse", default="GUBRF")
     ap.add_argument("--kat", type=float, default=4)
-    ap.add_argument("--gun", default="2026-12-23")
+    ap.add_argument("--gun", default="2026-12-23", help="hak günü")
+    ap.add_argument("--kosu", help="betiklerin koştuğu gün (varsayılan: hak günü); sonraki günlerde kalan izi ölçer")
     ap.add_argument("--saat", default="20:45")
     ap.add_argument("--ham-mum", action="store_true")
     ap.add_argument("--temel-tut", action="store_true")
@@ -448,6 +457,9 @@ def main() -> int:
     ap.add_argument("--en-cok", type=int, default=6, help="aynı anda koşan süreç")
     ap.add_argument("betik", nargs="*")
     a = ap.parse_args()
+    global CIKTI                                      # her senaryo kendi klasöründe: aynı anda koşan provalar birbirini ezmez
+    ek = "_".join(x for x in (a.gun if a.kosu or a.gun != "2026-12-23" else "", a.kosu or "", "ham" if a.ham_mum else "") if x)
+    CIKTI = CIKTI / ek if ek else CIKTI
     if a.senaryo:
         return kosucu(a)
     betikler = a.betik or list(AKSAM)
@@ -462,7 +474,7 @@ def main() -> int:
         while is_ and len(kosan) < a.en_cok:
             b, s = is_.pop(0)
             f = open(CIKTI / f"cikti_{klasor(b)}_{s}.txt", "w", encoding="utf-8")
-            kosan[(b, s)] = (subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--senaryo", s, "--hisse", a.hisse, "--kat", str(a.kat), "--gun", a.gun,
+            kosan[(b, s)] = (subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--senaryo", s, "--hisse", a.hisse, "--kat", str(a.kat), "--gun", a.gun, *(["--kosu", a.kosu] if a.kosu else []),
                                                "--saat", a.saat, *(["--ham-mum"] if a.ham_mum else []), b], stdout=f, stderr=f, env=env,
                                               cwd=str(ARAC.parent), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)), f)
         for q, (p, f) in list(kosan.items()):
@@ -485,7 +497,7 @@ def main() -> int:
         top += n
         if cok:
             top += 1
-    print(f"TOPLAM {top} fark · {a.hisse} 1'e {a.kat:g} · hak günü {a.gun}")
+    print(f"TOPLAM {top} fark · {a.hisse} 1'e {a.kat:g} · hak günü {a.gun}" + (f" · koşu günü {a.kosu}" if a.kosu else ""))
     return 2 if any(rc.values()) else int(top > 0)
 
 

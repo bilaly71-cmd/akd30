@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+import hak_orani as hak
 import olcu_bant as B
 
 MODEL = B.KOK / "veri/hisse_bant_model.json"
@@ -33,12 +34,18 @@ def gun_mumu(g, hs):
 
 
 def veri(son=None):
-    gl, hs, L = B.gunluk(); gl = list(gl)
+    """Hepsi son günün ölçeğinde (24.12): dakika dosyaları ham olduğundan temettü günü sahte boşluk bandı şişiriyor, bölünmede hisse
+    hak günü ve ertesi gün düşüyordu. Model aynı; yalnız girdi düzeltilir."""
+    gl, hs, L = B.gunluk(); gl = list(gl); n0 = len(gl)
     for p in sorted(ANLIK.iterdir()):
         if len(p.name) == 10 and p.name > gl[-1] and (son is None or p.name <= son) and dt.date.fromisoformat(p.name).weekday() < 5:
             a = gun_mumu(p.name, hs)
             if a is not None:
                 L = np.concatenate([L, np.log(a)[None]]); gl.append(p.name)
+    for i, h in enumerate(hs if len(gl) > n0 else ()):
+        k = [hak.kaynak_kat(h, gl[n0 - 1], gl[-1], float(np.exp(L[n0 - 1, i, 3])))] * n0 + [hak.fiyat_kat(h, g, gl[-1]) for g in gl[n0:]]
+        if any(x != 1 for x in k):
+            L[:, i] += np.log(k)[:, None]
     return np.array(gl), hs, L
 
 

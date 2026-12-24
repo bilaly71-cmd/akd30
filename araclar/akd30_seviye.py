@@ -107,6 +107,10 @@ def ek(hisse: str, ref, bugun: str | None = None) -> str:
         b = dt.date.fromisoformat(bugun) if bugun else dt.date.today()
         if (b - dt.date.fromisoformat(o["son"])).days > BAYAT_GUN:
             return ""
-        return yakin(float(ref), o["sev"].get(hisse))
+        import hak_orani
+        sev, k = o["sev"].get(hisse), hak_orani.fiyat_kat(hisse, o["son"], b.isoformat())
+        if sev and k != 1:       # 24.12: dosya her akşam düzeltilmiş gelir; hak günü seansında seviyeler dünkü ölçekte kalıyordu
+            sev = {t: [round(v * k, 4) for v in l] for t, l in sev.items()}
+        return yakin(float(ref), sev)
     except Exception:  # noqa: BLE001
         return ""

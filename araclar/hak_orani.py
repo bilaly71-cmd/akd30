@@ -10,11 +10,13 @@ Lot yalnız bedelsizde değişir; oranı sermaye takviminden gelir (takas-analiz
   fiyat_kat(h, a, b)    a gününün fiyatını b gününün ölçeğine çeviren çarpan, bütün haklar (getiri hesabı)
   olcek(h, a, b)        aynı çarpan, yalnız sermaye işlemi (ekranda gösterilen eski fiyat: temettüde kapanış olduğu gibi kalır)
   lot_kat(h, a, b)      a gününün lotunu b gününün pay adedine çeviren çarpan
+  kaynak_kat(h, a, b, c)  a günü kapanışı c olan arşivi (ham mı düzeltilmiş mi belli değil) b gününün ölçeğine çeviren çarpan
   takvimsiz(g)          fiyatı bölünmüş ama takvimde olmayan hisseler (nabız uyarır)
 """
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import json
 import math
 import os
@@ -46,6 +48,14 @@ def _oku(g: str) -> dict:
         return {}
 
 
+def _imza(g: str) -> tuple | None:
+    try:
+        st = (ANLIK / g / "fiyat_1dk.json").stat()
+        return st.st_mtime_ns, st.st_size
+    except OSError:
+        return None
+
+
 def gunler() -> list[str]:
     """fiyat_1dk.json'u olan seans günleri (klasör sayısı değişmedikçe bellekten)."""
     try:
@@ -59,14 +69,15 @@ def gunler() -> list[str]:
 
 def _son(g: str, d: dict | None = None) -> dict:
     """{hisse: günün son fiyatı}; kapanışa (18:00+) kadar kaydı olmayan hisse yok."""
-    if g not in _m["son"]:
+    im = _imza(g) if g >= dt.date.today().isoformat() else 0      # bitmemiş günün dosyası büyür: değiştiyse yeniden
+    if g not in _m["son"] or _m["son"][g][0] != im:
         out = {}
         for h, f in ((d or _oku(g)).get("f") or {}).items():
             k = max((t for t in f if t <= "18:15"), default="")
             if k >= "18:00" and f[k]:
                 out[h] = float(f[k])
-        _m["son"][g] = out
-    return _m["son"][g]
+        _m["son"][g] = (im, out)
+    return _m["son"][g][1]
 
 
 def takvim() -> dict:
@@ -105,17 +116,19 @@ def _hesapla(g: str) -> dict:
 
 
 def oranlar(g: str) -> dict:
-    """{hisse: oran}: yalnız 1'den farklı olanlar. Bitmiş gün diske bir kez yazılır; içinde bulunulan gün her çağrıda dosyadan."""
+    """{hisse: oran}: yalnız 1'den farklı olanlar. Bitmiş gün diske bir kez yazılır; içinde bulunulan gün dosyası değiştikçe yeniden
+    (24.12: her çağrıda 1,8 MB okunuyordu, akşam betiği başına ~20 sn)."""
     if g < ILK:
         return {}
-    import datetime as dt
-    bugun = dt.date.today().isoformat()
-    if g >= bugun:
-        n = len(_oku(g).get("onceki") or {})
-        if _m["oran"].get(g, (None,))[0] != n:
-            _m["oran"][g] = (n, _hesapla(g))
-        return _m["oran"][g][1]
-    if g not in _m["oran"]:
+    v = _m["oran"].get(g)
+    if v and v[0] == -1:
+        return v[1]
+    if g >= dt.date.today().isoformat():
+        im = _imza(g)
+        if not v or v[0] != im:
+            v = _m["oran"][g] = (im, _hesapla(g))
+        return v[1]
+    if not v or v[0] != -1:
         if _m["disk"] is None:
             try:
                 _m["disk"] = json.loads(ONBELLEK.read_text(encoding="utf-8"))
@@ -155,6 +168,23 @@ def fiyat_kat(h: str, a: str, b: str) -> float:
         if a < g <= b:
             k *= oran(h, g)
     return k
+
+
+def kaynak_kat(h: str, a: str, b: str, kapanis: float | None, yedek: float | None = None) -> float:
+    """Mum arşivi hisse hisse farklı ölçekte (24.12 ölçümü: ASELS, BIMAS düzeltilmiş; MGROS, FROTO, OYAKC, TCELL ham). Arşivin a günü
+    kapanışı ham kapanışımızla kıyaslanır: a'dan sonraki hakların ilk kaçı işlenmiş (b'den sonrakiler dahil: arşiv hak günü sabahı
+    tazelenmiş olabilir), en yakın olasılık seçilir. a'dan sonra hak yoksa tam 1. Ham kapanış yoksa `yedek` (aynı arşivin bir sonraki
+    gününün çarpanı), o da yoksa arşiv ham sayılır."""
+    kum = [1.0]
+    for g in gunler():
+        if g > a and oran(h, g) != 1:
+            kum.append(kum[-1] * oran(h, g))
+    if len(kum) == 1:
+        return 1.0
+    ham, hedef = _son(a).get(h), fiyat_kat(h, a, b)
+    if not ham or not kapanis or not kapanis > 0:
+        return yedek if yedek is not None else hedef
+    return hedef / min(kum, key=lambda k: abs(math.log(kapanis / ham / k)))
 
 
 def olcek(h: str, a: str, b: str) -> float:
