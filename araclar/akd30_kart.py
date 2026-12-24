@@ -31,6 +31,7 @@ KAYIT = AKD / "veri" / "kart_kayit.jsonl"
 GORSEL = AKD / "veri" / "kart_gorsel"
 ADRES = "https://portal.bilaly71.workers.dev/api/kart"
 
+INSTAGRAM_YON = (-1,)               # herkese açık sette yalnız SAT (AL son 7 ayda −%0,13); ikisi için (-1, 1)
 INSTAGRAM = True                    # akşam seti Telegram'a taslak olarak gider; paylaşan Bilal
 EN_COK, AL_PAY, SAT_PAY, TERS_PAY = 3, 0.08, -0.02, 0.02
 STOP_ATR, HEDEF_ATR = 1.0, 1.5
@@ -335,11 +336,18 @@ def album(kl: Path, sohbet, konu=None) -> tuple[bytes, str]:
     return b"".join(pr) + f"--{s}--\r\n".encode(), f"multipart/form-data; boundary={s}"
 
 
+def paylasilacak(ks: list[dict]) -> list[dict]:
+    return [k for k in ks if k["yon"] in INSTAGRAM_YON]
+
+
 def instagram_taslak(ks: list[dict]) -> str:
     """Paylaşıma hazır set → Bilal'in Telegram'ı (albüm + kopyalanacak altyazı). Instagram'a Bilal kendi eliyle koyar:
     hesap @kokpitbist (24.12 Bilal onayı); otomatik paylaşım hesabı kapattırabilir. Kapatmak: INSTAGRAM = False."""
     if not INSTAGRAM or "pytest" in sys.modules:
         return "instagram kapalı"
+    ks = paylasilacak(ks)
+    if not ks:
+        return "instagram: SAT kartı yok"
     from takas_radar import telegram as T
     kl = instagram(ks)
     token, sohbet = T._ayar()
@@ -419,7 +427,7 @@ if __name__ == "__main__":
     elif a[0] == "tur":
         print(tur(dt.datetime.now().strftime("%H:%M"), yolla="--yollama" not in a))
     elif a[0] == "instagram":   # yalnız dosya hazırlar
-        print(instagram((_oku(DURUM, {}) or {}).get("kartlar") or []))
+        print(instagram(paylasilacak((_oku(DURUM, {}) or {}).get("kartlar") or [])))
     elif a[0] == "dene":
         for k in kartlar_kur(a[1]):
             y = ilerlet(k, dakikalar(k["islem_gun"], k["hs"]), "18:30")

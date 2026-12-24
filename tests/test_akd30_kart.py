@@ -157,3 +157,4 @@ def test_instagram_seti_kurum_verisi_tasimaz(tmp_path):
     v, tur = K.album(tmp_path, -100, 7)
     assert tur.startswith("multipart/form-data; boundary=") and v.count(b"Content-Type: image/jpeg") == 1
     assert b'attach://1' in v and b'message_thread_id' in v
+    assert [x["yon"] for x in K.paylasilacak([{"yon": -1}, {"yon": 1}, {"yon": -1}])] == [-1, -1]
