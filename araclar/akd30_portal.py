@@ -443,7 +443,7 @@ def bant_yuk(gun: str | None, saat: str) -> dict | None:
     return _BANT["d"]
 
 
-# 23.12 (4x15 D3): ilk saat göstergesi (ilk_saat.py, kart AKD30-ILKSAAT-2312). İlk saatin dakikaları tamamlanınca bir kez hesaplanır, gün boyu
+# 23.12 (4x15 D3): ilk saat göstergesi (ilk_saat.py, kart AKD30-ILKSAAT-2412). İlk saatin dakikaları tamamlanınca bir kez hesaplanır, gün boyu
 # aynı kalır; aynı anda ileri kayda yazılır. Hata -> alan yok, 5 dk sonra yeniden. Yön söylemez. Geri alma: ILKS = False.
 ILKS = True
 ILKS_SAAT = "11:05"

@@ -109,3 +109,9 @@ def test_portal_hatada_susar_ve_bekler(monkeypatch):
     def boz(g): say.append(g); raise ValueError("sabit yok")
     monkeypatch.setattr(I, "canli", boz); monkeypatch.setattr(P, "_iz", lambda m: None); monkeypatch.setattr(P, "_ILKS", {"gun": None, "d": None, "t": 0.0})
     assert P.ilks_yuk(G, "11:20") is None and P.ilks_yuk(G, "11:25") is None and len(say) == 1
+
+
+def test_model_kartin_muhurledigi_model():
+    import hashlib
+    kart = I._oku(O.KART); assert hashlib.sha256(I.MODEL.read_bytes()).hexdigest() == kart["model_sha256"]
+    assert f"{M['ogrenme'][2]:,}".replace(",", ".") in kart["metrik"] and kart["baslangic"] == "2026-12-24"

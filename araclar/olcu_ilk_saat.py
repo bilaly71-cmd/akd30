@@ -1,4 +1,4 @@
-"""AKD30-ILKSAAT-2312 kartının ölçüsü (23.12.2026). Salt okur.
+"""AKD30-ILKSAAT-2412 kartının ölçüsü (23.12.2026). Salt okur.
 Olay = veri/ilk_saat_kayit.jsonl'de oranı ≥ 2 olan (gün, hisse); yalnız ölçülen 52 hisse, 'gec' damgasız, T ≥ kartın başlangıcı.
 Sonuç = 11:01-18:10 arasında 1 dakikalık yüksek ya da düşük, kayıttaki 11:00 fiyatının ±%2'sine değdi mi. Ölçü = değdi − kayıttaki "normal" ihtimal.
 Varsayılan komut yalnız SAYIM basar; ortalama ancak kartın bakış gününde (--bakis) ve yalnız o güne kadarki ilk n olaylı günle hesaplanır.
@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ilk_saat as I
 from olcu_degme import tislem
 
-KART = I.KOK / "onkayit/AKD30-ILKSAAT-2312.json"
+KART = I.KOK / "onkayit/AKD30-ILKSAAT-2412.json"
 RED_PUAN, KALIBRE_PUAN = .05, .12
 
 

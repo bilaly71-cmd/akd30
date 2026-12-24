@@ -1,8 +1,8 @@
-"""İlk saat göstergesi (23.12.2026; D3 ölçümünün devamı, ileri test kartı AKD30-ILKSAAT-2312). YÖN SÖYLEMEZ.
+"""İlk saat göstergesi (23.12.2026; D3 ölçümünün devamı, ileri test kartı AKD30-ILKSAAT-2412). YÖN SÖYLEMEZ.
 
 10:00-11:00 aralığı hissenin kendi son 20 gününün 2 katı ya da fazlasıysa, 11:00 fiyatından gün sonuna ±%2'ye değme ihtimali yükselir
 (RAPOR_D3.md). Hissenin iki ihtimali yazılır: ilk saat normal geçseydi, ve bugünkü ilk saatle. Hacim kullanılmaz: aralık bilinince bir şey eklemiyor.
-Model donmuş: veri/ilk_saat_model.json (öğrenme ≤ 29.05.2026). Özellik kodu ölçümün kendisi: olcu_d2312_takvim.ilk_saat.
+Model donmuş: veri/ilk_saat_model.json (öğrenme ≤ 29.05.2026; 24.12 sabahı, ilk kayıttan önce doğru saatlik mumla yeniden donduruldu). Özellik kodu ölçümün kendisi: olcu_d2312_takvim.ilk_saat.
 
   akşam    --aksam      yarının sabitleri (kapanış, taban ölçek, 20 günlük aralıklar) → veri/ilk_saat_sabit.json; ~10 sn
   seansta  akd30_portal ilk saat dakikaları tamamlanınca (veri 15 dk gecikir, ~11:17) bir kez: site alanı `ilks` + veri/ilk_saat_kayit.jsonl

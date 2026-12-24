@@ -1,0 +1,87 @@
+{
+  "kart": "AKD30-ILKSAAT-2412",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "10:00-11:00 aralığı kendi son 20 gününün en az 2 katı olan hisse, 11:00 fiyatından gün sonuna kadar ±%2'ye (yukarı ya da aşağı), ilk saati normal geçseydi beklenecek ihtimalden daha sık değer. YÖN iddiası yok. Mekanizma: oynaklık gün içinde kalıcıdır; ilk saati geniş açan haber ya da emir akışı gün içinde sönmeden sürer.",
+  "h0": "ort(değdi − normal ihtimal) ≤ 0",
+  "metrik": "araclar/olcu_ilk_saat.py: olay = veri/ilk_saat_kayit.jsonl'de oranı ≥ 2 olan (gün, hisse); ölçülen 52 hisse (veri/ilk_saat_model.json S), 'gec' damgasız (kayıt ≤ 11:45). değdi = 11:01-18:10 arasında 1 dk yüksek/düşük, kayıttaki 11:00 fiyatının ±%2'sine değdi. normal ihtimal = donmuş modelin ilk saat oranı 1 iken verdiği sayı, kayıtta yazılı. Model veri/ilk_saat_model.json (öğrenme 06.11.2024-25.05.2026, 18.589 satır) değişmez.",
+  "birim": "olay eşit ağırlıklı ortalama, gün kümeli t (olcu_degme.tislem), tek yönlü. Yanında iki yarı ve söylenen 'bugün' ihtimaliyle fark.",
+  "ufuk": "11:00 → aynı gün kapanış",
+  "stop": "yok (işlem değil, mesafe ölçüsü)",
+  "kapi": {
+    "t_min": 3.094,
+    "asgari": "olaylı gün ≥ 40 ve olay ≥ 60",
+    "kural": "Bakış yalnız 40, 80, 120 olaylı günde ve ilk n olaylı günle; arada araç yalnız sayım basar. KABUL = t ≥ kapi_bakis eşiği VE iki yarı ayrı ayrı > 0. RED = bakışta fark ≤ 5 puan. Arası BELİRSİZ; 120'de kapanır. Kapı gevşetilmez. İkincil: |değen − söylenen 'bugün' ihtimali| > 12 puan ise ekranda sayı değil yalnız 'artıyor' yazılır; model yeniden kurulmaz."
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 120,
+    "alfa_toplam": 0.000986233,
+    "alfa_orneklem": 0.000986233,
+    "plan": [
+      [
+        40,
+        80,
+        120
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 40,
+          "alfa": 1.15586e-08,
+          "z": 5.5869,
+          "t": 6.976
+        },
+        {
+          "n": 80,
+          "alfa": 5.46374e-05,
+          "z": 3.869,
+          "t": 4.0736
+        },
+        {
+          "n": 120,
+          "alfa": 0.000967518,
+          "z": 3.1,
+          "t": 3.1706
+        }
+      ]
+    ]
+  },
+  "min_gun": 40,
+  "guc": {
+    "sdG_bp": 5500,
+    "n": 120,
+    "mde_bp": 1405.8,
+    "formul": "MDE = 2,8·sdG/√n; birim puan×100 (5500 = 55 puan)",
+    "okuma": "Doğru mumla geçmişte fark +12 puan (öğrenme, 295 gün, t 4,4) ve +23 puan (sınama, 88 gün, t 5,3). Olaylı gün yeniden örneklenince t ortancası 40/80/120 günde 2,3 / 3,0 / 3,6 (120 günde %10-%90: 2,0-5,5). Olaylı gün ≈ işlem günlerinin %77'si: 40. gün ≈ Mart 2027, 80. gün ≈ Mayıs-Haziran 2027."
+  },
+  "aile": "akd30",
+  "aile_deneme": 120,
+  "kapi_t": 3.094,
+  "deflated_sharpe": {
+    "N": 120,
+    "beklenen_max_t": 2.594,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: D3'te ölçüldü (hacim, aralık bilinince +0,00004 ekliyor, t 1,3; doğru mumla); hüküm vermez, bakışta yinelenmez.",
+  "baslangic": "2026-12-24",
+  "muhur_tarihi": "2026-12-24 06:24:40 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "kaynak": "uygulama_D2312/D3_YENIDEN_2412.md (doğru mumla D3: hüküm İLERİ TEST, t 2,40); araclar/ilk_saat.py",
+  "aile_sayim": "24.12.2026: P01/E01 kartlarındaki 119 + bu yenileme 1 = 120 (yeni hipotez değil; kapı gevşemesin diye sayıldı)",
+  "post_hoc": "Eşik (2 kat), olay (±%2) ve 52 hisse D3 sonucu GÖRÜLDÜKTEN sonra seçildi. Ekrandaki sayının modeli (1,25 katta kırık) öğrenme döneminin ilk yarısında kurulup ikinci yarısında seçildi; sınama dönemi de görüldü. Geçmişin hiçbir günü hükme girmez; yalnız T ≥ 2026-12-24. 24.12 yenilemesinde hiçbir seçim yeniden yapılmadı.",
+  "eylem": "KABUL → 'deneme' yazısı kalkar. RED ya da 120'de BELİRSİZ → akd30_portal.ILKS = False, satır ekrandan iner.",
+  "otopsi_plani": "Bakış anında, hükümsüz: yukarı ve aşağı değme ayrı; değmeyenlerin en uzak noktası; en çok yarar/zarar eden 3 gün ve o günlerin piyasa genişliği; hisse başına yoğunlaşma.",
+  "yerine": "AKD30-ILKSAAT-2312: hiç kayıt düşmeden (24.12.2026 06:50, ilk kayıt ~11:17) kapandı; hüküm vermez.",
+  "neden_yeni": "23.12 modeli yarım saat kaymış mumla öğrenilmişti: 22.12 tazelemesi BIST saatlik arşivini Yahoo ile yazmış, 10:30-11:30 mumu 10:00 damgası taşıyordu. O model doğru mumda \"normal\" ihtimali ~3 puan düşük söylüyor (öğrenme dönemi: bütün satırlarda söylenen %42,5, gerçekleşen %45,6; yeni model %45,9) ve ölçüyü KABUL yönüne kaydırıyordu. Hipotez, eşik (2 kat), olay (±%2), kırık (1,25), özellikler ve öğrenme dönemi AYNI; yalnız mumlar doğru (TradingView arşivi, backtest-simulator 946ac77).",
+  "model_sha256": "e1407f010e662cebb22eb648d1f5515c2e78bfdc40f4d056117fa16ba46f7736"
+}
