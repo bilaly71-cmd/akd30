@@ -19,11 +19,11 @@ S = K.sozlesme()
 
 # ---------------------------------------------------------------- formül
 def test_mde_formul_kesin_sayilar():
-    # 4_basari.md:56-60: G1 sdG 38,4 → MDE@20 ≈ 24 bp; +5 bp için 462 gün (α 0,05), 869 gün (t≥3,0); tablo sdG'yi yuvarlıyor (±1 gün)
+    # 4_basari.md:56-60: G1 sdG 38,4 → MDE@20 ≈ 24 bp; +5 bp için 462 gün (α 0,05), 1.111 gün (t≥3,5; 24.12'ye dek t≥3: 869); tablo sdG'yi yuvarlıyor (±1 gün)
     g = K.guc(38.4, 20)
     assert g["mde"] == pytest.approx(2.80 * 38.4 / math.sqrt(20)) and round(g["mde"]) == 24
     assert abs(g["gerek_gun"] - 462) <= 1 and g["gerek_gun"] == math.ceil((2.80 * 38.4 / 5) ** 2)
-    assert abs(K.guc(38.4, 20, z=K.KAPI_T + K.Z_80)["gerek_gun"] - 869) <= 1
+    assert abs(K.guc(38.4, 20, z=K.KAPI_T + K.Z_80)["gerek_gun"] - 1111) <= 1
     assert K.Z_GUC == pytest.approx(1.96 + 0.84, abs=1e-9)
     # evren 35,8 → ~400 gün (gereken gün ~%13 az, GELISIM_4x20_ayrinti.md:893)
     assert abs(K.guc(35.8, 20)["gerek_gun"] - 402) <= 1

@@ -163,7 +163,7 @@ def mlb_karne_tutmuyor() -> bool:
 
 def g1_karne_tutuyor() -> bool:
     """16.12.2026 Bilal: "G1 notu belirsizde sussun". "Kâr al" notu yalnız G1 kitap karnesi 'tutuyor' iken basılır
-    (keşif sonrası ≥20 gün, gün-t ≥ 3); izleme / belirsiz / tutmuyor ya da karne okunamazsa susar, hisse alttaki
+    (keşif sonrası ≥20 gün, bağ düzeltmeli gün-t ≥ 3,5); izleme / belirsiz / tutmuyor ya da karne okunamazsa susar, hisse alttaki
     kurallara düşer. Karne 'tutuyor'a çıkarsa not kendiliğinden geri gelir."""
     return _kitap_durum("G1") == "tutuyor"
 

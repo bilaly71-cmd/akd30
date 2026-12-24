@@ -1,6 +1,6 @@
 """akd30 strateji kitabı → canlı sinyal üreticisi (18.11.2026, Bilal: "kitabın hepsini sayfaya sök, sinyal olarak").
 Sözleşme (tek kaynak): C:/dev/_notlar/akd30/strateji_1811/KITAP_SINYAL_SOZLESME.md ; kurallar STRATEJI_KITABI.md.
-Gölge: Telegram YOK, yalnız sayfa (PANO/kitap.json ≤ 8 KB, portal yükünde `kitap`) + karne. Hüküm ≥ 20 gün; "tutuyor" yalnız keşif sonrası gün-t ≥ 3 (hukum()). LLM yok.
+Gölge: Telegram YOK, yalnız sayfa (PANO/kitap.json ≤ 8 KB, portal yükünde `kitap`) + karne. Hüküm ≥ 20 gün; "tutuyor" yalnız keşif sonrası bağ düzeltmeli gün-t ≥ 3,5 (hukum()). LLM yok.
 
 Sinyaller (yalnız <= t verisi):
   L1-L4 gün sonu (≥ 18:10, ertesi gün geçerli): son AKD anlık görüntüsünden günlük pay = kurum net TL / hisse işlem TL
@@ -72,9 +72,14 @@ TUTMAZ_EYLEM = "Karnede tutmuyor: işlem listesi değil, yalnız izle"
 # 15.12.2026 (GELISIM_4x20 D01/D02, hakem O3): karne hükmü. GUN_MIN gün altı "izleme". Asimetrik kapı: tüm dönem ya da
 # (≥ GUN_MIN gün) keşif sonrası net ≤ 0 → "tutmuyor" (keşif günleri yalnız yukarı şişirir, olumsuz hüküm güvenli);
 # "tutuyor" yalnız keşif sonrası seriden: ≥ GUN_MIN gün, net > 0 VE gün-t ≥ KAPI_T; arası "belirsiz".
-# gün-t = gün ortalamaları üzerinden t (aynı günün olayları tek gözlem). KAPI_T 3: sıfır etkide 20 günde yanlış "tutuyor" ≈ %0,4 (df 19).
+# gün-t = gün ortalamaları üzerinden t (aynı günün olayları tek gözlem).
+# 24.12.2026 KAPI_T 3 → 3,5 ve bağ düzeltmesi (_gun_tb). Eski not "yanlış 'tutuyor' ≈ %0,4" tek bakış içindi; karneye HER GÜN bakılıyor ve
+# ardışık günler bağlı (kurallarda ort. r 0,16; L1 0,36). Etkisiz kuralın bir yılda en az bir gün "tutuyor" damgası (7 kuraldan en az biri):
+# eski kapı r=0 %2 (%14) · r=0,16 %6 (%33) · r=0,36 %14 (%65); yeni kapı %0,4 (%3) · %1 (%7) · %1,7 (%11). Bedel: 0,3 sd/gün gerçek etkiyi
+# 125 günde yakalama %76 → %53, 250 günde %98 → %92. Değiştiği gün hiçbir kural eşiğe yakın değildi (en yüksek keşif sonrası t 1,72).
+# Ölçüm: D:/dev/bilal-klon/kayit/surekli/karne_bakis/ (bakis_sim.py, SONUC.md).
 GUN_MIN = 20
-KAPI_T = 3.0
+KAPI_T = 3.5
 # Keşif bitişi sonuca bakmadan, belgelenmiş doğum tarihinden (sonrası örneklem dışı): G1 = PS keşfi 02-13.11 dakika verisi
 # (_notlar/akd30/backtest_1511/RAPOR.md:6); öteki kurallar kitapla 18.11'de yazıldı (18.11 yeniden sınav, STRATEJI_KITABI.md:3).
 KESIF_BITIS = {"L1": "2026-11-18", "L2": "2026-11-18", "L3": "2026-11-18", "L4": "2026-11-18",
@@ -86,9 +91,11 @@ KESIF_BITIS = {"L1": "2026-11-18", "L2": "2026-11-18", "L3": "2026-11-18", "L4":
 # birim ölçülemezse (hiçbir olayın fiyatı yok) eski hüküm. KAPI mantığı, GUN_MIN, KAPI_T aynen.
 FREN = ("G1", "G2")
 HUKUM_ALAN = {"gp_bp": ("gun", "t"), "kayma_net_gp_bp": ("kn_gun", "t_kn")}   # hüküm alanı -> (gün sayısı, gün-t) alanları
+TB_ALAN = {"t": "tb", "t_kn": "tb_kn"}   # gün-t -> bağ düzeltmeli gün-t; "tutuyor" kapısı bunu okur, ekranda ve sıralamada ham t kalır
 _BZC: dict = {}                  # D13 olay boşluğu önbelleği (gün, hs, i0, i1) -> dk (küçük; gün dosyası tutulmaz)
 D11_DETAY = ("guc_ayr", "d13")   # D11/D13 ayrıntısı kitap.json'a inmez (BUTCE); kompakt "guc"/"bos" iner (_gk)
 W5_DETAY = ("gp_bp", "tN", "kayma_bp", "kayma_n", "kn_gun", "kayma_net_gp_bp", "t_kn", "basabas_adim")  # kitap.json'a inmez (BUTCE)
+BAG_DETAY = ("tb", "tb_kn")      # bağ düzeltmeli gün-t yalnız hüküm içindir; kitap.json'a inmez (BUTCE)
 
 _C: dict = {}        # gun -> {"seri": {stem: (imza, veri)}, "hac": .., "s100": ..}
 _KC: dict = {}       # arşiv yolu -> (imza, karne satırları): geçmiş gün dosyası değişmedikçe yeniden okunmaz (karne her turda)
@@ -750,7 +757,7 @@ def _karne(S: dict | None) -> dict:
 def _guc_d13(k: str, r: list, d: dict, kb: str | None, S: dict | None) -> dict:
     """D11 güç/MDE + D16 (L1 evren fazlası) + D13 veri boşluğu yan alanları. Seri = hüküm alanının (hukum_alan) gün portföyü:
     gp_bp / fz_bp → brüt fazla, kayma_net_gp_bp → fz − komisyon − kayma (fiyatlı olay). MDE@gün = 2,80·sdG/√gün,
-    gerek_gun = ⌈(2,80·sdG/5)²⌉, gerek_gun_kapi = z 3,84 (KAPI_T + 0,84). d13: x[4] ≥ 3 dk boşluk → ana seriden düşmüş 'temiz'."""
+    gerek_gun = ⌈(2,80·sdG/5)²⌉, gerek_gun_kapi = z 4,34 (KAPI_T + 0,84). d13: x[4] ≥ 3 dk boşluk → ana seriden düşmüş 'temiz'."""
     if KO is None:
         return {}
     al = d.get("hukum_alan") or "fz_bp"
@@ -825,6 +832,18 @@ def _gun_t(gunler: dict) -> float | None:
     return round(float(m.mean()) / (sd / np.sqrt(len(m))), 2) if sd > 0 else None
 
 
+def _gun_tb(gunler: dict) -> float | None:
+    """Bağ düzeltmeli gün-t: ardışık günler aynı yöne gidiyorsa (r > 0) gün sayısı olduğundan fazla bilgi gibi görünür; t, √((1−r)/(1+r))
+    ile küçülür. r = gün ortalamalarının 1 gecikmeli ilişkisi + 1/n (küçük örnek sapması), 0..0,8. Ters bağ (r < 0) t'yi büyütmez."""
+    t = _gun_t(gunler)
+    if t is None:
+        return None
+    x = np.array([np.mean(gunler[g]) for g in sorted(gunler)], dtype=float)
+    x -= x.mean()
+    r = min(max(float(x[1:] @ x[:-1]) / float(x @ x) + 1 / len(x), 0.0), 0.8)
+    return round(t * float(np.sqrt((1 - r) / (1 + r))), 2)
+
+
 def _seri(r: list, evren: bool, S: dict | None = None) -> dict:
     """[(gun, fz_bp, fz_evren_bp[, fiyat])] → {n, gun, isabet, fz_bp (olay ortalaması), [fz_evren_bp], t (gün-t, brüt)} aynen;
     S (W5 sözleşmesi) verilirse _w5 alanları eklenir."""
@@ -837,7 +856,7 @@ def _seri(r: list, evren: bool, S: dict | None = None) -> dict:
     if evren:
         ev = [x[2] for x in r if x[2] is not None]
         d["fz_evren_bp"] = _r(float(np.mean(ev))) if ev else None
-    d["t"] = _gun_t(gunler)
+    d["t"], d["tb"] = _gun_t(gunler), _gun_tb(gunler)
     if S is not None and fz:
         d.update(_w5(r, gunler, fz, S))
     return d
@@ -866,7 +885,7 @@ def _w5(r: list, gunler: dict, fz: list, S: dict) -> dict:
     oa = float(np.mean(ad)) if ad else 0.0
     return {"gp_bp": round(gp, 1), "tN": None if tN is None else round(tN, 2),
             "kayma_bp": round(float(np.mean(ky)), 1) if ky else None, "kayma_n": len(r) - len(ky),
-            "kn_gun": len(kn), "kayma_net_gp_bp": round(float(np.mean(kn)), 1) if kn else None, "t_kn": _gun_t(kn_g),
+            "kn_gun": len(kn), "kayma_net_gp_bp": round(float(np.mean(kn)), 1) if kn else None, "t_kn": _gun_t(kn_g), "tb_kn": _gun_tb(kn_g),
             "basabas_adim": round((gp - kom) / oa, 2) if oa > 0 else None}
 
 
@@ -885,12 +904,13 @@ def hukum(tum: dict, oos: dict, k: str | None = None) -> str:
     alan = hukum_alani(k, tum)
     if alan:
         ga, ta = HUKUM_ALAN[alan]
-        tum, oos = ({"gun": s.get(ga) or 0, "fz_bp": s.get(alan), "t": s.get(ta)} for s in (tum, oos))
+        tum, oos = ({"gun": s.get(ga) or 0, "fz_bp": s.get(alan), "t": s.get(ta), "tb": s.get(TB_ALAN[ta])} for s in (tum, oos))
     if tum["gun"] < GUN_MIN:
         return "izleme"
     if (tum["fz_bp"] or 0) <= 0 or (oos["gun"] >= GUN_MIN and (oos["fz_bp"] or 0) <= 0):
         return "tutmuyor"
-    if oos["gun"] >= GUN_MIN and (oos["t"] or 0) >= KAPI_T:
+    tb = oos.get("tb")
+    if oos["gun"] >= GUN_MIN and ((oos["t"] if tb is None else tb) or 0) >= KAPI_T:
         return "tutuyor"
     return "belirsiz"
 
@@ -950,8 +970,8 @@ def gorunum(gun: str, an: str, a: dict) -> dict:
     kar = KR.karar(gun, an, yarin, gi, kr, evf)
     # 16.12 W5: kitap.json karnesine yalnız durum_eski + hukum_alan iner; W5 ayrıntısı (W5_DETAY) BUTCE'yi yemesin (karne() tam)
     # 16.12 O7 (portal): + kompakt "hk" = hüküm alanının sayısı (sayfa "XU030 + iken tutmuyor" çelişkisini göstermesin; hafif gzip +~60 B)
-    kr = {k: {a_: ({b: w for b, w in v.items() if b not in W5_DETAY} if a_ == "oos" and isinstance(v, dict) else v)
-              for a_, v in d.items() if a_ not in W5_DETAY + D11_DETAY} | _hk(d) | _gk(d)
+    kr = {k: {a_: ({b: w for b, w in v.items() if b not in W5_DETAY + BAG_DETAY} if a_ == "oos" and isinstance(v, dict) else v)
+              for a_, v in d.items() if a_ not in W5_DETAY + D11_DETAY + BAG_DETAY} | _hk(d) | _gk(d)
           | ({"ev": list(evf[k])} if k in evf else {}) for k, d in kr.items()}   # 23.12: Klasik ile Kitap aynı sayıyı yazsın
     # 15.12.2026: ≥20 gün karnede tutmayan kural "bunları al" diye önerilmez; hüküm eylem metnine iner (sayfa vurgular)
     kurallar = [{"k": k, "ad": ad, "tur": tur_, "yon": yon, "kanit": kn, "karne": kr[k],

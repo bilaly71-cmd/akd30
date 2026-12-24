@@ -18,7 +18,7 @@ UFUK_DK = {"G1": 60, "G2": 15}
 EVREN = {"L2": (12.4, 1.07, 23), "G1": (7.8, 1.10, 26), "G2": (-0.1, -0.02, 24)}
 KAPANIS_DK = 18 * 60 + 10
 EN_COK = 14
-KAPI_METIN = "keşif sonrası ≥ 20 gün, maliyet sonrası fark > 0, gün-t ≥ 3"
+KAPI_METIN = "keşif sonrası ≥ 20 gün, maliyet sonrası fark > 0, gün-t ≥ 3,5"
 SIRA = {"FIRSAT": 0, "FREN": 1, "IZLE": 2}
 NEDEN = {
     "L1": "BofA net alıcı (%{mlb})", "L2": "BofA satıyor (%{mlb}), IYM+GRM+AYX alıyor (%{ters})",

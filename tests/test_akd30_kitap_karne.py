@@ -27,7 +27,8 @@ def _s(gun, fz, t, n=None):
 
 # ---------------------------------------------------------------- D02: kapı sınırları
 def test_kapi_tek_sabit():
-    assert ak.KAPI_T == 3.0 and ak.GUN_MIN == 20
+    assert ak.KAPI_T == 3.5 and ak.GUN_MIN == 20
+    assert ak.KO.KAPI_T == ak.KAPI_T          # gereken gün hesabı aynı kapıyla
 
 
 def test_gun_t_gun_ortalamasi_uzerinden():
@@ -37,13 +38,24 @@ def test_gun_t_gun_ortalamasi_uzerinden():
     assert ak._gun_t({"a": [5], "b": [5]}) is None    # sd 0: t yok
 
 
+def test_bag_duzeltmesi_yalniz_kucultur():
+    gun = [f"2026-12-{i + 1:02d}" for i in range(20)]
+    bagli = {g: [10 + (8 if i % 10 < 5 else -8)] for i, g in enumerate(gun)}       # beşer günlük seriler: r yüksek
+    ters = {g: [10 + (8 if i % 2 else -8)] for i, g in enumerate(gun)}             # her gün yön değiştirir: r < 0
+    assert ak._gun_t(bagli) == ak._gun_t(ters) == ak._gun_tb(ters)                  # ters bağ t'yi büyütmez
+    assert ak._gun_tb(bagli) < 0.7 * ak._gun_t(bagli)
+    assert ak._gun_tb(dict(reversed(bagli.items()))) == ak._gun_tb(bagli)          # sıra tarihten gelir
+    assert ak._gun_tb({"a": [5]}) is None and ak._gun_tb({"a": [5], "b": [5]}) is None
+
+
 @pytest.mark.parametrize("tum,oos,beklenen", [
     (_s(19, 50, 9), _s(19, 50, 9), "izleme"),            # < 20 gün
     (_s(20, -1, -0.1), _s(20, 5, 4.0), "tutmuyor"),      # tüm dönem net ≤ 0 → t'ye bakmadan tutmuyor
     (_s(20, 0, 0.0), _s(20, 0, 0.0), "tutmuyor"),        # net 0 da tutmuyor (eski davranış)
     (_s(31, 10, 2.35), _s(20, -1, -0.2), "tutmuyor"),    # keşif sonrası ≥20 günde net ≤ 0
-    (_s(31, 10, 2.35), _s(20, 6, 3.0), "tutuyor"),       # tam kapı
-    (_s(31, 10, 2.35), _s(20, 6, 2.99), "belirsiz"),     # kapının hemen altı
+    (_s(31, 10, 2.35), _s(20, 6, 3.5), "tutuyor"),       # tam kapı
+    (_s(31, 10, 2.35), _s(20, 6, 3.49), "belirsiz"),     # kapının hemen altı
+    (_s(31, 10, 2.35), _s(20, 6, 5.0) | {"tb": 3.1}, "belirsiz"),   # ham t geçiyor ama ardışık günler bağlı
     (_s(31, 10, 2.35), _s(21, 6, 1.01), "belirsiz"),     # G1 bugünkü şekli (≥16.11 +5,8 t 1,01)
     (_s(31, 10, 5.0), _s(19, 6, 5.0), "belirsiz"),       # keşif sonrası < 20 gün: tutuyor olamaz
     (_s(31, 4, 1.46), _s(18, 3, 0.2), "belirsiz"),       # G2/L2 şekli
@@ -91,6 +103,13 @@ def test_kesif_gunleri_hukme_girmez_g1_belirsiz(arsiv):
     assert g1["fz_bp"] > g1["oos"]["fz_bp"] > 0                        # keşif tüm dönemi şişirir
     assert g1["oos"]["t"] < ak.KAPI_T
     assert g1["durum"] == "belirsiz"                                   # eski kural "tutuyor" derdi (fz > 0)
+
+
+def test_bag_alani_sayfaya_inmez_hukum_onu_okur(arsiv):
+    arsiv(lambda i: 50, lambda i: 10 + (i % 3), lambda i: 5)
+    g1 = ak.karne()["G1"]
+    assert g1["oos"]["tb"] is not None and g1["oos"]["tb"] <= g1["oos"]["t"]
+    assert {"tb", "tb_kn"} == set(ak.BAG_DETAY)                       # kitap.json'a inmez
 
 
 def test_kesif_sonrasi_guclu_ise_tutuyor(arsiv):

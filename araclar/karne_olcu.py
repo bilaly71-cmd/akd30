@@ -44,8 +44,8 @@ KAYIT = AKD / "veri/sinyal_kayit.jsonl"
 KITAP_PY = AKD / "araclar/akd30_kitap.py"
 N, KAP = 1100, 1090
 Z_GUC = 2.80                      # z(0,975) + z(0,80): MDE@n = 2,80·sdG/√n (4_basari.md:56)
-Z_80 = 0.84                       # z(0,80): kapı t'siyle gereken gün = ((KAPI_T + 0,84)·sdG/hedef)² (4_basari.md:56 "3,84")
-KAPI_T = 3.0                      # akd30_kitap.KAPI_T (yalnız gün hesabı; hüküm burada verilmez)
+Z_80 = 0.84                       # z(0,80): kapı t'siyle gereken gün = ((KAPI_T + 0,84)·sdG/hedef)² (24.12'ye dek 3,84; 4_basari.md:56)
+KAPI_T = 3.5                      # akd30_kitap.KAPI_T (yalnız gün hesabı; hüküm burada verilmez)
 HEDEF_BP = 5.0                    # D11 hedef etki (4_basari.md:58 güç tablosu "+5 bp için gün")
 BOSLUK_DK = 3                     # D13: pencerede ≥3 ardışık dakika ham 1 dk verisi yok → bayrak
 SEANS_BOSLUK = (600, 1079)        # 10:00-17:59; 18:00-18:10 kapanış seansı her gün tüm hisselerde yapısal boşluk, sayılmaz
@@ -729,7 +729,7 @@ def _md_d11_d13(B: dict) -> list[str]:
     """D11 güç/MDE + D16 varyans azaltma + D13 boşluk yan tabloları (hüküm/manşet satırları değişmez)."""
     L = ["", f"Güç (D11): MDE@n = 2,80·sdG/√n (α 0,05 iki yönlü, güç 0,80; sdG gün kümeli) · hedef +{HEDEF_BP:g} bp için gün "
          f"(α 0,05 / t≥{KAPI_T:g} kapısı z {KAPI_T + Z_80:.2f}) · varyans azaltma aynı olaylarda (D16)", "",
-         "| Kart | dilim | gün | sdG | MDE@n | MDE@20 | gün α0,05 | gün t≥3 | evren gün | sdG XU030 → evren | tG XU030 → evren | gün XU030 → evren | CUPED θ (r) | sdG → CUPED | tG → CUPED |",
+         "| Kart | dilim | gün | sdG | MDE@n | MDE@20 | gün α0,05 | gün kapı | evren gün | sdG XU030 → evren | tG XU030 → evren | gün XU030 → evren | CUPED θ (r) | sdG → CUPED | tG → CUPED |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for s in B["satir"]:
         if "brut" not in s:
