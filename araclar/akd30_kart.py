@@ -31,6 +31,7 @@ KAYIT = AKD / "veri" / "kart_kayit.jsonl"
 GORSEL = AKD / "veri" / "kart_gorsel"
 ADRES = "https://portal.bilaly71.workers.dev/api/kart"
 
+INSTAGRAM = True                    # akşam seti Telegram'a taslak olarak gider; paylaşan Bilal
 EN_COK, AL_PAY, SAT_PAY, TERS_PAY = 3, 0.08, -0.02, 0.02
 STOP_ATR, HEDEF_ATR = 1.0, 1.5
 TERS = ("IYM", "GRM", "AYX")
@@ -321,6 +322,38 @@ def instagram(ks: list[dict], klasor: Path | None = None) -> Path:
     return kl
 
 
+def album(kl: Path, sohbet, konu=None) -> tuple[bytes, str]:
+    """sendMediaGroup gövdesi: klasördeki JPEG'ler tek albüm."""
+    import uuid
+    s, gs = uuid.uuid4().hex, sorted(kl.glob("*.jpg"))[:10]
+    alan = {"chat_id": sohbet, "media": json.dumps([{"type": "photo", "media": f"attach://{g.stem}"} for g in gs])}
+    if konu:
+        alan["message_thread_id"] = konu
+    pr = [f"--{s}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode() for k, v in alan.items()]
+    for g in gs:
+        pr.append(f"--{s}\r\nContent-Disposition: form-data; name=\"{g.stem}\"; filename=\"{g.name}\"\r\nContent-Type: image/jpeg\r\n\r\n".encode() + g.read_bytes() + b"\r\n")
+    return b"".join(pr) + f"--{s}--\r\n".encode(), f"multipart/form-data; boundary={s}"
+
+
+def instagram_taslak(ks: list[dict]) -> str:
+    """Paylaşıma hazır set → Bilal'in Telegram'ı (albüm + kopyalanacak altyazı). Instagram'a Bilal kendi eliyle koyar:
+    hesap @kokpitbist (24.12 Bilal onayı); otomatik paylaşım hesabı kapattırabilir. Kapatmak: INSTAGRAM = False."""
+    if not INSTAGRAM or "pytest" in sys.modules:
+        return "instagram kapalı"
+    from takas_radar import telegram as T
+    kl = instagram(ks)
+    token, sohbet = T._ayar()
+    masa = T._masa()
+    n = len(ks)
+    if n == 1:
+        T.resim_gonder(kl / "1.jpg", "")
+    else:
+        T._istek(token, "sendMediaGroup", *album(kl, *(masa or (sohbet, None))))
+    T.mesaj(f"⬆️ @kokpitbist için hazır: üstteki {n} görseli kaydet, Instagram'da tek gönderi yap. Altyazı bir sonraki mesajda, kopyala yapıştır.")
+    T.mesaj((kl / "altyazi.txt").read_text(encoding="utf-8"))
+    return f"instagram taslağı {n}"
+
+
 def aksam(gun: str, p: dict | None = None, yolla: bool = True) -> str:
     """Dünkü kartları günlük kapanışla kesinleştirir, yarının kartlarını yazar. Aynı günün ikinci koşusu kartları yeniler, görseli yinelemez."""
     ks = kartlar_kur(gun, p)
@@ -342,6 +375,10 @@ def aksam(gun: str, p: dict | None = None, yolla: bool = True) -> str:
                 gs = telegram(ks)
             except Exception as e:  # noqa: BLE001
                 gs = f"görsel {type(e).__name__}"
+            try:
+                gs += " · " + instagram_taslak(ks)
+            except Exception as e:  # noqa: BLE001
+                gs += f" · instagram {type(e).__name__}"
         return f"kart {len(ks)} · {gs} · site {gonder(yaz(yeni, dt.datetime.now().strftime('%H:%M')))}"
     yaz(yeni, dt.datetime.now().strftime("%H:%M"))
     return f"kart {len(ks)} (gönderilmedi)"
