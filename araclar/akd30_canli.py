@@ -463,6 +463,13 @@ def tur(o: Oturum, kodlar: list[str], onceki: tuple[str, dict] | None) -> tuple[
     except Exception as e:  # noqa: BLE001
         am += f" | sinyal {type(e).__name__}"
     b = _dmg("sinyal", b)
+    try:   # 24.12 net kartlar (akd30_kart.py): giriş/stop/hedef durumu → kart.json + /api/kart (site, uygulama, bildirim)
+        import akd30_kart
+        km = akd30_kart.tur(an)
+        am += "" if km == "kart -" else f" | {km}"
+    except Exception as e:  # noqa: BLE001
+        am += f" | kart {type(e).__name__}"
+    b = _dmg("kart", b)
     try:   # 15.12 modül nabzı (akd30_nabiz.py): sessiz bozulma (ileri atlayan sinyal durumu, bayat profil, log hata imzası) → veri/nabiz.json + günde bir Telegram
         import akd30_nabiz
         nm = akd30_nabiz.tur(an, log_yol=KOK_LOG, uyar=_uyar)
