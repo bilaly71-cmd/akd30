@@ -1,0 +1,120 @@
+{
+  "kart": "AKD30-KART-SAT-2412",
+  "tur": "hipotez",
+  "surum": 1,
+  "hipotez": "BofA'nın cironun en az %2'sini net sattığı, İş+Garanti+Ahlatcı'nın en az %2'sini net aldığı hisselerden akşam ilk 3'ü (öteki üçün payına göre), ertesi gün dünkü kapanıştan ucuz açılmazsa açılışta satılıp 1 ATR stop, 1,5 ATR hedef, yoksa kapanışta kapatılınca maliyet sonrası para kazandırır; kazanç aynı açılış şartını tutan sinyalsiz hisselerden büyüktür. Mekanizma: büyük satış bir günde bitmez, karşısındaki alıcı fiyatı geçici tutar.",
+  "h0": "F_T ortalaması ≤ 0",
+  "metrik": "araclar/olcu_kart_ileri.py: olay = veri/kart_aksam.jsonl'de o akşam yazılan kart ('gec' damgasız, aynı günün son geçerli satırı). Sonuç ertesi günün günlük mumundan: giriş açılış, stop/hedef girişten 1 / 1,5 ATR (fiyat adımına yuvarlı), aynı gün ikisi de değdiyse STOP, yoksa kapanış; 10 bp maliyet. Hak gününde (dünkü kapanış %0,4'ten çok ayarlanmış) olay yok.",
+  "birim": "F_T = T günü giren kartların eşit ağırlıklı net sonucu, bp. Karar t'si = min(düz t, Newey-West 5), tek yönlü.",
+  "ufuk": "D+1 açılış → aynı gün kapanış",
+  "stop": "1 ATR(14 gün); hedef 1,5 ATR",
+  "kapi": {
+    "t_min": 3.192,
+    "asgari": "olaylı gün ≥ 80",
+    "kural": "Bakış yalnız 80, 160, 240, 320 olaylı günde ve ilk n olaylı günle; arada araç yalnız sayım basar. KABUL = ort > 0 VE karar t'si ≥ kapi_bakis eşiği VE iki yarı ayrı ayrı > 0 VE kontrol farkı > 0 ile karar t'si ≥ 2,0. RED = ort ≤ 0 ya da kontrol farkı ≤ 0. Arası BELİRSİZ; 320'de kapanır. Kapı gevşetilmez."
+  },
+  "kapi_bakis": {
+    "surum": 2,
+    "kural": "çoklu bakış kapısı (Bilal 17.12): kartın tüm hüküm bakışlarında toplam yanlış-KABUL ≤ α_N = 1 − Φ(kapi_t(N)); örneklemler (ör. G ve İ) arası Šidák, örneklem içinde Lan-DeMets O'Brien-Fleming alfa harcaması; bakış n'de KABUL yalnız tek yönlü p ≤ alfa (gün portföyü t'sinde t ≥ t, serbestlik n−1); plan dışı bakış hüküm vermez; RED/BELİRSİZ kuralları bağlayıcı değildir.",
+    "yontem": "obf",
+    "N": 163,
+    "alfa_toplam": 0.000706979,
+    "alfa_orneklem": 0.000706979,
+    "plan": [
+      [
+        80,
+        160,
+        240,
+        320
+      ]
+    ],
+    "esik": [
+      [
+        {
+          "n": 80,
+          "alfa": 1.25515e-11,
+          "z": 6.6728,
+          "t": 7.7639
+        },
+        {
+          "n": 160,
+          "alfa": 1.66996e-06,
+          "z": 4.6487,
+          "t": 4.8193
+        },
+        {
+          "n": 240,
+          "alfa": 9.13866e-05,
+          "z": 3.7417,
+          "t": 3.8013
+        },
+        {
+          "n": 320,
+          "alfa": 0.000676515,
+          "z": 3.2045,
+          "t": 3.233
+        }
+      ]
+    ]
+  },
+  "min_gun": 80,
+  "guc": {
+    "sdG_bp": 173.0,
+    "n": 320,
+    "mde_bp": 27.1,
+    "formul": "MDE = 2,8·sdG/√n",
+    "mde_kapi_bp": 39.4,
+    "sdG_kaynak": "olcu_kart_ileri.py --gecmis, 497 olaylı gün",
+    "okuma": "Geçmişte (görülmüş veri, kanıt değil) günde +22,5 bp (t 2,90), kontrol farkı +22,2 bp (t 3,48). Ayrı dönemde kontrol farkı +21,5 bp ama t 1,36. Bu boyda bir kazancı kart 320 günde büyük olasılıkla KANITLAYAMAZ; baştan biliniyor. Yararı çürütmek: işlemiyorsa RED ile düşürmek. 80. olaylı gün yaklaşık 89 işlem günü sonra."
+  },
+  "aile": "akd30",
+  "aile_deneme": 163,
+  "kapi_t": 3.192,
+  "deflated_sharpe": {
+    "N": 163,
+    "beklenen_max_t": 2.698,
+    "sr_gozlenen": null,
+    "T": null,
+    "dsr": null,
+    "not": "hüküm anında dsr() ile doldurulur"
+  },
+  "hacim_kontrol": "hacim ve |r_{t−1}| kontrollü regresyonda katsayı: ikincil, hüküm vermez; bakış anında olay düzeyi regresyonla.",
+  "kontrol": "Aynı gün aynı açılış şartını tutan ve BofA sinyali olmayan (BofA payı > −%2) hisseler; aynı stop, hedef, maliyet; o gün en az 5 hisse. Neden: yukarı açılan hisse akış olmadan da ayrı dönemde +17 bp geri verdi (kontrol_olcu.py, biraz farklı kontrol kümesi).",
+  "ikincil": [
+    "BofA payı en büyük üçte bir: pay ≥ %9.79 (geçmiş kartların 2/3 yüzdeliği, burada dondu).",
+    "BIST30 alt kümesi (evren.liste, işlem gününe göre). BIST30 kartları geçmişte zayıf: işlem başı keşif +1,8 bp (456), ayrı dönem +15,2 bp (120); BIST30 dışı +17,5 / +48,8 bp.",
+    "Akışsız kontrol: farkı ayrıca KABUL ve RED şartıdır (kapi.kural).",
+    "Canlı kart (dakika mumu) ile günlük ölçünün ayrışan giriş sayısı."
+  ],
+  "pay_buyuk": 0.0979,
+  "sabitler": {
+    "en_cok": 3,
+    "al_pay": 0.08,
+    "sat_pay": -0.02,
+    "ters_pay": 0.02,
+    "ters": [
+      "IYM",
+      "GRM",
+      "AYX"
+    ],
+    "stop_atr": 1.0,
+    "hedef_atr": 1.5,
+    "maliyet_yuzde": 0.1,
+    "kontrol_en_az": 5,
+    "kontrol_t": 2.0
+  },
+  "ilk_sinyal": "2026-12-24",
+  "baslangic": "2026-12-25",
+  "muhur_tarihi": "2026-12-24 16:05:14 +0300",
+  "haric": [
+    "2026-11-17",
+    "2026-11-16 12:40-14:43"
+  ],
+  "kaynak": "C-AKD30-KART-SEVIYE-2412; _notlar/akd30/net_sinyal_2412; araclar/akd30_kart.py",
+  "olcu_sha256_lf": "a5f02476bb06125075b16bbc3262fad1a14c0ad0ad61108bdaf67bf326404485",
+  "aile_sayim": "24.12.2026: AKD30-ILKSAAT-2412'deki 120 + kart seviye çalışmasının ~40 denemesi (defterde tek satır) + BIST30 alt küme ölçümü 1 + bu iki kart = 163.",
+  "post_hoc": "Kural, seviye ve ikincil okumalar geçmiş GÖRÜLDÜKTEN sonra ~40 seçenek arasından seçildi. Geçmişin hiçbir günü hükme girmez; yalnız T ≥ 2026-12-25.",
+  "iliski": "AKD30-FREN-2212 (L2) kaçınma ölçüsüdür, bu kart işlem ölçüsüdür; hükümler karışmaz.",
+  "eylem": "KABUL → kartta 'ileri testte tuttu' yazılır. RED ya da 320'de BELİRSİZ → yeni SAT kartı üretilmez; eski kartlar karnede durur.",
+  "otopsi_plani": "Bakış anında, hükümsüz: kazanan/kaybeden MFE/MAE, çıkış türü (stop/hedef/kapanış), endeks yönü, en iyi/kötü 3 gün, hisse yoğunlaşması."
+}

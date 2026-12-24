@@ -263,9 +263,19 @@ def yaz_json(d: dict, yol: Path | None = None) -> None:
     yol = yol or CIKTI; g = yol.with_suffix(".tmp"); g.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"); os.replace(g, yol)
 
 
+def kart_yaz(gun: str, p: dict) -> str:
+    """Yarının net AL/SAT kartları (akd30_kart, 24.12). Hata akşam çıktısını durdurmaz."""
+    try:
+        import akd30_kart
+        return " | " + akd30_kart.aksam(gun, p)
+    except Exception as e:  # noqa: BLE001
+        return f" | kart HATA {type(e).__name__}: {str(e)[:120]}"
+
+
 def aksam(gun: str) -> str:
-    d = uret(gun, yaz=True); yaz_json(d); n = {k: sum(1 for h in d["h"].values() for e in h.get("a", []) if e[0] == k) for k in ADAY}
-    return f"{gun} {len(d['h'])} hisse, eşleşme " + " ".join(f"{k}:{v}" for k, v in n.items() if v)
+    import birlesik_sinama as B
+    p = B.paket("ana", son_gun=gun); d = uret(gun, p, yaz=True); yaz_json(d); n = {k: sum(1 for h in d["h"].values() for e in h.get("a", []) if e[0] == k) for k in ADAY}
+    return f"{gun} {len(d['h'])} hisse, eşleşme " + " ".join(f"{k}:{v}" for k, v in n.items() if v) + kart_yaz(gun, p)
 
 
 if __name__ == "__main__":
