@@ -11,6 +11,8 @@ akd30_gunsonu	akd30
 akd30_kanit	akd30
 akd30_karar	akd30
 akd30_karne	akd30
+akd30_kart	akd30
+akd30_kart_gorsel	akd30
 akd30_kitap	akd30
 akd30_kurum	akd30
 akd30_nabiz	akd30
@@ -50,6 +52,7 @@ olcu_b16	akd30
 olcu_bant	akd30
 olcu_d2312_takvim	akd30
 olcu_fren_havuz	akd30
+olcu_kart_seviye	akd30
 olcu_ortak	akd30
 onkayit	akd30
 panel_dakika	akd30
