@@ -9,7 +9,10 @@
   C  2 yıllık geçmiş (akd30_kanit.py → kurum_karne.json; 2024-10 → , T+1 kapanış girişi, XU100'e göre, %0,2 maliyet):
      günün oyuncularının kurum ve kurum×hisse karnesi. Burada yalnız okunur.
 Yön işaretli getiri: alım +r, satım −r (r = hisse − XU030, puan). |r| < 0,05 → nötr (isabet paydasına girmez).
-Hüküm etiketi: n < 20 "erken"; Wilson %90 alt sınır > 0,5 "işaret var"; üst sınır < 0,5 "ters işaret"; yoksa "belirsiz".
+Hüküm etiketi: n < 20 ya da < 20 gün "erken"; Wilson %90 alt sınır > 0,5 "işaret var"; üst sınır < 0,5 "ters işaret"; yoksa "belirsiz".
+Wilson'a olay sayısı değil ETKİN sayı girer (etkin_n: aynı günün olayları bağlı). 24.12.2026'ya dek olay sayısı giriyordu: 37 günlük gerçek
+kayıtta etkisiz satıra ortalama %29 olasılıkla damga vuruyordu (hedef %10; "BofA topladı" +30 dk %51), şimdi %10. O gün 28 hükmün 4'ü
+"belirsiz"e döndü (BofA günü alıcı/satıcı kapattı → ertesi gün; diğer büyük oyuncu topladı → kapanış, ertesi gün).
 Çıktı: TAKAS_KOK/data/raw/akd30_pano/gunluk/karne.json (akd30-kopyala → /arsiv/akd30/gunluk/karne.json).
 Kullanım: python akd30_evre_karne.py   (akd30_hikaye.py sonunda da çağrılır)
 """
@@ -43,7 +46,7 @@ def kapanis(gun: str) -> dict:
     return out
 
 
-def wilson(k: int, n: int, z: float = 1.645) -> tuple[float, float]:
+def wilson(k: float, n: float, z: float = 1.645) -> tuple[float, float]:
     if not n:
         return 0.0, 1.0
     p = k / n
@@ -52,11 +55,23 @@ def wilson(k: int, n: int, z: float = 1.645) -> tuple[float, float]:
     return (p + z * z / (2 * n) - m) / b, (p + z * z / (2 * n) + m) / b
 
 
-def hukum(k: int, n: int, gun: int) -> str:
-    """Aynı günün evreleri birbirine bağlıdır (piyasa ortak): etkin örnek ≈ gün sayısı. 20 günden önce hüküm yok."""
+def etkin_n(gunler: list[tuple[int, int]]) -> float:
+    """Gün gün [(tutan, toplam)] → bağımsız olay karşılığı. Aynı günün evreleri aynı piyasayı paylaşır; isabet oranının gün kümeli
+    hatası, olaylar bağımsız sayılınca çıkan hatanın karece kaç katıysa sayı o kadar küçülür (hiç büyümez)."""
+    n, k, g = sum(t for _, t in gunler), sum(a for a, _ in gunler), len(gunler)
+    if g < 2 or not 0 < k < n:
+        return float(n)
+    p = k / n
+    kume = sum((a - p * t) ** 2 for a, t in gunler) * g / (g - 1)
+    return n / max(kume / (n * p * (1 - p)), 1.0)
+
+
+def hukum(k: int, n: int, gun: int, etkin: float | None = None) -> str:
+    """20 olay ve 20 günden önce hüküm yok. etkin: etkin_n (verilmezse olaylar bağımsız sayılır)."""
     if n < 20 or gun < 20:
         return "erken"
-    lo, hi = wilson(k, n)
+    m = etkin or n
+    lo, hi = wilson(k * m / n, m)
     return "işaret var" if lo > 0.5 else "ters işaret" if hi < 0.5 else "belirsiz"
 
 
@@ -77,9 +92,11 @@ class Kova:
             k = sum(1 for x in pz if x > 0)
             gg = self.gunler.get(u, {})
             gort = [sum(v) / len(v) for v in gg.values()]
+            gk = [(sum(1 for x in v if x >= NOTR), sum(1 for x in v if abs(x) >= NOTR)) for v in gg.values()]
+            etkin = etkin_n([x for x in gk if x[1]])
             o[u] = {"n": len(rs), "isabet": round(k / len(pz), 3) if pz else None,
                     "ort": round(sum(rs) / len(rs), 2) if rs else None, "gun": len(gg),
-                    "gun_tutan": sum(1 for v in gort if v > 0), "hukum": hukum(k, len(pz), len(gg))}
+                    "gun_tutan": sum(1 for v in gort if v > 0), "etkin": round(etkin), "hukum": hukum(k, len(pz), len(gg), etkin)}
         return o
 
 
@@ -178,7 +195,8 @@ def anlatim(r: dict, c: dict) -> list[str]:
     """Okumalık 3-5 cümle (yalnız sayının taşıdığı kadar)."""
     s = []
     n_g = len(r["gunler"])
-    s.append(f"Dakikalık kayıt {n_g} gün; evre karnesi ancak 20 işlem günü civarında konuşmaya başlar, şimdilik çoğu satır \"erken\".")
+    s.append(f"Dakikalık kayıt {n_g} gün; evre karnesi ancak 20 işlem günü civarında konuşmaya başlar, şimdilik çoğu satır \"erken\"." if n_g < 20 else
+             f"Dakikalık kayıt {n_g} gün. Aynı günün hareketleri aynı piyasayı paylaştığı için tek tek kanıt sayılmaz; hüküm, sonucun günden güne tutarlı olup olmadığına bakar.")
     bofa = (c.get("kurum") or {}).get(H.BOFA)
     if bofa and bofa.get("isabet_1g") is not None:
         q = bofa.get("q_1g")
@@ -190,8 +208,9 @@ def anlatim(r: dict, c: dict) -> list[str]:
     em = next((x for x in r["A"] if x["etiket"].startswith("Fiyata karşı")), None)
     tr = next((x for x in r["A"] if x["etiket"].startswith("Fiyatla")), None)
     if em and tr and em["kap"]["n"] and tr["kap"]["n"]:
-        s.append(f"İlk {n_g} günün eğilimi (hüküm değil): fiyata karşı evrelerde kapanışa isabet %{(em['kap']['isabet'] or 0) * 100:.0f} (n={em['kap']['n']}), "
-                 f"fiyatla aynı yöndekilerde %{(tr['kap']['isabet'] or 0) * 100:.0f} (n={tr['kap']['n']}).")
+        bas, son = (f"İlk {n_g} günün eğilimi (hüküm değil)", ("", "")) if n_g < 20 else (f"{n_g} günde", tuple(f", {x['kap']['hukum']}" for x in (em, tr)))
+        s.append(f"{bas}: fiyata karşı evrelerde kapanışa isabet %{(em['kap']['isabet'] or 0) * 100:.0f} (n={em['kap']['n']}{son[0]}), "
+                 f"fiyatla aynı yöndekilerde %{(tr['kap']['isabet'] or 0) * 100:.0f} (n={tr['kap']['n']}{son[1]}).")
     return s
 
 
