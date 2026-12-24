@@ -219,7 +219,7 @@ def karne(satir: list[dict]) -> list[dict]:
     for y, ad in ((-1, "SAT"), (1, "AL")):
         x = [r["sonuc_net"] for r in satir if r["yon"] == y and r.get("sonuc_net") is not None]
         kac = sum(1 for r in satir if r["yon"] == y and r["durum"] == "iptal")
-        m = f"{len(x)} işlem · {sum(v > 0 for v in x)} kazandı · işlem başı {yz(sum(x) / len(x))}" if x else "Canlı sonuç henüz yok"
+        m = f"{len(x)} işlem · {sum(v > 0 for v in x)} kazandı · işlem başı {yz(sum(x) / len(x))}" if x else "henüz sonuç yok"
         out.append({"ad": ad, "n": len(x), "metin": m + (f" · {kac} giriş olmadı" if kac else "") + (" · örnek az" if 0 < len(x) < 30 else "")})
     return out
 
