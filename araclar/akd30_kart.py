@@ -101,6 +101,31 @@ def arac(h: str, yon: int) -> str:
         return "VİOP pay vadelisi"
 
 
+def carpan(h: str, yon: int) -> int | None:
+    """Lot hesabının birimi: payda 1, pay vadelisinde 100 (standart sözleşme 100 pay; borsaistanbul.com Pay Vadeli İşlem Sözleşmeleri, 24.12.2026'da okundu).
+    Vadelisi olmayan SAT kartında None: açığa pozisyon değil, lot yazılmaz."""
+    a = arac(h, yon)
+    return 1 if yon > 0 else 100 if a.startswith("VİOP") else None
+
+
+def emir(h: str, yon: int, kapanis: float) -> tuple[str, str]:
+    """(sabah hatırlatmasının cümlesi, geçerlilik). Spot açılışta emir 09:40-09:55 toplanır, fiyat 09:55'te belli olur (yarım gün de aynı);
+    pay vadelisi 09:30'da sürekli işleme geçer, spot açılışı beklemeden girilirse kartın şartı bilinmeden girilmiş olur (VİOP Prosedürü Ek-3)."""
+    f = tr(kapanis)
+    if yon > 0:
+        return f"Açılışa {f} limitli AL emri", "Emir 09:40-09:55 arasında girilir; yalnız açılış seansında geçerli."
+    if carpan(h, yon):
+        return f"Spot 09:55'te en az {f} açılırsa vadelide SAT", "Spot açılış 09:55'te belli olur; vadelide ondan sonra gir."
+    return f"Elinde varsa açılışa {f} limitli SAT emri", "Emir 09:40-09:55 arasında girilir; yalnız açılış seansında geçerli."
+
+
+def yakin_tatil(gun: str, n: int = 45) -> list[str]:
+    """Önümüzdeki resmî tatiller: uygulamanın sabah hatırlatması bu günlerde susar."""
+    from akd30_viop import TATIL
+    son = (dt.date.fromisoformat(gun) + dt.timedelta(days=n)).isoformat()
+    return sorted(str(t)[:10] for t in TATIL if gun <= str(t)[:10] <= son)
+
+
 def sec(pay: dict[str, float], ters: dict[str, float]) -> list[tuple[str, int]]:
     """[(hisse, yön)]: AL BofA payına, SAT öteki üçünün payına göre en çok 3'er."""
     al = sorted((h for h, m in pay.items() if m >= AL_PAY), key=lambda h: -pay[h])[:EN_COK]
@@ -116,13 +141,14 @@ def bist30_mu(h: str, gun: str) -> bool:
 def kart(h: str, yon: int, gun: str, islem_gun: str, kapanis: float, atr: float, pay: float, ters: float, mum: list) -> dict:
     s, t = seviyeler(kapanis, atr, yon)
     zayif30 = yon < 0 and bist30_mu(h, islem_gun)
+    em, gec = emir(h, yon, kapanis)
     ned = ([f"BofA net aldı: cironun %{tr(100 * pay, 1)} kadarı"] if yon > 0 else
            [f"BofA net sattı: cironun %{tr(-100 * pay, 1)} kadarı", f"İş, Garanti ve Ahlatcı net aldı: %{tr(100 * ters, 1)}"])
     return {"id": f"{islem_gun}-{'AL' if yon > 0 else 'SAT'}-{h}", "hs": h, "yon": yon, "durum": "bekliyor", "durum_metin": DURUM_AD["bekliyor"],
             "sinyal_gun": gun, "islem_gun": islem_gun, "kapanis": kapanis, "atr": round(atr, 4), "giris": kapanis,
             "giris_metin": f"en {'çok' if yon > 0 else 'az'} {tr(kapanis)}", "stop": s, "hedef": t, "rr": HEDEF_ATR / STOP_ATR, "son": None, "sonuc": None,
             "neden": ned, "iptal_sarti": f"Açılış {tr(kapanis)} {'üstündeyse' if yon > 0 else 'altındaysa'} girme.",
-            "gecerli": "Yalnız açılış seansında geçerli.", "cikis": "Stop ve hedef değmezse kapanışta çık.", "guc": "zayıf" if yon > 0 or zayif30 else "orta",
+            "emir": em, "carpan": carpan(h, yon), "gecerli": gec, "cikis": "Stop ve hedef değmezse kapanışta çık.", "guc": "zayıf" if yon > 0 or zayif30 else "orta",
             "arac": arac(h, yon), "kanit": KANIT_SAT30 if zayif30 else KANIT[yon], "mum": mum, "m5": None}
 
 
@@ -290,7 +316,7 @@ def ozet(ks: list[dict]) -> str:
 def yaz(d: dict, an: str, seans: bool = False) -> dict:
     kayit = kayit_oku()
     o = {"gun": d["islem_gun"], "saat": an, "seans": seans, "ozet": ozet(d["kartlar"]), "kartlar": d["kartlar"], "olay": d.get("olay", [])[-20:],
-         "gecmis": [r for r in reversed(kayit) if r["islem_gun"] < d["islem_gun"]][:12], "karne": karne(kayit), "uyari": UYARI}
+         "gecmis": [r for r in reversed(kayit) if r["islem_gun"] < d["islem_gun"]][:12], "karne": karne(kayit), "uyari": UYARI, "tatil": yakin_tatil(d["islem_gun"])}
     _yaz(DURUM, d); _yaz(CIKTI, o)
     return o
 
@@ -322,7 +348,7 @@ def telegram(ks: list[dict]) -> str:
     n = 0
     for k in ks:
         ad = f"{k['hs']} {'AL' if k['yon'] > 0 else 'SAT'}"
-        resim_gonder(G.ciz(k, GORSEL / f"{k['id']}.png"), f"{ad} · giriş {k['giris_metin']} · stop {tr(k['stop'])} · hedef {tr(k['hedef'])}\n{k['iptal_sarti']} {k['cikis']}\n{UYARI}")
+        resim_gonder(G.ciz(k, GORSEL / f"{k['id']}.png"), f"{ad} · giriş {k['giris_metin']} · stop {tr(k['stop'])} · hedef {tr(k['hedef'])}\n{k['emir']}. {k['iptal_sarti']} {k['cikis']}\n{UYARI}")
         n += 1
     return f"{n} görsel"
 

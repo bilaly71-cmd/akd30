@@ -123,6 +123,18 @@ def test_baska_gunun_karti_sessiz(tmp_path, monkeypatch):
     assert K.tur("10:00", "2026-12-24") == "kart -"
 
 
+def test_emir_ve_carpan():
+    """AL açılış limiti; vadeli SAT ancak spot açılış görülünce (vadeli 09:30'da açılır); vadelisi yoksa lot yok."""
+    a, s = kart(1), kart(-1)
+    y = K.kart("YOKXX", -1, "2026-12-23", "2026-12-24", 100.0, 2.0, -.05, .05, [])
+    assert (a["carpan"], s["carpan"], y["carpan"]) == (1, 100, None)
+    assert a["emir"] == "Açılışa 100,00 limitli AL emri" and "09:55" in s["emir"] and "en az 100,00" in s["emir"] and y["emir"].startswith("Elinde varsa")
+
+
+def test_yakin_tatil():
+    assert K.yakin_tatil("2026-12-25") == ["2027-01-01"] and K.yakin_tatil("2027-02-15") == ["2027-03-09", "2027-03-10", "2027-03-11"]
+
+
 def test_uyari_ve_durum_adlari():
     assert K.UYARI == "Eğitim amaçlıdır, yatırım tavsiyesi değildir." and set(K.OLAY) | {"bekliyor"} == set(K.DURUM_AD)
 
