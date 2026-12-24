@@ -229,7 +229,7 @@ def canli_tur(gun: str, an: str) -> None:
     PANO = KOK / "data/raw/akd30_pano"
     for ad, f in (("anlik", lambda: akd30_anlik.main(akd30_anlik.BIST30, gun)), ("alarm", lambda: akd30_alarm.tur(an, gun, True)), ("strateji", lambda: akd30_strateji.tur(an)),
                   ("kitap", lambda: akd30_kitap.tur(an)), ("yakin", lambda: akd30_yakin.tur(an)), ("endeks", lambda: akd30_endeks.tur(an)), ("firsat", lambda: firsat_canli.tur(True)),
-                  ("sinyal", lambda: akd30_sinyal.tur(an)), ("karne", lambda: akd30_karne.main([gun]) if hasattr(akd30_karne, "main") else None),
+                  ("sinyal", lambda: akd30_sinyal.tur(an)), ("karne", lambda: akd30_karne.guncelle(gun)),
                   ("portal", lambda: (PANO / "portal_govde.json").write_text(json.dumps(akd30_portal.govde_kur(), ensure_ascii=False), encoding="utf-8"))):
         try:
             print(f"[{an}] {ad}:", str(f())[:300])
