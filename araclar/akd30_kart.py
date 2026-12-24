@@ -152,6 +152,11 @@ def kapanis_ani(gun: str) -> str:
     return "12:52" if gun in YARIM else KAPANIS_AN
 
 
+def seans_mi(gun: str, an: str, bugun: str | None = None) -> bool:
+    """Kart gününün seansı açık mı (yarım gün dahil). Uygulama seans ortasında False görürse izlemeyi durdurur."""
+    return gun == (bugun or dt.date.today().isoformat()) and "09:55" <= an < kapanis_ani(gun)
+
+
 def ilerlet(k0: dict, dk: list[tuple], an: str, onceki: float | None = None, son_an: str = KAPANIS_AN) -> dict:
     """Akşam kartından (k0) bugünkü duruma; saf hesap. Giriş = günün ilk fiyatı."""
     k = dict(k0)
@@ -248,9 +253,9 @@ def ozet(ks: list[dict]) -> str:
     return " · ".join(f"{n} {ad}" for n, ad in ((s["acik"], "açık"), (s["hedef"], "hedef"), (s["stop"], "stop"), (s["kapandi"], "kapanışta çıktı"), (s["iptal"], "giriş yok")) if n)
 
 
-def yaz(d: dict, an: str) -> dict:
+def yaz(d: dict, an: str, seans: bool = False) -> dict:
     kayit = kayit_oku()
-    o = {"gun": d["islem_gun"], "saat": an, "ozet": ozet(d["kartlar"]), "kartlar": d["kartlar"], "olay": d.get("olay", [])[-20:],
+    o = {"gun": d["islem_gun"], "saat": an, "seans": seans, "ozet": ozet(d["kartlar"]), "kartlar": d["kartlar"], "olay": d.get("olay", [])[-20:],
          "gecmis": [r for r in reversed(kayit) if r["islem_gun"] < d["islem_gun"]][:12], "karne": karne(kayit), "uyari": UYARI}
     _yaz(DURUM, d); _yaz(CIKTI, o)
     return o
@@ -318,8 +323,14 @@ def tur(an: str, gun: str | None = None, yolla: bool = True) -> str:
     """Canlı tur (akd30_canli). Kart yoksa ya da bugüne ait değilse sessiz."""
     gun = gun or dt.date.today().isoformat()
     d = _oku(DURUM, {}) or {}
-    if d.get("islem_gun") != gun or not d.get("kartlar"):
+    if d.get("islem_gun") != gun:
         return "kart -"
+    acik = seans_mi(gun, an, gun)
+    if not d.get("kartlar"):   # kartsız günde yalnız seans açılınca ve kapanınca yazılır
+        if bool((_oku(CIKTI, {}) or {}).get("seans")) == acik:
+            return "kart -"
+        s = yaz(d, an, acik)
+        return "kart yok" + (f" · site {gonder(s)}" if yolla else "")
     fj = _oku(ANLIK / gun / "fiyat_1dk.json", {}) or {}
     onc, son_an, yeni, olay = fj.get("onceki") or {}, kapanis_ani(gun), [], list(d.get("olay", []))
     for k in d["kartlar"]:
@@ -332,7 +343,7 @@ def tur(an: str, gun: str | None = None, yolla: bool = True) -> str:
         yeni.append(y)
     d.update(kartlar=yeni, olay=olay[-20:])
     kaydet(yeni)
-    s = yaz(d, an)
+    s = yaz(d, an, acik)
     return f"kart {s['ozet']}" + (f" · site {gonder(s)}" if yolla else "")
 
 

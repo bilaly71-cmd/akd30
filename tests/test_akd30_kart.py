@@ -125,3 +125,17 @@ def test_baska_gunun_karti_sessiz(tmp_path, monkeypatch):
 
 def test_uyari_ve_durum_adlari():
     assert K.UYARI == "Eğitim amaçlıdır, yatırım tavsiyesi değildir." and set(K.OLAY) | {"bekliyor"} == set(K.DURUM_AD)
+
+
+def test_seans_alani(tmp_path, monkeypatch):
+    """Uygulama seans=False görünce izlemeyi durdurur: seansta True, kapanışta ve yarım günde False; kartsız günde iki kez yazılır."""
+    assert K.seans_mi("2026-12-24", "10:05", "2026-12-24") and not K.seans_mi("2026-12-24", "18:12", "2026-12-24")
+    assert not K.seans_mi("2026-12-25", "10:05", "2026-12-24") and not K.seans_mi("2027-03-08", "13:00", "2027-03-08")
+    for a in ("DURUM", "CIKTI", "KAYIT"):
+        monkeypatch.setattr(K, a, tmp_path / f"{a}.json")
+    monkeypatch.setattr(K, "ANLIK", tmp_path)
+    K.yaz({"islem_gun": "2026-12-24", "kartlar": [], "olay": []}, "20:31")
+    assert K._oku(K.CIKTI)["seans"] is False
+    assert K.tur("09:56", "2026-12-24", yolla=False) == "kart yok" and K._oku(K.CIKTI)["seans"] is True
+    assert K.tur("12:00", "2026-12-24", yolla=False) == "kart -"
+    assert K.tur("18:12", "2026-12-24", yolla=False) == "kart yok" and K._oku(K.CIKTI)["seans"] is False
