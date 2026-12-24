@@ -4,7 +4,8 @@ Kural (akşam, gün D kapanışındaki AKD ile; 52 hisse):
   AL   BofA cironun ≥ %8'ini net aldı (E01-BOFA8-LIMIT). Ertesi açılış dünkü kapanıştan PAHALIYSA giriş yok.
   SAT  BofA ≤ −%2 ve İş+Garanti+Ahlatcı ≥ +%2 (kitap L2). Ertesi açılış dünkü kapanıştan UCUZSA giriş yok.
 Seviye: stop girişten 1 ATR(14 gün), hedef 1,5 ATR; ikisi de değmezse kapanışta çık. Ölçü olcu_kart_seviye.py, rapor _notlar/akd30/net_sinyal_2412.
-Mühürlü E01 ileri kartı (stopsuz) ayrı ölçülür; bu dosya onun hükmüne girmez.
+Mühürlü E01 ileri kartı (stopsuz) ayrı ölçülür; bu dosya onun hükmüne girmez. Kartın kendi ileri testi: AKD30-KART-SAT-2412 ve AKD30-KART-AL-2412.
+Eşik, seviye ve en çok 3 sınırı o kartlarda donmuştur: değişirse ölçü durur, yeni kart mühürlenir.
 
 Durum her turda bugünün dakikalarından BAŞTAN hesaplanır (artımlı durum yok; süreç yeniden başlarsa aynı sonuç). Aynı dakikada ikisi de değmişse stop.
 Çıktı: akd30_pano/kart.json → POST /api/kart (site, uygulama, widget, anlık bildirim). Sonuçlar veri/kart_kayit.jsonl (kaybedenler dahil).
@@ -28,6 +29,7 @@ PANO = KOK / "data/raw/akd30_pano"
 ANLIK = KOK / "data/raw/anlik"
 DURUM, CIKTI = PANO / "kart_durum.json", PANO / "kart.json"
 KAYIT = AKD / "veri" / "kart_kayit.jsonl"
+AKSAM = AKD / "veri" / "kart_aksam.jsonl"   # ileri testin girdisi: her akşam, sonuç bilinmeden (olcu_kart_ileri.py)
 GORSEL = AKD / "veri" / "kart_gorsel"
 ADRES = "https://portal.bilaly71.workers.dev/api/kart"
 
@@ -43,6 +45,8 @@ UYARI = "Eğitim amaçlıdır, yatırım tavsiyesi değildir."
 # Geçmiş ölçü: kart seviyeleriyle, akşam ilk 3, maliyet sonrası düz işlem (24.12.2026, tavan_olcu.py). Keşif 10.2024-05.2026, ayrı dönem 06-12.2026
 KANIT = {1: "Zayıf: Ekim 2024-Mayıs 2026'da işlem başı +%0,20 (441 işlem), son 7 ayda −%0,13 (182 işlem, %45 kazandı). Endeksten iyi gitti ama endeks düşünce bu da düştü.",
          -1: "Orta: Ekim 2024-Mayıs 2026'da işlem başı +%0,09 (859 işlem), son 7 ayda +%0,36 (289 işlem, %56 kazandı)."}
+# BIST30 hissesinde SAT belirgin zayıf (24.12.2026, olcu_kart_ileri.py --gecmis; BIST30 dışı +17/+49 bp): kart kendi alt kümesinin geçmişini yazar
+KANIT_SAT30 = "Zayıf: BIST30 hisselerinde SAT, Ekim 2024-Mayıs 2026'da işlem başı +%0,02 (456 işlem), son 7 ayda +%0,15 (120 işlem, %53 kazandı). Diğer hisselerde daha iyiydi."
 BITTI = ("hedef", "stop", "kapandi", "iptal")
 DURUM_AD = {"bekliyor": "Açılışı bekliyor", "acik": "İşlem açık", "hedef": "Hedefe vardı", "stop": "Stop oldu", "kapandi": "Kapanışta çıkıldı", "iptal": "Giriş yok"}
 
@@ -104,19 +108,26 @@ def sec(pay: dict[str, float], ters: dict[str, float]) -> list[tuple[str, int]]:
     return [(h, -1) for h in sat] + [(h, 1) for h in al]
 
 
+def bist30_mu(h: str, gun: str) -> bool:
+    import evren
+    return h in evren.liste(gun)
+
+
 def kart(h: str, yon: int, gun: str, islem_gun: str, kapanis: float, atr: float, pay: float, ters: float, mum: list) -> dict:
     s, t = seviyeler(kapanis, atr, yon)
+    zayif30 = yon < 0 and bist30_mu(h, islem_gun)
     ned = ([f"BofA net aldı: cironun %{tr(100 * pay, 1)} kadarı"] if yon > 0 else
            [f"BofA net sattı: cironun %{tr(-100 * pay, 1)} kadarı", f"İş, Garanti ve Ahlatcı net aldı: %{tr(100 * ters, 1)}"])
     return {"id": f"{islem_gun}-{'AL' if yon > 0 else 'SAT'}-{h}", "hs": h, "yon": yon, "durum": "bekliyor", "durum_metin": DURUM_AD["bekliyor"],
             "sinyal_gun": gun, "islem_gun": islem_gun, "kapanis": kapanis, "atr": round(atr, 4), "giris": kapanis,
             "giris_metin": f"en {'çok' if yon > 0 else 'az'} {tr(kapanis)}", "stop": s, "hedef": t, "rr": HEDEF_ATR / STOP_ATR, "son": None, "sonuc": None,
             "neden": ned, "iptal_sarti": f"Açılış {tr(kapanis)} {'üstündeyse' if yon > 0 else 'altındaysa'} girme.",
-            "gecerli": "Yalnız açılış seansında geçerli.", "cikis": "Stop ve hedef değmezse kapanışta çık.", "guc": "zayıf" if yon > 0 else "orta",
-            "arac": arac(h, yon), "kanit": KANIT[yon], "mum": mum, "m5": None}
+            "gecerli": "Yalnız açılış seansında geçerli.", "cikis": "Stop ve hedef değmezse kapanışta çık.", "guc": "zayıf" if yon > 0 or zayif30 else "orta",
+            "arac": arac(h, yon), "kanit": KANIT_SAT30 if zayif30 else KANIT[yon], "mum": mum, "m5": None}
 
 
-def kartlar_kur(gun: str, p: dict | None = None) -> list[dict]:
+def kartlar_kur(gun: str, p: dict | None = None, kesit: dict | None = None) -> list[dict]:
+    """kesit verilirse 52 hissenin [BofA payı, öteki üçün payı, ATR, kapanış] satırı içine yazılır (ileri test girdisi)."""
     import numpy as np
     import birlesik_sinama as B
     import fikir_sina as F
@@ -131,6 +142,8 @@ def kartlar_kur(gun: str, p: dict | None = None) -> list[dict]:
     if len(ok) < 40:
         raise ValueError(f"{gun} eksik: {len(ok)}/{len(v.S)} hisse")
     ix = {v.S[j]: j for j in ok}
+    if kesit is not None:
+        kesit.update({h: [float(x[j]) for x in (m, t, A, v.c[-1])] for h, j in ix.items()})
     ig = sonraki_seans(dt.date.fromisoformat(gun)).isoformat()
     out = []
     for h, y in sec({h: float(m[j]) for h, j in ix.items()}, {h: float(t[j]) for h, j in ix.items()}):
@@ -244,6 +257,25 @@ def kaydet(ks: list[dict]) -> None:
         for k in ks:
             if k["durum"] in BITTI and k["id"] not in var:
                 f.write(json.dumps({a: b for a, b in k.items() if a not in ("mum", "m5", "kanit")}, ensure_ascii=False) + "\n")
+
+
+def aksam_kaydet(gun: str, islem_gun: str, kesit: dict, ks: list[dict], simdi: dt.datetime | None = None) -> dict:
+    """İleri test satırı (yalnız ekler). Ertesi açılışın emir toplaması başladıysa (09:40) 'gec': ölçüye girmez."""
+    n = simdi or dt.datetime.now()
+    r = {"gun": gun, "islem_gun": islem_gun, "an": n.strftime("%Y-%m-%d %H:%M:%S"), "gec": n.strftime("%Y-%m-%d %H:%M") >= f"{islem_gun} 09:40",
+         "kart": [[k["hs"], k["yon"]] for k in ks], "h": kesit}
+    with AKSAM.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+    return r
+
+
+def aksam_oku(ilk: str = "") -> list[dict]:
+    """Gün başına son geçerli satır; 'gec' olanlar düşer."""
+    try:
+        r = [json.loads(x) for x in AKSAM.read_text(encoding="utf-8").splitlines() if x.strip()]
+    except OSError:
+        return []
+    return [v for _, v in sorted({k["gun"]: k for k in r if not k["gec"] and k["gun"] >= ilk}.items())]
 
 
 def ozet(ks: list[dict]) -> str:
@@ -364,7 +396,8 @@ def instagram_taslak(ks: list[dict]) -> str:
 
 def aksam(gun: str, p: dict | None = None, yolla: bool = True) -> str:
     """Dünkü kartları günlük kapanışla kesinleştirir, yarının kartlarını yazar. Aynı günün ikinci koşusu kartları yeniler, görseli yinelemez."""
-    ks = kartlar_kur(gun, p)
+    kesit: dict = {}
+    ks = kartlar_kur(gun, p, kesit)
     d = _oku(DURUM, {}) or {}
     if d.get("islem_gun") and d["islem_gun"] <= gun:
         tur("18:30", d["islem_gun"], yolla=False)
@@ -376,6 +409,10 @@ def aksam(gun: str, p: dict | None = None, yolla: bool = True) -> str:
                         "baslik": f"Yarının kartları: {ozet(ks).split('için ')[-1]}", "metin": " · ".join(f"{k['hs']} {'AL' if k['yon'] > 0 else 'SAT'} {tr(k['kapanis'])}" for k in ks)}]
     from akd30_viop import sonraki_seans
     yeni = {"sinyal_gun": gun, "islem_gun": ks[0]["islem_gun"] if ks else sonraki_seans(dt.date.fromisoformat(gun)).isoformat(), "kartlar": ks, "olay": olay[-20:]}
+    try:
+        aksam_kaydet(gun, yeni["islem_gun"], kesit, ks)
+    except OSError:
+        pass
     if yolla:   # görsel yalnız bir kez; hata kartı durdurmaz
         gs = "görsel atlandı"
         if ilk and ks:
